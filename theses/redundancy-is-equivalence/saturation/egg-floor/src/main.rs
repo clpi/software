@@ -87,8 +87,46 @@ fn rules() -> Vec<Rewrite<L, Fold>> {
     v
 }
 
+// All terms in one e-graph: equality saturation finds every equality it
+// can among them at once. Input: one s-expression per line.
+fn classes(nodes: usize, secs: f64, iters: usize) {
+    let rs = rules();
+    let terms: Vec<String> = std::io::stdin().lock().lines().map(|l| l.unwrap()).filter(|l| !l.trim().is_empty()).collect();
+    let t0 = Instant::now();
+    let mut runner = Runner::<L, Fold, ()>::default()
+        .with_node_limit(nodes)
+        .with_time_limit(Duration::from_secs_f64(secs))
+        .with_iter_limit(iters);
+    for t in &terms {
+        let e: RecExpr<L> = t.parse().unwrap();
+        runner = runner.with_expr(&e);
+    }
+    let runner = runner.run(&rs);
+    let mut groups: std::collections::HashMap<Id, Vec<usize>> = std::collections::HashMap::new();
+    for (i, r) in runner.roots.iter().enumerate() {
+        groups.entry(runner.egraph.find(*r)).or_default().push(i);
+    }
+    let multi: Vec<&Vec<usize>> = groups.values().filter(|g| g.len() > 1).collect();
+    let pairs: usize = multi.iter().map(|g| g.len() * (g.len() - 1) / 2).sum();
+    let stop = format!("{:?}", runner.stop_reason).replace('"', "'");
+    let hwm = std::fs::read_to_string("/proc/self/status").ok()
+        .and_then(|s| s.lines().find(|l| l.starts_with("VmHWM")).map(|l| l.to_string()))
+        .and_then(|l| l.split_whitespace().nth(1).map(|x| x.to_string()))
+        .unwrap_or_else(|| "0".into());
+    let gs: Vec<String> = multi.iter().map(|g| format!("[{}]", g.iter().map(|i| i.to_string()).collect::<Vec<_>>().join(","))).collect();
+    println!("{{\"terms\":{},\"classes_with_2plus\":{},\"joined_pairs\":{},\"enodes\":{},\"iters\":{},\"wall_s\":{:.3},\"vmhwm_kb\":{},\"stop\":\"{}\",\"groups\":[{}]}}",
+        terms.len(), multi.len(), pairs, runner.egraph.total_size(), runner.iterations.len(), t0.elapsed().as_secs_f64(), hwm,
+        stop.chars().take(60).collect::<String>(), gs.join(","));
+}
+
 fn main() {
     let args: Vec<String> = std::env::args().collect();
+    if args.get(1).map(|s| s.as_str()) == Some("classes") {
+        let nodes = args.get(2).and_then(|s| s.parse().ok()).unwrap_or(100_000);
+        let secs = args.get(3).and_then(|s| s.parse().ok()).unwrap_or(60.0);
+        let iters = args.get(4).and_then(|s| s.parse().ok()).unwrap_or(30);
+        return classes(nodes, secs, iters);
+    }
     let nodes: usize = args.get(1).and_then(|s| s.parse().ok()).unwrap_or(10_000);
     let secs: f64 = args.get(2).and_then(|s| s.parse().ok()).unwrap_or(2.0);
     let rs = rules();

@@ -5,7 +5,8 @@ Stages, cheapest first, each one sound:
   2. refutation on the resolved points (64 per row, wsat decide)
   3. refutation on the witness ledger: every counterexample learned so
      far, appended and never removed
-  4. exact decision over every 64-bit input and every callee (Z3,
+  4. exact normal form (nf.py): equal keys are equal functions
+  5. exact decision over every 64-bit input and every callee (Z3,
      bit-vectors with uninterpreted functions); a counterexample it
      finds is appended to the ledger, so later rows refute at stage 3
 Verdicts: equal (joined), differ (refuted), unknown (solver timeout).
@@ -14,103 +15,47 @@ Usage: python3 xdecide.py WSAT OBLIGATIONS.tsv [TIMEOUT_MS] > rows.jsonl
 """
 
 import json
+import zlib
 import resource
 import subprocess
 import sys
 import time
 
 sys.path.insert(0, __file__.rsplit("/", 1)[0] or ".")
-from bv import decide, parse  # noqa: E402
+from nf import nfkey  # noqa: E402
+from sem import parse  # noqa: E402
 
-M64 = (1 << 64) - 1
-
-
-def wrap(v):
-    v &= M64
-    return v - (1 << 64) if v >> 63 else v
-
-
-def mix(x):
-    x = (x ^ (x >> 30)) * 0xBF58476D1CE4E5B9 & M64
-    x = (x ^ (x >> 27)) * 0x94D049BB133111EB & M64
-    return x ^ (x >> 31)
-
-
-class Missing(Exception):
-    pass
-
-
-def ev(t, env, cnt):
-    """eval's semantics; idx and call get one fixed interpretation, which
-    is a valid interpretation of an uninterpreted function."""
-    cnt[0] += 1
-    if isinstance(t, str):
-        if t.lstrip("-").isdigit():
-            return wrap(int(t))
-        if t not in env:
-            raise Missing(t)
-        return env[t]
-    h, *k = t
-    if h == "idx":
-        return mix((hash(k[0]) & M64) ^ (ev(k[1], env, cnt) & M64)) & 0xFFFF
-    if h == "call":
-        acc = mix(hash(k[0]) & M64)
-        for x in k[1:]:
-            acc = mix(acc ^ (ev(x, env, cnt) & M64))
-        return acc & 0xFFFF
-    a = [ev(x, env, cnt) for x in k]
-    if h == "+":
-        return wrap(a[0] + a[1])
-    if h == "*":
-        return wrap(a[0] * a[1])
-    if h == "-":
-        return wrap(a[0] - a[1])
-    if h == "neg":
-        return wrap(-a[0])
-    if h == "<<":
-        return wrap(a[0] << (a[1] & 63))
-    if h == ">>":
-        return a[0] >> (a[1] & 63)
-    if h in ("//", "%"):
-        x, y = a
-        if y == 0:
-            return 0
-        r = x % abs(y)
-        return r if h == "%" else wrap((x - r) // y)
-    if h == "&":
-        return wrap(a[0] & a[1])
-    if h == "|":
-        return wrap(a[0] | a[1])
-    if h == "^":
-        return wrap(a[0] ^ a[1])
-    raise ValueError(h)
+from sem import ev, mix, wrap, M64, Missing  # noqa: E402,F401
 
 
 def main():
     wsat, obl = sys.argv[1], sys.argv[2]
     tmo = int(sys.argv[3]) if len(sys.argv) > 3 else 10000
-    rows = [l.rstrip("\n").split("\t") for l in open(obl) if l.strip()]
     t0 = time.perf_counter()
-    with open(obl) as f:
-        p = subprocess.run([wsat, "--engine", "decide"], stdin=f, capture_output=True, text=True, check=True)
     pre = {}
     vm = 0
-    for l in p.stdout.splitlines():
-        r = json.loads(l)
-        if r.get("summary"):
-            vm = r["vmhwm_kb"]
-        else:
-            pre[r["id"]] = r
+    with open(obl) as f:
+        p = subprocess.Popen([wsat, "--engine", "decide"], stdin=f, stdout=subprocess.PIPE, text=True)
+        for l in p.stdout:
+            r = json.loads(l)
+            if r.get("summary"):
+                vm = r["vmhwm_kb"]
+            else:
+                pre[r["id"]] = (r["status"], r["evals"], r["enodes"])
+        p.wait()
     ledger = []  # learned counterexamples (variable assignments), append only
     out = []
-    for rid, suite, a, b in rows:
-        r = pre[rid]
-        rec = {"id": rid, "suite": suite, "evals": r["evals"], "solver_s": 0.0, "ledger_evals": 0}
-        if r["status"] == "refuted":
+    for line in open(obl):
+        if not line.strip():
+            continue
+        rid, suite, a, b = line.rstrip("\n").split("\t")
+        status, evals, enodes = pre[rid]
+        rec = {"id": rid, "suite": suite, "evals": evals, "solver_s": 0.0, "ledger_evals": 0}
+        if status == "refuted":
             rec.update(verdict="differ", stage="points")
             out.append(rec)
             continue
-        if r["enodes"] and a == b:
+        if enodes and a == b:
             rec.update(verdict="equal", stage="identity")
             out.append(rec)
             continue
@@ -129,6 +74,12 @@ def main():
             rec.update(verdict="differ", stage="ledger")
             out.append(rec)
             continue
+        ka = nfkey(ta)
+        if ka is not None and ka == nfkey(tb):
+            rec.update(verdict="equal", stage="nf")
+            out.append(rec)
+            continue
+        from bv import decide  # the solver is loaded only when a row needs it
         ts = time.perf_counter()
         v, cx = decide(a, b, tmo)
         rec["solver_s"] = round(time.perf_counter() - ts, 4)

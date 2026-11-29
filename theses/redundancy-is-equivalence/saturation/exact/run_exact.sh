@@ -22,4 +22,16 @@ for c in real suites cross; do
   $E 10000 2 < results/$c.tsv > results/exact/${c}_egg.jsonl
   python3 -c "import time,json;print(json.dumps({'wall_s':round(time.perf_counter()-$t0,4)}))" > results/exact/${c}_egg.wall
 done
+# every equality among every term of the library, in one pass
+mkdir -p results/allpairs
+for m in full nonf pairwise; do
+  python3 exact/allpairs.py "$IDOL_LIB" $m results/allpairs/$m > /dev/null
+done
+python3 -c "import sys,os,json;sys.path[:0]=['exact','.'];from allpairs import collect;o=collect(sys.argv[1]);open('results/allpairs/terms.txt','w').write('\\n'.join(sorted(o))+'\\n')" "$IDOL_LIB"
+$E classes 10000 10 30 < results/allpairs/terms.txt > results/allpairs/egg_10k.json
+$E classes 100000 60 30 < results/allpairs/terms.txt > results/allpairs/egg_100k.json
+$E classes 2000000 300 1000 < results/allpairs/terms.txt > results/allpairs/egg_2m.json
+# differential soundness of the normal form against the solver
+python3 exact/fuzz_nf.py 20000 1 results/allpairs/fuzz_1.json
+python3 exact/fuzz_nf.py 20000 2 results/allpairs/fuzz_2.json
 python3 exact/gate_exact.py results

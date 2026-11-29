@@ -386,3 +386,31 @@ theorem refutedne {P V : Type} (pts : List P) (f g : P → V)
 #print axioms refutesound
 #print axioms ledgermono
 #print axioms refutedne
+
+/-! ## One pass over every term: fingerprints, normal forms
+
+Fingerprints split terms into buckets; a normal form joins inside a
+bucket without the solver. Neither can lose an equality or invent one:
+a fingerprint read off the meaning never separates equal terms, and a
+key whose meaning is the term's meaning only joins equal terms. -/
+
+/-- A fingerprint that factors through the meaning never puts two
+    equal terms in different buckets. -/
+theorem bucketcomplete {T M F : Type} (m : T → M) (g : M → F) (a b : T)
+    (h : m a = m b) : g (m a) = g (m b) := congrArg g h
+
+/-- A normal form whose keys mean what the terms mean joins only equal
+    terms. -/
+theorem keysound {T K M : Type} (m : T → M) (key : T → K) (interp : K → M)
+    (hk : ∀ t, interp (key t) = m t) (a b : T) (h : key a = key b) : m a = m b := by
+  rw [← hk a, ← hk b, h]
+
+/-- Deciding only pairs that share a fingerprint finds every equal
+    pair: the bucketed relation is exactly equality of meaning. -/
+theorem onepass {T M F : Type} (m : T → M) (g : M → F) (a b : T) :
+    (g (m a) = g (m b) ∧ m a = m b) ↔ m a = m b :=
+  ⟨fun h => h.2, fun h => ⟨congrArg g h, h⟩⟩
+
+#print axioms bucketcomplete
+#print axioms keysound
+#print axioms onepass

@@ -1,0 +1,92 @@
+"""Concrete semantics shared by the deciders (no solver import): eval's
+semantics, with idx and call given one fixed interpretation, which is a
+valid interpretation of an uninterpreted function."""
+
+import zlib
+
+
+def parse(s):
+    toks = s.replace("(", " ( ").replace(")", " ) ").split()
+    pos = 0
+
+    def go():
+        nonlocal pos
+        t = toks[pos]
+        pos += 1
+        if t != "(":
+            return t
+        head = toks[pos]
+        pos += 1
+        kids = []
+        while toks[pos] != ")":
+            kids.append(go())
+        pos += 1
+        return (head, *kids)
+
+    return go()
+
+
+M64 = (1 << 64) - 1
+
+
+def wrap(v):
+    v &= M64
+    return v - (1 << 64) if v >> 63 else v
+
+
+def mix(x):
+    x = (x ^ (x >> 30)) * 0xBF58476D1CE4E5B9 & M64
+    x = (x ^ (x >> 27)) * 0x94D049BB133111EB & M64
+    return x ^ (x >> 31)
+
+
+class Missing(Exception):
+    pass
+
+
+def ev(t, env, cnt):
+    """eval's semantics; idx and call get one fixed interpretation, which
+    is a valid interpretation of an uninterpreted function."""
+    cnt[0] += 1
+    if isinstance(t, str):
+        if t.lstrip("-").isdigit():
+            return wrap(int(t))
+        if t not in env:
+            raise Missing(t)
+        return env[t]
+    h, *k = t
+    if h == "idx":
+        return mix(zlib.crc32(k[0].encode()) ^ (ev(k[1], env, cnt) & M64)) & 0xFFFF
+    if h == "call":
+        acc = mix(zlib.crc32(k[0].encode()))
+        for x in k[1:]:
+            acc = mix(acc ^ (ev(x, env, cnt) & M64))
+        return acc & 0xFFFF
+    a = [ev(x, env, cnt) for x in k]
+    if h == "+":
+        return wrap(a[0] + a[1])
+    if h == "*":
+        return wrap(a[0] * a[1])
+    if h == "-":
+        return wrap(a[0] - a[1])
+    if h == "neg":
+        return wrap(-a[0])
+    if h == "<<":
+        return wrap(a[0] << (a[1] & 63))
+    if h == ">>":
+        return a[0] >> (a[1] & 63)
+    if h in ("//", "%"):
+        x, y = a
+        if y == 0:
+            return 0
+        r = x % abs(y)
+        return r if h == "%" else wrap((x - r) // y)
+    if h == "&":
+        return wrap(a[0] & a[1])
+    if h == "|":
+        return wrap(a[0] | a[1])
+    if h == "^":
+        return wrap(a[0] ^ a[1])
+    raise ValueError(h)
+
+

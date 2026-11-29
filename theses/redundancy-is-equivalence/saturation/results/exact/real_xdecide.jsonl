@@ -47,7 +47,7 @@
 {"id": "adler32/adler32.id:narrow.l0x4~broad.b0:i", "suite": "real:adler32", "evals": 6, "solver_s": 0.0, "ledger_evals": 0, "verdict": "differ", "stage": "points"}
 {"id": "adler32/adler32.id:narrow.l0x4~broad.b1:a", "suite": "real:adler32", "evals": 28, "solver_s": 0.0, "ledger_evals": 0, "verdict": "differ", "stage": "points"}
 {"id": "adler32/adler32.id:narrow.l0x4~broad.b1:b", "suite": "real:adler32", "evals": 44, "solver_s": 0.0, "ledger_evals": 0, "verdict": "differ", "stage": "points"}
-{"id": "adler32/adler32.id:narrow.l0x4~broad.b1:i", "suite": "real:adler32", "evals": 512, "solver_s": 0.0087, "ledger_evals": 0, "verdict": "equal", "stage": "solver"}
+{"id": "adler32/adler32.id:narrow.l0x4~broad.b1:i", "suite": "real:adler32", "evals": 512, "solver_s": 0.0, "ledger_evals": 0, "verdict": "equal", "stage": "nf"}
 {"id": "adler32/adler32.id:narrow.l0x4~broad.b2:a", "suite": "real:adler32", "evals": 19, "solver_s": 0.0, "ledger_evals": 0, "verdict": "differ", "stage": "points"}
 {"id": "adler32/adler32.id:narrow.l0x4~broad.b2:b", "suite": "real:adler32", "evals": 29, "solver_s": 0.0, "ledger_evals": 0, "verdict": "differ", "stage": "points"}
 {"id": "adler32/adler32.id:narrow.l0x4~broad.b2:i", "suite": "real:adler32", "evals": 6, "solver_s": 0.0, "ledger_evals": 0, "verdict": "differ", "stage": "points"}
@@ -90,9 +90,9 @@
 {"id": "adler32/adler32.id:broad.b1~broad.l1x2:a", "suite": "real:adler32", "evals": 16, "solver_s": 0.0, "ledger_evals": 0, "verdict": "differ", "stage": "points"}
 {"id": "adler32/adler32.id:broad.b1~broad.l1x2:b", "suite": "real:adler32", "evals": 27, "solver_s": 0.0, "ledger_evals": 0, "verdict": "differ", "stage": "points"}
 {"id": "adler32/adler32.id:broad.b1~broad.l1x2:i", "suite": "real:adler32", "evals": 6, "solver_s": 0.0, "ledger_evals": 0, "verdict": "differ", "stage": "points"}
-{"id": "adler32/adler32.id:broad.b1~broad.l1x4:a", "suite": "real:adler32", "evals": 1408, "solver_s": 0.0013, "ledger_evals": 0, "verdict": "equal", "stage": "solver"}
-{"id": "adler32/adler32.id:broad.b1~broad.l1x4:b", "suite": "real:adler32", "evals": 2240, "solver_s": 0.0014, "ledger_evals": 0, "verdict": "equal", "stage": "solver"}
-{"id": "adler32/adler32.id:broad.b1~broad.l1x4:i", "suite": "real:adler32", "evals": 512, "solver_s": 0.001, "ledger_evals": 0, "verdict": "equal", "stage": "solver"}
+{"id": "adler32/adler32.id:broad.b1~broad.l1x4:a", "suite": "real:adler32", "evals": 1408, "solver_s": 0.0, "ledger_evals": 0, "verdict": "equal", "stage": "nf"}
+{"id": "adler32/adler32.id:broad.b1~broad.l1x4:b", "suite": "real:adler32", "evals": 2240, "solver_s": 0.0, "ledger_evals": 0, "verdict": "equal", "stage": "nf"}
+{"id": "adler32/adler32.id:broad.b1~broad.l1x4:i", "suite": "real:adler32", "evals": 512, "solver_s": 0.0, "ledger_evals": 0, "verdict": "equal", "stage": "nf"}
 {"id": "adler32/adler32.id:broad.b1~combine.b0:a", "suite": "real:adler32", "evals": 26, "solver_s": 0.0, "ledger_evals": 0, "verdict": "differ", "stage": "points"}
 {"id": "adler32/adler32.id:broad.b1~combine.b0:b", "suite": "real:adler32", "evals": 39, "solver_s": 0.0, "ledger_evals": 0, "verdict": "differ", "stage": "points"}
 {"id": "adler32/adler32.id:broad.b1~bytesof.b0:i", "suite": "real:adler32", "evals": 4, "solver_s": 0.0, "ledger_evals": 0, "verdict": "differ", "stage": "points"}
@@ -371,7 +371,7 @@
 {"id": "crc32/crc32.id:narrow.l0x2~broad.l0x4:i", "suite": "real:crc32", "evals": 9, "solver_s": 0.0, "ledger_evals": 0, "verdict": "differ", "stage": "points"}
 {"id": "crc32/crc32.id:narrow.l0x2~bytesof.b0:i", "suite": "real:crc32", "evals": 4, "solver_s": 0.0, "ledger_evals": 0, "verdict": "differ", "stage": "points"}
 {"id": "crc32/crc32.id:narrow.l0x4~broad.b0:c", "suite": "real:crc32", "evals": 16, "solver_s": 0.0, "ledger_evals": 0, "verdict": "differ", "stage": "points"}
-{"id": "crc32/crc32.id:narrow.l0x4~broad.b0:i", "suite": "real:crc32", "evals": 512, "solver_s": 0.0012, "ledger_evals": 0, "verdict": "equal", "stage": "solver"}
+{"id": "crc32/crc32.id:narrow.l0x4~broad.b0:i", "suite": "real:crc32", "evals": 512, "solver_s": 0.0, "ledger_evals": 0, "verdict": "equal", "stage": "nf"}
 {"id": "crc32/crc32.id:narrow.l0x4~broad.b1:c", "suite": "real:crc32", "evals": 14, "solver_s": 0.0, "ledger_evals": 0, "verdict": "differ", "stage": "points"}
 {"id": "crc32/crc32.id:narrow.l0x4~broad.b1:i", "suite": "real:crc32", "evals": 6, "solver_s": 0.0, "ledger_evals": 0, "verdict": "differ", "stage": "points"}
 {"id": "crc32/crc32.id:narrow.l0x4~broad.l0x2:c", "suite": "real:crc32", "evals": 19, "solver_s": 0.0, "ledger_evals": 0, "verdict": "differ", "stage": "points"}
@@ -390,7 +390,7 @@
 {"id": "crc32/crc32.id:broad.b0~broad.l1x2:c", "suite": "real:crc32", "evals": 10, "solver_s": 0.0, "ledger_evals": 0, "verdict": "differ", "stage": "points"}
 {"id": "crc32/crc32.id:broad.b0~broad.l1x2:i", "suite": "real:crc32", "evals": 6, "solver_s": 0.0, "ledger_evals": 0, "verdict": "differ", "stage": "points"}
 {"id": "crc32/crc32.id:broad.b0~broad.l1x4:c", "suite": "real:crc32", "evals": 16, "solver_s": 0.0, "ledger_evals": 0, "verdict": "differ", "stage": "points"}
-{"id": "crc32/crc32.id:broad.b0~broad.l1x4:i", "suite": "real:crc32", "evals": 512, "solver_s": 0.0007, "ledger_evals": 0, "verdict": "equal", "stage": "solver"}
+{"id": "crc32/crc32.id:broad.b0~broad.l1x4:i", "suite": "real:crc32", "evals": 512, "solver_s": 0.0, "ledger_evals": 0, "verdict": "equal", "stage": "nf"}
 {"id": "crc32/crc32.id:broad.b0~bytesof.b0:i", "suite": "real:crc32", "evals": 4, "solver_s": 0.0, "ledger_evals": 0, "verdict": "differ", "stage": "points"}
 {"id": "crc32/crc32.id:broad.l0x2~broad.l0x4:c", "suite": "real:crc32", "evals": 11, "solver_s": 0.0, "ledger_evals": 0, "verdict": "differ", "stage": "points"}
 {"id": "crc32/crc32.id:broad.l0x2~broad.l0x4:i", "suite": "real:crc32", "evals": 6, "solver_s": 0.0, "ledger_evals": 0, "verdict": "differ", "stage": "points"}
@@ -568,7 +568,7 @@
 {"id": "json/json.id:digits.l0x1~digits.l0x4:first", "suite": "real:json", "evals": 6, "solver_s": 0.0, "ledger_evals": 0, "verdict": "differ", "stage": "points"}
 {"id": "json/json.id:digits.l0x2~digits.l0x4:first", "suite": "real:json", "evals": 6, "solver_s": 0.0, "ledger_evals": 0, "verdict": "differ", "stage": "points"}
 {"id": "leb128/leb128.id:uenc.b1~udec.b0:v", "suite": "real:leb128", "evals": 4, "solver_s": 0.0, "ledger_evals": 0, "verdict": "differ", "stage": "points"}
-{"id": "leb128/leb128.id:uenc.b1~senc.b1:v", "suite": "real:leb128", "evals": 512, "solver_s": 0.0363, "ledger_evals": 0, "verdict": "equal", "stage": "solver"}
+{"id": "leb128/leb128.id:uenc.b1~senc.b1:v", "suite": "real:leb128", "evals": 512, "solver_s": 0.0, "ledger_evals": 0, "verdict": "equal", "stage": "nf"}
 {"id": "leb128/leb128.id:uenc.b1~sdec.b1:b", "suite": "real:leb128", "evals": 5, "solver_s": 0.0, "ledger_evals": 0, "verdict": "differ", "stage": "points"}
 {"id": "leb128/leb128.id:uenc.b1~sdec.b1:v", "suite": "real:leb128", "evals": 9, "solver_s": 0.0, "ledger_evals": 0, "verdict": "differ", "stage": "points"}
 {"id": "leb128/leb128.id:udec.b0~senc.b1:v", "suite": "real:leb128", "evals": 8, "solver_s": 0.0, "ledger_evals": 0, "verdict": "differ", "stage": "points"}
@@ -1076,7 +1076,7 @@
 {"id": "snappy/snappy.id:pull.b4~pull.b5:len", "suite": "real:snappy", "evals": 10, "solver_s": 0.0, "ledger_evals": 0, "verdict": "differ", "stage": "points"}
 {"id": "snappy/snappy.id:pull.b4~pull.b6:len", "suite": "real:snappy", "evals": 13, "solver_s": 0.0, "ledger_evals": 0, "verdict": "differ", "stage": "points"}
 {"id": "snappy/snappy.id:pull.b4~pull.b7:len", "suite": "real:snappy", "evals": 8, "solver_s": 0.0, "ledger_evals": 0, "verdict": "differ", "stage": "points"}
-{"id": "snappy/snappy.id:pull.b4~pull.b8:len", "suite": "real:snappy", "evals": 384, "solver_s": 0.0013, "ledger_evals": 0, "verdict": "equal", "stage": "solver"}
+{"id": "snappy/snappy.id:pull.b4~pull.b8:len", "suite": "real:snappy", "evals": 384, "solver_s": 0.0, "ledger_evals": 0, "verdict": "equal", "stage": "nf"}
 {"id": "snappy/snappy.id:pull.b4~pull.l0x2:len", "suite": "real:snappy", "evals": 20, "solver_s": 0.0, "ledger_evals": 0, "verdict": "differ", "stage": "points"}
 {"id": "snappy/snappy.id:pull.b4~pull.l0x4:len", "suite": "real:snappy", "evals": 32, "solver_s": 0.0, "ledger_evals": 0, "verdict": "differ", "stage": "points"}
 {"id": "snappy/snappy.id:pull.b5~pull.b6:k", "suite": "real:snappy", "evals": 4, "solver_s": 0.0, "ledger_evals": 0, "verdict": "differ", "stage": "points"}
@@ -1208,7 +1208,7 @@
 {"id": "xxh32/xxh32.id:hash.b2~hash.l0x4:v3", "suite": "real:xxh32", "evals": 20, "solver_s": 0.0, "ledger_evals": 0, "verdict": "differ", "stage": "points"}
 {"id": "xxh32/xxh32.id:hash.b2~hash.l0x4:v4", "suite": "real:xxh32", "evals": 20, "solver_s": 0.0, "ledger_evals": 0, "verdict": "differ", "stage": "points"}
 {"id": "xxh32/xxh32.id:hash.b2~hash.l1x2:at", "suite": "real:xxh32", "evals": 6, "solver_s": 0.0, "ledger_evals": 0, "verdict": "differ", "stage": "points"}
-{"id": "xxh32/xxh32.id:hash.b2~hash.l1x4:at", "suite": "real:xxh32", "evals": 512, "solver_s": 0.0008, "ledger_evals": 0, "verdict": "equal", "stage": "solver"}
+{"id": "xxh32/xxh32.id:hash.b2~hash.l1x4:at", "suite": "real:xxh32", "evals": 512, "solver_s": 0.0, "ledger_evals": 0, "verdict": "equal", "stage": "nf"}
 {"id": "xxh32/xxh32.id:hash.b2~hash.l2x2:at", "suite": "real:xxh32", "evals": 6, "solver_s": 0.0, "ledger_evals": 0, "verdict": "differ", "stage": "points"}
 {"id": "xxh32/xxh32.id:hash.b2~hash.l2x4:at", "suite": "real:xxh32", "evals": 8, "solver_s": 0.0, "ledger_evals": 0, "verdict": "differ", "stage": "points"}
 {"id": "xxh32/xxh32.id:hash.b3~hash.b4:at", "suite": "real:xxh32", "evals": 5, "solver_s": 0.0, "ledger_evals": 0, "verdict": "differ", "stage": "points"}
@@ -1222,7 +1222,7 @@
 {"id": "xxh32/xxh32.id:hash.b3~hash.l1x4:h", "suite": "real:xxh32", "evals": 35, "solver_s": 0.0, "ledger_evals": 0, "verdict": "differ", "stage": "points"}
 {"id": "xxh32/xxh32.id:hash.b3~hash.l2x2:at", "suite": "real:xxh32", "evals": 6, "solver_s": 0.0, "ledger_evals": 0, "verdict": "differ", "stage": "points"}
 {"id": "xxh32/xxh32.id:hash.b3~hash.l2x2:h", "suite": "real:xxh32", "evals": 31, "solver_s": 0.0, "ledger_evals": 0, "verdict": "differ", "stage": "points"}
-{"id": "xxh32/xxh32.id:hash.b3~hash.l2x4:at", "suite": "real:xxh32", "evals": 512, "solver_s": 0.0007, "ledger_evals": 0, "verdict": "equal", "stage": "solver"}
+{"id": "xxh32/xxh32.id:hash.b3~hash.l2x4:at", "suite": "real:xxh32", "evals": 512, "solver_s": 0.0, "ledger_evals": 0, "verdict": "equal", "stage": "nf"}
 {"id": "xxh32/xxh32.id:hash.b3~hash.l2x4:h", "suite": "real:xxh32", "evals": 45, "solver_s": 0.0, "ledger_evals": 0, "verdict": "differ", "stage": "points"}
 {"id": "xxh32/xxh32.id:hash.b4~hash.l0x1:at", "suite": "real:xxh32", "evals": 5, "solver_s": 0.0, "ledger_evals": 0, "verdict": "differ", "stage": "points"}
 {"id": "xxh32/xxh32.id:hash.b4~hash.l0x2:at", "suite": "real:xxh32", "evals": 6, "solver_s": 0.0, "ledger_evals": 0, "verdict": "differ", "stage": "points"}
@@ -1327,7 +1327,7 @@
 {"id": "xxhash/xxh64.id:hash.b2~hash.l0x4:w3", "suite": "real:xxhash", "evals": 20, "solver_s": 0.0, "ledger_evals": 0, "verdict": "differ", "stage": "points"}
 {"id": "xxhash/xxh64.id:hash.b2~hash.l0x4:w4", "suite": "real:xxhash", "evals": 20, "solver_s": 0.0, "ledger_evals": 0, "verdict": "differ", "stage": "points"}
 {"id": "xxhash/xxh64.id:hash.b2~hash.l1x2:at", "suite": "real:xxhash", "evals": 6, "solver_s": 0.0, "ledger_evals": 0, "verdict": "differ", "stage": "points"}
-{"id": "xxhash/xxh64.id:hash.b2~hash.l1x4:at", "suite": "real:xxhash", "evals": 512, "solver_s": 0.0006, "ledger_evals": 0, "verdict": "equal", "stage": "solver"}
+{"id": "xxhash/xxh64.id:hash.b2~hash.l1x4:at", "suite": "real:xxhash", "evals": 512, "solver_s": 0.0, "ledger_evals": 0, "verdict": "equal", "stage": "nf"}
 {"id": "xxhash/xxh64.id:hash.b2~hash.l2x2:at", "suite": "real:xxhash", "evals": 6, "solver_s": 0.0, "ledger_evals": 0, "verdict": "differ", "stage": "points"}
 {"id": "xxhash/xxh64.id:hash.b2~hash.l2x4:at", "suite": "real:xxhash", "evals": 8, "solver_s": 0.0, "ledger_evals": 0, "verdict": "differ", "stage": "points"}
 {"id": "xxhash/xxh64.id:hash.b3~hash.b4:h", "suite": "real:xxhash", "evals": 32, "solver_s": 0.0, "ledger_evals": 0, "verdict": "differ", "stage": "points"}
@@ -1365,7 +1365,7 @@
 {"id": "xxhash/xxh64.id:hash.b5~hash.l1x4:h", "suite": "real:xxhash", "evals": 44, "solver_s": 0.0, "ledger_evals": 0, "verdict": "differ", "stage": "points"}
 {"id": "xxhash/xxh64.id:hash.b5~hash.l2x2:at", "suite": "real:xxhash", "evals": 6, "solver_s": 0.0, "ledger_evals": 0, "verdict": "differ", "stage": "points"}
 {"id": "xxhash/xxh64.id:hash.b5~hash.l2x2:h", "suite": "real:xxhash", "evals": 30, "solver_s": 0.0, "ledger_evals": 0, "verdict": "differ", "stage": "points"}
-{"id": "xxhash/xxh64.id:hash.b5~hash.l2x4:at", "suite": "real:xxhash", "evals": 512, "solver_s": 0.0006, "ledger_evals": 0, "verdict": "equal", "stage": "solver"}
+{"id": "xxhash/xxh64.id:hash.b5~hash.l2x4:at", "suite": "real:xxhash", "evals": 512, "solver_s": 0.0, "ledger_evals": 0, "verdict": "equal", "stage": "nf"}
 {"id": "xxhash/xxh64.id:hash.b5~hash.l2x4:h", "suite": "real:xxhash", "evals": 44, "solver_s": 0.0, "ledger_evals": 0, "verdict": "differ", "stage": "points"}
 {"id": "xxhash/xxh64.id:hash.b6~hash.l0x1:at", "suite": "real:xxhash", "evals": 5, "solver_s": 0.0, "ledger_evals": 0, "verdict": "differ", "stage": "points"}
 {"id": "xxhash/xxh64.id:hash.b6~hash.l0x2:at", "suite": "real:xxhash", "evals": 6, "solver_s": 0.0, "ledger_evals": 0, "verdict": "differ", "stage": "points"}
@@ -1413,4 +1413,4 @@
 {"id": "xxhash/xxh64.id:hash.l1x4~hash.l2x4:h", "suite": "real:xxhash", "evals": 66, "solver_s": 0.0, "ledger_evals": 0, "verdict": "differ", "stage": "points"}
 {"id": "xxhash/xxh64.id:hash.l2x2~hash.l2x4:at", "suite": "real:xxhash", "evals": 6, "solver_s": 0.0, "ledger_evals": 0, "verdict": "differ", "stage": "points"}
 {"id": "xxhash/xxh64.id:hash.l2x2~hash.l2x4:h", "suite": "real:xxhash", "evals": 34, "solver_s": 0.0, "ledger_evals": 0, "verdict": "differ", "stage": "points"}
-{"summary": true, "wall_s": 0.1044, "vmhwm_kb": 66768, "ledger": 0}
+{"summary": true, "wall_s": 0.0323, "vmhwm_kb": 13104, "ledger": 0}

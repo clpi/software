@@ -3,7 +3,66 @@
 Everything here is stated inside the finite resolved bound: a finite
 set of terms, a finite rule set, finite witness points, finite fuel.
 
-## The answer
+## The answer: one pass over every term, at the finest grain
+
+The engine no longer checks obligations one pair at a time. It takes
+every distinct term in the library (495 terms from 1,035 sites across
+140 files of idol-lib), and decides all 122,265 pairs among them in one
+pass, at the finest grain: every 64-bit input to every variable and
+every callee behind every call and index read.
+
+1. **Fingerprint.** Each term is evaluated once on the resolved
+   points. Terms with different fingerprints differ (one point tells
+   them apart), and a fingerprint read off the meaning never separates
+   equal terms (`bucketcomplete`, `onepass`), so only terms that share
+   a bucket can be equal and none is missed.
+2. **Exact normal form** (`exact/nf.py`), inside buckets. Polynomials
+   over Z/2^64 go to the falling-factorial canonical form of
+   polynomial functions mod 2^64 (two polynomials are the same
+   function exactly when these agree). Or and xor are rewritten
+   exactly into and. Low bits and right shifts by constants form a
+   modular tower: `x % 2^k` is keyed by x's canonical form mod 2^k,
+   `x // 2^k` by `x - low_k(x)`. Calls and index reads are atoms keyed
+   by their arguments' forms (exact for any callee). Equal keys are
+   equal functions (`keysound`); the fuzz gate checks this against Z3.
+3. **Solver** (Z3, bit-vectors with uninterpreted functions) only for
+   pairs in a bucket whose keys differ. A counterexample goes on an
+   append-only ledger and re-splits the bucket (`ledgermono`).
+
+| Engine | Pairs decided | Equal pairs found | Time | Memory |
+|---|---|---|---|---|
+| One pass (fingerprint, normal form, solver) | 122,265 | 16 | 0.17 s | 14 MB |
+| One pass without the normal form | 122,265 | 16 (14 solver calls) | 0.25 s | 61 MB |
+| Every pair on its own, then the solver | 122,265 | 16 | 1.14 s | 61 MB |
+| egg, all terms in one e-graph, 10k nodes | 13 | 13 | 0.03 s | 6 MB |
+| egg, 2.2M nodes | 14 | 14 | 33.4 s | 774 MB |
+| Z3 alone on every pair | estimated ~6,600 s from its measured rate | | | |
+
+The one pass needed no solver call on this library: the normal form
+settled every equality, including leb128's `(v - ((v % 128 + 128) %
+128)) // 128 = v // 128`. Every equality it reports is confirmed by
+the solver afterwards (gate, not timed), and it holds every equality
+egg finds at all three limits. egg's small run is faster and smaller,
+but it finds 13 of the 16 and says nothing about the other 122,249
+pairs.
+
+Run per obligation, the same stages (`exact/xdecide.py`, now with the
+normal form) decide the 1,415 within-file rows in 0.03 s and 13 MB and
+the 2,575 cross-component rows in 0.06 s and 14 MB, against Z3 alone
+(93 s and 368 MB, 139 s and 628 MB, each leaving 3 to 4 rows undecided;
+the timeout count varies with machine load) and egg (2.0 s and 20 MB,
+3.8 s and 19 MB, deciding only the equal rows).
+
+Where it still loses: the in-process Rust engines use about 3 MB
+against the Python pass's 13 to 14 MB, but none of them is exact at
+this grain. On the suites, the 3 planted rare-difference rows need the
+solver (about a second each), so egg is faster there and Z3 alone is
+slightly smaller.
+
+## Finest grain, per obligation (previous answer)
+
+The figures in this section are from before the normal-form stage was
+added; the current per-obligation figures are in the section above.
 
 At the finest grain the bound allows, every 64-bit input to every
 variable and every possible callee for every index read and call, the
@@ -119,8 +178,14 @@ partition does not depend on the order witnesses arrive (`soundiff`,
 | `decidermax`, `decidercovers` | Whatever a sound engine joins, of observed or raw terms, the bounded decider joins at every observer that reads the meaning |
 | `refutesound`, `refutedne` | A point that tells two sides apart rules out any sound join of them |
 | `ledgermono` | Appending counterexamples to the ledger never takes a refutation back |
+| `bucketcomplete`, `onepass` | Deciding only pairs that share a fingerprint finds every equal pair |
+| `keysound` | A normal form whose keys mean what the terms mean joins only equal terms |
 
-All 20 use only propext and Quot.sound; the thesis gate passes. The
+The falling-factorial canonical form itself is not proved in Lean; it
+is a published result, and the fuzz gate checks every equality the
+normal form claims against the solver.
+
+All 23 use only propext and Quot.sound; the thesis gate passes. The
 key in `boundedexact` and `decidermax` is any observer, so they hold
 for the finest-grain key (every input, every callee) as well as for
 64 points.

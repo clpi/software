@@ -358,7 +358,7 @@
 {"id": "qoi/qoi.id:decode.b4~xxh32/xxh32.id:hash.l1x2:at", "suite": "cross-home:qoi+xxh32", "evals": 4, "solver_s": 0.0, "ledger_evals": 0, "verdict": "differ", "stage": "points"}
 {"id": "qoi/qoi.id:decode.b4~xxh32/xxh32.id:hash.l1x4:at", "suite": "cross-home:qoi+xxh32", "evals": 6, "solver_s": 0.0, "ledger_evals": 0, "verdict": "differ", "stage": "points"}
 {"id": "qoi/qoi.id:decode.b4~xxh32/xxh32.id:hash.l2x2:at", "suite": "cross-home:qoi+xxh32", "evals": 6, "solver_s": 0.0, "ledger_evals": 0, "verdict": "differ", "stage": "points"}
-{"id": "qoi/qoi.id:decode.b4~xxh32/xxh32.id:hash.l2x4:at", "suite": "cross-home:qoi+xxh32", "evals": 512, "solver_s": 0.0106, "ledger_evals": 0, "verdict": "equal", "stage": "solver"}
+{"id": "qoi/qoi.id:decode.b4~xxh32/xxh32.id:hash.l2x4:at", "suite": "cross-home:qoi+xxh32", "evals": 512, "solver_s": 0.0, "ledger_evals": 0, "verdict": "equal", "stage": "nf"}
 {"id": "qoi/qoi.id:decode.b4~xxhash/xxh64.id:hash.b2:at", "suite": "cross-home:qoi+xxhash", "evals": 5, "solver_s": 0.0, "ledger_evals": 0, "verdict": "differ", "stage": "points"}
 {"id": "qoi/qoi.id:decode.b4~xxhash/xxh64.id:hash.b4:at", "suite": "cross-home:qoi+xxhash", "evals": 5, "solver_s": 0.0, "ledger_evals": 0, "verdict": "differ", "stage": "points"}
 {"id": "qoi/qoi.id:decode.b4~xxhash/xxh64.id:hash.l0x2:at", "suite": "cross-home:qoi+xxhash", "evals": 6, "solver_s": 0.0, "ledger_evals": 0, "verdict": "differ", "stage": "points"}
@@ -410,28 +410,28 @@
 {"id": "xxh32/xxh32.id:hash.b2~xxhash/xxh64.id:hash.b4:at", "suite": "cross-home:xxh32+xxhash", "evals": 5, "solver_s": 0.0, "ledger_evals": 0, "verdict": "differ", "stage": "points"}
 {"id": "xxh32/xxh32.id:hash.b2~xxhash/xxh64.id:hash.l0x2:at", "suite": "cross-home:xxh32+xxhash", "evals": 6, "solver_s": 0.0, "ledger_evals": 0, "verdict": "differ", "stage": "points"}
 {"id": "xxh32/xxh32.id:hash.b2~xxhash/xxh64.id:hash.l0x4:at", "suite": "cross-home:xxh32+xxhash", "evals": 8, "solver_s": 0.0, "ledger_evals": 0, "verdict": "differ", "stage": "points"}
-{"id": "xxh32/xxh32.id:hash.b2~xxhash/xxh64.id:hash.l1x2:at", "suite": "cross-home:xxh32+xxhash", "evals": 384, "solver_s": 0.0011, "ledger_evals": 0, "verdict": "equal", "stage": "solver"}
+{"id": "xxh32/xxh32.id:hash.b2~xxhash/xxh64.id:hash.l1x2:at", "suite": "cross-home:xxh32+xxhash", "evals": 384, "solver_s": 0.0, "ledger_evals": 0, "verdict": "equal", "stage": "nf"}
 {"id": "xxh32/xxh32.id:hash.b2~xxhash/xxh64.id:hash.l1x4:at", "suite": "cross-home:xxh32+xxhash", "evals": 8, "solver_s": 0.0, "ledger_evals": 0, "verdict": "differ", "stage": "points"}
 {"id": "xxh32/xxh32.id:hash.b2~xxhash/xxh64.id:hash.l2x2:at", "suite": "cross-home:xxh32+xxhash", "evals": 6, "solver_s": 0.0, "ledger_evals": 0, "verdict": "differ", "stage": "points"}
 {"id": "xxh32/xxh32.id:hash.b2~xxhash/xxh64.id:hash.l2x4:at", "suite": "cross-home:xxh32+xxhash", "evals": 8, "solver_s": 0.0, "ledger_evals": 0, "verdict": "differ", "stage": "points"}
-{"id": "xxh32/xxh32.id:hash.l0x2~xxhash/xxh64.id:hash.b2:at", "suite": "cross-home:xxh32+xxhash", "evals": 384, "solver_s": 0.0012, "ledger_evals": 0, "verdict": "equal", "stage": "solver"}
+{"id": "xxh32/xxh32.id:hash.l0x2~xxhash/xxh64.id:hash.b2:at", "suite": "cross-home:xxh32+xxhash", "evals": 384, "solver_s": 0.0, "ledger_evals": 0, "verdict": "equal", "stage": "nf"}
 {"id": "xxh32/xxh32.id:hash.l0x2~xxhash/xxh64.id:hash.b4:at", "suite": "cross-home:xxh32+xxhash", "evals": 6, "solver_s": 0.0, "ledger_evals": 0, "verdict": "differ", "stage": "points"}
 {"id": "xxh32/xxh32.id:hash.l0x2~xxhash/xxh64.id:hash.l0x2:at", "suite": "cross-home:xxh32+xxhash", "evals": 7, "solver_s": 0.0, "ledger_evals": 0, "verdict": "differ", "stage": "points"}
 {"id": "xxh32/xxh32.id:hash.l0x2~xxhash/xxh64.id:hash.l0x4:at", "suite": "cross-home:xxh32+xxhash", "evals": 9, "solver_s": 0.0, "ledger_evals": 0, "verdict": "differ", "stage": "points"}
 {"id": "xxh32/xxh32.id:hash.l0x2~xxhash/xxh64.id:hash.l1x2:at", "suite": "cross-home:xxh32+xxhash", "evals": 7, "solver_s": 0.0, "ledger_evals": 0, "verdict": "differ", "stage": "points"}
-{"id": "xxh32/xxh32.id:hash.l0x2~xxhash/xxh64.id:hash.l1x4:at", "suite": "cross-home:xxh32+xxhash", "evals": 576, "solver_s": 0.0009, "ledger_evals": 0, "verdict": "equal", "stage": "solver"}
+{"id": "xxh32/xxh32.id:hash.l0x2~xxhash/xxh64.id:hash.l1x4:at", "suite": "cross-home:xxh32+xxhash", "evals": 576, "solver_s": 0.0, "ledger_evals": 0, "verdict": "equal", "stage": "nf"}
 {"id": "xxh32/xxh32.id:hash.l0x2~xxhash/xxh64.id:hash.l2x2:at", "suite": "cross-home:xxh32+xxhash", "evals": 7, "solver_s": 0.0, "ledger_evals": 0, "verdict": "differ", "stage": "points"}
 {"id": "xxh32/xxh32.id:hash.l0x2~xxhash/xxh64.id:hash.l2x4:at", "suite": "cross-home:xxh32+xxhash", "evals": 9, "solver_s": 0.0, "ledger_evals": 0, "verdict": "differ", "stage": "points"}
 {"id": "xxh32/xxh32.id:hash.l0x4~xxhash/xxh64.id:hash.b2:at", "suite": "cross-home:xxh32+xxhash", "evals": 8, "solver_s": 0.0, "ledger_evals": 0, "verdict": "differ", "stage": "points"}
 {"id": "xxh32/xxh32.id:hash.l0x4~xxhash/xxh64.id:hash.b4:at", "suite": "cross-home:xxh32+xxhash", "evals": 8, "solver_s": 0.0, "ledger_evals": 0, "verdict": "differ", "stage": "points"}
-{"id": "xxh32/xxh32.id:hash.l0x4~xxhash/xxh64.id:hash.l0x2:at", "suite": "cross-home:xxh32+xxhash", "evals": 576, "solver_s": 0.0008, "ledger_evals": 0, "verdict": "equal", "stage": "solver"}
+{"id": "xxh32/xxh32.id:hash.l0x4~xxhash/xxh64.id:hash.l0x2:at", "suite": "cross-home:xxh32+xxhash", "evals": 576, "solver_s": 0.0, "ledger_evals": 0, "verdict": "equal", "stage": "nf"}
 {"id": "xxh32/xxh32.id:hash.l0x4~xxhash/xxh64.id:hash.l0x4:at", "suite": "cross-home:xxh32+xxhash", "evals": 11, "solver_s": 0.0, "ledger_evals": 0, "verdict": "differ", "stage": "points"}
 {"id": "xxh32/xxh32.id:hash.l0x4~xxhash/xxh64.id:hash.l1x2:at", "suite": "cross-home:xxh32+xxhash", "evals": 9, "solver_s": 0.0, "ledger_evals": 0, "verdict": "differ", "stage": "points"}
 {"id": "xxh32/xxh32.id:hash.l0x4~xxhash/xxh64.id:hash.l1x4:at", "suite": "cross-home:xxh32+xxhash", "evals": 11, "solver_s": 0.0, "ledger_evals": 0, "verdict": "differ", "stage": "points"}
 {"id": "xxh32/xxh32.id:hash.l0x4~xxhash/xxh64.id:hash.l2x2:at", "suite": "cross-home:xxh32+xxhash", "evals": 9, "solver_s": 0.0, "ledger_evals": 0, "verdict": "differ", "stage": "points"}
 {"id": "xxh32/xxh32.id:hash.l0x4~xxhash/xxh64.id:hash.l2x4:at", "suite": "cross-home:xxh32+xxhash", "evals": 11, "solver_s": 0.0, "ledger_evals": 0, "verdict": "differ", "stage": "points"}
 {"id": "xxh32/xxh32.id:hash.l1x2~xxhash/xxh64.id:hash.b2:at", "suite": "cross-home:xxh32+xxhash", "evals": 6, "solver_s": 0.0, "ledger_evals": 0, "verdict": "differ", "stage": "points"}
-{"id": "xxh32/xxh32.id:hash.l1x2~xxhash/xxh64.id:hash.b4:at", "suite": "cross-home:xxh32+xxhash", "evals": 384, "solver_s": 0.0008, "ledger_evals": 0, "verdict": "equal", "stage": "solver"}
+{"id": "xxh32/xxh32.id:hash.l1x2~xxhash/xxh64.id:hash.b4:at", "suite": "cross-home:xxh32+xxhash", "evals": 384, "solver_s": 0.0, "ledger_evals": 0, "verdict": "equal", "stage": "nf"}
 {"id": "xxh32/xxh32.id:hash.l1x2~xxhash/xxh64.id:hash.l0x2:at", "suite": "cross-home:xxh32+xxhash", "evals": 7, "solver_s": 0.0, "ledger_evals": 0, "verdict": "differ", "stage": "points"}
 {"id": "xxh32/xxh32.id:hash.l1x2~xxhash/xxh64.id:hash.l0x4:at", "suite": "cross-home:xxh32+xxhash", "evals": 9, "solver_s": 0.0, "ledger_evals": 0, "verdict": "differ", "stage": "points"}
 {"id": "xxh32/xxh32.id:hash.l1x2~xxhash/xxh64.id:hash.l1x2:at", "suite": "cross-home:xxh32+xxhash", "evals": 7, "solver_s": 0.0, "ledger_evals": 0, "verdict": "differ", "stage": "points"}
@@ -442,7 +442,7 @@
 {"id": "xxh32/xxh32.id:hash.l1x4~xxhash/xxh64.id:hash.b4:at", "suite": "cross-home:xxh32+xxhash", "evals": 8, "solver_s": 0.0, "ledger_evals": 0, "verdict": "differ", "stage": "points"}
 {"id": "xxh32/xxh32.id:hash.l1x4~xxhash/xxh64.id:hash.l0x2:at", "suite": "cross-home:xxh32+xxhash", "evals": 9, "solver_s": 0.0, "ledger_evals": 0, "verdict": "differ", "stage": "points"}
 {"id": "xxh32/xxh32.id:hash.l1x4~xxhash/xxh64.id:hash.l0x4:at", "suite": "cross-home:xxh32+xxhash", "evals": 11, "solver_s": 0.0, "ledger_evals": 0, "verdict": "differ", "stage": "points"}
-{"id": "xxh32/xxh32.id:hash.l1x4~xxhash/xxh64.id:hash.l1x2:at", "suite": "cross-home:xxh32+xxhash", "evals": 576, "solver_s": 0.0008, "ledger_evals": 0, "verdict": "equal", "stage": "solver"}
+{"id": "xxh32/xxh32.id:hash.l1x4~xxhash/xxh64.id:hash.l1x2:at", "suite": "cross-home:xxh32+xxhash", "evals": 576, "solver_s": 0.0, "ledger_evals": 0, "verdict": "equal", "stage": "nf"}
 {"id": "xxh32/xxh32.id:hash.l1x4~xxhash/xxh64.id:hash.l1x4:at", "suite": "cross-home:xxh32+xxhash", "evals": 11, "solver_s": 0.0, "ledger_evals": 0, "verdict": "differ", "stage": "points"}
 {"id": "xxh32/xxh32.id:hash.l1x4~xxhash/xxh64.id:hash.l2x2:at", "suite": "cross-home:xxh32+xxhash", "evals": 9, "solver_s": 0.0, "ledger_evals": 0, "verdict": "differ", "stage": "points"}
 {"id": "xxh32/xxh32.id:hash.l1x4~xxhash/xxh64.id:hash.l2x4:at", "suite": "cross-home:xxh32+xxhash", "evals": 11, "solver_s": 0.0, "ledger_evals": 0, "verdict": "differ", "stage": "points"}
@@ -1382,7 +1382,7 @@
 {"id": "adler32/adler32.id:narrow.l0x2~crc32/crc32.id:broad.l0x2:i", "suite": "cross-home:adler32+crc32", "evals": 7, "solver_s": 0.0, "ledger_evals": 0, "verdict": "differ", "stage": "points"}
 {"id": "adler32/adler32.id:narrow.l0x2~crc32/crc32.id:broad.l0x4:i", "suite": "cross-home:adler32+crc32", "evals": 9, "solver_s": 0.0, "ledger_evals": 0, "verdict": "differ", "stage": "points"}
 {"id": "adler32/adler32.id:narrow.l0x2~json/json.id:shorten.b0:i", "suite": "cross-home:adler32+json", "evals": 5, "solver_s": 0.0, "ledger_evals": 0, "verdict": "differ", "stage": "points"}
-{"id": "adler32/adler32.id:narrow.l0x2~lz4/lz4.id:pull.b3:i", "suite": "cross-home:adler32+lz4", "evals": 384, "solver_s": 0.001, "ledger_evals": 0, "verdict": "equal", "stage": "solver"}
+{"id": "adler32/adler32.id:narrow.l0x2~lz4/lz4.id:pull.b3:i", "suite": "cross-home:adler32+lz4", "evals": 384, "solver_s": 0.0, "ledger_evals": 0, "verdict": "equal", "stage": "nf"}
 {"id": "adler32/adler32.id:narrow.l0x2~msgpack/msgpack.id:pad.b0:i", "suite": "cross-home:adler32+msgpack", "evals": 8, "solver_s": 0.0, "ledger_evals": 0, "verdict": "differ", "stage": "points"}
 {"id": "adler32/adler32.id:narrow.l0x2~msgpack/msgpack.id:negate.b1:i", "suite": "cross-home:adler32+msgpack", "evals": 6, "solver_s": 0.0, "ledger_evals": 0, "verdict": "differ", "stage": "points"}
 {"id": "adler32/adler32.id:narrow.l0x2~msgpack/msgpack.id:span.b0:i", "suite": "cross-home:adler32+msgpack", "evals": 5, "solver_s": 0.0, "ledger_evals": 0, "verdict": "differ", "stage": "points"}
@@ -1401,7 +1401,7 @@
 {"id": "adler32/adler32.id:narrow.l0x4~cbor/cbor.id:asnum.b0:i", "suite": "cross-home:adler32+cbor", "evals": 7, "solver_s": 0.0, "ledger_evals": 0, "verdict": "differ", "stage": "points"}
 {"id": "adler32/adler32.id:narrow.l0x4~cbor/cbor.id:arg.b1:i", "suite": "cross-home:adler32+cbor", "evals": 7, "solver_s": 0.0, "ledger_evals": 0, "verdict": "differ", "stage": "points"}
 {"id": "adler32/adler32.id:narrow.l0x4~cbor/cbor.id:inc.b0:i", "suite": "cross-home:adler32+cbor", "evals": 8, "solver_s": 0.0, "ledger_evals": 0, "verdict": "differ", "stage": "points"}
-{"id": "adler32/adler32.id:narrow.l0x4~crc32/crc32.id:broad.b0:i", "suite": "cross-home:adler32+crc32", "evals": 512, "solver_s": 0.0009, "ledger_evals": 0, "verdict": "equal", "stage": "solver"}
+{"id": "adler32/adler32.id:narrow.l0x4~crc32/crc32.id:broad.b0:i", "suite": "cross-home:adler32+crc32", "evals": 512, "solver_s": 0.0, "ledger_evals": 0, "verdict": "equal", "stage": "nf"}
 {"id": "adler32/adler32.id:narrow.l0x4~crc32/crc32.id:broad.l0x2:i", "suite": "cross-home:adler32+crc32", "evals": 9, "solver_s": 0.0, "ledger_evals": 0, "verdict": "differ", "stage": "points"}
 {"id": "adler32/adler32.id:narrow.l0x4~crc32/crc32.id:broad.l0x4:i", "suite": "cross-home:adler32+crc32", "evals": 11, "solver_s": 0.0, "ledger_evals": 0, "verdict": "differ", "stage": "points"}
 {"id": "adler32/adler32.id:narrow.l0x4~json/json.id:shorten.b0:i", "suite": "cross-home:adler32+json", "evals": 7, "solver_s": 0.0, "ledger_evals": 0, "verdict": "differ", "stage": "points"}
@@ -2573,4 +2573,4 @@
 {"id": "sha256/sha256.id:digest.b2~sha3/sha3.id:theta.b1:y", "suite": "cross-home:sha256+sha3", "evals": 5, "solver_s": 0.0, "ledger_evals": 0, "verdict": "differ", "stage": "points"}
 {"id": "sha256/sha256.id:digest.b2~toml/toml.id:dateok.b0:y", "suite": "cross-home:sha256+toml", "evals": 7, "solver_s": 0.0, "ledger_evals": 0, "verdict": "differ", "stage": "points"}
 {"id": "sha3/sha3.id:theta.b1~toml/toml.id:dateok.b0:y", "suite": "cross-home:sha3+toml", "evals": 4, "solver_s": 0.0, "ledger_evals": 0, "verdict": "differ", "stage": "points"}
-{"summary": true, "wall_s": 0.1243, "vmhwm_kb": 58880, "ledger": 0}
+{"summary": true, "wall_s": 0.0647, "vmhwm_kb": 14008, "ledger": 0}

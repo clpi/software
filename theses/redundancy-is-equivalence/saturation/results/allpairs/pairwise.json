@@ -1,0 +1,21 @@
+{
+ "mode": "pairwise",
+ "distinct_terms": 495,
+ "occurrences": 1035,
+ "all_pairs": 122265,
+ "classes_with_2plus": 12,
+ "joined_pairs": 16,
+ "node_evals": 2391844,
+ "wall_s": 1.137,
+ "vmhwm_kb": 62256,
+ "solver_calls": 14,
+ "solver_equal": 14,
+ "solver_differ": 0,
+ "solver_unknown": 0,
+ "solver_s": 0.058,
+ "nf_joins": 0,
+ "nf_keys": 0,
+ "nf_toobig": 0,
+ "ledger": 0,
+ "pairs_checked": 122265
+}

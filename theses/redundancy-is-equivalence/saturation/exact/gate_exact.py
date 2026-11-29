@@ -72,6 +72,46 @@ def main(d):
             if x["wall_s"] > s["wall_s"] or x["vmhwm_kb"] > s["vmhwm_kb"]:
                 out.setdefault("losses", []).append(
                     f"{c}: {n} faster or smaller ({s['wall_s']} s, {s['vmhwm_kb']} KB vs {x['wall_s']} s, {x['vmhwm_kb']} KB)")
+    # one pass over every term
+    ap = os.path.join(d, "allpairs")
+    full = json.load(open(os.path.join(ap, "full.json")))
+    modes = {m: json.load(open(os.path.join(ap, f"{m}.json"))) for m in ("full", "nonf", "pairwise")}
+    terms = [l.rstrip("\n") for l in open(os.path.join(ap, "terms.txt")) if l.strip()]
+    cls = json.load(open(os.path.join(ap, "full.classes.json")))
+    where = {}
+    for ci, c in enumerate(cls):
+        for t in c["terms"]:
+            where[t] = ci
+    eggs = {}
+    for n in ("egg_10k", "egg_100k", "egg_2m"):
+        e = json.load(open(os.path.join(ap, n + ".json")))
+        covered = all(len({where.get(terms[i], ("x", i)) for i in g}) == 1 for g in e["groups"])
+        e.pop("groups")
+        e["covered_by_onepass"] = covered
+        eggs[n] = e
+        gate(f"one pass holds every equality egg finds ({n})", covered,
+             f"egg {e['joined_pairs']} pairs, one pass {full['joined_pairs']}")
+    gate("one pass decides every pair with no unknown", full["solver_unknown"] == 0,
+         f"{full['all_pairs']} pairs, {full['joined_pairs']} equal, {full['solver_calls']} solver calls")
+    same = len({m["joined_pairs"] for m in modes.values()}) == 1
+    gate("one pass, no-normal-form and pairwise modes find the same equalities", same,
+         ", ".join(f"{k} {v['joined_pairs']}" for k, v in modes.items()))
+    # audit, not timed: the solver confirms every equality the one pass reports
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__))))
+    from bv import decide
+    bad = 0
+    for c in cls:
+        for t in c["terms"][1:]:
+            if decide(c["terms"][0], t, 20000)[0] != "equal":
+                bad += 1
+    gate("solver confirms every equality the one pass reports", bad == 0, f"{bad} not confirmed")
+    fz = [json.load(open(os.path.join(ap, f))) for f in sorted(os.listdir(ap)) if f.startswith("fuzz_")]
+    gate("normal form: every pair it calls equal is equal (fuzz against the solver)",
+         fz and all(f["not_equal"] == 0 for f in fz),
+         f"{sum(f['nf_equal_pairs_checked'] for f in fz)} pairs checked, {sum(f['not_equal'] for f in fz)} wrong")
+    zr = out["corpora"]["cross"]["engines"]["z3 alone"]
+    out["allpairs"] = {"modes": modes, "egg": eggs,
+                       "z3_alone_estimate_s": round(zr["wall_s"] / out["corpora"]["cross"]["rows"] * full["all_pairs"], 1)}
     rare = [r for r in jl(os.path.join(d, "exact", "suites_xdecide.jsonl"))[0] if r["suite"] == "rare"]
     gate("rare differences: refuted at the finest grain", all(r["verdict"] == "differ" for r in rare), f"{len(rare)} rows")
     out["gates"] = [{"gate": g, "pass": ok, "detail": det} for g, ok, det in gates]
@@ -83,6 +123,11 @@ def main(d):
     for c, v in out["corpora"].items():
         for n, s in v["engines"].items():
             print("TABLE", c, n, s)
+    for k, v in out["allpairs"]["modes"].items():
+        print("ALLPAIRS", k, {x: v[x] for x in ("joined_pairs", "classes_with_2plus", "solver_calls", "nf_joins", "node_evals", "wall_s", "vmhwm_kb")})
+    for k, v in out["allpairs"]["egg"].items():
+        print("ALLPAIRS", k, v)
+    print("ALLPAIRS z3 alone, estimated from its cross-corpus rate:", out["allpairs"]["z3_alone_estimate_s"], "s")
     for l in out.get("losses", []):
         print("LOSS", l)
     print("ALL PASS" if ok else "GATE FAILED")
