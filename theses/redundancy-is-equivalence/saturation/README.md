@@ -3,7 +3,70 @@
 Everything here is stated inside the finite resolved bound: a finite
 set of terms, a finite rule set, finite witness points, finite fuel.
 
-## The answer: one pass over every term, at the finest grain
+## The answer: one graph across languages, joined on arrival
+
+The one pass now reads Python as well as Idol and puts both on the same
+graph. Every Python function in idol-lib, idol-eyes, software and
+software-redundant-compute-expands is executed symbolically
+(`exact/pyfront.py`: assignments, augmented assignments, `if` merged
+into a select, expressions over integers), and its terms are read under
+the 64-bit observer: Python computes over the integers, the observer
+keeps the low 64 bits. Idol and Python terms then go through the same
+fingerprints, the same normal form and the same solver.
+
+| Run | Terms | Pairs | Equal pairs | Across both languages | Undecided | Solver calls | Time | Memory |
+|---|---|---|---|---|---|---|---|---|
+| Idol and Python, one pass | 689 (495 Idol, 194 Python) | 237,016 | 24 | 8 classes | 0 | 0 | 1.9 s | 24 MB |
+
+The eight classes that span both languages are the Idol code and the
+Python reference model that was written to check it: adler32's
+combine (both halves, all four limbs), murmur3's seed, snappy's and
+the decoders' position step. Before this round six of them were left
+undecided, because Z3 times out when a problem mixes integers and
+bit-vectors. Two additions settle them with no solver:
+
+1. **Range analysis.** Each subterm gets an integer interval. When
+   every subterm of a Python term stays within 64 bits, its integer
+   value is its 64-bit value, so Python's floor division, remainder
+   and right shift by a positive constant are Idol's. Ring and bitwise
+   operators commute with taking the low 64 bits at any size.
+2. **Modular keys.** `x % m` for any constant `m > 0`, with `x` in
+   range, is keyed by the integer polynomial of `x` with every
+   coefficient reduced mod `m`. That is what makes Idol's `+ 65520`
+   and Python's `- 1` inside `% 65521` the same.
+
+Both are proved in Lean (`../proof/Modular.lean`: `modreduce`,
+`modkey`, `inrange`, `idoldiv`, core Lean only) and fuzzed: 13,992
+pairs the rules call equal, 0 disagree on edge and random inputs
+(`exact/fuzz_mod.py`). As an independent audit the solver, now given
+in-range Python as bit-vectors, confirms 21 of the 22 cross-language
+joins and refutes none; it times out at 60 s on adler32's `b` limb,
+the one with a product inside `% 65521`.
+
+**Arrival.** `exact/index.py` keeps the graph as one append-only
+JSON-lines file: each new term is a line with its fingerprint and key,
+each join a line naming its two witnesses and how they were decided,
+and nothing written is edited. A term's fingerprint depends only on
+its own variables, so it stays valid for every later arrival. Replaying
+idol-lib's history through it (one commit in forty, then HEAD, then
+the Python roots):
+
+| Arrival | New terms | Joins | Time to index |
+|---|---|---|---|
+| 63ee928 | 212 | 4 | 0.12 s |
+| 5f610ae | 44 | 1 | 0.03 s |
+| 7825cd0 | 70 | 0 | 0.03 s |
+| 477a2a6 | 51 | 2 (both onto older terms) | 0.04 s |
+| bf391fc | 113 | 7 (5 onto older terms) | 0.06 s |
+| f203d0f (HEAD) | 17 | 0 | 0.009 s |
+| Python roots | 194 | 8 (all onto Idol terms) | 0.05 s |
+
+The index ends with exactly the classes of the one pass over HEAD, and
+`index.py check` re-derives every line (fingerprints, keys, joins).
+New code costs only its own terms: the last Idol arrival took under
+10 ms, against 0.24 s for a fresh pass over the whole library.
+
+## One pass over idol-lib, at the finest grain (previous answer)
 
 The engine no longer checks obligations one pair at a time. It takes
 every distinct term in the library (495 terms from 1,035 sites across
@@ -185,7 +248,15 @@ The falling-factorial canonical form itself is not proved in Lean; it
 is a published result, and the fuzz gate checks every equality the
 normal form claims against the solver.
 
-All 23 use only propext and Quot.sound; the thesis gate passes. The
+`../proof/Modular.lean` adds the modular and in-range rules:
+
+| Theorem | Statement |
+|---|---|
+| `modreduce`, `modkey` | A polynomial's remainder mod `m` is unchanged by reducing its coefficients mod `m`, so equal reduced coefficients give equal remainders whatever the atoms are |
+| `inrange` | An integer within 64 bits is its own low 64 bits read as signed, so Idol and Python compute the same number for it |
+| `idoldiv` | Idol's division by a positive constant (remainder first) is floor division, Python's |
+
+All 27 use only propext and Quot.sound; the thesis gate passes. The
 key in `boundedexact` and `decidermax` is any observer, so they hold
 for the finest-grain key (every input, every callee) as well as for
 64 points.
@@ -286,8 +357,16 @@ in the first), so the overhead is within run-to-run noise.
 
 ## Not established
 
-- The suites are written for their mechanisms; only the real corpus
-  samples code, and it is one library (idol-lib) in one language.
+- The suites are written for their mechanisms; the real corpus is
+  idol-lib's Idol plus the Python of four repositories. Other
+  languages are not read yet.
+- The Python front end covers straight-line integer code with `if`;
+  loops, floats, strings, containers and exceptions stop a function's
+  harvest at that point. Division by zero, which raises in Python, is
+  modelled as one fixed value of its dividend.
+- One cross-language join (adler32's `b` limb) rests on the normal
+  form and its Lean proof and fuzzing alone; the solver times out on
+  it.
 - Witness rows are property-test points generated per row, not
   recorded executions or release diffs.
 - Real joins are straight-line arithmetic only: the harvester skips
@@ -307,7 +386,8 @@ in the first), so the overhead is within run-to-run noise.
 
 ```
 IDOL_LIB=/path/to/idol-lib sh run.sh         # builds wsat (std only), harvests, runs everything, gates
-IDOL_LIB=/path/to/idol-lib sh exact/run_exact.sh  # finest grain: needs z3-solver for python3 and egg 0.9.5 from crates.io
+IDOL_LIB=/path/to/idol-lib PY_ROOTS="/path/a /path/b" sh exact/run_exact.sh
+                                             # finest grain, across languages, arrival replay: needs z3-solver and egg 0.9.5
 python3 gate.py results                      # gates over the committed results
 python3 exact/gate_exact.py results          # finest-grain gates
 ```

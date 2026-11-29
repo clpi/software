@@ -55,6 +55,8 @@ def ev(t, env, cnt):
             raise Missing(t)
         return env[t]
     h, *k = t
+    if h == "py":
+        return wrap(evz(k[0], env, cnt))
     if h == "idx":
         return mix(zlib.crc32(k[0].encode()) ^ (ev(k[1], env, cnt) & M64)) & 0xFFFF
     if h == "call":
@@ -90,3 +92,58 @@ def ev(t, env, cnt):
     raise ValueError(h)
 
 
+
+
+PYCMP = {"<": lambda a, b: a < b, "<=": lambda a, b: a <= b, ">": lambda a, b: a > b,
+         ">=": lambda a, b: a >= b, "==": lambda a, b: a == b, "!=": lambda a, b: a != b}
+
+
+def evz(t, env, cnt):
+    """A Python expression over the integers. Division or remainder by
+    zero, which raises in Python, gets one fixed value of its dividend:
+    any two terms that raise on the same inputs agree there."""
+    cnt[0] += 1
+    if isinstance(t, str):
+        if t.lstrip("-").isdigit():
+            return int(t)
+        if t not in env:
+            raise Missing(t)
+        return env[t]
+    h, *k = t
+    if h in ("pycall", "pyidx"):
+        acc = mix(zlib.crc32((h + k[0]).encode()))
+        for x in k[1:]:
+            acc = mix(acc ^ (evz(x, env, cnt) & M64))
+        return acc & 0xFFFF
+    a = [evz(x, env, cnt) for x in k]
+    if h == "+":
+        return a[0] + a[1]
+    if h == "-":
+        return a[0] - a[1]
+    if h == "*":
+        return a[0] * a[1]
+    if h == "neg":
+        return -a[0]
+    if h == "~":
+        return ~a[0]
+    if h == "py<<":
+        return a[0] << int(k[1])
+    if h == "py<<v":
+        return a[0] << a[1] if 0 <= a[1] < 4096 else (mix(a[1] & M64) & 0xFFFF)
+    if h == "py>>":
+        return a[0] >> a[1] if a[1] >= 0 else (mix(a[1] & M64) & 0xFFFF)
+    if h in ("py//", "py%"):
+        if a[1] == 0:
+            return mix(zlib.crc32(h.encode()) ^ (a[0] & M64)) & 0xFFFF
+        return a[0] // a[1] if h == "py//" else a[0] % a[1]
+    if h == "&":
+        return a[0] & a[1]
+    if h == "|":
+        return a[0] | a[1]
+    if h == "^":
+        return a[0] ^ a[1]
+    if h.startswith("pycmp"):
+        return int(PYCMP[h[5:]](a[0], a[1]))
+    if h == "pyite":
+        return a[1] if a[0] != 0 else a[2]
+    raise ValueError(h)

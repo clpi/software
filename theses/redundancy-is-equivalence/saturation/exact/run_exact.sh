@@ -34,4 +34,24 @@ $E classes 2000000 300 1000 < results/allpairs/terms.txt > results/allpairs/egg_
 # differential soundness of the normal form against the solver
 python3 exact/fuzz_nf.py 20000 1 results/allpairs/fuzz_1.json
 python3 exact/fuzz_nf.py 20000 2 results/allpairs/fuzz_2.json
+# the same pass across languages: every Python function in PY_ROOTS joins
+# the Idol terms under the 64-bit observer
+PY_ROOTS="${PY_ROOTS:-$IDOL_LIB}"
+python3 exact/allpairs.py "$IDOL_LIB" full results/allpairs/x_full $PY_ROOTS > /dev/null
+for s in 1 2 3; do python3 exact/fuzz_mod.py 40000 $s results/allpairs/fuzzmod_$s.json > /dev/null; done
+# arrival: replay idol-lib's history through the append-only index, one
+# commit in forty plus HEAD, then the Python roots; the classes it ends
+# with must be the classes of the one pass over HEAD
+mkdir -p results/index
+rm -f results/index/idol.jsonl results/index/arrivals.jsonl
+ARR="$(mktemp -d)"
+for c in $(git -C "$IDOL_LIB" log --reverse --format=%h | awk 'NR%40==1') $(git -C "$IDOL_LIB" rev-parse --short HEAD); do
+  git -C "$IDOL_LIB" worktree add -f --detach "$ARR/$c" "$c" > /dev/null 2>&1
+  python3 exact/index.py add results/index/idol.jsonl "$c" "$ARR/$c" >> results/index/arrivals.jsonl
+  LAST="$c"
+done
+python3 exact/index.py add results/index/idol.jsonl "python-$LAST" "$ARR/$LAST" $PY_ROOTS >> results/index/arrivals.jsonl
+python3 exact/index.py check results/index/idol.jsonl > results/index/check.json
+python3 exact/index.py classes results/index/idol.jsonl results/index/idol.classes.json > /dev/null
+for c in $(ls "$ARR"); do git -C "$IDOL_LIB" worktree remove --force "$ARR/$c"; done
 python3 exact/gate_exact.py results

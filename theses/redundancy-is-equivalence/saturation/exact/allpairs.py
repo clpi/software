@@ -15,7 +15,9 @@ in one pass instead of one obligation at a time.
 Modes: full (1-4), nonf (no step 3), pairwise (every pair checked on
 its own with early-exit evaluation, then the solver; no buckets).
 
-Usage: python3 allpairs.py IDOL_LIB MODE OUT_PREFIX
+Usage: python3 allpairs.py IDOL_LIB MODE OUT_PREFIX [PYTHON_ROOT ...]
+With Python roots, every Python function is read too (pyfront.py) and
+its terms join the same pass under the 64-bit observer.
 Writes OUT_PREFIX.json (summary) and OUT_PREFIX.classes.json.
 """
 
@@ -66,7 +68,7 @@ def tovars(t, out):
             out.add(t)
         return
     h, *k = t
-    for x in (k[1:] if h in ("idx", "call") else k):
+    for x in (k[1:] if h in ("idx", "call", "pycall", "pyidx") else k):
         tovars(x, out)
 
 
@@ -99,8 +101,15 @@ class UF:
 
 def main():
     root, mode, outp = sys.argv[1], sys.argv[2], sys.argv[3]
+    pyroots = [p for p in sys.argv[4:]]
     t0 = time.perf_counter()
     occ = collect(root)
+    pyfiles = 0
+    if pyroots:
+        from pyfront import collect_py
+        pt, pyfiles = collect_py(pyroots)
+        for k, v in pt.items():
+            occ.setdefault(k, []).extend(v)
     texts = sorted(occ)
     trees = [parse(s) for s in texts]
     names = set()
@@ -198,7 +207,10 @@ def main():
     multi = [c for c in cls.values() if len(c) > 1]
     pairs = sum(len(c) * (len(c) - 1) // 2 for c in multi)
     occs = [sum(len(occ[texts[i]]) for i in c) for c in multi]
-    summ = {"mode": mode, "distinct_terms": len(texts), "occurrences": sum(len(v) for v in occ.values()),
+    langs = {"idol": sum(1 for t in texts if not t.startswith("(py ")), "python": sum(1 for t in texts if t.startswith("(py "))}
+    cross = sum(1 for c in multi if len({texts[i].startswith("(py ") for i in c}) == 2)
+    summ = {"mode": mode, "distinct_terms": len(texts), "terms_by_language": langs, "python_files": pyfiles,
+            "cross_language_classes": cross, "occurrences": sum(len(v) for v in occ.values()),
             "all_pairs": len(texts) * (len(texts) - 1) // 2, "classes_with_2plus": len(multi),
             "joined_pairs": pairs, "node_evals": cnt[0], "wall_s": round(time.perf_counter() - t0, 3),
             "vmhwm_kb": resource.getrusage(resource.RUSAGE_SELF).ru_maxrss, **stats}

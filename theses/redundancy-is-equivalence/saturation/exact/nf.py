@@ -196,12 +196,34 @@ def poly(t, memo):
         r = pmul(poly(k[0], memo), poly(k[1], memo))
     elif h == "<<" and isinstance(k[1], str) and k[1].lstrip("-").isdigit():
         r = pmul(poly(k[0], memo), const(1 << (int(k[1]) & 63)))
+    elif h == "py":
+        r = poly(k[0], memo)
+    elif h == "~":
+        r = padd(padd({}, poly(k[0], memo), -1), const(-1))
+    elif h == "py<<":
+        r = pmul(poly(k[0], memo), const(1 << int(k[1])))
+    elif h in ("py%", "py//", "py>>") and isconst(k[1]) and int(k[1]) > 0 and inrange(k[0]):
+        # the dividend's integer value is its 64-bit value, and floor and
+        # Euclidean division agree for a positive divisor: the Python
+        # operator is the 64-bit one on the same argument
+        r = poly((h[2:], k[0], k[1]), memo)
+    elif h in PYATOM:
+        r = pyatom(h, k, memo)
+        if r is None:
+            r = poly(k[1], memo)
     elif h in ("|", "^"):
         a, b = poly(k[0], memo), poly(k[1], memo)
         conj = poly(("&", k[0], k[1]), memo)
         r = padd(padd(a, b), conj, -1 if h == "|" else -2)
     elif h == "%" and pow2(k[1]) is not None:
         r = low(poly(k[0], memo), pow2(k[1]))
+    elif h == "%" and isconst(k[1]) and int(k[1]) > 0 and inrange(k[0]):
+        # x % m depends only on x's integer value mod m, and an in-range
+        # x's integer value is its 64-bit value: key on the integer
+        # polynomial with coefficients reduced mod m
+        m = int(k[1])
+        ip = {mm: c % m for mm, c in ipoly(k[0], memo).items() if c % m}
+        r = atom(f"mod:{m}(" + repr(sorted(ip.items())) + ")")
     elif h == "//" and pow2(k[1]) is not None:
         r = shr(poly(k[0], memo), pow2(k[1]))
     elif h == ">>" and isconst(k[1]):
@@ -229,6 +251,179 @@ def poly(t, memo):
     else:
         args = [key_of(poly(x, memo)) for x in k]
         r = atom(f"{h}(" + ",".join(args) + ")")
+    memo[s] = r
+    return r
+
+
+# Python terms, wrapped as (py t): the 64-bit observer applied to a
+# Python expression. Inputs are 64-bit values, the Python expression is
+# computed over the integers, and the result is read modulo 2^64. Ring
+# and bitwise operators commute with reading modulo 2^64, so they share
+# the 64-bit ring above. Floor division, remainder, right shift,
+# comparisons, conditionals, calls and index reads see the whole
+# integer, so they are atoms keyed by their arguments' exact forms over
+# the integers (zpoly): formal polynomials, equal as functions on Z
+# exactly when equal as polynomials.
+PYATOM = ("py//", "py%", "py>>", "py<<v", "pyite", "pycall", "pyidx") + tuple(
+    "pycmp" + c for c in ("<", "<=", ">", ">=", "==", "!="))
+
+
+I64 = (-(1 << 63), (1 << 63) - 1)
+
+
+def zrange(t):
+    """Interval of a Python subterm's integer value over all 64-bit
+    inputs, or None when unbounded or unknown."""
+    if isinstance(t, str):
+        if t.lstrip("-").isdigit():
+            v = int(t)
+            return (v, v)
+        return I64
+    h, *k = t
+    if h in ("+", "-", "*"):
+        a, b = zrange(k[0]), zrange(k[1])
+        if a is None or b is None:
+            return None
+        if h == "+":
+            return (a[0] + b[0], a[1] + b[1])
+        if h == "-":
+            return (a[0] - b[1], a[1] - b[0])
+        ps = [x * y for x in a for y in b]
+        return (min(ps), max(ps))
+    if h == "neg":
+        a = zrange(k[0])
+        return None if a is None else (-a[1], -a[0])
+    if h == "~":
+        a = zrange(k[0])
+        return None if a is None else (-a[1] - 1, -a[0] - 1)
+    if h in ("py%", "py//", "%", "//") and isconst(k[1]) and int(k[1]) > 0:
+        m, a = int(k[1]), zrange(k[0])
+        if h in ("py%", "%"):
+            return (0, m - 1)
+        return None if a is None else (a[0] // m, a[1] // m)
+    if h in ("py>>", ">>") and isconst(k[1]) and 0 <= int(k[1]) < 64:
+        a = zrange(k[0])
+        return None if a is None else (a[0] >> int(k[1]), a[1] >> int(k[1]))
+    if h == "&":
+        for x, y in ((k[0], k[1]), (k[1], k[0])):
+            if isconst(y) and int(y) >= 0:
+                return (0, int(y))
+        a, b = zrange(k[0]), zrange(k[1])
+        if a and b and a[0] >= 0 and b[0] >= 0:
+            return (0, min(a[1], b[1]))
+        return None
+    if h in ("|", "^"):
+        a, b = zrange(k[0]), zrange(k[1])
+        if a and b and a[0] >= 0 and b[0] >= 0:
+            return (0, (1 << max(a[1], b[1]).bit_length()) - 1)
+        return None
+    if h.startswith("pycmp"):
+        return (0, 1)
+    if h == "pyite":
+        a, b = zrange(k[1]), zrange(k[2])
+        return None if a is None or b is None else (min(a[0], b[0]), max(a[1], b[1]))
+    return None
+
+
+def inrange(t):
+    """Every subterm's integer value stays within 64 bits, so the term's
+    integer value is its 64-bit value, in either language."""
+    r = zrange(t)
+    if r is None or r[0] < I64[0] or r[1] > I64[1]:
+        return False
+    if isinstance(t, str):
+        return True
+    h, *k = t
+    if h in ("idx", "call", "pycall", "pyidx"):
+        return True
+    return all(inrange(x) for x in k)
+
+
+def ipoly(t, memo):
+    """Integer polynomial of an in-range term: sums and products stay
+    structural, every other subterm is an atom keyed by its 64-bit form."""
+    if isinstance(t, str):
+        if t.lstrip("-").isdigit():
+            v = int(t)
+            return {(): v} if v else {}
+        return atom("v:" + t)
+    h, *k = t
+    if h == "+":
+        return zadd(ipoly(k[0], memo), ipoly(k[1], memo))
+    if h == "-":
+        return zadd(ipoly(k[0], memo), ipoly(k[1], memo), -1)
+    if h == "neg":
+        return zadd({}, ipoly(k[0], memo), -1)
+    if h == "*":
+        return zmul(ipoly(k[0], memo), ipoly(k[1], memo))
+    return atom("n:" + key_of(poly(t, memo)))
+
+
+def zadd(a, b, k=1):
+    out = dict(a)
+    for m, c in b.items():
+        out[m] = out.get(m, 0) + k * c
+        if out[m] == 0:
+            del out[m]
+    return out
+
+
+def zmul(a, b):
+    out = {}
+    for m1, c1 in a.items():
+        for m2, c2 in b.items():
+            m = mono_mul(m1, m2)
+            out[m] = out.get(m, 0) + c1 * c2
+            if out[m] == 0:
+                del out[m]
+        if len(out) > LIMIT:
+            raise TooBig
+    return out
+
+
+def zkey(t, memo):
+    return repr(sorted(zpoly(t, memo).items()))
+
+
+def pyatom(h, args, memo):
+    if h == "pyite" and zkey(args[1], memo) == zkey(args[2], memo):
+        return None
+    if h in ("pycall", "pyidx"):
+        return atom(f"{h}:{args[0]}(" + ",".join(zkey(x, memo) for x in args[1:]) + ")")
+    return atom(f"{h}(" + ",".join(zkey(x, memo) for x in args) + ")")
+
+
+def zpoly(t, memo):
+    if isinstance(t, str):
+        if t.lstrip("-").isdigit():
+            v = int(t)
+            return {(): v} if v else {}
+        return atom("v:" + t)
+    s = "z" + repr(t)
+    if s in memo:
+        return memo[s]
+    h, *k = t
+    if h == "+":
+        r = zadd(zpoly(k[0], memo), zpoly(k[1], memo))
+    elif h == "-":
+        r = zadd(zpoly(k[0], memo), zpoly(k[1], memo), -1)
+    elif h == "neg":
+        r = zadd({}, zpoly(k[0], memo), -1)
+    elif h == "~":
+        r = zadd(zadd({}, zpoly(k[0], memo), -1), {(): -1})
+    elif h == "*":
+        r = zmul(zpoly(k[0], memo), zpoly(k[1], memo))
+    elif h == "py<<":
+        r = zmul(zpoly(k[0], memo), {(): 1 << int(k[1])})
+    elif h in PYATOM:
+        r = pyatom(h, k, memo)
+        if r is None:
+            r = zpoly(k[1], memo)
+    elif h in ("&", "|", "^"):
+        ka, kb = zkey(k[0], memo), zkey(k[1], memo)
+        r = atom(f"z{h}(" + ",".join(sorted((ka, kb))) + ")")
+    else:
+        raise TooBig  # not a Python operator
     memo[s] = r
     return r
 

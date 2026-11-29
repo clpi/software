@@ -109,6 +109,41 @@ def main(d):
     gate("normal form: every pair it calls equal is equal (fuzz against the solver)",
          fz and all(f["not_equal"] == 0 for f in fz),
          f"{sum(f['nf_equal_pairs_checked'] for f in fz)} pairs checked, {sum(f['not_equal'] for f in fz)} wrong")
+    # across languages
+    xf = os.path.join(ap, "x_full.json")
+    if os.path.exists(xf):
+        x = json.load(open(xf))
+        xcls = json.load(open(os.path.join(ap, "x_full.classes.json")))
+        gate("across Idol and Python: one pass decides every pair with no unknown",
+             x["solver_unknown"] == 0,
+             f"{x['all_pairs']} pairs over {x['terms_by_language']}, {x['joined_pairs']} equal, "
+             f"{x['cross_language_classes']} classes span both languages, {x['solver_calls']} solver calls, "
+             f"{x['wall_s']} s, {x['vmhwm_kb']} kB")
+        verdicts = {"equal": 0, "differ": 0, "unknown": 0}
+        for c in xcls:
+            for t in c["terms"][1:]:
+                verdicts[decide(c["terms"][0], t, 60000)[0]] += 1
+        gate("across languages: the solver refutes none of the joins (audit)", verdicts["differ"] == 0,
+             f"solver: {verdicts['equal']} confirmed, {verdicts['unknown']} timed out at 60 s, 0 refuted")
+        out["cross_language"] = {"onepass": x, "solver_audit": verdicts}
+    fm = [json.load(open(os.path.join(ap, f))) for f in sorted(os.listdir(ap)) if f.startswith("fuzzmod_")]
+    if fm:
+        gate("modular and in-range rules: every pair they call equal agrees on edge and random inputs",
+             all(f["disagree"] == 0 for f in fm),
+             f"{sum(f['pairs_checked'] for f in fm)} pairs, {sum(f['disagree'] for f in fm)} disagree")
+    ix = os.path.join(d, "index")
+    if os.path.exists(os.path.join(ix, "check.json")):
+        chk = json.load(open(os.path.join(ix, "check.json")))
+        arr = [json.loads(l) for l in open(os.path.join(ix, "arrivals.jsonl"))]
+        icl = {tuple(c) for c in json.load(open(os.path.join(ix, "idol.classes.json")))}
+        live = {t for c in xcls for t in c["terms"]} if os.path.exists(xf) else set()
+        icl_live = {tuple(sorted(t for t in c if t in live)) for c in icl}
+        same = {c for c in icl_live if len(c) > 1} == {tuple(sorted(c["terms"])) for c in xcls}
+        gate("arrival index: every line re-derives (fingerprints, keys, joins)", not chk["bad"],
+             f"{chk['rows']} terms, {chk['joins']} joins")
+        gate("arrival index ends with exactly the one pass's classes", same,
+             f"{len(arr)} arrivals; last idol arrival {arr[-2]['terms_new']} new terms in {arr[-2]['index_s']} s")
+        out["index"] = {"arrivals": arr, "check": chk}
     zr = out["corpora"]["cross"]["engines"]["z3 alone"]
     out["allpairs"] = {"modes": modes, "egg": eggs,
                        "z3_alone_estimate_s": round(zr["wall_s"] / out["corpora"]["cross"]["rows"] * full["all_pairs"], 1)}
