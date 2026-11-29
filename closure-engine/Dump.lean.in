@@ -1,0 +1,44 @@
+import @IMPORT@
+open Lean Elab Command Meta
+
+/-- One pass over everything reachable from the roots. Columns: name, module, tags
+(R root, I instance, S simp lemma), declaration line (editable modules only, else -), used constants. -/
+elab "#closure_engine_dump" : command => do
+  let env ← getEnv
+  let roots : Array Name := #[@ROOTS@]
+  let editable : Array String := #[@EDITABLE@]
+  let simps ← liftTermElabM getSimpTheorems
+  let h ← IO.FS.Handle.mk @OUT@ .write
+  let mut seen : Std.HashSet Name := {}
+  let mut todo := roots
+  while hh : todo.size > 0 do
+    let n := todo.back
+    todo := todo.pop
+    if seen.contains n then continue
+    seen := seen.insert n
+    let some ci := env.find? n | continue
+    let us := ci.getUsedConstantsAsSet.toList
+    let m := match env.getModuleIdxFor? n with
+      | some i => (env.header.moduleNames[i.toNat]!).toString
+      | none => "?"
+    let mut t := ""
+    if roots.contains n then t := t ++ "R"
+    if isInstanceCore env n then t := t ++ "I"
+    if simps.isLemma (.decl n) then t := t ++ "S"
+    let ed := editable.any fun p => m == p || m.startsWith (p ++ ".")
+    -- auxiliary constants (`_proof_1`, `match_2`, ...) carry no range: use the nearest named prefix
+    let mut ln := "-"
+    if ed then
+      let mut k := n
+      for _ in [0:4] do
+        if let some r ← liftCoreM (findDeclarationRanges? k) then
+          ln := toString r.range.pos.line
+          break
+        k := k.getPrefix
+    h.putStrLn (n.toString ++ "\t" ++ m ++ "\t" ++ (if t.isEmpty then "-" else t) ++ "\t" ++ ln ++ "\t" ++
+      String.intercalate " " (us.map toString))
+    for u in us do
+      unless seen.contains u do todo := todo.push u
+  h.flush
+  logInfo m!"reachable {seen.size}"
+#closure_engine_dump

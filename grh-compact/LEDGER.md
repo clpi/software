@@ -1,0 +1,136 @@
+# grh-compact ledger (append only)
+
+## 2026-11-27 cuts 1 and 2
+- Cut 1: `New.exists_eigenvector_of_commute` (Lib/General/LinearAlgebra/Eigenvalues.lean) re-proved without Lie algebras. New helper `New.exists_eigenvector_of_le_iInf_maxGenEigenspace`. Standalone check `standalone/EigenNoLie.lean`.
+- Cut 2: `New.exists_div_of_norm_eq_one_elem` (Lib/ClassField/GaloisCohomology/TateIndexFormula.lean) replaces Mathlib `groupCohomology.exists_div_of_norm_eq_one` at its one use. Standalone check `standalone/Hilbert90Elem.lean`.
+- Full build exit 0 (9,850 jobs, 3,630 s). Axioms unchanged for all five theorems. Closure 219,974 -> 217,911.
+- Predicted by the dominator tree: 764 + 1,344 = 2,108 removed. Measured: 2,070 removed, 7 added.
+
+## 2026-11-27 cut 3
+- `card_freeEntry_level` (New/Spanning/Unfolding/ReducedGroups.lean) counted the pairs `a < b` in `Fin r` with Mathlib `Fintype.card_product_filter_lt`. Replaced by `New.sum_sum_ite_lt_fin`: count row by row with `Fin.card_Ioi`, then Gauss's sum. Patch `cut-3.patch`, standalone `standalone/PairsLt.lean`.
+- Dominator-tree prediction: 98 constants removed. Measured together with cut 4 below.
+
+## 2026-11-27 cut 4, and the measured build for cuts 3-4
+- `New.tendsto_pow_pow_of_norm_sub_one_lt` (Lib/General/NumberTheory/PadicLimitsValuation.lean) used continuous additive characters of `ℤ_p` (Mahler series). Replaced by an ultrametric estimate: `‖w^p - 1‖ ≤ max ‖p‖ ‖w-1‖^(p-1) · ‖w-1‖`, iterated. New helpers `New.padic_norm_pow_sub_one_le`, `New.padic_norm_pow_prime_sub_one_le`. Patch `cut-4.patch`, standalone `standalone/PadicPowLimit.lean`.
+- Build of cuts 1-4 together: `lake build Main` 9,850 jobs, exit 0, 1,263 s. Axioms for all five theorems unchanged (`receipts/cuts-3-4_axioms.out`).
+- Closure 217,911 -> 217,742 (-169): 175 removed, exactly the dominator-tree prediction (98 + 77), 6 added. Lists: `receipts/cuts-3-4_removed.txt`, `receipts/cuts-3-4_added.txt`.
+
+## 2026-11-27 cut 5
+- `index_stabilizer_line` (Lib/Weil/Unramified/HeckeGL.lean) got transitivity of `GL n F` on projective space from Mathlib's primitivity instance for `SL` (`Projectivization.prePrimitive_SL`). Replaced by `New.isPretransitive_GL_projectivization`: extend the linear map between the two lines (`Submodule.exists_linearEquiv_restrict_eq`) and take its matrix. Patch `cut-5.patch`, standalone `standalone/GLTransitive.lean`.
+- Build of cuts 1-5: exit 0, 2,462 s. Axioms unchanged (`receipts/cut-5_axioms.out`). Closure 217,742 -> 217,511 (-231): 232 removed (prediction 240), 1 added. Lists `receipts/cut-5_removed.txt`, `receipts/cut-5_added.txt`.
+
+## 2026-11-27 cut 6
+- `New.exists_pow_mul_norm_fourier_le` (Lib/General/Analysis/FourierTransforms.lean) integrated by parts through Schwartz maps (`SchwartzMap.fourier_lineDerivOp_eq`). Now it uses Mathlib's `Real.fourier_fderiv` directly on the compactly supported smooth function, with integrability from compact support. Same statement. Patch `cut-6.patch`, standalone `standalone/FourierNoSchwartz.lean`.
+
+## 2026-11-27 cut 7, and the measured build for cuts 6-7
+- `New.GaloisRep.exists_weak_baseChange` (Lib/GaloisRep/Main/OddRank.lean) built `Unique (Unit ⧸ ⊤)` with `.mk' _`, and instance search found the `Subsingleton` through `IsZGroup`, nilpotent and perfect groups. Now the subsingleton is `QuotientGroup.subsingleton_quotient_top`. Found by tracing which subterm used `IsZGroup` (probe in tools/). Patch `cut-7.patch`.
+- Build of cuts 1-7: exit 0, 3,540 s. Axioms unchanged (`receipts/cuts-6-7_axioms.out`). Closure 217,511 -> 216,834 (-677): 682 removed (190 `SchwartzMap*`, 19 `IsZGroup`/`IsPerfect`), 5 added. Lists `receipts/cuts-6-7_removed.txt`, `receipts/cuts-6-7_added.txt`.
+
+## 2026-11-27 cut 8
+- `New.Variety.cancels_moebius_of_factorsThrough_sup` (Lib/Shimura/IntegralModel/TowerExistence.lean) used incidence-algebra Möbius inversion (`IncidenceAlgebra.moebius_inversion_bot`) only to get `F = 0` from vanishing lower sums. Replaced by `New.eq_zero_of_forall_sum_Iic_eq_zero`, well-founded induction. Patch `cut-8.patch`, standalone `standalone/MoebiusFree.lean`.
+- Build of cuts 1-8: exit 0, 359 s. Axioms unchanged. Closure 216,834 -> 216,723 (-111): 112 removed (prediction 112), 1 added.
+
+## 2026-11-27 cut 9
+- `Subsingleton (Gf E n)` for empty `n` (Lib/Adelic/Unitary/Defs.lean) came from `deriving instance`, whose proof went through perfect, solvable and nilpotent groups (`Group.IsPerfect`). Now three lines: matrices over an empty index are a subsingleton, so are their units, so is the subtype. Patch `cut-9.patch`.
+- Measured with cuts 10-11 below: 95 removed (dominator-tree prediction 93), 1 added (the instance's new auto-generated name). Lists `receipts/cut-9_removed.txt`, `receipts/cut-9_added.txt`.
+
+## 2026-11-27 cut 10
+- `h_norm` in Lib/DiscreteSeries/CuspKernel.lean bounded `‖p - s • q‖ ≤ 1` for orthogonal projections `p`, `q` with `IsSelfAdjoint.norm_sub_eq_max`, whose proof builds the commutative C*-subalgebra generated by the pair and its Gelfand picture. Now: `(p - q)* (p - q) = p + q`, a projection, so `‖p - q‖ ≤ 1` by the C*-identity, and the target is the convex combination `s • (p - q) + (1 - s) • p`. Same statement. Patch `cut-10.patch`.
+- Measured with cut 11 below: 106 removed (prediction 104), 1 added (an `abel` auxiliary lemma). Lists `receipts/cut-10_removed.txt`, `receipts/cut-10_added.txt`.
+
+## 2026-11-27 cut 11, and the measured build for cuts 9-11
+- `New.IsTraceNondeg.of_span_piMatrix` (Lib/GaloisRep/Pseudocharacter/SemisimpleRepresentations.lean) needed, for each `a` in a product of matrix algebras over a field, an idempotent generating the principal ideal of `a`; it took that from Mathlib's semisimple-ring structure theory (`IsSemisimpleRing.instMatrix`, Wedderburn-Artin, two-sided ideals). Now it uses a pseudo-inverse `g` with `a g a = a` (new `New.exists_mul_mul_eq_self_matrix`: right inverse of the corestriction after a left inverse of the range inclusion), so `a g` is idempotent and generates the same ideal. Patch `cut-11.patch`.
+- Build of cuts 1-11: `lake build Main` 9,850 jobs, exit 0, 4,235 s. Axioms for all five theorems unchanged (`receipts/cuts-9-11_axioms.out`).
+- Closure 216,723 -> 216,431 (-292): 295 removed (prediction 93 + 104 + 92 = 289), 3 added. Each removed constant is reachable in the cut-8 graph from exactly one of the three replaced proofs, which gives the per-cut split 95 / 106 / 94. Lists `receipts/cut-11_removed.txt`, `receipts/cut-11_added.txt`.
+
+## 2026-11-27 cut 12
+- `New.IsChar.mul` (Lib/General/Groups/CharacterTheory.lean) got a representation with character `χ ψ` as the monoidal tensor product in the category `FDRep`, which pulls in the monoidal structure on `Action`. Now it is the tensor representation `Representation.tprod`, and the character identity is `LinearMap.trace_tensorProduct'` pointwise. Patch `cut-12.patch`.
+- Measured with cuts 13-14 below: 103 removed (dominator row `Action.instMonoidalCategory` was 54; the rest were monoidal-category lemmas reached only through it), 0 added. Lists `receipts/cut-12_removed.txt`, `receipts/cut-12_added.txt`.
+
+## 2026-11-27 cut 13
+- `New.Fock.norm_pairHom_le` (Lib/Weil/Fock/OscillatorPair.lean) built the two commuting star homomorphisms `x ↦ x ⊗ₖ 1` and `y ↦ 1 ⊗ₖ yᵀ` by composing the inclusions into `Mᵣ ⊗ M_c` with Mathlib's star algebra isomorphism `kroneckerStarAlgEquiv`. Now they are written down directly from the Kronecker product rules (`mul_kronecker_mul`, `conjTranspose_kronecker`, ...). Same statement. Patch `cut-13.patch`.
+- Measured with cut 14 below: 59 removed (prediction 52), 1 added (`Matrix.zero_kronecker`). Lists `receipts/cut-13_removed.txt`, `receipts/cut-13_added.txt`.
+
+## 2026-11-27 cut 14, and the measured build for cuts 12-14
+- In `New.DiscreteSeries.eq_zero_of_mem_fixed_invariant` (Lib/DiscreteSeries/CuspKernel.lean), instance search reached the normed structure of bounded continuous functions through the commutative C*-algebra instance. Switching that instance off for this one lemma (`attribute [-instance] BoundedContinuousFunction.instCommCStarAlgebra in`) lets search take the direct normed-ring route. This removes an instance-search detour, not an argument. Patch `cut-14.patch` (against the tree after cut 10).
+- Build of cuts 1-14: `lake build Main` 9,850 jobs, exit 0, 1,933 s. Axioms for all five theorems unchanged (`receipts/cuts-12-14_axioms.out`).
+- Closure 216,431 -> 216,233 (-198): 199 removed (103 / 59 / 37), 1 added. Each removed constant is reachable in the cut-11 graph from exactly one of the three changed declarations. Lists `receipts/cut-14_removed.txt`, `receipts/cut-14_added.txt`.
+
+## 2026-11-27 cut 15 (not landed)
+- Tried: `New.formallySmooth_of_charZero` (any field extension in characteristic zero is formally smooth, from an arbitrary transcendence basis) in place of `Algebra.FormallySmooth.of_perfectField` in `New.dense_smoothLocus_of_isDenseFamily`. It compiled and the standalone closure had no matroids. Measured: 0 removed. `of_perfectField` is still reached through Mathlib's `Scheme.Hom.dense_smoothLocus_of_perfectField` in `New.smooth_of_allSpecializeTo_isReduced`, over an algebraically closed field of any characteristic, where separating transcendence bases (MacLane) are the actual argument. Reverted; no patch.
+
+## 2026-11-27 cut 16
+- `New.HCParam.dsCoeffSmooth` (Lib/DiscreteSeries/FlenstedJensen/CasimirEigenfunction.lean) extended `dsCoeff` from a neighbourhood of the closed image of the unitary group to a smooth function on all matrices with a smooth partition of unity on a manifold (`SmoothPartitionOfUnity.exists_isSubordinate`, shrinking lemma, bump coverings). New `New.exists_contDiff_eqOn_of_contDiffAt`: in a finite-dimensional real space, take `C ⊆ W ⊆ closure W ⊆ V`, smooth `a` with support `W` and `b` with support `Cᶜ` (`IsOpen.exists_contDiff_support_eq`, already in the closure), and multiply by `a / (a + b)`. Patch `cut-16.patch`.
+- Build of cuts 1-14 + 16: exit 0, 1,954 s. Axioms unchanged (`receipts/cut-16_axioms.out`). Closure 216,233 -> 215,968 (-265): 266 removed (prediction 230), 1 added. Lists `receipts/cut-16_removed.txt`, `receipts/cut-16_added.txt`.
+
+## 2026-11-27 cut 17
+- `New.exists_contDiff_eventuallyEq` (Lib/General/Analysis/MeanValueAndTaylor.lean) made a map that is analytic near `x` globally smooth by multiplying with a smooth bump function on the model manifold (`SmoothBumpFunction`, `contMDiff_of_tsupport`, structure groupoids). Now the bump is Mathlib's normed-space `ContDiffBump` on a ball where `f` is analytic: inside the closed ball the product is smooth, outside it vanishes on a neighbourhood. Same statement. Patch `cut-17.patch`.
+- Build of cuts 1-14, 16, 17: exit 0, 2,256 s. Axioms unchanged (`receipts/cut-17_axioms.out`). Closure 215,968 -> 215,747 (-221): 221 removed (prediction 221), 0 added. List `receipts/cut-17_removed.txt`.
+
+## 2026-11-27 cut 18
+- `New.card_selfAdjoint` (Lib/General/NumberTheory/FrobeniusOrbits.lean) used the field structure Mathlib puts on `selfAdjoint k` (`selfAdjoint.instField`) to say that `-1` is not a square among the fixed points. Now the fixed points are written as a `Subfield` of `k` (closure under `+`, `*`, `-`, `⁻¹` from `star`), and its cardinality is matched to `selfAdjoint k` by `Equiv.subtypeEquivRight`. Same statement. Patch `cut-18.patch`.
+- Measured with cut 19 below: 62 removed, 6 added (auxiliary proof terms of the subfield). Lists `receipts/cut-18_removed.txt`, `receipts/cut-18_added.txt`.
+
+## 2026-11-27 cut 19, and the measured build for cuts 18-19
+- In `New.Patching.transfer_firstEntry_diagGL` (New/Congruences/FirstOrder/OnePrime.lean), instance search proved the orbit quotient `Ω` finite with `MulAction.finite_quotient_of_finite_quotient_of_finite_quotient`. Now `Quotient.finite` is passed directly. An instance-search detour, not an argument. Patch `cut-19.patch`.
+- Build of cuts 1-14, 16-19: exit 0, 2,850 s. Axioms unchanged (`receipts/cuts-18-19_axioms.out`). Closure 215,747 -> 215,653 (-94): 100 removed (62 / 38), 6 added. Each removed constant is reachable in the cut-17 graph from exactly one of the two changed lemmas. Lists `receipts/cut-19_removed.txt`, `receipts/cut-19_added.txt`.
+
+## 2026-11-27 cut 20
+- `New.Variety.exists_mem_eventually_specializes` (Lib/General/Geometry/GaloisCovers.lean) took a connected open neighbourhood from the basis of a locally connected space, an instance that comes from local path-connectedness of normed spaces. Now it takes a ball inside the given neighbourhood; a ball is open and convex, hence connected. Patch `cut-20.patch`.
+- Measured with cut 21 below: 38 removed, 0 added. List `receipts/cut-20_removed.txt`.
+
+## 2026-11-27 cut 21, and the measured build for cuts 20-21
+- `New.Uniformisation.linear_ext` (Lib/Shimura/Uniformisation/HolomorphicFamilies.lean) showed a continuous map from a connected space into the lattice is constant with `TotallyDisconnectedSpace`, found through zero-dimensional spaces (countable and completely regular). Now `PreconnectedSpace.constant` with the lattice's discrete topology. Patch `cut-21.patch`.
+- Build of cuts 1-14, 16-21: exit 0, 1,867 s. Axioms unchanged (`receipts/cuts-20-21_axioms.out`). Closure 215,653 -> 215,590 (-63): 63 removed (38 / 25), 0 added. List `receipts/cut-21_removed.txt`.
+
+## 2026-11-27 cut 22
+- `New.Filling.tsum_le_relIndex_pow_mul` (New/Spanning/Unfolding/ReducedPoints.lean) counted the colourings `ι → K' ⧸ K` with `ENat.card_fun`, which goes through cardinal arithmetic. Now `Fintype.card_fun` after `ENat.card_eq_coe_fintype_card`. Patch `cut-22.patch`.
+- Measured with cut 23 below: 39 removed, 0 added. List `receipts/cut-22_removed.txt`.
+
+## 2026-11-27 cut 23, and the measured build for cuts 22-23
+- In `New.sq_le_norm_det_blockDiagPart` (Lib/DiscreteSeries/FlenstedJensen/SquareIntegrability.lean), `1 ≤ (t + t⁻¹) / 2` for `t > 0` came from `1 ≤ cosh (log t)`, whose proof uses monotonicity of `sinh` through derivatives. Now `t + t⁻¹ - 2 = (t - 1)² / t ≥ 0`. Patch `cut-23.patch`.
+- Build of cuts 1-14, 16-23: exit 0, 1,800 s. Axioms unchanged (`receipts/cuts-22-23_axioms.out`). Closure 215,590 -> 215,517 (-73): 74 removed (39 / 35), 1 added (an auxiliary proof term). The cut-23 constants sat under a private auxiliary proof of the lemma, so the split is the complement of cut 22's reachable set. List `receipts/cut-23_removed.txt`.
+
+## 2026-11-27 cut 24
+- Three lemmas (`New.lintegral_sobolev_trace` in Lib/General/Analysis/PackingAndSobolev.lean, `HCParam.IsKHighest.norm_apply_le_mul_norm` in Lib/DiscreteSeries/Rigidity/HighestVectorsAndFiltration.lean, `sum_integral_norm_thetaSeries_div_le` in Lib/Analytic/QuadraticTwist.lean) bounded `(∑ f)²` by `#s * ∑ f²` with Mathlib's `sq_sum_le_card_mul_sum_sq`, which is stated for ordered semirings and proved through Chebyshev's sum inequality (monovarying rearrangements). For real-valued sums this is Cauchy–Schwarz against the constant `1`. New `New.sq_sum_le_card_mul_sum_sq_real` in Lib/Base.lean, one line from `Finset.sum_mul_sq_le_sq_mul_sq`, which the closure already holds. Patch `cut-24.patch`.
+- Build of cuts 1-14, 16-24: `lake build Main` 9,850 jobs, exit 0, 5,027 s (wall time on a shared machine; rebuild of everything downstream of Lib/Base.lean). Axioms for all five theorems unchanged (`receipts/cut-24_axioms.out`). Closure 215,517 -> 215,427 (-90): 91 removed (prediction 91), 1 added (the new lemma). Lists `receipts/cut-24_removed.txt`, `receipts/cut-24_added.txt`. The patch chain 1-14, 16-24 applied to upstream 72fead10 reproduces the measured tree exactly.
+
+## 2026-11-27 cut 25
+- `New.Orbital.IsWeylFamily.linearCombination_apply_conj` (Lib/DiscreteSeries/Character/MultiplicityOrbitalIntegral.lean) cancels the Weyl denominator in Laurent polynomials `ℂ[n → ℤ]`, and the private `New.exists_eq_of_powMinor_diagonal_eq_zero` (Lib/GaloisRep/KillingPolynomials.lean) uses a Vandermonde determinant over `k[T;T⁻¹]`. Both need these rings to have no zero divisors. Instance search proved that through `AffineAddMonoid.to_twoUniqueSums`: an affine monoid embeds in its Grothendieck group, a free abelian group (localization maps, Ore localization). Switching that instance off for the two lemmas lets search use the coordinatewise unique-sums instance on `n → ℤ` and the ordered one on `ℤ`, which the closure already holds. An instance-search detour, not an argument. Patch `cut-25.patch`.
+- Checked before the full build: the closure of the two changed lemmas, dumped from the built modules, no longer reaches the affine-monoid constants and holds nothing outside the cut-24 closure.
+- Build of cuts 1-14, 16-25: `lake build Main` 9,850 jobs, exit 0, 485 s. Axioms for all five theorems unchanged (`receipts/cut-25_axioms.out`). Closure 215,427 -> 215,218 (-209): 209 removed (prediction 209), 0 added. List `receipts/cut-25_removed.txt`.
+
+## 2026-11-27 cut 26
+- `New.Space.map_selfDualAddChar_of_isJetConjugate` (New/UpperBound/Kernels/JetConjugatesAndBounds.lean) cancelled a nonzero jet from `C a * J = C b * J` in multivariate power series, which needs the power-series ring to have no zero divisors (`MvPowerSeries.instNoZeroDivisors`, an order argument on lexicographic exponents). Now it compares one nonzero coefficient of the jet: `a * σ c = b * σ c` with `c ≠ 0` in `ℂ`. The instance is switched off for this lemma so that simp does not cancel through it. Patch `cut-26.patch`.
+
+## 2026-11-27 cuts 27-29 (instance detours)
+- Cut 27: `New.SUnit.dirichlet_unit_theorem` (Lib/General/NumberTheory/SUnitsAndClassNumber.lean) found finite generation of a product of groups through `AddMonoid.instIsAddFGForall`; switched off, search takes the route already in the closure. Patch `cut-27.patch`.
+- Cut 28: `New.CMLattice.thetaQuotient_eq_one` (Lib/CM/ConjugateCurve.lean) found unique factorization of power series over a field through the principal-ideal-domain instance; switched off, search uses the discrete-valuation factorization of power series directly. Patch `cut-28.patch`.
+- Cut 29: `New.Variety.isOpenSubfunctor_fieldLocus_eq_imp_mem` (Lib/Cohomology/PointClass/LinearIndependence.lean) found that the ideals of a field form a simple order through two-sided ideals (`instIsSimpleOrderIdeal`); switched off. Patch `cut-29.patch`.
+- Checked before the full build: a closure dump of the five changed declarations from the built modules. A fifth candidate (the Boolean algebra on `Bool` in the Pieri cone volume) re-entered through another instance with 14 more constants and was reverted; no patch.
+
+## 2026-11-27 measured build for cuts 26-29
+- Build of cuts 1-14, 16-29: `lake build Main` 9,850 jobs, exit 0, 2,599 s. Axioms for all five theorems unchanged (`receipts/cuts-26-29_axioms.out`). Closure 215,218 -> 215,140 (-78): 88 removed, 10 added (cut 28's factorization route). Instance subtrees left in the cut-25 graph: 28 / 20 / 23 / 14 (they overlap slightly). Lists `receipts/cuts-26-29_removed.txt`, `receipts/cuts-26-29_added.txt`.
+
+## 2026-11-27 cut 30
+- `New.summable_vonMangoldt_not_prime` (Lib/Analytic/Primes.lean): absolute convergence at `3/4` of the Dirichlet series of `Λ` on non-primes came from Chebyshev's bound `ψ - θ = O(√x)` and partial summation. Now the sum is reindexed by `(p, k) ↦ p ^ (k + 2)` (injective on primes), and each term is at most `log p · p^(-3/2) · (2^(-3/4))^k`: a product of a summable series over primes (`log n ≤ 4 n^(1/4)`, so `≤ 4 n^(-5/4)`) and a geometric series. Same statement. The source is longer (66 lines in, 8 out); the dependency closure is smaller. Patch `cut-30.patch`.
+- Checked before the full build: the closure of the new proof, elaborated against Mathlib alone, holds nothing outside the cut-29 closure except its own 4 auxiliary terms; predicted 57 removed, 4 added.
+- Build of cuts 1-14, 16-30: `lake build Main` 9,850 jobs, exit 0, 153 s incremental. Axioms for all five theorems unchanged (`receipts/cut-30_axioms.out`). Closure 215,140 -> 215,087 (-53): 57 removed, 4 added. Lists `receipts/cut-30_removed.txt`, `receipts/cut-30_added.txt`.
+
+## 2026-11-28 cut 31
+- `New.Variety.H.dimension_shift_induction` (Lib/Cohomology/Etale/Basic.lean) and `New.Variety.H.sigma_bijective` (Lib/General/Algebra/LongExactSequences.lean) embedded each functor `F : C ⥤ Ab` in an injective one through `Injective.ι`, which needs enough injectives. The library got them from an instance `IsGrothendieckAbelian (AbFunctor C)` and Mathlib's theorem that Grothendieck abelian categories have enough injectives (small object argument, transfinite compositions, presentable objects). Now the injective is written down: `injEnv F` at `c` is the group of functions to `ℚ/ℤ` on triples `(d, g : c ⟶ d, χ)` with `χ` a character of `F d`, with inclusion `x ↦ ((d, g, χ) ↦ χ (F g x))`. It is injective because `ℚ/ℤ` is divisible (Baer), and the inclusion is mono because characters separate points. The Grothendieck instance is removed. Patch `cut-31.patch`.
+- Checked before the full build: the closure of the new definitions, elaborated against Mathlib alone, holds nothing outside the cut-30 closure except their own terms. Strict entry check on the cut-30 graph: `IsGrothendieckAbelian.enoughInjectives` was reached from exactly these two lemmas.
+- Build of cuts 1-14, 16-31: `lake build Main` 9,850 jobs, exit 0, 3,585 s. Axioms for all five theorems unchanged (`receipts/cut-31_axioms.out`). Closure 215,087 -> 212,747 (-2,340): 2,356 removed, 16 added (the new definitions and their auxiliary terms). Lists `receipts/cut-31_removed.txt`, `receipts/cut-31_added.txt`.
+
+## 2026-11-28 cut 32
+- `New.norm_sum_le_of_isPrimitive` (Lib/Analytic/PolyaVinogradov.lean) and `New.Data.sum_allowedLoss_mul_log_le` (New/UpperBound/Size/Estimates.lean, through `harmonic_floor_le_one_add_log`) bounded `H_n ≤ 1 + log n` with Mathlib's `harmonic_le_one_add_log`, proved by comparison with an integral. Now `New.harmonic_le_one_add_log'` (end of Lib/Analytic/ZeroSymmetry.lean, the one module both files import) proves it by induction: `1 / (n + 1) ≤ log (n + 1) - log n` is `log x ≤ x - 1` at `x = n / (n + 1)`. Same statements. Patch `cut-32.patch`.
+- Checked before the full build: the new lemma's closure, elaborated against Mathlib alone, adds only itself; strict entry check on the cut-31 graph found exactly these two entry points (edge cut −58).
+- Also screened and dropped this round (strict entry check, 0 saved): char-0 formal smoothness (Mathlib's dense smooth locus over perfect fields still needs the general theorem), a cube bound for the DefectCount lattice count (the frontier and lattice-count theorems are also used by the class number and Dedekind zeta), MvPolynomial standard smoothness by instance (39 entry points).
+- Build of cuts 1-14, 16-32: `lake build Main` 9,850 jobs, exit 0, 2,376 s. Axioms for all five theorems unchanged (`receipts/cut-32_axioms.out`). Closure 212,747 -> 212,690 (-57): 58 removed, 1 added. Lists `receipts/cut-32_removed.txt`, `receipts/cut-32_added.txt`.
+
+## 2026-11-29 cut 33 (automated instance and simp detours)
+- An engine searched every library instance and simp lemma in the cut-32 closure that is reached from at most a few of the project's declarations. For each, it compiled the entry declarations with `attribute [-instance] X in` (or `[-simp]`) in a truncated copy of the file, spliced the recompiled edges into the graph and recounted. Four sweeps, 27 winners, predicted −536 one at a time.
+- Engine bug found by the combined build: a recompiled declaration can reach library constants outside the cut-32 closure, and the graph had no edges for them, so they counted as leaves. The predictions were too optimistic. Fixed in `closure-engine/` (the trial dump now walks everything the file reaches).
+- Combined build with all 27 (23 declarations, 21 files): `lake build Main` 9,850 jobs, exit 0, 5,092 s. Closure 212,690 -> 212,431.
+- Exact subset choice with no recompilation (`tools/select_subset.py`): a declaration's edges depend only on its own proof, so the union of the cut-32 and combined graphs, with each changed declaration taking its old or new edges, measures any subset exactly. Backward elimination dropped 5 declarations whose detour cost more than it saved (Kisin chart completeness, filtered colimit of an antitone family, Fock pair norm, Siegel-Weil continuous map, graph closure arc). Predicted 212,373 with 18 kept (`receipts/cut-33_keep.json`).
+- Build with the 18: `lake build Main` 9,850 jobs, exit 0, 3,668 s. Closure 212,690 -> 212,373 (-317), exactly as predicted: 383 removed, 66 added. Axioms for all five theorems unchanged (`receipts/cut-33_axioms.out`). Patch `cut-33.patch` (17 files, 18 attribute lines, no other change). Lists `receipts/cut-33_removed.txt`, `receipts/cut-33_added.txt`. Patch chain cuts-1-2 through 33 applied to upstream 72fead10 reproduces the built tree byte for byte.
