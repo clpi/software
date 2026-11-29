@@ -1,0 +1,212 @@
+diff --git a/grh/src/Lib/Adelic/QuotientMeasure/Basic.lean b/grh/src/Lib/Adelic/QuotientMeasure/Basic.lean
+index 2ee194a..64c5233 100644
+--- a/grh/src/Lib/Adelic/QuotientMeasure/Basic.lean
++++ b/grh/src/Lib/Adelic/QuotientMeasure/Basic.lean
+@@ -783,6 +783,7 @@ lemma quotMean_quotMean (h : IsContPeriodic B₀ F) [SecondCountableTopology A]
+         simp only [quotMean, ← h_read]
+     _ = quotMean B₀ F := (hψ_preserving.fubini h.integrable_out).2
+ 
++attribute [-instance] PUnit.normedCommRing in
+ /-- The mean of a continuous `B₀`-periodic function may be computed after pull-back along a
+ continuous surjective homomorphism `φ : A → B` that sends `A₀` into `B₀`. -/
+ lemma quotMean_comp (h : IsContPeriodic B₀ F) (h₀ : ∀ a ∈ A₀, φ a ∈ B₀) (hs : Surjective φ)
+diff --git a/grh/src/Lib/CM/ConjugateCurve.lean b/grh/src/Lib/CM/ConjugateCurve.lean
+index e969d49..b0b714e 100644
+--- a/grh/src/Lib/CM/ConjugateCurve.lean
++++ b/grh/src/Lib/CM/ConjugateCurve.lean
+@@ -465,6 +465,7 @@ namespace CMLattice
+ 
+ attribute [-instance]
+   PowerSeries.instUniqueFactorizationMonoidOfIsPrincipalIdealRingOfIsDomain in
++attribute [-instance] PowerSeries.instUniqueFactorizationMonoid in
+ /-- Let `d` be a prime `≡ 7 (mod 8)` and `σ` an automorphism of `ℂ` over `ℚ(√-d)`. Let `C`, `D` be
+ CM lattices, each a lattice stable under `𝓞_K` with a point `t` of order two scaled so that
+ `℘''(t) = 2`, a square root `a₁` of `12 ℘(t)`, and a theta function. If `D.a₁ = σ C.a₁`, the Taylor
+diff --git a/grh/src/Lib/ClassField/Grunwald.lean b/grh/src/Lib/ClassField/Grunwald.lean
+index 82071a9..5465ebe 100644
+--- a/grh/src/Lib/ClassField/Grunwald.lean
++++ b/grh/src/Lib/ClassField/Grunwald.lean
+@@ -377,6 +377,7 @@ instance [h : HasPrimitiveRoot5040 E] : HasPrimitiveRoot5040 (stepField χ) wher
+     obtain ⟨ζ, hζ : IsPrimitiveRoot ζ 5040⟩ := h.exists_primitive_root
+     exact ⟨algebraMap E (stepField χ) ζ, hζ.map_of_injective (algebraMap E (stepField χ)).injective⟩
+ 
++attribute [-instance] Ring.HasFiniteQuotients.instPerfectFieldResidueFieldOfFractionRing in
+ /-- If `New.QZChar.symmetrise χ` kills the inertia groups at the places `A : ClosurePlace` of `Ω`
+ (valuation subrings) over (`IsPlaceOver`) the prime of `E` below `u`, then `u` does not divide the
+ different of `New.QZChar.stepField χ` over `E`. -/
+diff --git a/grh/src/Lib/Cohomology/Etale/FilteredLimits.lean b/grh/src/Lib/Cohomology/Etale/FilteredLimits.lean
+index 709e368..19f7858 100644
+--- a/grh/src/Lib/Cohomology/Etale/FilteredLimits.lean
++++ b/grh/src/Lib/Cohomology/Etale/FilteredLimits.lean
+@@ -120,6 +120,7 @@ lemma isFilteredColimit_iff_bijective {X : J ⥤ Ab.{2}} {c : Cocone X} :
+   · -- surjectivity: both sides say that every element of `c.pt` comes from some stage
+     simp [Surjective, h_surj.exists, Sigma.exists]
+ 
++attribute [-instance] CategoryTheory.Adjunction.colim_preservesColimits CategoryTheory.Limits.instPreservesFiniteLimitsFunctorColimOfPreservesColimitsOfShapeOfHasFiniteLimitsOfReflectsIsomorphismsForget in
+ /-- Cover lemma for continuity. Let `a` be a cone over a cofiltered system `A` of maps `E j ⟶ Y j`
+ of set-valued functors, each a cover for the coefficients `F` (`hp`), whose vertex `E ⟶ Y` is a
+ cover too (`hq`). If `New.Variety.ContinuousUpTo` holds at level `r` for the sources `E j`
+@@ -793,6 +794,7 @@ abbrev baseChangeTransition {a : R ⟶ S} {b : R ⟶ T} (f : S ⟶ T) (h : a ≫
+     baseChangeOf s b ⟶ baseChangeOf s a :=
+   (baseChangeFunctor s).map (Under.homMk f h : Under.mk a ⟶ Under.mk b).op
+ 
++attribute [-instance] CategoryTheory.Limits.PreservesLimitsOfShape.overPost CategoryTheory.WithInitial.instIsFilteredOfIsFilteredOrEmpty CategoryTheory.WithTerminal.instIsCofilteredOfIsCofilteredOrEmpty in
+ /-- Let s : X → h_R, let Λ-cohomology be continuous over X (`New.Variety.IsCohomContinuous`), let a
+ : R → S be a ring map and T an S-algebra. Then in each degree the cohomology of the base change X_T
+ is the colimit of the cohomologies of the X_{T'}, where T' runs over the S-subalgebras of T
+diff --git a/grh/src/Lib/Cohomology/LerayHirsch.lean b/grh/src/Lib/Cohomology/LerayHirsch.lean
+index d8aa343..c8bff66 100644
+--- a/grh/src/Lib/Cohomology/LerayHirsch.lean
++++ b/grh/src/Lib/Cohomology/LerayHirsch.lean
+@@ -247,6 +247,7 @@ lemma lerayHirsch.longExact_hom :
+   · -- `Φ` carries the extension class of `X` to that of `X.map Φ`
+     aesop (add simp Abelian.Ext.mapExactFunctor_extClass)
+ 
++attribute [-simp] Multiset.singleton_inj in
+ /-- The Leray–Hirsch maps of θ, truncated to total degree below n, satisfy `New.Variety.Devissage`:
+ the five lemma and the four lemmas hold for them along short exact sequences of functors S. -/
+ lemma lerayHirsch.devissage :
+diff --git a/grh/src/Lib/Cohomology/ProjectiveLine/ChernClass.lean b/grh/src/Lib/Cohomology/ProjectiveLine/ChernClass.lean
+index 1acea3b..cdf8dca 100644
+--- a/grh/src/Lib/Cohomology/ProjectiveLine/ChernClass.lean
++++ b/grh/src/Lib/Cohomology/ProjectiveLine/ChernClass.lean
+@@ -87,6 +87,7 @@ Hom(ℚ, G_m) → G_m. A member χ is a compatible system χ(1/n) of n-th roots
+ n ≥ 1, so all primes are included, not only ℓ. -/
+ abbrev tateModule : AbFunctor C := (kummerSeq g).X₁
+ 
++attribute [-instance] IsSimpleRing.instMulOpposite in
+ instance : HasFlatValues (tateModule g) where
+   flat c := by
+     -- Homomorphisms from `ℚ` form a `ℚ`-vector space, so their subgroups are torsion-free.
+diff --git a/grh/src/Lib/DiscreteSeries/Bruhat/QuadricBlocks.lean b/grh/src/Lib/DiscreteSeries/Bruhat/QuadricBlocks.lean
+index 1aa122d..bc324a6 100644
+--- a/grh/src/Lib/DiscreteSeries/Bruhat/QuadricBlocks.lean
++++ b/grh/src/Lib/DiscreteSeries/Bruhat/QuadricBlocks.lean
+@@ -63,6 +63,7 @@ lemma exists_equiv_comp_inr_eq {α κ : Type} [Finite κ] {j : α → κ} (hj :
+     (((Equiv.ofInjective j hj).sumCongr (.refl _)).trans (.sumCompl (· ∈ range j)))
+   exact ⟨{k : κ // k ∉ range j}, .ofFinite _, e, funext fun _ ↦ rfl⟩
+ 
++attribute [-instance] ProbabilityTheory.Kernel.instIsSFiniteKernelOfIsDeterministic in
+ /-- The images of an s-finite measure under a measurable family of maps form an s-finite kernel. -/
+ lemma exists_kernel_eq_map {X Y Z : Type*} [MeasurableSpace X] [MeasurableSpace Y]
+     [MeasurableSpace Z] (ζ : Measure Z) [SFinite ζ] {K : X × Z → Y} (hK : Measurable K) :
+diff --git a/grh/src/Lib/DiscreteSeries/Haar/GramFibre.lean b/grh/src/Lib/DiscreteSeries/Haar/GramFibre.lean
+index 80acbd6..653af59 100644
+--- a/grh/src/Lib/DiscreteSeries/Haar/GramFibre.lean
++++ b/grh/src/Lib/DiscreteSeries/Haar/GramFibre.lean
+@@ -321,6 +321,7 @@ theorem LeGramFibre.append_vector {E : Matrix ι n₁ ℂ} {v : ι → ℂ} (e :
+   simpa (disch := fun_prop) only [(measurePreserving_toCol ι ℂ).map_eq, Measure.map_map, h_col,
+     Function.comp_def] using h_moved.map (by fun_prop) (by fun_prop) (by fun_prop)
+ 
++attribute [-instance] AlexandrovDiscrete.toFirstCountable in
+ omit [IsHermitianInvolution J] in
+ /-- For the empty tuple `E`, the law of `g E` under the unit mass at the identity of `U(J)` is at
+ most the fibre measure of the Gram map. -/
+diff --git a/grh/src/Lib/General/Algebra/MultivariatePolynomials.lean b/grh/src/Lib/General/Algebra/MultivariatePolynomials.lean
+index 7dfc2cb..8bccd09 100644
+--- a/grh/src/Lib/General/Algebra/MultivariatePolynomials.lean
++++ b/grh/src/Lib/General/Algebra/MultivariatePolynomials.lean
+@@ -289,6 +289,7 @@ section Nullstellensatz
+ 
+ open Algebra Ideal Quotient
+ 
++attribute [-instance] IsPurelyInseparable.normal in
+ /-- Nullstellensatz: in an algebra `A` of finite type over an algebraically closed field `k`,
+ every proper ideal lies in the kernel of some `k`-algebra homomorphism `A → k`. -/
+ lemma New.nullstellensatz_exists_le_ker {k A : Type*} [Field k] [IsAlgClosed k] [CommRing A]
+diff --git a/grh/src/Lib/General/Geometry/SerreTheorem.lean b/grh/src/Lib/General/Geometry/SerreTheorem.lean
+index 5688449..051e791 100644
+--- a/grh/src/Lib/General/Geometry/SerreTheorem.lean
++++ b/grh/src/Lib/General/Geometry/SerreTheorem.lean
+@@ -358,6 +358,7 @@ section ProperProduct
+ 
+ open CategoryTheory AlgebraicGeometry Limits MorphismProperty
+ 
++attribute [-instance] CategoryTheory.MorphismProperty.Over.instCreatesFiniteLimitsTopOverForget CategoryTheory.MorphismProperty.Over.instHasFiniteLimitsTopOfHasFiniteWidePullbacks in
+ /-- A finite product of proper schemes over `S` is proper over `S`. -/
+ instance New.isProper_pi {S : Scheme} {J : Type*} [Finite J] {A : J → Over S}
+     [h : ∀ l : J, IsProper (A l).hom] : IsProper (∏ᶜ A).hom := by
+diff --git a/grh/src/Lib/General/Geometry/SmoothnessCriterion.lean b/grh/src/Lib/General/Geometry/SmoothnessCriterion.lean
+index fdf08fc..baecf38 100644
+--- a/grh/src/Lib/General/Geometry/SmoothnessCriterion.lean
++++ b/grh/src/Lib/General/Geometry/SmoothnessCriterion.lean
+@@ -115,6 +115,7 @@ lemma New.Variety.isIntegrallyClosed_mvPolynomial_fin {R : Type*} [CommRing R] [
+   | zero => exact .of_equiv (isEmptyRingEquiv R (Fin 0)).symm
+   | succ n ih => exact .of_equiv (finSuccEquiv R n).symm.toRingEquiv
+ 
++attribute [-instance] Algebra.IsStandardSmooth.mvPolynomial in
+ /-- An algebra that is standard smooth of relative dimension `0` over the polynomial ring in `d`
+ variables over `R` is standard smooth of relative dimension `d` over `R`. -/
+ lemma New.Variety.isStandardSmoothOfRelativeDimension_of_mvPolynomial {R S : Type*} {d : ℕ}
+diff --git a/grh/src/Lib/PadicComparison/Descent/AlmostDescent.lean b/grh/src/Lib/PadicComparison/Descent/AlmostDescent.lean
+index 2a6b197..34d24e7 100644
+--- a/grh/src/Lib/PadicComparison/Descent/AlmostDescent.lean
++++ b/grh/src/Lib/PadicComparison/Descent/AlmostDescent.lean
+@@ -186,6 +186,7 @@ instance MaxIdealTensor.isTorsionFree_of_isReduced [IsReduced S] :
+       (lTensor_exact MaxIdealFlat (lsmul OFlat S t).exact_subtype_ker_map)).mpr h_ker
+   rwa [lTensor_smul_action] at h_inj
+ 
++attribute [-instance] CategoryTheory.Limits.Types.instHasPushoutsType in
+ /-- Let V be a perfect O^♭-algebra that is a valuation domain, in which p^♭ is neither zero nor a
+ unit. Then there are a p-adic test c and an O^♭-algebra map φ from V to the tilt `c.TiltRing` of c
+ such that the induced map V / ker φ → `c.TiltRing` is faithfully flat and p^♭ divides every element
+diff --git a/grh/src/Lib/Shimura/AbelianScheme/IsogenyFlatness.lean b/grh/src/Lib/Shimura/AbelianScheme/IsogenyFlatness.lean
+index 966f370..617cdd9 100644
+--- a/grh/src/Lib/Shimura/AbelianScheme/IsogenyFlatness.lean
++++ b/grh/src/Lib/Shimura/AbelianScheme/IsogenyFlatness.lean
+@@ -225,6 +225,7 @@ lemma flat_of_isPullback_of_map_maximalIdeal_eq {R D : Type} [CommRing R] [IsLoc
+       congrArg (fun g ↦ AlgebraicGeometry.Flat g) h_eq
+   exact rTensor_subtype_maximalIdeal_injective_of_map_eq_of_flat max_eq (SpecMap_iff.1 P_flat)
+ 
++attribute [-instance] AlgebraicGeometry.instSmoothOfIsOpenImmersion in
+ /-- A locally quasi-finite surjective homomorphism of abelian schemes over a local ring is finite
+ and flat, that is, an isogeny. -/
+ lemma isIsogeny_of_locallyQuasiFinite {R : Type} [CommRing R] [IsLocalRing R]
+diff --git a/grh/src/Lib/Shimura/AbelianScheme/Pairings.lean b/grh/src/Lib/Shimura/AbelianScheme/Pairings.lean
+index f7b2a23..ecb50e2 100644
+--- a/grh/src/Lib/Shimura/AbelianScheme/Pairings.lean
++++ b/grh/src/Lib/Shimura/AbelianScheme/Pairings.lean
+@@ -46,6 +46,7 @@ open CategoryTheory Over AlgebraicGeometry MonoidalCategory CartesianMonoidalCat
+ 
+ variable {S : Scheme} {A B T : Over S}
+ 
++attribute [-instance] AlgebraicGeometry.AffineSpace.instIsAffine in
+ /-- Let N be a linear system separating the points of A, proper over S, and let B be separated
+ over S. An S-morphism f : A → B with f^*c = m[N] for some c in Pic B and m ≠ 0 is locally
+ quasi-finite. -/
+diff --git a/grh/src/Lib/Shimura/ThetaModuli/FamilyFromPoints.lean b/grh/src/Lib/Shimura/ThetaModuli/FamilyFromPoints.lean
+index eef569b..75da2a3 100644
+--- a/grh/src/Lib/Shimura/ThetaModuli/FamilyFromPoints.lean
++++ b/grh/src/Lib/Shimura/ThetaModuli/FamilyFromPoints.lean
+@@ -178,6 +178,7 @@ lemma LineBundle.IsHomogeneousCoords.pi {K : Type} {X : Scheme} {t : Spec (CommR
+     (LineBundle.pi M).IsHomogeneousCoords t fun μ : K → ι ↦ ∏ l : K, θ (μ l) (w l) := by
+   simp_all [IsHomogeneousCoords, landsIn_iInf, Finset.prod_ne_zero_iff, Finset.prod_mul_distrib]
+ 
++attribute [-instance] AlgebraicGeometry.instSmoothOfIsOpenImmersion in
+ open HasRingHomProperty MorphismProperty Hom in
+ omit [IsReduced S] in
+ /-- A flat proper commutative group scheme A over a locally noetherian S is smooth if every point of
+diff --git a/grh/src/New/Derivatives/Field/ChosenPlaces.lean b/grh/src/New/Derivatives/Field/ChosenPlaces.lean
+index 9552c1e..0f1930b 100644
+--- a/grh/src/New/Derivatives/Field/ChosenPlaces.lean
++++ b/grh/src/New/Derivatives/Field/ChosenPlaces.lean
+@@ -302,6 +302,7 @@ section FinitePairs
+ 
+ open Set New AutChar Data CriticalPair
+ 
++attribute [-instance] Pi.instLocallyFiniteOrderBot in
+ /-- There are finitely many pairs for the data `D`: an integer `z ∈ [1, t]` with a character of
+ `U(1)(𝔸)` of weight `-c`, `z ≤ c v ≤ 4 b`, whose tame part is trivial off the chosen places. -/
+ instance New.Data.finite_criticalPair {P : Parameters} {D : Data P} : Finite D.CriticalPair := by
+diff --git a/grh/src/New/UpperBound/Seesaw/IntegralAsCosetSum.lean b/grh/src/New/UpperBound/Seesaw/IntegralAsCosetSum.lean
+index 3dba21a..359c3ad 100644
+--- a/grh/src/New/UpperBound/Seesaw/IntegralAsCosetSum.lean
++++ b/grh/src/New/UpperBound/Seesaw/IntegralAsCosetSum.lean
+@@ -350,6 +350,7 @@ lemma integral_withDensity_mul_eq_mul {α : GInf E ε → ENNReal} (hα : Measur
+   rw [volume_eq_prod, ← prod_withDensity hα hψ.coe_nnreal_ennreal, integral_prod_mul,
+     integral_withDensity_eq_integral_smul hψ]
+ 
++attribute [-instance] Prod.instTorsor in
+ /-- Let `Y` be a grading of the hermitian space `V`, with Bessel subgroup `Y.besselGroup` of
+ `G E ε`, finite part `Y.besselFin` and rational points `Y.ratBessel`. Given a level `A` and a
+ function `a` on `GInf E ε`, there is a constant `κ` with the following property. For every level
