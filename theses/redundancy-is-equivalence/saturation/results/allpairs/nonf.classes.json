@@ -1,0 +1,181 @@
+[
+ {
+  "terms": [
+   "(+ (+ (+ (+ at 4) 4) 4) 4)",
+   "(+ (+ at 8) 8)",
+   "(+ at 16)"
+  ],
+  "sites": [
+   "xxh32/xxh32.id:hash.l1x4:at",
+   "xxhash/xxh64.id:hash.l1x2:at",
+   "xxh32/xxh32.id:hash.b2:at",
+   "xxh32/xxh32.id:hash.l0x1:at"
+  ]
+ },
+ {
+  "terms": [
+   "(+ (+ (+ (+ at 8) 8) 8) 8)",
+   "(+ (+ at 16) 16)",
+   "(+ at 32)"
+  ],
+  "sites": [
+   "xxhash/xxh64.id:hash.l1x4:at",
+   "xxh32/xxh32.id:hash.l0x2:at",
+   "xxhash/xxh64.id:hash.b2:at",
+   "xxhash/xxh64.id:hash.l0x1:at"
+  ]
+ },
+ {
+  "terms": [
+   "(% (+ (% v 128) 128) 128)",
+   "(% v 128)"
+  ],
+  "sites": [
+   "leb128/leb128.id:senc.b1:r",
+   "leb128/leb128.id:uenc.b1:b"
+  ]
+ },
+ {
+  "terms": [
+   "(+ (+ (+ (+ (+ b (* 4 a)) (* 4 (idx s i))) (* 3 (idx s (+ i 1)))) (* 2 (idx s (+ i 2)))) (idx s (+ i 3)))",
+   "(+ (+ (+ (+ b (+ a (idx s i))) (+ (+ a (idx s i)) (idx s (+ i 1)))) (+ (+ (+ a (idx s i)) (idx s (+ i 1))) (idx s (+ (+ i 1) 1)))) (+ (+ (+ (+ a (idx s i)) (idx s (+ i 1))) (idx s (+ (+ i 1) 1))) (idx s (+ (+ (+ i 1) 1) 1))))"
+  ],
+  "sites": [
+   "adler32/adler32.id:broad.b1:b",
+   "adler32/adler32.id:broad.l0x1:b",
+   "adler32/adler32.id:broad.l1x4:b"
+  ]
+ },
+ {
+  "terms": [
+   "(+ (+ (+ (+ a (idx s i)) (idx s (+ i 1))) (idx s (+ (+ i 1) 1))) (idx s (+ (+ (+ i 1) 1) 1)))",
+   "(+ (+ (+ (+ a (idx s i)) (idx s (+ i 1))) (idx s (+ i 2))) (idx s (+ i 3)))"
+  ],
+  "sites": [
+   "adler32/adler32.id:broad.l1x4:a",
+   "adler32/adler32.id:broad.b1:a",
+   "adler32/adler32.id:broad.l0x1:a"
+  ]
+ },
+ {
+  "terms": [
+   "(+ (+ (+ (+ at 1) 1) 1) 1)",
+   "(+ at 4)"
+  ],
+  "sites": [
+   "xxh32/xxh32.id:hash.l2x4:at",
+   "xxhash/xxh64.id:hash.l2x4:at",
+   "qoi/qoi.id:decode.b4:at",
+   "xxh32/xxh32.id:hash.b3:at",
+   "xxh32/xxh32.id:hash.l1x1:at",
+   "xxhash/xxh64.id:hash.b5:at"
+  ]
+ },
+ {
+  "terms": [
+   "(+ (+ (+ (+ at 16) 16) 16) 16)",
+   "(+ (+ at 32) 32)"
+  ],
+  "sites": [
+   "xxh32/xxh32.id:hash.l0x4:at",
+   "xxhash/xxh64.id:hash.l0x2:at"
+  ]
+ },
+ {
+  "terms": [
+   "(+ (+ (+ (+ i 1) 1) 1) 1)",
+   "(+ i 4)"
+  ],
+  "sites": [
+   "adler32/adler32.id:narrow.l0x4:i",
+   "adler32/adler32.id:broad.l1x4:i",
+   "base64/battery.id:hex.l0x4:i",
+   "cbor/cbor.id:num.l0x4:i",
+   "cbor/cbor.id:asnum.l0x4:i",
+   "crc32/crc32.id:narrow.l0x4:i",
+   "crc32/crc32.id:broad.l1x4:i",
+   "crc32c/crc32c.id:feed.l0x4:i",
+   "flatbuf/bench.id:walk.l0x4:i",
+   "flatbuf/bench.id:walk.l1x4:i",
+   "msgpack/msgpack.id:num.l0x4:i",
+   "msgpack/msgpack.id:tally.l0x4:i",
+   "msgpack/msgpack.id:span.l0x4:i",
+   "msgpack/msgpack.id:fval.l0x4:i",
+   "protobuf/protobuf.id:num.l0x4:i",
+   "protobuf/protobuf.id:rem.l0x4:i",
+   "protobuf/protobuf.id:putvar.l0x4:i",
+   "protobuf/protobuf.id:readvar.l0x4:i",
+   "qoi/battery.id:hex.l0x4:i",
+   "toml/toml.id:skip.l0x4:i",
+   "toml/toml.id:gap.l0x4:i",
+   "toml/toml.id:eol.l0x4:i",
+   "adler32/adler32.id:broad.b1:i",
+   "adler32/adler32.id:broad.l0x1:i",
+   "crc32/crc32.id:broad.b0:i",
+   "crc32/crc32.id:broad.l0x1:i"
+  ]
+ },
+ {
+  "terms": [
+   "(+ (+ at 4) 4)",
+   "(+ at 8)"
+  ],
+  "sites": [
+   "xxh32/xxh32.id:hash.l1x2:at",
+   "xxhash/xxh64.id:hash.b4:at",
+   "xxhash/xxh64.id:hash.l1x1:at"
+  ]
+ },
+ {
+  "terms": [
+   "(+ (+ i 1) 1)",
+   "(+ i 2)"
+  ],
+  "sites": [
+   "adler32/adler32.id:narrow.l0x2:i",
+   "adler32/adler32.id:broad.l1x2:i",
+   "base64/battery.id:hex.l0x2:i",
+   "cbor/cbor.id:num.l0x2:i",
+   "cbor/cbor.id:asnum.l0x2:i",
+   "crc32/crc32.id:narrow.l0x2:i",
+   "crc32/crc32.id:broad.l1x2:i",
+   "crc32c/crc32c.id:feed.l0x2:i",
+   "flatbuf/bench.id:walk.l0x2:i",
+   "flatbuf/bench.id:walk.l1x2:i",
+   "msgpack/msgpack.id:num.l0x2:i",
+   "msgpack/msgpack.id:tally.l0x2:i",
+   "msgpack/msgpack.id:span.l0x2:i",
+   "msgpack/msgpack.id:fval.l0x2:i",
+   "protobuf/protobuf.id:num.l0x2:i",
+   "protobuf/protobuf.id:rem.l0x2:i",
+   "protobuf/protobuf.id:putvar.l0x2:i",
+   "protobuf/protobuf.id:readvar.l0x2:i",
+   "qoi/battery.id:hex.l0x2:i",
+   "toml/toml.id:skip.l0x2:i",
+   "toml/toml.id:gap.l0x2:i",
+   "toml/toml.id:eol.l0x2:i",
+   "lz4/lz4.id:pull.b3:i"
+  ]
+ },
+ {
+  "terms": [
+   "(+ (// tag 4) 1)",
+   "(+ 1 (// tag 4))"
+  ],
+  "sites": [
+   "snappy/snappy.id:pull.b4:len",
+   "snappy/snappy.id:pull.b8:len",
+   "snappy/snappy.id:pull.b9:len"
+  ]
+ },
+ {
+  "terms": [
+   "(// (- v (% (+ (% v 128) 128) 128)) 128)",
+   "(// v 128)"
+  ],
+  "sites": [
+   "leb128/leb128.id:senc.b1:v",
+   "leb128/leb128.id:uenc.b1:v"
+  ]
+ }
+]

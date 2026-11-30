@@ -1,0 +1,866 @@
+{
+ "corpora": {
+  "real": {
+   "rows": 1415,
+   "equal": 12,
+   "engines": {
+    "composed exact": {
+     "joins": 12,
+     "false_joins": 0,
+     "decided_exactly": 1415,
+     "undecided": 0,
+     "wall_s": 0.0323,
+     "vmhwm_kb": 13104
+    },
+    "z3 alone": {
+     "joins": 12,
+     "false_joins": 0,
+     "decided_exactly": 1412,
+     "undecided": 3,
+     "wall_s": 93.4164,
+     "vmhwm_kb": 376636
+    },
+    "egg": {
+     "joins": 10,
+     "false_joins": 0,
+     "decided_exactly": 10,
+     "undecided": 1405,
+     "wall_s": 1.9944,
+     "vmhwm_kb": 20112
+    },
+    "decide": {
+     "joins": 12,
+     "false_joins": 0,
+     "decided_exactly": 1415,
+     "undecided": 0,
+     "wall_s": 0.0416,
+     "vmhwm_kb": 2924
+    },
+    "witness": {
+     "joins": 11,
+     "false_joins": 0,
+     "decided_exactly": 1414,
+     "undecided": 1,
+     "wall_s": 0.0664,
+     "vmhwm_kb": 3248
+    },
+    "saturate_beh": {
+     "joins": 11,
+     "false_joins": 0,
+     "decided_exactly": 1414,
+     "undecided": 1,
+     "wall_s": 0.0463,
+     "vmhwm_kb": 3408
+    },
+    "greedy": {
+     "joins": 3,
+     "false_joins": 0,
+     "decided_exactly": 3,
+     "undecided": 1412,
+     "wall_s": 5.6723,
+     "vmhwm_kb": 3712
+    },
+    "saturate": {
+     "joins": 11,
+     "false_joins": 0,
+     "decided_exactly": 11,
+     "undecided": 1404,
+     "wall_s": 2.7974,
+     "vmhwm_kb": 10220
+    },
+    "sat_bound": {
+     "joins": 11,
+     "false_joins": 0,
+     "decided_exactly": 11,
+     "undecided": 1404,
+     "wall_s": 128.2212,
+     "vmhwm_kb": 2597636
+    }
+   }
+  },
+  "suites": {
+   "rows": 41,
+   "equal": 33,
+   "engines": {
+    "composed exact": {
+     "joins": 33,
+     "false_joins": 0,
+     "decided_exactly": 41,
+     "undecided": 0,
+     "wall_s": 2.5296,
+     "vmhwm_kb": 176952
+    },
+    "z3 alone": {
+     "joins": 33,
+     "false_joins": 0,
+     "decided_exactly": 41,
+     "undecided": 0,
+     "wall_s": 9.9294,
+     "vmhwm_kb": 168216
+    },
+    "egg": {
+     "joins": 32,
+     "false_joins": 0,
+     "decided_exactly": 32,
+     "undecided": 9,
+     "wall_s": 0.2109,
+     "vmhwm_kb": 40464
+    },
+    "decide": {
+     "joins": 36,
+     "false_joins": 3,
+     "decided_exactly": 38,
+     "undecided": 0,
+     "wall_s": 0.0054,
+     "vmhwm_kb": 2892
+    },
+    "witness": {
+     "joins": 30,
+     "false_joins": 0,
+     "decided_exactly": 35,
+     "undecided": 6,
+     "wall_s": 0.2073,
+     "vmhwm_kb": 3400
+    },
+    "greedy": {
+     "joins": 19,
+     "false_joins": 0,
+     "decided_exactly": 19,
+     "undecided": 22,
+     "wall_s": 0.2441,
+     "vmhwm_kb": 3548
+    },
+    "saturate": {
+     "joins": 31,
+     "false_joins": 0,
+     "decided_exactly": 31,
+     "undecided": 10,
+     "wall_s": 0.0626,
+     "vmhwm_kb": 7908
+    },
+    "sat_bound": {
+     "joins": 33,
+     "false_joins": 0,
+     "decided_exactly": 33,
+     "undecided": 8,
+     "wall_s": 0.0544,
+     "vmhwm_kb": 8772
+    }
+   }
+  },
+  "cross": {
+   "rows": 2575,
+   "equal": 9,
+   "engines": {
+    "composed exact": {
+     "joins": 9,
+     "false_joins": 0,
+     "decided_exactly": 2575,
+     "undecided": 0,
+     "wall_s": 0.0647,
+     "vmhwm_kb": 14008
+    },
+    "z3 alone": {
+     "joins": 9,
+     "false_joins": 0,
+     "decided_exactly": 2571,
+     "undecided": 4,
+     "wall_s": 138.5835,
+     "vmhwm_kb": 642712
+    },
+    "egg": {
+     "joins": 9,
+     "false_joins": 0,
+     "decided_exactly": 9,
+     "undecided": 2566,
+     "wall_s": 3.84,
+     "vmhwm_kb": 19352
+    },
+    "decide": {
+     "joins": 9,
+     "false_joins": 0,
+     "decided_exactly": 2575,
+     "undecided": 0,
+     "wall_s": 0.0668,
+     "vmhwm_kb": 3028
+    },
+    "witness": {
+     "joins": 9,
+     "false_joins": 0,
+     "decided_exactly": 2575,
+     "undecided": 0,
+     "wall_s": 0.0825,
+     "vmhwm_kb": 3172
+    },
+    "saturate_beh": {
+     "joins": 9,
+     "false_joins": 0,
+     "decided_exactly": 2575,
+     "undecided": 0,
+     "wall_s": 0.0775,
+     "vmhwm_kb": 3052
+    },
+    "greedy": {
+     "joins": 6,
+     "false_joins": 0,
+     "decided_exactly": 6,
+     "undecided": 2569,
+     "wall_s": 9.0338,
+     "vmhwm_kb": 3912
+    },
+    "saturate": {
+     "joins": 9,
+     "false_joins": 0,
+     "decided_exactly": 9,
+     "undecided": 2566,
+     "wall_s": 3.6831,
+     "vmhwm_kb": 13096
+    },
+    "sat_bound": {
+     "joins": 9,
+     "false_joins": 0,
+     "decided_exactly": 9,
+     "undecided": 2566,
+     "wall_s": 105.4857,
+     "vmhwm_kb": 1517052
+    }
+   }
+  }
+ },
+ "losses": [
+  "real: decide faster or smaller (0.0416 s, 2924 KB vs 0.0323 s, 13104 KB)",
+  "real: witness faster or smaller (0.0664 s, 3248 KB vs 0.0323 s, 13104 KB)",
+  "real: saturate_beh faster or smaller (0.0463 s, 3408 KB vs 0.0323 s, 13104 KB)",
+  "real: greedy faster or smaller (5.6723 s, 3712 KB vs 0.0323 s, 13104 KB)",
+  "real: saturate faster or smaller (2.7974 s, 10220 KB vs 0.0323 s, 13104 KB)",
+  "suites: z3 alone faster or smaller (9.9294 s, 168216 KB vs 2.5296 s, 176952 KB)",
+  "suites: egg faster or smaller (0.2109 s, 40464 KB vs 2.5296 s, 176952 KB)",
+  "suites: decide faster or smaller (0.0054 s, 2892 KB vs 2.5296 s, 176952 KB)",
+  "suites: witness faster or smaller (0.2073 s, 3400 KB vs 2.5296 s, 176952 KB)",
+  "suites: greedy faster or smaller (0.2441 s, 3548 KB vs 2.5296 s, 176952 KB)",
+  "suites: saturate faster or smaller (0.0626 s, 7908 KB vs 2.5296 s, 176952 KB)",
+  "suites: sat_bound faster or smaller (0.0544 s, 8772 KB vs 2.5296 s, 176952 KB)",
+  "cross: decide faster or smaller (0.0668 s, 3028 KB vs 0.0647 s, 14008 KB)",
+  "cross: witness faster or smaller (0.0825 s, 3172 KB vs 0.0647 s, 14008 KB)",
+  "cross: saturate_beh faster or smaller (0.0775 s, 3052 KB vs 0.0647 s, 14008 KB)",
+  "cross: greedy faster or smaller (9.0338 s, 3912 KB vs 0.0647 s, 14008 KB)",
+  "cross: saturate faster or smaller (3.6831 s, 13096 KB vs 0.0647 s, 14008 KB)"
+ ],
+ "cross_language": {
+  "onepass": {
+   "mode": "full",
+   "distinct_terms": 689,
+   "terms_by_language": {
+    "idol": 495,
+    "python": 194
+   },
+   "python_files": 454,
+   "cross_language_classes": 8,
+   "occurrences": 1358,
+   "all_pairs": 237016,
+   "classes_with_2plus": 20,
+   "joined_pairs": 24,
+   "node_evals": 373184,
+   "wall_s": 1.888,
+   "vmhwm_kb": 23928,
+   "solver_calls": 0,
+   "solver_equal": 0,
+   "solver_differ": 0,
+   "solver_unknown": 0,
+   "solver_s": 0.0,
+   "nf_joins": 22,
+   "nf_keys": 42,
+   "nf_toobig": 0,
+   "ledger": 0,
+   "pairs_checked": 0
+  },
+  "solver_audit": {
+   "equal": 21,
+   "differ": 0,
+   "unknown": 1
+  }
+ },
+ "index": {
+  "arrivals": [
+   {
+    "tag": "f2aa6b5",
+    "terms_seen": 0,
+    "terms_new": 0,
+    "joins_nf": 0,
+    "joins_solver": 0,
+    "solver_calls": 0,
+    "solver_unknown": 0,
+    "new_classes": 0,
+    "joined_existing": 0,
+    "site_lines": 0,
+    "index_terms_before": 0,
+    "gather_s": 0.0,
+    "index_s": 0.0,
+    "joined_existing_examples": []
+   },
+   {
+    "tag": "63ee928",
+    "terms_seen": 212,
+    "terms_new": 212,
+    "joins_nf": 4,
+    "joins_solver": 0,
+    "solver_calls": 0,
+    "solver_unknown": 0,
+    "new_classes": 208,
+    "joined_existing": 0,
+    "site_lines": 0,
+    "index_terms_before": 0,
+    "gather_s": 0.017,
+    "index_s": 0.118,
+    "joined_existing_examples": []
+   },
+   {
+    "tag": "5f610ae",
+    "terms_seen": 255,
+    "terms_new": 44,
+    "joins_nf": 1,
+    "joins_solver": 0,
+    "solver_calls": 0,
+    "solver_unknown": 0,
+    "new_classes": 43,
+    "joined_existing": 0,
+    "site_lines": 22,
+    "index_terms_before": 212,
+    "gather_s": 0.021,
+    "index_s": 0.034,
+    "joined_existing_examples": []
+   },
+   {
+    "tag": "7825cd0",
+    "terms_seen": 325,
+    "terms_new": 70,
+    "joins_nf": 0,
+    "joins_solver": 0,
+    "solver_calls": 0,
+    "solver_unknown": 0,
+    "new_classes": 70,
+    "joined_existing": 0,
+    "site_lines": 27,
+    "index_terms_before": 256,
+    "gather_s": 0.028,
+    "index_s": 0.031,
+    "joined_existing_examples": []
+   },
+   {
+    "tag": "477a2a6",
+    "terms_seen": 370,
+    "terms_new": 51,
+    "joins_nf": 2,
+    "joins_solver": 0,
+    "solver_calls": 0,
+    "solver_unknown": 0,
+    "new_classes": 49,
+    "joined_existing": 2,
+    "site_lines": 38,
+    "index_terms_before": 326,
+    "gather_s": 0.053,
+    "index_s": 0.044,
+    "joined_existing_examples": [
+     [
+      "(+ (+ (+ (+ b (+ a (idx s i))) (+ (+ a (idx s i)) (idx s (+ i 1)))) (+ (+ (+ a (idx s i)) (idx s (+ i 1))) (idx s (+ (+ i 1) 1)))) (+ (+ (+ (+ a (idx s i)) (idx s (+ i 1))) (idx s (+ (+ i 1) 1))) (idx s (+ (+ (+ i 1) 1) 1))))",
+      "(+ (+ (+ (+ (+ b (* 4 a)) (* 4 (idx s i))) (* 3 (idx s (+ i 1)))) (* 2 (idx s (+ i 2)))) (idx s (+ i 3)))",
+      [
+       "adler32/adler32.id:broad.b1:b",
+       "adler32/adler32.id:broad.l0x1:b"
+      ]
+     ],
+     [
+      "(+ (+ (+ (+ a (idx s i)) (idx s (+ i 1))) (idx s (+ (+ i 1) 1))) (idx s (+ (+ (+ i 1) 1) 1)))",
+      "(+ (+ (+ (+ a (idx s i)) (idx s (+ i 1))) (idx s (+ i 2))) (idx s (+ i 3)))",
+      [
+       "adler32/adler32.id:broad.b1:a",
+       "adler32/adler32.id:broad.l0x1:a"
+      ]
+     ]
+    ]
+   },
+   {
+    "tag": "bf391fc",
+    "terms_seen": 478,
+    "terms_new": 113,
+    "joins_nf": 7,
+    "joins_solver": 0,
+    "solver_calls": 0,
+    "solver_unknown": 0,
+    "new_classes": 106,
+    "joined_existing": 5,
+    "site_lines": 73,
+    "index_terms_before": 377,
+    "gather_s": 0.075,
+    "index_s": 0.064,
+    "joined_existing_examples": [
+     [
+      "(+ (+ at 32) 32)",
+      "(+ (+ (+ (+ at 16) 16) 16) 16)",
+      [
+       "xxh32/xxh32.id:hash.l0x4:at"
+      ]
+     ],
+     [
+      "(+ (+ at 8) 8)",
+      "(+ (+ (+ (+ at 4) 4) 4) 4)",
+      [
+       "xxh32/xxh32.id:hash.l1x4:at"
+      ]
+     ],
+     [
+      "(+ (+ (+ (+ at 8) 8) 8) 8)",
+      "(+ (+ at 16) 16)",
+      [
+       "xxh32/xxh32.id:hash.l0x2:at"
+      ]
+     ],
+     [
+      "(+ at 8)",
+      "(+ (+ at 4) 4)",
+      [
+       "xxh32/xxh32.id:hash.l1x2:at"
+      ]
+     ],
+     [
+      "(+ (+ at 8) 8)",
+      "(+ at 16)",
+      [
+       "xxh32/xxh32.id:hash.b2:at",
+       "xxh32/xxh32.id:hash.l0x1:at"
+      ]
+     ]
+    ]
+   },
+   {
+    "tag": "f203d0f",
+    "terms_seen": 495,
+    "terms_new": 17,
+    "joins_nf": 0,
+    "joins_solver": 0,
+    "solver_calls": 0,
+    "solver_unknown": 0,
+    "new_classes": 17,
+    "joined_existing": 0,
+    "site_lines": 75,
+    "index_terms_before": 490,
+    "gather_s": 0.072,
+    "index_s": 0.009,
+    "joined_existing_examples": []
+   },
+   {
+    "tag": "python-f203d0f",
+    "terms_seen": 689,
+    "terms_new": 194,
+    "joins_nf": 8,
+    "joins_solver": 0,
+    "solver_calls": 0,
+    "solver_unknown": 0,
+    "new_classes": 186,
+    "joined_existing": 8,
+    "site_lines": 75,
+    "index_terms_before": 507,
+    "gather_s": 1.158,
+    "index_s": 0.051,
+    "joined_existing_examples": [
+     [
+      "(% seed 4294967296)",
+      "(py (& seed 4294967295))",
+      [
+       "idol-lib/murmur3/verify.py:model:h"
+      ]
+     ],
+     [
+      "(+ pos 1)",
+      "(py (+ pos 1))",
+      [
+       "idol-lib/msgpack/verify.py:decode:pos",
+       "idol-lib/cbor/verify.py:decode:pos"
+      ]
+     ],
+     [
+      "(% (+ (+ (// c1 65536) (// c2 65536)) (* (% n 65521) (% (+ (% c1 65536) 65520) 65521))) 65521)",
+      "(py (py% (+ (+ (py// c1 65536) (py// c2 65536)) (* (py% n 65521) (py% (- (py% c1 65536) 1) 65521))) 65521))",
+      [
+       "idol-lib/adler32/verify.py:combine:b"
+      ]
+     ],
+     [
+      "(% (+ (+ (% c1 65536) (% c2 65536)) 65520) 65521)",
+      "(py (py% (- (+ (py% c1 65536) (py% c2 65536)) 1) 65521))",
+      [
+       "idol-lib/adler32/verify.py:combine:a"
+      ]
+     ],
+     [
+      "(% c1 65536)",
+      "(py (py% c1 65536))",
+      [
+       "idol-lib/adler32/verify.py:combine:a1"
+      ]
+     ],
+     [
+      "(% c2 65536)",
+      "(py (py% c2 65536))",
+      [
+       "idol-lib/adler32/verify.py:combine:a2"
+      ]
+     ],
+     [
+      "(// c1 65536)",
+      "(py (py// c1 65536))",
+      [
+       "idol-lib/adler32/verify.py:combine:b1"
+      ]
+     ],
+     [
+      "(// c2 65536)",
+      "(py (py// c2 65536))",
+      [
+       "idol-lib/adler32/verify.py:combine:b2"
+      ]
+     ]
+    ]
+   }
+  ],
+  "check": {
+   "rows": 701,
+   "joins": 22,
+   "solver_rechecked": 0,
+   "bad": []
+  }
+ },
+ "allpairs": {
+  "modes": {
+   "full": {
+    "mode": "full",
+    "distinct_terms": 495,
+    "terms_by_language": {
+     "idol": 495,
+     "python": 0
+    },
+    "python_files": 0,
+    "cross_language_classes": 0,
+    "occurrences": 1035,
+    "all_pairs": 122265,
+    "classes_with_2plus": 12,
+    "joined_pairs": 16,
+    "node_evals": 306176,
+    "wall_s": 0.236,
+    "vmhwm_kb": 14060,
+    "solver_calls": 0,
+    "solver_equal": 0,
+    "solver_differ": 0,
+    "solver_unknown": 0,
+    "solver_s": 0.0,
+    "nf_joins": 14,
+    "nf_keys": 26,
+    "nf_toobig": 0,
+    "ledger": 0,
+    "pairs_checked": 0
+   },
+   "nonf": {
+    "mode": "nonf",
+    "distinct_terms": 495,
+    "terms_by_language": {
+     "idol": 495,
+     "python": 0
+    },
+    "python_files": 0,
+    "cross_language_classes": 0,
+    "occurrences": 1035,
+    "all_pairs": 122265,
+    "classes_with_2plus": 12,
+    "joined_pairs": 16,
+    "node_evals": 306176,
+    "wall_s": 0.313,
+    "vmhwm_kb": 62936,
+    "solver_calls": 14,
+    "solver_equal": 14,
+    "solver_differ": 0,
+    "solver_unknown": 0,
+    "solver_s": 0.066,
+    "nf_joins": 0,
+    "nf_keys": 0,
+    "nf_toobig": 0,
+    "ledger": 0,
+    "pairs_checked": 0
+   },
+   "pairwise": {
+    "mode": "pairwise",
+    "distinct_terms": 495,
+    "terms_by_language": {
+     "idol": 495,
+     "python": 0
+    },
+    "python_files": 0,
+    "cross_language_classes": 0,
+    "occurrences": 1035,
+    "all_pairs": 122265,
+    "classes_with_2plus": 12,
+    "joined_pairs": 16,
+    "node_evals": 2391844,
+    "wall_s": 1.496,
+    "vmhwm_kb": 62392,
+    "solver_calls": 14,
+    "solver_equal": 14,
+    "solver_differ": 0,
+    "solver_unknown": 0,
+    "solver_s": 0.067,
+    "nf_joins": 0,
+    "nf_keys": 0,
+    "nf_toobig": 0,
+    "ledger": 0,
+    "pairs_checked": 122265
+   }
+  },
+  "egg": {
+   "egg_10k": {
+    "terms": 495,
+    "classes_with_2plus": 9,
+    "joined_pairs": 13,
+    "enodes": 10809,
+    "iters": 13,
+    "wall_s": 0.026,
+    "vmhwm_kb": 6376,
+    "stop": "Some(NodeLimit(10794))",
+    "covered_by_onepass": true
+   },
+   "egg_100k": {
+    "terms": 495,
+    "classes_with_2plus": 9,
+    "joined_pairs": 13,
+    "enodes": 80928,
+    "iters": 30,
+    "wall_s": 0.165,
+    "vmhwm_kb": 29304,
+    "stop": "Some(IterationLimit(30))",
+    "covered_by_onepass": true
+   },
+   "egg_2m": {
+    "terms": 495,
+    "classes_with_2plus": 10,
+    "joined_pairs": 14,
+    "enodes": 2236598,
+    "iters": 90,
+    "wall_s": 33.378,
+    "vmhwm_kb": 792468,
+    "stop": "Some(NodeLimit(2226155))",
+    "covered_by_onepass": true
+   }
+  },
+  "z3_alone_estimate_s": 6580.2
+ },
+ "gates": [
+  {
+   "gate": "real: composed decider and Z3 alone never disagree",
+   "pass": true,
+   "detail": "0 disagreements"
+  },
+  {
+   "gate": "real: composed decider decides every row",
+   "pass": true,
+   "detail": "0 unknown"
+  },
+  {
+   "gate": "real: composed exact makes no false join and decides at least as many rows as z3 alone",
+   "pass": true,
+   "detail": "1415 vs 1412 decided; z3 alone false joins 0"
+  },
+  {
+   "gate": "real: composed exact makes no false join and decides at least as many rows as egg",
+   "pass": true,
+   "detail": "1415 vs 10 decided; egg false joins 0"
+  },
+  {
+   "gate": "real: composed exact makes no false join and decides at least as many rows as decide",
+   "pass": true,
+   "detail": "1415 vs 1415 decided; decide false joins 0"
+  },
+  {
+   "gate": "real: composed exact makes no false join and decides at least as many rows as witness",
+   "pass": true,
+   "detail": "1415 vs 1414 decided; witness false joins 0"
+  },
+  {
+   "gate": "real: composed exact makes no false join and decides at least as many rows as saturate_beh",
+   "pass": true,
+   "detail": "1415 vs 1414 decided; saturate_beh false joins 0"
+  },
+  {
+   "gate": "real: composed exact makes no false join and decides at least as many rows as greedy",
+   "pass": true,
+   "detail": "1415 vs 3 decided; greedy false joins 0"
+  },
+  {
+   "gate": "real: composed exact makes no false join and decides at least as many rows as saturate",
+   "pass": true,
+   "detail": "1415 vs 11 decided; saturate false joins 0"
+  },
+  {
+   "gate": "real: composed exact makes no false join and decides at least as many rows as sat_bound",
+   "pass": true,
+   "detail": "1415 vs 11 decided; sat_bound false joins 0"
+  },
+  {
+   "gate": "suites: composed decider and Z3 alone never disagree",
+   "pass": true,
+   "detail": "0 disagreements"
+  },
+  {
+   "gate": "suites: composed decider decides every row",
+   "pass": true,
+   "detail": "0 unknown"
+  },
+  {
+   "gate": "suites: composed exact makes no false join and decides at least as many rows as z3 alone",
+   "pass": true,
+   "detail": "41 vs 41 decided; z3 alone false joins 0"
+  },
+  {
+   "gate": "suites: composed exact makes no false join and decides at least as many rows as egg",
+   "pass": true,
+   "detail": "41 vs 32 decided; egg false joins 0"
+  },
+  {
+   "gate": "suites: composed exact makes no false join and decides at least as many rows as decide",
+   "pass": true,
+   "detail": "41 vs 38 decided; decide false joins 3"
+  },
+  {
+   "gate": "suites: composed exact makes no false join and decides at least as many rows as witness",
+   "pass": true,
+   "detail": "41 vs 35 decided; witness false joins 0"
+  },
+  {
+   "gate": "suites: composed exact makes no false join and decides at least as many rows as greedy",
+   "pass": true,
+   "detail": "41 vs 19 decided; greedy false joins 0"
+  },
+  {
+   "gate": "suites: composed exact makes no false join and decides at least as many rows as saturate",
+   "pass": true,
+   "detail": "41 vs 31 decided; saturate false joins 0"
+  },
+  {
+   "gate": "suites: composed exact makes no false join and decides at least as many rows as sat_bound",
+   "pass": true,
+   "detail": "41 vs 33 decided; sat_bound false joins 0"
+  },
+  {
+   "gate": "cross: composed decider and Z3 alone never disagree",
+   "pass": true,
+   "detail": "0 disagreements"
+  },
+  {
+   "gate": "cross: composed decider decides every row",
+   "pass": true,
+   "detail": "0 unknown"
+  },
+  {
+   "gate": "cross: composed exact makes no false join and decides at least as many rows as z3 alone",
+   "pass": true,
+   "detail": "2575 vs 2571 decided; z3 alone false joins 0"
+  },
+  {
+   "gate": "cross: composed exact makes no false join and decides at least as many rows as egg",
+   "pass": true,
+   "detail": "2575 vs 9 decided; egg false joins 0"
+  },
+  {
+   "gate": "cross: composed exact makes no false join and decides at least as many rows as decide",
+   "pass": true,
+   "detail": "2575 vs 2575 decided; decide false joins 0"
+  },
+  {
+   "gate": "cross: composed exact makes no false join and decides at least as many rows as witness",
+   "pass": true,
+   "detail": "2575 vs 2575 decided; witness false joins 0"
+  },
+  {
+   "gate": "cross: composed exact makes no false join and decides at least as many rows as saturate_beh",
+   "pass": true,
+   "detail": "2575 vs 2575 decided; saturate_beh false joins 0"
+  },
+  {
+   "gate": "cross: composed exact makes no false join and decides at least as many rows as greedy",
+   "pass": true,
+   "detail": "2575 vs 6 decided; greedy false joins 0"
+  },
+  {
+   "gate": "cross: composed exact makes no false join and decides at least as many rows as saturate",
+   "pass": true,
+   "detail": "2575 vs 9 decided; saturate false joins 0"
+  },
+  {
+   "gate": "cross: composed exact makes no false join and decides at least as many rows as sat_bound",
+   "pass": true,
+   "detail": "2575 vs 9 decided; sat_bound false joins 0"
+  },
+  {
+   "gate": "one pass holds every equality egg finds (egg_10k)",
+   "pass": true,
+   "detail": "egg 13 pairs, one pass 16"
+  },
+  {
+   "gate": "one pass holds every equality egg finds (egg_100k)",
+   "pass": true,
+   "detail": "egg 13 pairs, one pass 16"
+  },
+  {
+   "gate": "one pass holds every equality egg finds (egg_2m)",
+   "pass": true,
+   "detail": "egg 14 pairs, one pass 16"
+  },
+  {
+   "gate": "one pass decides every pair with no unknown",
+   "pass": true,
+   "detail": "122265 pairs, 16 equal, 0 solver calls"
+  },
+  {
+   "gate": "one pass, no-normal-form and pairwise modes find the same equalities",
+   "pass": true,
+   "detail": "full 16, nonf 16, pairwise 16"
+  },
+  {
+   "gate": "solver confirms every equality the one pass reports",
+   "pass": true,
+   "detail": "0 not confirmed"
+  },
+  {
+   "gate": "normal form: every pair it calls equal is equal (fuzz against the solver)",
+   "pass": true,
+   "detail": "6168 pairs checked, 0 wrong"
+  },
+  {
+   "gate": "across Idol and Python: one pass decides every pair with no unknown",
+   "pass": true,
+   "detail": "237016 pairs over {'idol': 495, 'python': 194}, 24 equal, 8 classes span both languages, 0 solver calls, 1.888 s, 23928 kB"
+  },
+  {
+   "gate": "across languages: the solver refutes none of the joins (audit)",
+   "pass": true,
+   "detail": "solver: 21 confirmed, 1 timed out at 60 s, 0 refuted"
+  },
+  {
+   "gate": "modular and in-range rules: every pair they call equal agrees on edge and random inputs",
+   "pass": true,
+   "detail": "13992 pairs, 0 disagree"
+  },
+  {
+   "gate": "arrival index: every line re-derives (fingerprints, keys, joins)",
+   "pass": true,
+   "detail": "701 terms, 22 joins"
+  },
+  {
+   "gate": "arrival index ends with exactly the one pass's classes",
+   "pass": true,
+   "detail": "8 arrivals; last idol arrival 17 new terms in 0.009 s"
+  },
+  {
+   "gate": "rare differences: refuted at the finest grain",
+   "pass": true,
+   "detail": "3 rows"
+  }
+ ]
+}

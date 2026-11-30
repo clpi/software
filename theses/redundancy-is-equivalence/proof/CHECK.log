@@ -67,6 +67,10 @@ Lean (version 4.19.0, x86_64-unknown-linux-gnu, commit 6caaee842e94, Release)
 'Generalize.fold_sound' depends on axioms: [propext]
 'Generalize.rewrite_sound' depends on axioms: [propext]
 'Generalize.rewrite_needs_law' depends on axioms: [propext]
+'Modular.modreduce' depends on axioms: [propext]
+'Modular.modkey' depends on axioms: [propext]
+'Modular.inrange' depends on axioms: [propext, Quot.sound]
+'Modular.idoldiv' depends on axioms: [propext, Quot.sound]
 'chainsound' does not depend on any axioms
 'soundiff' does not depend on any axioms
 'joinlog' depends on axioms: [propext]
@@ -84,5 +88,11 @@ Lean (version 4.19.0, x86_64-unknown-linux-gnu, commit 6caaee842e94, Release)
 'saturationmax' does not depend on any axioms
 'decidermax' depends on axioms: [propext]
 'decidercovers' depends on axioms: [propext]
+'refutesound' does not depend on any axioms
+'ledgermono' does not depend on any axioms
+'refutedne' does not depend on any axioms
+'bucketcomplete' does not depend on any axioms
+'keysound' does not depend on any axioms
+'onepass' does not depend on any axioms
 Axiom subset check passed: printed axioms are a subset of {propext, Classical.choice, Quot.sound}
 Axioms printed: Classical.choice Quot.sound propext 

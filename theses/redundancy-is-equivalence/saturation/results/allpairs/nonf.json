@@ -1,0 +1,27 @@
+{
+ "mode": "nonf",
+ "distinct_terms": 495,
+ "terms_by_language": {
+  "idol": 495,
+  "python": 0
+ },
+ "python_files": 0,
+ "cross_language_classes": 0,
+ "occurrences": 1035,
+ "all_pairs": 122265,
+ "classes_with_2plus": 12,
+ "joined_pairs": 16,
+ "node_evals": 306176,
+ "wall_s": 0.313,
+ "vmhwm_kb": 62936,
+ "solver_calls": 14,
+ "solver_equal": 14,
+ "solver_differ": 0,
+ "solver_unknown": 0,
+ "solver_s": 0.066,
+ "nf_joins": 0,
+ "nf_keys": 0,
+ "nf_toobig": 0,
+ "ledger": 0,
+ "pairs_checked": 0
+}

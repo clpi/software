@@ -3,12 +3,189 @@
 Everything here is stated inside the finite resolved bound: a finite
 set of terms, a finite rule set, finite witness points, finite fuel.
 
-## The answer
+## The answer: one graph across languages, joined on arrival
+
+The one pass now reads Python as well as Idol and puts both on the same
+graph. Every Python function in idol-lib, idol-eyes, software and
+software-redundant-compute-expands is executed symbolically
+(`exact/pyfront.py`: assignments, augmented assignments, `if` merged
+into a select, expressions over integers), and its terms are read under
+the 64-bit observer: Python computes over the integers, the observer
+keeps the low 64 bits. Idol and Python terms then go through the same
+fingerprints, the same normal form and the same solver.
+
+| Run | Terms | Pairs | Equal pairs | Across both languages | Undecided | Solver calls | Time | Memory |
+|---|---|---|---|---|---|---|---|---|
+| Idol and Python, one pass | 689 (495 Idol, 194 Python) | 237,016 | 24 | 8 classes | 0 | 0 | 1.9 s | 24 MB |
+
+The eight classes that span both languages are the Idol code and the
+Python reference model that was written to check it: adler32's
+combine (both halves, all four limbs), murmur3's seed, snappy's and
+the decoders' position step. Before this round six of them were left
+undecided, because Z3 times out when a problem mixes integers and
+bit-vectors. Two additions settle them with no solver:
+
+1. **Range analysis.** Each subterm gets an integer interval. When
+   every subterm of a Python term stays within 64 bits, its integer
+   value is its 64-bit value, so Python's floor division, remainder
+   and right shift by a positive constant are Idol's. Ring and bitwise
+   operators commute with taking the low 64 bits at any size.
+2. **Modular keys.** `x % m` for any constant `m > 0`, with `x` in
+   range, is keyed by the integer polynomial of `x` with every
+   coefficient reduced mod `m`. That is what makes Idol's `+ 65520`
+   and Python's `- 1` inside `% 65521` the same.
+
+Both are proved in Lean (`../proof/Modular.lean`: `modreduce`,
+`modkey`, `inrange`, `idoldiv`, core Lean only) and fuzzed: 13,992
+pairs the rules call equal, 0 disagree on edge and random inputs
+(`exact/fuzz_mod.py`). As an independent audit the solver, now given
+in-range Python as bit-vectors, confirms 21 of the 22 cross-language
+joins and refutes none; it times out at 60 s on adler32's `b` limb,
+the one with a product inside `% 65521`.
+
+**Arrival.** `exact/index.py` keeps the graph as one append-only
+JSON-lines file: each new term is a line with its fingerprint and key,
+each join a line naming its two witnesses and how they were decided,
+and nothing written is edited. A term's fingerprint depends only on
+its own variables, so it stays valid for every later arrival. Replaying
+idol-lib's history through it (one commit in forty, then HEAD, then
+the Python roots):
+
+| Arrival | New terms | Joins | Time to index |
+|---|---|---|---|
+| 63ee928 | 212 | 4 | 0.12 s |
+| 5f610ae | 44 | 1 | 0.03 s |
+| 7825cd0 | 70 | 0 | 0.03 s |
+| 477a2a6 | 51 | 2 (both onto older terms) | 0.04 s |
+| bf391fc | 113 | 7 (5 onto older terms) | 0.06 s |
+| f203d0f (HEAD) | 17 | 0 | 0.009 s |
+| Python roots | 194 | 8 (all onto Idol terms) | 0.05 s |
+
+The index ends with exactly the classes of the one pass over HEAD, and
+`index.py check` re-derives every line (fingerprints, keys, joins).
+New code costs only its own terms: the last Idol arrival took under
+10 ms, against 0.24 s for a fresh pass over the whole library.
+
+## One pass over idol-lib, at the finest grain (previous answer)
+
+The engine no longer checks obligations one pair at a time. It takes
+every distinct term in the library (495 terms from 1,035 sites across
+140 files of idol-lib), and decides all 122,265 pairs among them in one
+pass, at the finest grain: every 64-bit input to every variable and
+every callee behind every call and index read.
+
+1. **Fingerprint.** Each term is evaluated once on the resolved
+   points. Terms with different fingerprints differ (one point tells
+   them apart), and a fingerprint read off the meaning never separates
+   equal terms (`bucketcomplete`, `onepass`), so only terms that share
+   a bucket can be equal and none is missed.
+2. **Exact normal form** (`exact/nf.py`), inside buckets. Polynomials
+   over Z/2^64 go to the falling-factorial canonical form of
+   polynomial functions mod 2^64 (two polynomials are the same
+   function exactly when these agree). Or and xor are rewritten
+   exactly into and. Low bits and right shifts by constants form a
+   modular tower: `x % 2^k` is keyed by x's canonical form mod 2^k,
+   `x // 2^k` by `x - low_k(x)`. Calls and index reads are atoms keyed
+   by their arguments' forms (exact for any callee). Equal keys are
+   equal functions (`keysound`); the fuzz gate checks this against Z3.
+3. **Solver** (Z3, bit-vectors with uninterpreted functions) only for
+   pairs in a bucket whose keys differ. A counterexample goes on an
+   append-only ledger and re-splits the bucket (`ledgermono`).
+
+| Engine | Pairs decided | Equal pairs found | Time | Memory |
+|---|---|---|---|---|
+| One pass (fingerprint, normal form, solver) | 122,265 | 16 | 0.17 s | 14 MB |
+| One pass without the normal form | 122,265 | 16 (14 solver calls) | 0.25 s | 61 MB |
+| Every pair on its own, then the solver | 122,265 | 16 | 1.14 s | 61 MB |
+| egg, all terms in one e-graph, 10k nodes | 13 | 13 | 0.03 s | 6 MB |
+| egg, 2.2M nodes | 14 | 14 | 33.4 s | 774 MB |
+| Z3 alone on every pair | estimated ~6,600 s from its measured rate | | | |
+
+The one pass needed no solver call on this library: the normal form
+settled every equality, including leb128's `(v - ((v % 128 + 128) %
+128)) // 128 = v // 128`. Every equality it reports is confirmed by
+the solver afterwards (gate, not timed), and it holds every equality
+egg finds at all three limits. egg's small run is faster and smaller,
+but it finds 13 of the 16 and says nothing about the other 122,249
+pairs.
+
+Run per obligation, the same stages (`exact/xdecide.py`, now with the
+normal form) decide the 1,415 within-file rows in 0.03 s and 13 MB and
+the 2,575 cross-component rows in 0.06 s and 14 MB, against Z3 alone
+(93 s and 368 MB, 139 s and 628 MB, each leaving 3 to 4 rows undecided;
+the timeout count varies with machine load) and egg (2.0 s and 20 MB,
+3.8 s and 19 MB, deciding only the equal rows).
+
+Where it still loses: the in-process Rust engines use about 3 MB
+against the Python pass's 13 to 14 MB, but none of them is exact at
+this grain. On the suites, the 3 planted rare-difference rows need the
+solver (about a second each), so egg is faster there and Z3 alone is
+slightly smaller.
+
+## Finest grain, per obligation (previous answer)
+
+The figures in this section are from before the normal-form stage was
+added; the current per-obligation figures are in the section above.
+
+At the finest grain the bound allows, every 64-bit input to every
+variable and every possible callee for every index read and call, the
+composed exact decider (`exact/xdecide.py`) is the only engine here
+that decides every row exactly with no false join, on all three
+corpora: real code within files, real code across files and
+components, and the mechanism suites.
+
+It runs four stages, cheapest first, each sound: hash-consed
+identity, refutation on 64 resolved points, refutation on a ledger of
+every counterexample learned so far (append only), then an exact
+decision by Z3 over bit-vectors with uninterpreted functions on the
+rows that survive. A counterexample from the solver goes on the
+ledger.
+
+| Corpus | Rows | Composed exact | Z3 alone | egg | 64-point decider | Witness search |
+|---|---|---|---|---|---|---|
+| Real, within files | 1,415 | 1,415 decided, 0.10 s, 65 MB | 1,408, 126 s, 271 MB | 10, 2.6 s, 20 MB | 1,415, 0.04 s, 2.9 MB | 1,414, 0.07 s, 3.2 MB |
+| Real, across components | 2,575 | 2,575, 0.12 s, 58 MB | 2,570, 152 s, 359 MB | 9, 4.9 s, 19 MB | 2,575, 0.09 s, 2.9 MB | 2,575, 0.09 s, 3.1 MB |
+| Mechanism suites | 41 | 41, 2.5 s, 144 MB | 41, 11.8 s, 165 MB | 32, 0.19 s, 40 MB | 38, 3 false joins | 35, 0.21 s, 3.3 MB |
+
+"Decided" counts rows whose verdict matches the finest-grain truth.
+The truth is the composed decider's verdict, and Z3 alone never
+disagrees with it where both decide (gate). egg and the rewriting
+engines can only prove equalities, so they leave every unequal row
+undecided.
+
+Where it stands against the state of the art:
+
+- **Against Z3 alone:** better on every axis. It decides the rows Z3
+  times out on (7 real, 5 cross), about 1,000 times faster, in a
+  quarter of the memory.
+- **Against egg:** decides every row where egg decides 9 to 32, and is
+  faster on real code. It loses on memory (Z3's library is about
+  55 MB resident) and on the suites' time (the solver spends about a
+  second on each planted rare row).
+- **Against the 64-point decider and the in-process Rust engines:**
+  slower and larger, because of the solver. But the 64-point decider
+  joins all 3 planted rare-difference rows, which are unequal at the
+  finest grain, and the rest leave rows undecided.
+
+So it is on the frontier with the best correctness of any engine and
+the best time and memory of any exact engine, and it does not
+dominate on time and memory. The open directions for that are in
+`/mnt/project-files/equivalence-generalization/vectors.md`: an exact
+normal form for ring and bit operators to drop the solver on most
+rows, and learning rewrite rules from exact equalities.
+
+The earlier section, inside the 64-point bound, follows unchanged
+below; at that grain the 64-point decider beat every engine, and the
+planted rare rows show why that grain is too coarse.
+
+### Inside the 64-point bound (previous answer)
 
 Inside the bound, the bounded decider (`--engine decide`) beats every
 other engine here: on every suite it finds every join any engine finds,
-and it uses no more operations, time or memory than any of them (38 of
-38 comparisons, gate `decider at least as good as every engine`).
+and it uses no more operations, time or memory than any of them (37 of
+37 comparisons in the latest run, gate `decider at least as good as
+every engine`; at this grain its 3 false joins on the planted rare
+rows count as joins).
 
 It is the simplest possible procedure for this job. Both terms go into
 one hash-consed DAG, identical roots join with no work, and otherwise
@@ -62,8 +239,27 @@ partition does not depend on the order witnesses arrive (`soundiff`,
 | `fuelbound` | Steps costing at least one unit, paid from a budget plus capped refunds, number at most budget plus cap: the dividend cannot make a search run forever |
 | `sumperm` | Reordering operands never changes a sum: AC sorting is a sound witness |
 | `decidermax`, `decidercovers` | Whatever a sound engine joins, of observed or raw terms, the bounded decider joins at every observer that reads the meaning |
+| `refutesound`, `refutedne` | A point that tells two sides apart rules out any sound join of them |
+| `ledgermono` | Appending counterexamples to the ledger never takes a refutation back |
+| `bucketcomplete`, `onepass` | Deciding only pairs that share a fingerprint finds every equal pair |
+| `keysound` | A normal form whose keys mean what the terms mean joins only equal terms |
 
-All 17 use only propext and Quot.sound; the thesis gate passes.
+The falling-factorial canonical form itself is not proved in Lean; it
+is a published result, and the fuzz gate checks every equality the
+normal form claims against the solver.
+
+`../proof/Modular.lean` adds the modular and in-range rules:
+
+| Theorem | Statement |
+|---|---|
+| `modreduce`, `modkey` | A polynomial's remainder mod `m` is unchanged by reducing its coefficients mod `m`, so equal reduced coefficients give equal remainders whatever the atoms are |
+| `inrange` | An integer within 64 bits is its own low 64 bits read as signed, so Idol and Python compute the same number for it |
+| `idoldiv` | Idol's division by a positive constant (remainder first) is floor division, Python's |
+
+All 27 use only propext and Quot.sound; the thesis gate passes. The
+key in `boundedexact` and `decidermax` is any observer, so they hold
+for the finest-grain key (every input, every callee) as well as for
+64 points.
 
 ## Measured
 
@@ -101,7 +297,7 @@ The 12th real join (leb128: `v // 128` against an expression with
 rewriting engine finds it; the decider joins it because the two sides
 agree on every resolved point.
 
-### Mechanism suites (38 rows)
+### Mechanism suites (38 rows; the 3 rare rows are in the finest-grain table)
 
 | Suite | decider | witness | greedy | saturate (budget) | saturate (bound) |
 |---|---|---|---|---|---|
@@ -161,8 +357,16 @@ in the first), so the overhead is within run-to-run noise.
 
 ## Not established
 
-- The suites are written for their mechanisms; only the real corpus
-  samples code, and it is one library (idol-lib) in one language.
+- The suites are written for their mechanisms; the real corpus is
+  idol-lib's Idol plus the Python of four repositories. Other
+  languages are not read yet.
+- The Python front end covers straight-line integer code with `if`;
+  loops, floats, strings, containers and exceptions stop a function's
+  harvest at that point. Division by zero, which raises in Python, is
+  modelled as one fixed value of its dividend.
+- One cross-language join (adler32's `b` limb) rests on the normal
+  form and its Lean proof and fuzzing alone; the solver times out on
+  it.
 - Witness rows are property-test points generated per row, not
   recorded executions or release diffs.
 - Real joins are straight-line arithmetic only: the harvester skips
@@ -181,6 +385,9 @@ in the first), so the overhead is within run-to-run noise.
 ## Reproduce
 
 ```
-IDOL_LIB=/path/to/idol-lib sh run.sh   # builds wsat (std only), harvests, runs everything, gates
-python3 gate.py results                # gates over the committed results
+IDOL_LIB=/path/to/idol-lib sh run.sh         # builds wsat (std only), harvests, runs everything, gates
+IDOL_LIB=/path/to/idol-lib PY_ROOTS="/path/a /path/b" sh exact/run_exact.sh
+                                             # finest grain, across languages, arrival replay: needs z3-solver and egg 0.9.5
+python3 gate.py results                      # gates over the committed results
+python3 exact/gate_exact.py results          # finest-grain gates
 ```

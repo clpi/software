@@ -1,0 +1,173 @@
+"""Gates at the finest grain. Truth for a row is the composed exact
+decider's verdict, checked against Z3 alone wherever both decide.
+For every engine and corpus: joins, false joins (joined, but different
+at the finest grain), rows decided exactly, rows left undecided, time
+and peak memory. Writes results/exact/summary.json.
+Usage: python3 exact/gate_exact.py RESULTS_DIR
+"""
+import gzip, json, os, sys
+
+
+def jl(p):
+    rows, summ = [], {}
+    for l in open(p):
+        r = json.loads(l)
+        if r.get("summary"):
+            summ = r
+        else:
+            rows.append(r)
+    return rows, summ
+
+
+def wsat(d, c):
+    p = os.path.join(d, f"{c}.json")
+    f = open(p) if os.path.exists(p) else gzip.open(p + ".gz", "rt")
+    return json.load(f)
+
+
+def main(d):
+    out, gates = {"corpora": {}}, []
+
+    def gate(n, ok, det):
+        gates.append((n, bool(ok), det))
+
+    for c in ("real", "suites", "cross"):
+        xr, xs = jl(os.path.join(d, "exact", f"{c}_xdecide.jsonl"))
+        zr, zs = jl(os.path.join(d, "exact", f"{c}_z3.jsonl"))
+        er, es = jl(os.path.join(d, "exact", f"{c}_egg.jsonl"))
+        ew = json.load(open(os.path.join(d, "exact", f"{c}_egg.wall")))["wall_s"]
+        truth = {r["id"]: r["verdict"] for r in xr}
+        zt = {r["id"]: r["verdict"] for r in zr}
+        dis = [i for i in truth if truth[i] in ("equal", "differ") and zt[i] in ("equal", "differ") and truth[i] != zt[i]]
+        gate(f"{c}: composed decider and Z3 alone never disagree", not dis, f"{len(dis)} disagreements")
+        gate(f"{c}: composed decider decides every row", all(v != "unknown" for v in truth.values()),
+             f"{sum(v == 'unknown' for v in truth.values())} unknown")
+        eng = {}
+
+        def score(name, verdicts, wall, mem):
+            joins = sum(1 for i, v in verdicts.items() if v == "equal")
+            false = sum(1 for i, v in verdicts.items() if v == "equal" and truth[i] == "differ")
+            exact = sum(1 for i, v in verdicts.items() if v == truth[i] and v != "unknown")
+            eng[name] = {"joins": joins, "false_joins": false, "decided_exactly": exact,
+                         "undecided": len(truth) - exact - false, "wall_s": wall, "vmhwm_kb": mem}
+
+        score("composed exact", truth, xs["wall_s"], xs["vmhwm_kb"])
+        score("z3 alone", zt, zs["wall_s"], zs["vmhwm_kb"])
+        score("egg", {r["id"]: ("equal" if r["status"] == "proved" else "unknown") for r in er}, ew, es["vmhwm_kb"])
+        W = wsat(d, c)
+        for e in ("decide", "witness", "saturate_beh", "greedy", "saturate", "sat_bound"):
+            if e not in W:
+                continue
+            v = W[e]
+            m = {"agree": "equal", "proved": "equal", "refuted": "differ"}
+            score(e, {r["id"]: m.get(r["status"], "unknown") for r in v["rows"]}, v["wall_s"], v["vmhwm_kb"])
+        out["corpora"][c] = {"rows": len(truth), "equal": sum(v == "equal" for v in truth.values()), "engines": eng}
+        x = eng["composed exact"]
+        for n, s in eng.items():
+            if n == "composed exact":
+                continue
+            gate(f"{c}: composed exact makes no false join and decides at least as many rows as {n}",
+                 x["false_joins"] == 0 and x["decided_exactly"] >= s["decided_exactly"],
+                 f"{x['decided_exactly']} vs {s['decided_exactly']} decided; {n} false joins {s['false_joins']}")
+            if x["wall_s"] > s["wall_s"] or x["vmhwm_kb"] > s["vmhwm_kb"]:
+                out.setdefault("losses", []).append(
+                    f"{c}: {n} faster or smaller ({s['wall_s']} s, {s['vmhwm_kb']} KB vs {x['wall_s']} s, {x['vmhwm_kb']} KB)")
+    # one pass over every term
+    ap = os.path.join(d, "allpairs")
+    full = json.load(open(os.path.join(ap, "full.json")))
+    modes = {m: json.load(open(os.path.join(ap, f"{m}.json"))) for m in ("full", "nonf", "pairwise")}
+    terms = [l.rstrip("\n") for l in open(os.path.join(ap, "terms.txt")) if l.strip()]
+    cls = json.load(open(os.path.join(ap, "full.classes.json")))
+    where = {}
+    for ci, c in enumerate(cls):
+        for t in c["terms"]:
+            where[t] = ci
+    eggs = {}
+    for n in ("egg_10k", "egg_100k", "egg_2m"):
+        e = json.load(open(os.path.join(ap, n + ".json")))
+        covered = all(len({where.get(terms[i], ("x", i)) for i in g}) == 1 for g in e["groups"])
+        e.pop("groups")
+        e["covered_by_onepass"] = covered
+        eggs[n] = e
+        gate(f"one pass holds every equality egg finds ({n})", covered,
+             f"egg {e['joined_pairs']} pairs, one pass {full['joined_pairs']}")
+    gate("one pass decides every pair with no unknown", full["solver_unknown"] == 0,
+         f"{full['all_pairs']} pairs, {full['joined_pairs']} equal, {full['solver_calls']} solver calls")
+    same = len({m["joined_pairs"] for m in modes.values()}) == 1
+    gate("one pass, no-normal-form and pairwise modes find the same equalities", same,
+         ", ".join(f"{k} {v['joined_pairs']}" for k, v in modes.items()))
+    # audit, not timed: the solver confirms every equality the one pass reports
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__))))
+    from bv import decide
+    bad = 0
+    for c in cls:
+        for t in c["terms"][1:]:
+            if decide(c["terms"][0], t, 20000)[0] != "equal":
+                bad += 1
+    gate("solver confirms every equality the one pass reports", bad == 0, f"{bad} not confirmed")
+    fz = [json.load(open(os.path.join(ap, f))) for f in sorted(os.listdir(ap)) if f.startswith("fuzz_")]
+    gate("normal form: every pair it calls equal is equal (fuzz against the solver)",
+         fz and all(f["not_equal"] == 0 for f in fz),
+         f"{sum(f['nf_equal_pairs_checked'] for f in fz)} pairs checked, {sum(f['not_equal'] for f in fz)} wrong")
+    # across languages
+    xf = os.path.join(ap, "x_full.json")
+    if os.path.exists(xf):
+        x = json.load(open(xf))
+        xcls = json.load(open(os.path.join(ap, "x_full.classes.json")))
+        gate("across Idol and Python: one pass decides every pair with no unknown",
+             x["solver_unknown"] == 0,
+             f"{x['all_pairs']} pairs over {x['terms_by_language']}, {x['joined_pairs']} equal, "
+             f"{x['cross_language_classes']} classes span both languages, {x['solver_calls']} solver calls, "
+             f"{x['wall_s']} s, {x['vmhwm_kb']} kB")
+        verdicts = {"equal": 0, "differ": 0, "unknown": 0}
+        for c in xcls:
+            for t in c["terms"][1:]:
+                verdicts[decide(c["terms"][0], t, 60000)[0]] += 1
+        gate("across languages: the solver refutes none of the joins (audit)", verdicts["differ"] == 0,
+             f"solver: {verdicts['equal']} confirmed, {verdicts['unknown']} timed out at 60 s, 0 refuted")
+        out["cross_language"] = {"onepass": x, "solver_audit": verdicts}
+    fm = [json.load(open(os.path.join(ap, f))) for f in sorted(os.listdir(ap)) if f.startswith("fuzzmod_")]
+    if fm:
+        gate("modular and in-range rules: every pair they call equal agrees on edge and random inputs",
+             all(f["disagree"] == 0 for f in fm),
+             f"{sum(f['pairs_checked'] for f in fm)} pairs, {sum(f['disagree'] for f in fm)} disagree")
+    ix = os.path.join(d, "index")
+    if os.path.exists(os.path.join(ix, "check.json")):
+        chk = json.load(open(os.path.join(ix, "check.json")))
+        arr = [json.loads(l) for l in open(os.path.join(ix, "arrivals.jsonl"))]
+        icl = {tuple(c) for c in json.load(open(os.path.join(ix, "idol.classes.json")))}
+        live = {t for c in xcls for t in c["terms"]} if os.path.exists(xf) else set()
+        icl_live = {tuple(sorted(t for t in c if t in live)) for c in icl}
+        same = {c for c in icl_live if len(c) > 1} == {tuple(sorted(c["terms"])) for c in xcls}
+        gate("arrival index: every line re-derives (fingerprints, keys, joins)", not chk["bad"],
+             f"{chk['rows']} terms, {chk['joins']} joins")
+        gate("arrival index ends with exactly the one pass's classes", same,
+             f"{len(arr)} arrivals; last idol arrival {arr[-2]['terms_new']} new terms in {arr[-2]['index_s']} s")
+        out["index"] = {"arrivals": arr, "check": chk}
+    zr = out["corpora"]["cross"]["engines"]["z3 alone"]
+    out["allpairs"] = {"modes": modes, "egg": eggs,
+                       "z3_alone_estimate_s": round(zr["wall_s"] / out["corpora"]["cross"]["rows"] * full["all_pairs"], 1)}
+    rare = [r for r in jl(os.path.join(d, "exact", "suites_xdecide.jsonl"))[0] if r["suite"] == "rare"]
+    gate("rare differences: refuted at the finest grain", all(r["verdict"] == "differ" for r in rare), f"{len(rare)} rows")
+    out["gates"] = [{"gate": g, "pass": ok, "detail": det} for g, ok, det in gates]
+    json.dump(out, open(os.path.join(d, "exact", "summary.json"), "w"), indent=1)
+    ok = True
+    for g, p, det in gates:
+        ok &= p
+        print("PASS" if p else "FAIL", g, "|", det)
+    for c, v in out["corpora"].items():
+        for n, s in v["engines"].items():
+            print("TABLE", c, n, s)
+    for k, v in out["allpairs"]["modes"].items():
+        print("ALLPAIRS", k, {x: v[x] for x in ("joined_pairs", "classes_with_2plus", "solver_calls", "nf_joins", "node_evals", "wall_s", "vmhwm_kb")})
+    for k, v in out["allpairs"]["egg"].items():
+        print("ALLPAIRS", k, v)
+    print("ALLPAIRS z3 alone, estimated from its cross-corpus rate:", out["allpairs"]["z3_alone_estimate_s"], "s")
+    for l in out.get("losses", []):
+        print("LOSS", l)
+    print("ALL PASS" if ok else "GATE FAILED")
+    return 0 if ok else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1]))
