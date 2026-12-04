@@ -15,8 +15,10 @@ value has one free input and reproduces the whole table, checking every
 index (a proof, not a sample; `../proof/Tables.lean`, `checkall`,
 `tableread`). A read `tab[e]` whose index the range analysis puts inside
 the table becomes that function of `e`. crc32's and crc32c's tables are
-reproduced by their own `build` loops; sha3's five tables and crc32's
-slice table have no generator in the corpus and stay inputs.
+reproduced by their own `build` loops, and C md5's `S` by Idol's `shift`;
+sha3's five tables, crc32's slice table and md5's `K` have no generator in
+the corpus and stay inputs. Tables under 8 entries are not searched: too
+many functions fit them by chance.
 
 **Constant-bound loops unroll** (`exact/units.py`, `unroll`). A loop
 whose guard constants decide at every step (`for k = 0 while k < 8`) is
@@ -33,7 +35,28 @@ every restricted state variable stays below 2^63 after a step, so the
 precondition is an invariant; it is reported with the match. This is
 `stepcongr` with `D` the precondition (`Tables.lean`, `condcongr`).
 
+**Loops matched on the iterations they make** (`exact/loops.py`,
+`verify_guarded`). A counter that starts at a constant, steps by one and
+is guarded by `i < N` stays in `[start, N]`; C constant arrays
+(`static const` with an initializer) get the same generator search as
+Idol tables, and a read whose index the range analysis cannot place is
+rewritten with its range kept as a side condition. Two loops then match
+on the iterations they actually make: assuming both sides' counter
+ranges and both guards, every side condition must follow, each matched
+component must be equal, the ranges must hold again after the step, and
+for a run match the guards must agree on the ranges. That is
+`guardcongr` in `Tables.lean`.
+
 Together they close the gap the last round listed:
+
+- **MD5, whole loop.** Idol's round loop (`md5.id`, `digest`) and the C
+  realization's (`realize.c`, `block`) are one whole loop: all four state
+  words and the counter, guard included. C reads its shift amounts from
+  the constant table `S[64]`; Idol computes them in `shift`. The generator
+  search finds that Idol's `shift` reproduces all 64 entries of C's `S`,
+  so the C read becomes Idol's function, and the match holds on every
+  iteration either loop makes (counter in `[0, 64]`, under the guards).
+  The constants `K` and `ks` still line up as reads, as SHA-256's did.
 
 - **CRC-32, table against bits.** Idol's table-driven byte loop
   (`crc32.id`, `narrow`, and the tail of `broad`) and the C realization's
@@ -60,7 +83,7 @@ whole and checked on random points.
 
 | Corpus | Components | Rewritten | Cycles | Operators | Candidates | Refuted by proof | Disagree | Time |
 |---|---|---|---|---|---|---|---|---|
-| Idol and C units, all four repositories | 1,287 | 301 | 18,204 to 14,249 (22% less) | 4,737 to 4,066 | 1,080 | 235 | 0 | 1,501 s |
+| Idol and C units, all four repositories | 1,287 | 301 | 18,244 to 14,256 (22% less) | 4,739 to 4,073 | 1,083 | 235 | 0 | 1,301 s |
 
 What the savings are, honestly:
 
@@ -86,7 +109,7 @@ What the savings are, honestly:
 
 | Run | Units read | Matches | Across languages | Proof per component | Concrete re-check | Time |
 |---|---|---|---|---|---|---|
-| idol-lib, idol-eyes, software, software-redundant-compute-expands | 593 functions, 574 loops (305 Idol, 101 of 102 C, 552 Python files) | 171 (6 whole loops, 57 step, 108 functions; 2 under a precondition) | 51 (was 19) | 184 normal form, 40 solver | 0 of 171 disagree | 212 s |
+| idol-lib, idol-eyes, software, software-redundant-compute-expands | 593 functions, 574 loops (305 Idol, 101 of 102 C, 552 Python files) | 172 (7 whole loops, 57 step, 108 functions; 3 under a precondition) | 52 (was 19) | 184 normal form, 45 solver | 0 of 172 disagree | 211 s |
 
 New across languages, beyond CRC-32: Idol's 32-bit big- and
 little-endian word loaders in chacha, md5, qoi, sha1, sha256, snappy and
@@ -108,11 +131,10 @@ The normal form now refuses a term whose atom keys would explode (the
 unrolled CRC terms), leaving it to the solver instead of exhausting
 memory.
 
-Still out of reach: md5 and sha1 rounds read shift and choice tables in
-C whose index is the loop counter, so substituting the generator needs
-the counter's range, which is an invariant of the loop, not a fact of
-the term. Python's CRC reference iterates bytes without a type, so its
-byte reads are not known to be below 256.
+Still out of reach: SHA-1's Idol round loop extends its message
+schedule in place (it writes the array it reads), and array state in a
+loop is not yet a component. Python's CRC reference iterates bytes
+without a type, so its byte reads are not known to be below 256.
 
 ## Previous answer: whole loops and whole functions, across Idol, C and Python
 
@@ -458,8 +480,9 @@ normal form claims against the solver.
 |---|---|
 | `checkall`, `tableread` | Checking a table against a function at every index below its length makes every read below that length equal to the function |
 | `condcongr` | A loop match under a precondition that each step keeps is a match on every run that starts inside it |
+| `guardcongr` | A run match needs the invariant kept, and the bodies to commute, only on steps the guard allows, with the guards agreeing on the invariant |
 
-All 34 use at most propext and Quot.sound; the thesis gate passes. The
+All 35 use at most propext and Quot.sound; the thesis gate passes. The
 key in `boundedexact` and `decidermax` is any observer, so they hold
 for the finest-grain key (every input, every callee) as well as for
 64 points.

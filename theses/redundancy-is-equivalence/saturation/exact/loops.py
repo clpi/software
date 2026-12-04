@@ -395,7 +395,95 @@ def verify(a, b, best):
             r = verify_in(a, b, best, "i64", frozenset(wide))
             if r is not None and (out is None or len(r["pairs"]) > len(out["pairs"])):
                 out = r
+    got = set(out["pairs"]) if out else set()
+    if any(v not in got for v in best["pairs"]) and (getattr(a.u, "inv", None) or getattr(b.u, "inv", None)):
+        r = verify_guarded(a, b, best)
+        if r is not None and (out is None or len(r["pairs"]) > len(out["pairs"])):
+            out = r
     return out
+
+
+def conj(*ts):
+    out = None
+    for t in ts:
+        out = ("ne", t, "0") if out is None else ("ite", ("ne", out, "0"), ("ne", t, "0"), "0")
+    return out or "1"
+
+
+def within(x, lo, hi):
+    return conj(("le", str(lo), x), ("le", x, str(hi)))
+
+
+def subst_names(t, m):
+    if isinstance(t, str):
+        return m.get(t, t)
+    h, *k = t
+    if h in ("call", "pycall", "idx", "pyidx"):
+        return (h, k[0], *[subst_names(x, m) for x in k[1:]])
+    return (h, *[subst_names(x, m) for x in k])
+
+
+def holds(cond, assume, timeout=20000):
+    """cond is true (non-zero) on every input where assume holds."""
+    return exact(("ite", ("ne", assume, "0"), ("ne", cond, "0"), "1"), "1", timeout) in ("nf", "solver")
+
+
+def verify_guarded(a, b, best):
+    """Match two loops on the iterations they actually make: assume each
+    side's counter invariants (start <= i <= N for a counter stepping by
+    one under i < N) and both guards. Kept only if (1) the invariants are
+    closed under a step taken while the guards hold, (2) every side
+    condition a table rewrite left (an index inside its table) follows,
+    (3) each matched component is equal under the assumption, and for a
+    run match (4) the guards are equal under the invariants."""
+    if a.u.kind != "loop" or a.u.guard is None or b.u.guard is None:
+        return None
+    sig, pairs = best["sig"], dict(best["pairs"])
+    dom = doms_for(a, b, sig, pairs, "i64")
+    try:
+        ga = rename(a.u.guard, sig, {**dom, **{sig[x]: dom.get(sig[x], "i64") for x in free(a.u.guard) if x in sig}})
+        gb = masked(b.u.guard, dom, b.typed)
+        inv_a = [(rename(x, sig, dom), lo, hi) for x, lo, hi in getattr(a.u, "inv", [])]
+        inv_b = [(masked(x, dom, b.typed), lo, hi) for x, lo, hi in getattr(b.u, "inv", [])]
+        side = ([(rename(e, sig, dom), lo, hi) for e, lo, hi in getattr(a.u, "side", [])] +
+                [(masked(e, dom, b.typed), lo, hi) for e, lo, hi in getattr(b.u, "side", [])])
+    except KeyError:
+        return None
+    if not inv_a and not inv_b:
+        return None
+    D = conj(*[within(x, lo, hi) for x, lo, hi in inv_a + inv_b])
+    DG = conj(D, ga, gb)
+    for e, lo, hi in side:
+        if not holds(within(e, lo, hi), DG):
+            return None
+    proofs, terms = {}, {}
+    nxt = {}
+    for v, (w, _, _) in sorted(pairs.items()):
+        try:
+            ta = rename(a.u.comps[v], sig, dom)
+            tb = masked(b.u.comps[w], dom, b.typed)
+        except KeyError:
+            continue
+        la, lb = ("ite", ("ne", DG, "0"), ta, "0"), ("ite", ("ne", DG, "0"), tb, "0")
+        how = exact(la, lb, 20000)
+        if how in ("nf", "solver"):
+            proofs[v], terms[v] = how, (la, lb)
+            nxt[w] = tb
+    if not proofs or all(trivial(a.u.comps[v]) for v in proofs):
+        return None
+    # closed: every invariant holds again after a step under the guards
+    for x, lo, hi in inv_b:
+        if not set(free(x)) <= set(nxt) or not holds(within(subst_names(x, nxt), lo, hi), DG):
+            return None
+    for x, lo, hi in inv_a:
+        if not set(free(x)) <= set(nxt) or not holds(within(subst_names(x, nxt), lo, hi), DG):
+            return None
+    guard = exact(("ite", ("ne", D, "0"), ga, "0"), ("ite", ("ne", D, "0"), gb, "0"), 20000)
+    guard = guard if guard in ("nf", "solver") else None
+    pairs = {v: pairs[v] for v in proofs}
+    pre = [f"{sexpr(x)} in [{lo}, {hi}]" for x, lo, hi in inv_b] + ["each step taken while both guards hold"]
+    return {"pairs": pairs, "proofs": proofs, "sig": sig, "dom": dom, "guard": guard,
+            "terms": terms, "precondition_text": pre, "precondition": []}
 
 
 def verify_in(a, b, best, uniform, restrict=frozenset()):
@@ -624,7 +712,7 @@ def report(m):
             "proofs": m["proofs"], "inputs": {x: y for x, y in m["sig"].items()
                                               if not x.startswith("r:") and not y.startswith("r:")},
             "reads": reads, "domains": m["dom"],
-            "precondition": [f"{y} < 2^63" for y in m.get("precondition", [])]}
+            "precondition": [f"{y} < 2^63" for y in m.get("precondition", [])] + m.get("precondition_text", [])}
 
 
 def main():

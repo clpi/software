@@ -101,5 +101,6 @@ Lean (version 4.19.0, x86_64-unknown-linux-gnu, commit 6caaee842e94, Release)
 'Tables.checkall' depends on axioms: [propext, Quot.sound]
 'Tables.tableread' depends on axioms: [propext, Quot.sound]
 'Tables.condcongr' does not depend on any axioms
+'Tables.guardcongr' does not depend on any axioms
 Axiom subset check passed: printed axioms are a subset of {propext, Classical.choice, Quot.sound}
 Axioms printed: Classical.choice Quot.sound propext 

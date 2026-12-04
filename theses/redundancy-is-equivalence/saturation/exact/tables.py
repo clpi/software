@@ -248,29 +248,72 @@ def generator(vals, cands):
     return None
 
 
-def rewrite_reads(t, gens, hits):
-    """Replace tab[e] by f(e - k) wherever e lies inside the table."""
+def rewrite_reads(t, gens, hits, side=None, lo=1):
+    """Replace tab[e] by f(e - k) wherever e lies inside the table (indices
+    lo..lo+n-1). With side given, a read whose index the range analysis
+    cannot place is rewritten too, and its range is recorded as a side
+    condition that a match must then prove from the loop's invariants."""
     if isinstance(t, str):
         return t
     h, *k = t
     if h == "idx" and k[0] in gens:
-        e = rewrite_reads(k[1], gens, hits)
+        e = rewrite_reads(k[1], gens, hits, side, lo)
         f, v, off, n = gens[k[0]]
         r = zrange(e)
-        if r is not None and 1 <= r[0] and r[1] <= n:
+        inside = r is not None and lo <= r[0] and r[1] <= lo + n - 1
+        if inside or side is not None:
+            if not inside:
+                side.append((e, lo, lo + n - 1))
             hits.append(k[0])
-            return subst_var(f, v, ("-", e, str(off)) if off else e)
+            arg = ("-", e, str(off)) if off else e
+            return subst_var(f, v, arg)
         return (h, k[0], e)
     if h in ("idx", "call", "pycall", "pyidx"):
-        return (h, k[0], *[rewrite_reads(x, gens, hits) for x in k[1:]])
-    return (h, *[rewrite_reads(x, gens, hits) for x in k])
+        return (h, k[0], *[rewrite_reads(x, gens, hits, side, lo) for x in k[1:]])
+    return (h, *[rewrite_reads(x, gens, hits, side, lo) for x in k])
+
+
+def apply_c_tables(units, cands, log):
+    """C constant arrays: entry j is f(j) for a generator f, checked at
+    every index; reads are rewritten with their range as a side condition
+    unless the range analysis already places them."""
+    by_file = {}
+    for u in units:
+        if u.lang == "c" and getattr(u, "ctables", None):
+            by_file.setdefault(u.site.split(":")[0], (u.ctables, []))[1].append(u)
+    for rel, (tabs, us) in sorted(by_file.items()):
+        gens = {}
+        for name, vals in sorted(tabs.items()):
+            if len(vals) < 8:
+                continue  # a short table fits too many functions by chance
+            g = generator(vals, cands)
+            entry = {"file": rel, "table": name, "entries": len(vals), "generator": None}
+            if g:
+                f, v, off, site = g
+                if off == 1:   # vals[j] = f(j): C indexes from 0
+                    gens[name] = (f, v, 0, len(vals))
+                    entry.update(generator=site, offset=0, term=sexpr(f)[:200])
+            log.append(entry)
+        if not gens:
+            continue
+        for u in us:
+            hits, side = [], []
+            u.comps = {k: rewrite_reads(t, gens, hits, side, 0) for k, t in u.comps.items()}
+            if getattr(u, "guard", None) is not None:
+                u.guard = rewrite_reads(u.guard, gens, hits, side, 0)
+            u.side = side
+            for e in log:
+                if e["file"] == rel and e["table"] in hits:
+                    e["reads_rewritten"] = e.get("reads_rewritten", 0) + hits.count(e["table"])
 
 
 def apply_tables(units, idol_root, log):
-    """Find generators for every Idol top-level table and rewrite reads."""
+    """Find generators for every Idol top-level table and C constant array
+    and rewrite reads."""
+    cands = candidates(units)
+    apply_c_tables(units, cands, log)
     if not idol_root:
         return
-    cands = candidates(units)
     by_file = {}
     for u in units:
         if u.lang == "idol":
@@ -287,7 +330,7 @@ def apply_tables(units, idol_root, log):
         gens = {}
         for name, t in tabs.items():
             vals = dense(t)
-            if not vals:
+            if not vals or len(vals) < 8:
                 continue
             g = generator(vals, cands)
             entry = {"file": rel, "table": name, "entries": len(vals), "generator": None}

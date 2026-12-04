@@ -6,6 +6,27 @@
   "py_files": 552,
   "tables": [
    {
+    "file": "idol-lib/md5/realize.c",
+    "table": "K",
+    "entries": 64,
+    "generator": null
+   },
+   {
+    "file": "idol-lib/md5/realize.c",
+    "table": "S",
+    "entries": 64,
+    "generator": "idol idol-lib/md5/md5.id:shift:return",
+    "offset": 0,
+    "term": "(ite (eq (// j 16) 0) (ite (eq (% j 4) 0) 7 (ite (eq (% j 4) 1) 12 (ite (eq (% j 4) 2) 17 22))) (ite (eq (// j 16) 1) (ite (eq (% j 4) 0) 5 (ite (eq (% j 4) 1) 9 (ite (eq (% j 4) 2) 14 20))) (ite (eq ",
+    "reads_rewritten": 2
+   },
+   {
+    "file": "idol-lib/sha256/realize.c",
+    "table": "K",
+    "entries": 64,
+    "generator": null
+   },
+   {
     "file": "idol-lib/crc32/crc32.id",
     "table": "tab",
     "entries": 256,
@@ -66,30 +87,30 @@
   "c_loop_units": 78,
   "py_fn_units": 88,
   "py_loop_units": 55,
-  "collect_s": 5.61,
-  "loop_s": 50.22,
-  "loop_candidate_pairs": 374,
-  "fn_s": 155.43,
+  "collect_s": 4.23,
+  "loop_s": 41.32,
+  "loop_candidate_pairs": 375,
+  "fn_s": 165.4,
   "fn_candidate_pairs": 422,
   "lifted_atoms": 0,
   "concrete_disagreements": 0,
-  "matches": 171,
-  "run_matches": 6,
+  "matches": 172,
+  "run_matches": 7,
   "step_matches": 57,
   "fn_matches": 108,
-  "cross_language": 51,
+  "cross_language": 52,
   "by_languages": {
    "c": 8,
-   "c+idol": 48,
+   "c+idol": 49,
    "idol": 81,
    "idol+py": 3,
    "py": 31
   },
-  "solver_proofs": 40,
+  "solver_proofs": 45,
   "nf_proofs": 184,
-  "loop_classes": 4,
-  "conditional_matches": 2,
-  "wall_s": 212.09
+  "loop_classes": 5,
+  "conditional_matches": 3,
+  "wall_s": 211.39
  },
  "matches": [
   {
@@ -101,8 +122,8 @@
    "a": "idol idol-lib/adler32/adler32.id:broad.loop1.loop2",
    "b": "idol idol-lib/flatbuf/bench.id:walk.loop1",
    "matched": {
-    "i": "i",
-    "a": "sum"
+    "a": "sum",
+    "i": "i"
    },
    "proofs": {
     "a": "nf",
@@ -116,9 +137,9 @@
     "s[i]": "nm[i]"
    },
    "domains": {
-    "i": "i64",
     "sum": "i64",
-    "r:nm:602d19": "i64"
+    "r:nm:602d19": "i64",
+    "i": "i64"
    },
    "precondition": []
   },
@@ -131,8 +152,8 @@
    "a": "idol idol-lib/adler32/adler32.id:broad.loop1.loop2",
    "b": "idol idol-lib/flatbuf/bench.id:walk.loop2",
    "matched": {
-    "i": "i",
-    "a": "sum"
+    "a": "sum",
+    "i": "i"
    },
    "proofs": {
     "a": "nf",
@@ -146,9 +167,9 @@
     "s[i]": "sc[i]"
    },
    "domains": {
-    "i": "i64",
     "sum": "i64",
-    "r:sc:cf0919": "i64"
+    "r:sc:cf0919": "i64",
+    "i": "i64"
    },
    "precondition": []
   },
@@ -161,8 +182,8 @@
    "a": "idol idol-lib/adler32/adler32.id:broad.loop1.loop2",
    "b": "idol idol-lib/flatbuf/bench.id:walk.loop3.loop1",
    "matched": {
-    "i": "j",
-    "a": "sum"
+    "a": "sum",
+    "i": "j"
    },
    "proofs": {
     "a": "nf",
@@ -176,9 +197,9 @@
     "s[i]": "lb[j]"
    },
    "domains": {
-    "j": "i64",
     "sum": "i64",
-    "r:lb:ee3dec": "i64"
+    "r:lb:ee3dec": "i64",
+    "j": "i64"
    },
    "precondition": []
   },
@@ -217,8 +238,8 @@
    "a": "idol idol-lib/cbor/cbor.id:num.loop1",
    "b": "idol idol-lib/cbor/cbor.id:asnum.loop1",
    "matched": {
-    "v": "frac",
-    "i": "i"
+    "i": "i",
+    "v": "frac"
    },
    "proofs": {
     "i": "nf",
@@ -232,9 +253,9 @@
     "mag[i]": "b[i]"
    },
    "domains": {
+    "i": "i64",
     "r:b:67dc62": "i64",
-    "frac": "i64",
-    "i": "i64"
+    "frac": "i64"
    },
    "precondition": []
   },
@@ -247,8 +268,8 @@
    "a": "idol idol-lib/cbor/cbor.id:num.loop1",
    "b": "idol idol-lib/msgpack/msgpack.id:num.loop1",
    "matched": {
-    "v": "v",
-    "i": "i"
+    "i": "i",
+    "v": "v"
    },
    "proofs": {
     "i": "nf",
@@ -262,9 +283,9 @@
     "mag[i]": "mag[i]"
    },
    "domains": {
+    "i": "i64",
     "r:mag:071096": "i64",
-    "v": "i64",
-    "i": "i64"
+    "v": "i64"
    },
    "precondition": []
   },
@@ -277,8 +298,8 @@
    "a": "idol idol-lib/cbor/cbor.id:num.loop1",
    "b": "idol idol-lib/msgpack/msgpack.id:fval.loop1",
    "matched": {
-    "v": "frac",
-    "i": "i"
+    "i": "i",
+    "v": "frac"
    },
    "proofs": {
     "i": "nf",
@@ -292,9 +313,9 @@
     "mag[i]": "b[i]"
    },
    "domains": {
+    "i": "i64",
     "r:b:67dc62": "i64",
-    "frac": "i64",
-    "i": "i64"
+    "frac": "i64"
    },
    "precondition": []
   },
@@ -307,8 +328,8 @@
    "a": "idol idol-lib/cbor/cbor.id:num.loop1",
    "b": "idol idol-lib/protobuf/protobuf.id:num.loop1",
    "matched": {
-    "v": "v",
-    "i": "i"
+    "i": "i",
+    "v": "v"
    },
    "proofs": {
     "i": "nf",
@@ -322,9 +343,9 @@
     "mag[i]": "m[i]"
    },
    "domains": {
+    "i": "i64",
     "r:m:04cc34": "i64",
-    "v": "i64",
-    "i": "i64"
+    "v": "i64"
    },
    "precondition": []
   },
@@ -583,8 +604,8 @@
    "a": "idol idol-lib/cbor/cbor.id:inc.loop1",
    "b": "c idol-lib/cbor/realize.c:inc_mag.loop1",
    "matched": {
-    "carry": "carry",
-    "i": "i"
+    "i": "i",
+    "carry": "carry"
    },
    "proofs": {
     "carry": "solver",
@@ -598,9 +619,9 @@
     "mag[i]": "mag[(- (^ (& i 4294967295) 2147483648) 2147483648)]"
    },
    "domains": {
+    "i": "i32",
     "carry": "i32",
-    "r:mag:d16237": "u8",
-    "i": "i32"
+    "r:mag:d16237": "u8"
    },
    "precondition": []
   },
@@ -875,10 +896,10 @@
    "a": "idol idol-lib/json/json.id:digits.loop1",
    "b": "idol idol-lib/toml/toml.id:digits.loop1",
    "matched": {
-    "before": "before",
     "i": "i",
     "seen": "seen",
-    "expv": "expv"
+    "expv": "expv",
+    "before": "before"
    },
    "proofs": {
     "before": "nf",
@@ -895,13 +916,60 @@
    },
    "reads": {},
    "domains": {
-    "before": "i64",
     "i": "i64",
     "s": "i64",
     "seen": "i64",
-    "expv": "i64"
+    "expv": "i64",
+    "before": "i64"
    },
    "precondition": []
+  },
+  {
+   "level": "run",
+   "whole_state": true,
+   "guard": "solver",
+   "a_ops": 52,
+   "b_ops": 96,
+   "a": "idol idol-lib/md5/md5.id:digest.loop1.loop2",
+   "b": "c idol-lib/md5/realize.c:block.loop2",
+   "matched": {
+    "a": "a",
+    "b": "b",
+    "c": "c",
+    "d": "d",
+    "j": "j"
+   },
+   "proofs": {
+    "a": "solver",
+    "b": "solver",
+    "c": "solver",
+    "d": "solver",
+    "j": "solver"
+   },
+   "inputs": {
+    "b": "b",
+    "d": "d",
+    "a": "a",
+    "j": "j",
+    "c": "c"
+   },
+   "reads": {
+    "ks[(+ j 1)]": "K[(- (^ (& j 4294967295) 2147483648) 2147483648)]",
+    "w[(+ (ite (eq (// j 16) 0) (% j 16) (ite (eq (// j 16) 1) (% (+ (* 5 j) 1) 16) (ite (eq (// j 16) 2) (% (+ (* 3 j) 5) 16) (% (* 7 j) 16)))) 1)]": "w[(- (^ (& (ite (ne (lt (- (^ (& j 4294967295) 2147483648) 2147483648) 16) 0) (- (^ (& j 4294967295) 2147483648) 2147483648) (ite (ne (lt (- (^ (& j 4294967295) 2147483648) 2147483648) 32) 0) (call cmod (+ (* 5 (- (^ (& j 4294967295) 2147483648) 2147483648)) 1) 16) (ite (ne (lt (- (^ (& j 4294967295) 2147483648) 2147483648) 48) 0) (call cmod (+ (* 3 (- (^ (& j 4294967295) 2147483648) 2147483648)) 5) 16) (call cmod (* 7 (- (^ (& j 4294967295) 2147483648) 2147483648)) 16)))) 4294967295) 2147483648) 2147483648)]"
+   },
+   "domains": {
+    "a": "u32",
+    "b": "u32",
+    "c": "u32",
+    "d": "u32",
+    "j": "i32",
+    "r:K:2350b8": "u32",
+    "r:w:b40666": "u32"
+   },
+   "precondition": [
+    "(- (^ (& j 4294967295) 2147483648) 2147483648) in [0, 64]",
+    "each step taken while both guards hold"
+   ]
   },
   {
    "level": "step",
@@ -912,8 +980,8 @@
    "a": "idol idol-lib/msgpack/msgpack.id:num.loop1",
    "b": "idol idol-lib/msgpack/msgpack.id:fval.loop1",
    "matched": {
-    "v": "frac",
-    "i": "i"
+    "i": "i",
+    "v": "frac"
    },
    "proofs": {
     "i": "nf",
@@ -927,9 +995,9 @@
     "mag[i]": "b[i]"
    },
    "domains": {
+    "i": "i64",
     "r:b:67dc62": "i64",
-    "frac": "i64",
-    "i": "i64"
+    "frac": "i64"
    },
    "precondition": []
   },
@@ -942,8 +1010,8 @@
    "a": "idol idol-lib/msgpack/msgpack.id:num.loop1",
    "b": "idol idol-lib/protobuf/protobuf.id:num.loop1",
    "matched": {
-    "v": "v",
-    "i": "i"
+    "i": "i",
+    "v": "v"
    },
    "proofs": {
     "i": "nf",
@@ -957,9 +1025,9 @@
     "mag[i]": "m[i]"
    },
    "domains": {
+    "i": "i64",
     "r:m:04cc34": "i64",
-    "v": "i64",
-    "i": "i64"
+    "v": "i64"
    },
    "precondition": []
   },
@@ -1294,15 +1362,15 @@
    "a": "idol idol-lib/sha256/sha256.id:digest.loop1.loop3",
    "b": "c idol-lib/sha256/realize.c:block.loop3",
    "matched": {
-    "c": "c",
-    "j": "i",
+    "g": "g",
     "a": "a",
-    "f": "f",
-    "q": "hh",
     "b": "b",
+    "c": "c",
     "e": "e",
     "d": "d",
-    "g": "g"
+    "q": "hh",
+    "f": "f",
+    "j": "i"
    },
    "proofs": {
     "a": "nf",
@@ -1331,17 +1399,17 @@
     "w[(+ j 1)]": "w[(- (^ (& i 4294967295) 2147483648) 2147483648)]"
    },
    "domains": {
-    "b": "u32",
-    "i": "i32",
+    "f": "u32",
     "a": "u32",
+    "b": "u32",
     "c": "u32",
     "e": "u32",
-    "f": "u32",
     "g": "u32",
     "hh": "u32",
     "r:K:cb50df": "u32",
     "r:w:6ee988": "u32",
-    "d": "u32"
+    "d": "u32",
+    "i": "i32"
    },
    "precondition": []
   },
@@ -1354,9 +1422,9 @@
    "a": "c idol-lib/adler32/realize.c:narrow.loop1",
    "b": "c idol-lib/tools/wasm/probe.c:adler32_bytes.loop1",
    "matched": {
+    "a": "low",
     "i": "i",
-    "b": "high",
-    "a": "low"
+    "b": "high"
    },
    "proofs": {
     "a": "nf",
@@ -1372,10 +1440,10 @@
     "s[i]": "data[i]"
    },
    "domains": {
-    "i": "u64",
     "low": "u64",
-    "high": "u64",
-    "r:data:f981e8": "u8"
+    "r:data:f981e8": "u8",
+    "i": "u64",
+    "high": "u64"
    },
    "precondition": []
   },
@@ -1388,8 +1456,8 @@
    "a": "c idol-lib/blake2b/realize.c:load64.loop1",
    "b": "c idol-lib/xxhash/realize.c:lane.loop1",
    "matched": {
-    "w": "w",
-    "i": "i"
+    "i": "i",
+    "w": "w"
    },
    "proofs": {
     "i": "solver",
@@ -1403,9 +1471,9 @@
     "p[(- (^ (& i 4294967295) 2147483648) 2147483648)]": "s[(+ at (- (^ (& i 4294967295) 2147483648) 2147483648))]"
    },
    "domains": {
+    "i": "i32",
     "r:s:ccb031": "u8",
-    "w": "u64",
-    "i": "i32"
+    "w": "u64"
    },
    "precondition": []
   },
@@ -1418,8 +1486,8 @@
    "a": "c idol-lib/blake2b/realize.c:load64.loop1",
    "b": "c idol-lib/xxhash/realize.c:quad.loop1",
    "matched": {
-    "w": "w",
-    "i": "i"
+    "i": "i",
+    "w": "w"
    },
    "proofs": {
     "i": "solver",
@@ -1433,9 +1501,9 @@
     "p[(- (^ (& i 4294967295) 2147483648) 2147483648)]": "s[(+ at (- (^ (& i 4294967295) 2147483648) 2147483648))]"
    },
    "domains": {
+    "i": "i32",
     "r:s:ccb031": "u8",
-    "w": "u64",
-    "i": "i32"
+    "w": "u64"
    },
    "precondition": []
   },
@@ -1448,8 +1516,8 @@
    "a": "c idol-lib/xxhash/realize.c:lane.loop1",
    "b": "c idol-lib/xxhash/realize.c:quad.loop1",
    "matched": {
-    "w": "w",
-    "i": "i"
+    "i": "i",
+    "w": "w"
    },
    "proofs": {
     "i": "solver",
@@ -1463,9 +1531,9 @@
     "s[(+ at (- (^ (& i 4294967295) 2147483648) 2147483648))]": "s[(+ at (- (^ (& i 4294967295) 2147483648) 2147483648))]"
    },
    "domains": {
+    "i": "i32",
     "r:s:ccb031": "u8",
-    "w": "u64",
-    "i": "i32"
+    "w": "u64"
    },
    "precondition": []
   },
@@ -1478,8 +1546,8 @@
    "a": "py software/theses/emergence-is-decidable/g2/baseline2.py:live.loop1",
    "b": "py software/theses/emergence-is-decidable/g2/engine2.py:live.loop1",
    "matched": {
-    "out": "out",
-    "a": "a"
+    "a": "a",
+    "out": "out"
    },
    "proofs": {
     "a": "nf",
@@ -1510,8 +1578,8 @@
    "a": "py software/theses/emergence-is-decidable/g2/engine3.py:live.loop1",
    "b": "py software/theses/emergence-is-decidable/rung3/view3.py:live.loop1",
    "matched": {
-    "out": "out",
-    "a": "a"
+    "a": "a",
+    "out": "out"
    },
    "proofs": {
     "a": "nf",
@@ -1542,8 +1610,8 @@
    "a": "py software/theses/emergence-is-decidable/g2/engine3.py:live.loop1",
    "b": "py software/theses/emergence-is-decidable/rung4/check4.py:live.loop1",
    "matched": {
-    "out": "out",
-    "a": "a"
+    "a": "a",
+    "out": "out"
    },
    "proofs": {
     "a": "nf",
@@ -1574,8 +1642,8 @@
    "a": "py software/theses/emergence-is-decidable/g2/engine3.py:live.loop1",
    "b": "py software/theses/emergence-is-decidable/rung4/harness4.py:live.loop1",
    "matched": {
-    "out": "out",
-    "a": "a"
+    "a": "a",
+    "out": "out"
    },
    "proofs": {
     "a": "nf",
@@ -1606,8 +1674,8 @@
    "a": "py software/theses/emergence-is-decidable/g2/engine3.py:live.loop1",
    "b": "py software/theses/emergence-is-decidable/rung5/check5.py:live.loop1",
    "matched": {
-    "out": "out",
-    "a": "a"
+    "a": "a",
+    "out": "out"
    },
    "proofs": {
     "a": "nf",
@@ -1638,8 +1706,8 @@
    "a": "py software/theses/emergence-is-decidable/g2/engine3.py:live.loop1",
    "b": "py software/theses/emergence-is-decidable/rung5/harness5.py:live.loop1",
    "matched": {
-    "out": "out",
-    "a": "a"
+    "a": "a",
+    "out": "out"
    },
    "proofs": {
     "a": "nf",
@@ -1670,8 +1738,8 @@
    "a": "py software/theses/emergence-is-decidable/rung3/view3.py:live.loop1",
    "b": "py software/theses/emergence-is-decidable/rung4/check4.py:live.loop1",
    "matched": {
-    "out": "out",
-    "a": "a"
+    "a": "a",
+    "out": "out"
    },
    "proofs": {
     "a": "nf",
@@ -1702,8 +1770,8 @@
    "a": "py software/theses/emergence-is-decidable/rung3/view3.py:live.loop1",
    "b": "py software/theses/emergence-is-decidable/rung4/harness4.py:live.loop1",
    "matched": {
-    "out": "out",
-    "a": "a"
+    "a": "a",
+    "out": "out"
    },
    "proofs": {
     "a": "nf",
@@ -1734,8 +1802,8 @@
    "a": "py software/theses/emergence-is-decidable/rung3/view3.py:live.loop1",
    "b": "py software/theses/emergence-is-decidable/rung5/check5.py:live.loop1",
    "matched": {
-    "out": "out",
-    "a": "a"
+    "a": "a",
+    "out": "out"
    },
    "proofs": {
     "a": "nf",
@@ -1766,8 +1834,8 @@
    "a": "py software/theses/emergence-is-decidable/rung3/view3.py:live.loop1",
    "b": "py software/theses/emergence-is-decidable/rung5/harness5.py:live.loop1",
    "matched": {
-    "out": "out",
-    "a": "a"
+    "a": "a",
+    "out": "out"
    },
    "proofs": {
     "a": "nf",
@@ -1798,8 +1866,8 @@
    "a": "py software/theses/emergence-is-decidable/rung4/check4.py:live.loop1",
    "b": "py software/theses/emergence-is-decidable/rung4/harness4.py:live.loop1",
    "matched": {
-    "out": "out",
-    "a": "a"
+    "a": "a",
+    "out": "out"
    },
    "proofs": {
     "a": "nf",
@@ -1830,8 +1898,8 @@
    "a": "py software/theses/emergence-is-decidable/rung4/check4.py:live.loop1",
    "b": "py software/theses/emergence-is-decidable/rung5/check5.py:live.loop1",
    "matched": {
-    "out": "out",
-    "a": "a"
+    "a": "a",
+    "out": "out"
    },
    "proofs": {
     "a": "nf",
@@ -1862,8 +1930,8 @@
    "a": "py software/theses/emergence-is-decidable/rung4/check4.py:live.loop1",
    "b": "py software/theses/emergence-is-decidable/rung5/harness5.py:live.loop1",
    "matched": {
-    "out": "out",
-    "a": "a"
+    "a": "a",
+    "out": "out"
    },
    "proofs": {
     "a": "nf",
@@ -1894,8 +1962,8 @@
    "a": "py software/theses/emergence-is-decidable/rung4/harness4.py:live.loop1",
    "b": "py software/theses/emergence-is-decidable/rung5/check5.py:live.loop1",
    "matched": {
-    "out": "out",
-    "a": "a"
+    "a": "a",
+    "out": "out"
    },
    "proofs": {
     "a": "nf",
@@ -1926,8 +1994,8 @@
    "a": "py software/theses/emergence-is-decidable/rung4/harness4.py:live.loop1",
    "b": "py software/theses/emergence-is-decidable/rung5/harness5.py:live.loop1",
    "matched": {
-    "out": "out",
-    "a": "a"
+    "a": "a",
+    "out": "out"
    },
    "proofs": {
     "a": "nf",
@@ -1958,8 +2026,8 @@
    "a": "py software/theses/emergence-is-decidable/rung5/check5.py:live.loop1",
    "b": "py software/theses/emergence-is-decidable/rung5/harness5.py:live.loop1",
    "matched": {
-    "out": "out",
-    "a": "a"
+    "a": "a",
+    "out": "out"
    },
    "proofs": {
     "a": "nf",

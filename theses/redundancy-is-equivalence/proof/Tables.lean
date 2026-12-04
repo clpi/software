@@ -42,8 +42,33 @@ theorem condcongr {S U : Type} (f : S → S) (g : U → U) (e : S → U)
     ∀ n s, pre s → Loops.iter g n (e s) = e (Loops.iter f n s) :=
   Loops.stepcongr f g e pre closed comm
 
+/-- A run match on the iterations a loop actually makes: the invariant
+    `D` (counter ranges) need only be kept, and the bodies need only
+    commute, on states where the guard holds; the guards agree on `D`. -/
+theorem guardcongr {S T : Type} (f : S → S) (g : T → T) (e : S → T)
+    (c : S → Bool) (d : T → Bool) (D : S → Prop)
+    (closed : ∀ s, D s → c s = true → D (f s))
+    (comm : ∀ s, D s → c s = true → g (e s) = e (f s))
+    (guard : ∀ s, D s → d (e s) = c s) :
+    ∀ n s, D s → Loops.runw g d n (e s) = e (Loops.runw f c n s) := by
+  intro n
+  induction n with
+  | zero => intro s _; rfl
+  | succ n ih =>
+    intro s hs
+    show (if d (e s) then Loops.runw g d n (g (e s)) else e s)
+       = e (if c s then Loops.runw f c n (f s) else s)
+    rw [guard s hs]
+    cases h : c s with
+    | false => rfl
+    | true =>
+      show Loops.runw g d n (g (e s)) = e (Loops.runw f c n (f s))
+      rw [comm s hs h]
+      exact ih (f s) (closed s hs h)
+
 #print axioms checkall
 #print axioms tableread
 #print axioms condcongr
+#print axioms guardcongr
 
 end Tables

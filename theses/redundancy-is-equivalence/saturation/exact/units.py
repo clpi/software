@@ -322,6 +322,30 @@ def unroll(cond, body, env, ctx, asg):
     return None
 
 
+def counters(comps, guard, env, lang):
+    """Counter invariants: a variable that starts at a constant, steps by
+    one and is guarded by var < N stays in [start, N] on every iteration
+    the loop makes; each is (the variable's value as read, start, N)."""
+    out = []
+    if impure(guard) or not isinstance(guard, tuple):
+        return out
+    g = guard
+    if g[0] == "ne" and g[2] == "0":
+        g = g[1]
+    if not (isinstance(g, tuple) and g[0] == "lt" and is_num(g[2])):
+        return out
+    x, n = g[1], int(g[2])
+    for v, t in comps.items():
+        if not (isinstance(t, tuple) and t[0] == "+" and t[1] == x and t[2] == "1"):
+            continue
+        if x != v and x != mask(v, "i32"):
+            continue
+        init = fold(subst(x, {v: env.get(v, v)}, Ctx(lang, "", [], {})), lang)
+        if is_num(init) and int(init) <= n:
+            out.append((x, int(init), n))
+    return out
+
+
 def loop(s, env, ctx):
     _, cond, body = s
     ctx.nloop += 1
@@ -343,6 +367,7 @@ def loop(s, env, ctx):
     inputs = sorted(free - set(asg))
     u = Unit(ctx.lang, inner.site, "loop")
     u.uid = uid
+    u.inv = counters(comps, guard, env, ctx.lang)
     u.comps = {v: t for v, t in comps.items() if not impure(t)}
     u.guard = None if impure(guard) else guard
     u.state = state
@@ -1062,6 +1087,28 @@ CKW = {"int", "long", "short", "char", "unsigned", "signed", "void", "const", "s
        "inline", "float", "double", "register", "auto", "switch", "case", "default", "break", "continue"}
 
 
+def const_init(ext):
+    """The integer entries of a constant array's initializer, or None."""
+    from pycparser import c_ast
+    init = getattr(ext, "init", None)
+    if not isinstance(init, c_ast.InitList) or not init.exprs:
+        return None
+    out = []
+    for e in init.exprs:
+        neg = False
+        if isinstance(e, c_ast.UnaryOp) and e.op == "-":
+            neg, e = True, e.expr
+        if not isinstance(e, c_ast.Constant) or e.type not in ("int", "unsigned int", "long", "unsigned long",
+                                                                "long long", "unsigned long long"):
+            return None
+        try:
+            v = int(e.value.rstrip("uUlL"), 0)
+        except ValueError:
+            return None
+        out.append(-v if neg else v)
+    return out
+
+
 def parse_c(path):
     """Parse with the system headers left out. A type those headers would
     have named (z_off_t, XXH64_hash_t, ...) stops the parser just after
@@ -1119,7 +1166,7 @@ def collect_c(roots, out):
                 except Exception:
                     continue
                 parsed += 1
-                td, arrays, funcs = {}, {}, []
+                td, arrays, funcs, ctables = {}, {}, [], {}
                 for ext in ast_.ext:
                     if isinstance(ext, c_ast.Typedef):
                         t = ext.type
@@ -1132,6 +1179,9 @@ def collect_c(roots, out):
                             arrays[ext.name] = CF(td, {}, {}).ctype(ext.type.type)
                         except Unsupported:
                             pass
+                        vals = const_init(ext)
+                        if vals and "const" in (ext.quals or []):
+                            ctables[ext.name] = vals
                     elif isinstance(ext, c_ast.FuncDef):
                         funcs.append(ext)
                 inline = {}
@@ -1176,6 +1226,8 @@ def collect_c(roots, out):
                             u.arrays = dict(cf.arrays)
                 qualify(out[start:], {name: f"{name}@{defhash((params, st)):08x}"
                                       for name, params, st, cf in bodies if name not in inline})
+                for u in out[start:]:
+                    u.ctables = ctables
     return files, parsed
 
 

@@ -166,8 +166,15 @@ def main(d):
              bool(crc), (crc[0]["a"] + " = " + crc[0]["b"] + " given " + ", ".join(crc[0]["precondition"] or ["nothing"]))
              if crc else "not found")
         cond = [r for r in rows if r.get("precondition")]
-        gate("conditional matches: each states its precondition (64-bit inputs below 2^63) and was checked closed",
-             all(all(p.endswith("< 2^63") for p in r["precondition"]) for r in cond), f"{len(cond)} conditional")
+        gate("conditional matches: each states its precondition (64-bit inputs below 2^63, or counter ranges"
+             " under the guards) and was checked closed",
+             all(all(p.endswith("< 2^63") or " in [" in p or p.startswith("each step") for p in r["precondition"])
+                 for r in cond), f"{len(cond)} conditional")
+        md5 = [r for r in rows if r["level"] == "run" and r["whole_state"] and r["guard"]
+               and {r["a"].split()[0], r["b"].split()[0]} == {"idol", "c"} and "md5/" in r["a"] and "md5/" in r["b"]]
+        gate("Idol and C MD5 rounds join as one whole loop, guard included, on the iterations they make",
+             bool(md5), (md5[0]["a"] + " = " + md5[0]["b"] + " given " + "; ".join(md5[0]["precondition"]))
+             if md5 else "not found")
         tabs = st.get("tables", [])
         gen = [t for t in tabs if t["generator"]]
         gate("constant tables: a generator reproduces every entry, checked at every index",

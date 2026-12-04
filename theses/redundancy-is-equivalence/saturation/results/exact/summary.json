@@ -582,6 +582,27 @@
   "py_files": 552,
   "tables": [
    {
+    "file": "idol-lib/md5/realize.c",
+    "table": "K",
+    "entries": 64,
+    "generator": null
+   },
+   {
+    "file": "idol-lib/md5/realize.c",
+    "table": "S",
+    "entries": 64,
+    "generator": "idol idol-lib/md5/md5.id:shift:return",
+    "offset": 0,
+    "term": "(ite (eq (// j 16) 0) (ite (eq (% j 4) 0) 7 (ite (eq (% j 4) 1) 12 (ite (eq (% j 4) 2) 17 22))) (ite (eq (// j 16) 1) (ite (eq (% j 4) 0) 5 (ite (eq (% j 4) 1) 9 (ite (eq (% j 4) 2) 14 20))) (ite (eq ",
+    "reads_rewritten": 2
+   },
+   {
+    "file": "idol-lib/sha256/realize.c",
+    "table": "K",
+    "entries": 64,
+    "generator": null
+   },
+   {
     "file": "idol-lib/crc32/crc32.id",
     "table": "tab",
     "entries": 256,
@@ -642,30 +663,30 @@
   "c_loop_units": 78,
   "py_fn_units": 88,
   "py_loop_units": 55,
-  "collect_s": 5.61,
-  "loop_s": 50.22,
-  "loop_candidate_pairs": 374,
-  "fn_s": 155.43,
+  "collect_s": 4.23,
+  "loop_s": 41.32,
+  "loop_candidate_pairs": 375,
+  "fn_s": 165.4,
   "fn_candidate_pairs": 422,
   "lifted_atoms": 0,
   "concrete_disagreements": 0,
-  "matches": 171,
-  "run_matches": 6,
+  "matches": 172,
+  "run_matches": 7,
   "step_matches": 57,
   "fn_matches": 108,
-  "cross_language": 51,
+  "cross_language": 52,
   "by_languages": {
    "c": 8,
-   "c+idol": 48,
+   "c+idol": 49,
    "idol": 81,
    "idol+py": 3,
    "py": 31
   },
-  "solver_proofs": 40,
+  "solver_proofs": 45,
   "nf_proofs": 184,
-  "loop_classes": 4,
-  "conditional_matches": 2,
-  "wall_s": 212.09
+  "loop_classes": 5,
+  "conditional_matches": 3,
+  "wall_s": 211.39
  },
  "synth": {
   "idol_files": 305,
@@ -673,6 +694,27 @@
   "c_parsed": 101,
   "py_files": 0,
   "tables": [
+   {
+    "file": "idol-lib/md5/realize.c",
+    "table": "K",
+    "entries": 64,
+    "generator": null
+   },
+   {
+    "file": "idol-lib/md5/realize.c",
+    "table": "S",
+    "entries": 64,
+    "generator": "idol idol-lib/md5/md5.id:shift:return",
+    "offset": 0,
+    "term": "(ite (eq (// j 16) 0) (ite (eq (% j 4) 0) 7 (ite (eq (% j 4) 1) 12 (ite (eq (% j 4) 2) 17 22))) (ite (eq (// j 16) 1) (ite (eq (% j 4) 0) 5 (ite (eq (% j 4) 1) 9 (ite (eq (% j 4) 2) 14 20))) (ite (eq ",
+    "reads_rewritten": 2
+   },
+   {
+    "file": "idol-lib/sha256/realize.c",
+    "table": "K",
+    "entries": 64,
+    "generator": null
+   },
    {
     "file": "idol-lib/crc32/crc32.id",
     "table": "tab",
@@ -738,12 +780,12 @@
   "samples": 64,
   "components": 1287,
   "components_rewritten": 301,
-  "cycles_before": 18204,
-  "cycles_after": 14249,
-  "cycles_saved": 3955,
-  "ops_before": 4737,
-  "ops_after": 4066,
-  "ops_saved": 671,
+  "cycles_before": 18244,
+  "cycles_after": 14256,
+  "cycles_saved": 3988,
+  "ops_before": 4739,
+  "ops_after": 4073,
+  "ops_saved": 666,
   "by_language": {
    "idol": {
     "components": 154,
@@ -752,8 +794,8 @@
    },
    "c": {
     "components": 147,
-    "cycles_saved": 713,
-    "ops_saved": 650
+    "cycles_saved": 746,
+    "ops_saved": 645
    }
   },
   "whole_proofs": {
@@ -762,15 +804,15 @@
    "unknown": 2
   },
   "concrete_disagreements": 0,
-  "subterms": 4592,
-  "candidates": 1080,
-  "nf": 485,
-  "solver": 336,
+  "subterms": 4604,
+  "candidates": 1083,
+  "nf": 488,
+  "solver": 337,
   "differ": 235,
-  "unknown": 24,
-  "libraries": 949,
-  "library_terms": 167712229,
-  "wall_s": 1501.34
+  "unknown": 23,
+  "libraries": 956,
+  "library_terms": 168376055,
+  "wall_s": 1300.78
  },
  "rewrite": {
   "term_classes_with_savings": 3,
@@ -1111,7 +1153,7 @@
   {
    "gate": "loops and functions: every matched component carries an exact proof",
    "pass": true,
-   "detail": "171 matches, 184 by normal form, 40 by solver"
+   "detail": "172 matches, 184 by normal form, 45 by solver"
   },
   {
    "gate": "loops and functions: both sides of every match agree on random points (independent of the proofs)",
@@ -1129,14 +1171,19 @@
    "detail": "idol idol-lib/crc32/crc32.id:narrow.loop1 = c idol-lib/crc32/realize.c:narrow.loop1 given c < 2^63"
   },
   {
-   "gate": "conditional matches: each states its precondition (64-bit inputs below 2^63) and was checked closed",
+   "gate": "conditional matches: each states its precondition (64-bit inputs below 2^63, or counter ranges under the guards) and was checked closed",
    "pass": true,
-   "detail": "2 conditional"
+   "detail": "3 conditional"
+  },
+  {
+   "gate": "Idol and C MD5 rounds join as one whole loop, guard included, on the iterations they make",
+   "pass": true,
+   "detail": "idol idol-lib/md5/md5.id:digest.loop1.loop2 = c idol-lib/md5/realize.c:block.loop2 given (- (^ (& j 4294967295) 2147483648) 2147483648) in [0, 64]; each step taken while both guards hold"
   },
   {
    "gate": "constant tables: a generator reproduces every entry, checked at every index",
    "pass": true,
-   "detail": "2 of 8 tables have a generator; 5 reads rewritten"
+   "detail": "3 of 11 tables have a generator; 7 reads rewritten"
   },
   {
    "gate": "C front end reads all but one C file",
@@ -1146,7 +1193,7 @@
   {
    "gate": "synthesis: every rewrite is proved whole (normal form or solver) and agrees on random points",
    "pass": true,
-   "detail": "301 of 1287 components, 3955 cycles and 671 operators saved; 1080 candidates, 235 refuted"
+   "detail": "301 of 1287 components, 3988 cycles and 666 operators saved; 1083 candidates, 235 refuted"
   },
   {
    "gate": "rewrites: every cheaper form comes from a proven class",
