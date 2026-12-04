@@ -208,7 +208,7 @@ def run(stmts, env, ctx):
         elif kind == "if":
             c = subst(s[1], env, ctx)
             e1, e2 = dict(env), dict(env)
-            st = set(ctx.stored)
+            # stores in either branch may run, so ctx.stored keeps the union
             f1, r1 = run(s[2], e1, ctx)
             f2, r2 = run(s[3], e2, ctx)
             if not (f1 and f2):
@@ -220,7 +220,6 @@ def run(stmts, env, ctx):
                 env[v] = a if a == b else (IMPURE if impure(c) else (ITE[ctx.lang], c, a, b))
             if r1 is not None:
                 return True, (r1 if r1 == r2 else (IMPURE if impure(c) else (ITE[ctx.lang], c, r1, r2)))
-            del st
         elif kind == "loop":
             loop(s, env, ctx)
         elif kind == "return":
@@ -809,8 +808,9 @@ class CF:
             args = [self.e(x)[0] for x in (n.args.exprs if n.args else [])]
             f = self.inline.get(n.name.name)
             if f is not None:
-                rt, fn = f
-                return ("call", n.name.name, *args), rt
+                # the body is substituted when the unit runs (Ctx.inline);
+                # here only the helper's return type is needed
+                return ("call", n.name.name, *args), f[0]
             return ("call", n.name.name, *args), "i64"
         if isinstance(n, c_ast.StructRef) and isinstance(n.name, c_ast.ID) and isinstance(n.field, c_ast.ID):
             return n.name.name + "." + n.field.name, "i64"
@@ -994,9 +994,10 @@ def collect_c(roots, out):
                 inl = {k: v[1] for k, v in inline.items()}
                 for name, params, st, cf in bodies:
                     types = {p: cf.vt[p] for p in params if p in cf.vt}
+                    n0 = len(out)
                     emit_fn("c", f"{rel}:{name}", params, st, inl, out, types)
-                    for u in out:
-                        if u.lang == "c" and u.site.startswith(f"{rel}:{name}") and not u.types:
+                    for u in out[n0:]:  # only the units this function just emitted
+                        if not u.types:
                             u.types = dict(cf.vt)
                             u.arrays = dict(cf.arrays)
     return files, parsed

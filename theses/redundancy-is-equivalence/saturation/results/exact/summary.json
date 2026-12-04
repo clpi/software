@@ -586,10 +586,10 @@
   "c_loop_units": 59,
   "py_fn_units": 87,
   "py_loop_units": 57,
-  "collect_s": 3.34,
-  "loop_s": 39.66,
+  "collect_s": 3.39,
+  "loop_s": 43.4,
   "loop_candidate_pairs": 294,
-  "fn_s": 129.49,
+  "fn_s": 122.82,
   "fn_candidate_pairs": 336,
   "lifted_atoms": 1,
   "concrete_disagreements": 0,
@@ -608,7 +608,7 @@
   "solver_proofs": 22,
   "nf_proofs": 168,
   "loop_classes": 4,
-  "wall_s": 217.73
+  "wall_s": 202.64
  },
  "rewrite": {
   "term_classes_with_savings": 3,

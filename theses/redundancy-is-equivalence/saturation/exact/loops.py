@@ -64,7 +64,7 @@ def maskval(x, dom):
 
 
 def compile_term(t):
-    fns, out = [], []
+    fns = []
 
     def go(t):
         if isinstance(t, str):
@@ -179,7 +179,7 @@ def canon(f, vs, mode):
             for i in range(16):
                 E = {v: STREAMS[mode][pos][i] for pos, v in enumerate(order)}
                 outs.append(f(E))
-            fp = hash(tuple(outs))
+            fp = tuple(outs)  # the outputs themselves: no hash, no collisions
             if best is None or fp < best:
                 best, orders = fp, [order]
             elif fp == best:
