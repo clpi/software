@@ -89,7 +89,21 @@ def ev(t, env, cnt):
         return wrap(a[0] | a[1])
     if h == "^":
         return wrap(a[0] ^ a[1])
+    if h == "~":
+        return wrap(~a[0])
+    if h in CMP64:
+        return int(CMP64[h](a[0], a[1]))
+    if h == "ult":
+        return int((a[0] & M64) < (a[1] & M64))
+    if h == "ite":
+        return a[1] if a[0] != 0 else a[2]
     raise ValueError(h)
+
+
+# Comparisons on 64-bit signed values give 0 or 1; ult compares the
+# same bits unsigned; (ite c a b) is a when c is not zero, else b.
+CMP64 = {"lt": lambda x, y: x < y, "le": lambda x, y: x <= y,
+         "eq": lambda x, y: x == y, "ne": lambda x, y: x != y}
 
 
 

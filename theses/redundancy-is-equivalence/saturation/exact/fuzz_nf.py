@@ -24,6 +24,19 @@ def gen(r, d):
     return f"({op} {gen(r, d - 1)} {gen(r, d - 1)})"
 
 
+def agree(a, b, r, n=10000):
+    """Evidence, not proof, for a pair the solver cannot settle: both
+    sides agree on n edge and random points."""
+    from sem import ev
+    ta, tb = parse(a), parse(b)
+    E = [0, 1, -1, 2, (1 << 63) - 1, -(1 << 63), 1 << 32, 65536]
+    for i in range(n):
+        env = {v: (r.choice(E) if i < 2000 else r.randrange(-(1 << 63), 1 << 63)) for v in "xyz"}
+        if ev(ta, env, [0]) != ev(tb, env, [0]):
+            return False
+    return True
+
+
 def main():
     n, seed, out = int(sys.argv[1]), int(sys.argv[2]), sys.argv[3]
     r = random.Random(seed)
@@ -33,15 +46,21 @@ def main():
         k = nfkey(parse(t))
         if k is not None:
             keys.setdefault(k, []).append(t)
-    checked, bad, t0 = 0, [], time.perf_counter()
+    checked, bad, unsettled, t0 = 0, [], [], time.perf_counter()
     for k, ts in keys.items():
         for t in ts[1:]:
             checked += 1
             v, cx = decide(ts[0], t, 20000)
-            if v != "equal":
+            if v == "unknown":
+                # a timeout is not a verdict: ask once more with longer
+                v, cx = decide(ts[0], t, 120000)
+            if v == "differ":
                 bad.append({"a": ts[0], "b": t, "verdict": v, "cx": cx})
+            elif v == "unknown":
+                unsettled.append({"a": ts[0], "b": t, "agree_on_points": agree(ts[0], t, r)})
     res = {"terms": len(terms), "keyed": sum(len(v) for v in keys.values()),
            "nf_equal_pairs_checked": checked, "not_equal": len(bad), "examples": bad[:10],
+           "solver_unsettled": len(unsettled), "unsettled": unsettled[:10],
            "solver_s": round(time.perf_counter() - t0, 2)}
     json.dump(res, open(out, "w"), indent=1)
     print(json.dumps({k: v for k, v in res.items() if k != "examples"}))

@@ -144,6 +144,30 @@ def main(d):
         gate("arrival index ends with exactly the one pass's classes", same,
              f"{len(arr)} arrivals; last idol arrival {arr[-2]['terms_new']} new terms in {arr[-2]['index_s']} s")
         out["index"] = {"arrivals": arr, "check": chk}
+    # whole loops and functions across Idol, C and Python
+    lp = os.path.join(d, "loops", "loops.json")
+    if os.path.exists(lp):
+        L = json.load(open(lp))
+        st, rows = L["stats"], L["matches"]
+        proved = all(set(r["proofs"]) == set(r["matched"]) and
+                     all(p in ("nf", "solver") for p in r["proofs"].values()) for r in rows)
+        gate("loops and functions: every matched component carries an exact proof", proved,
+             f"{st['matches']} matches, {st['nf_proofs']} by normal form, {st['solver_proofs']} by solver")
+        gate("loops and functions: both sides of every match agree on random points (independent of the proofs)",
+             st["concrete_disagreements"] == 0, f"{st['concrete_disagreements']} disagree")
+        sha = [r for r in rows if r["level"] == "run" and r["whole_state"]
+               and {r["a"].split()[0], r["b"].split()[0]} == {"idol", "c"}
+               and "sha256" in r["a"] and "sha256" in r["b"]]
+        gate("Idol and C SHA-256 compression rounds join as one whole loop, guard included", bool(sha),
+             sha[0]["a"] + " = " + sha[0]["b"] if sha else "not found")
+        out["loops"] = st
+    rw = os.path.join(d, "rewrite.json")
+    if os.path.exists(rw):
+        R = json.load(open(rw))
+        out["rewrite"] = {k: v for k, v in R.items() if k not in ("terms", "units")}
+        gate("rewrites: every cheaper form comes from a proven class", all(
+            r["ops"] <= min(m["ops"] for m in r["members"]) for r in R["terms"]),
+             f"{R['sites_rewritten']} source sites, {R['ops_saved']} operators saved")
     zr = out["corpora"]["cross"]["engines"]["z3 alone"]
     out["allpairs"] = {"modes": modes, "egg": eggs,
                        "z3_alone_estimate_s": round(zr["wall_s"] / out["corpora"]["cross"]["rows"] * full["all_pairs"], 1)}

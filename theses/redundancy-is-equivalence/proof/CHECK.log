@@ -67,6 +67,10 @@ Lean (version 4.19.0, x86_64-unknown-linux-gnu, commit 6caaee842e94, Release)
 'Generalize.fold_sound' depends on axioms: [propext]
 'Generalize.rewrite_sound' depends on axioms: [propext]
 'Generalize.rewrite_needs_law' depends on axioms: [propext]
+'Loops.stepcongr' does not depend on any axioms
+'Loops.runcongr' does not depend on any axioms
+'Loops.projcongr' does not depend on any axioms
+'Loops.matchcongr' does not depend on any axioms
 'Modular.modreduce' depends on axioms: [propext]
 'Modular.modkey' depends on axioms: [propext]
 'Modular.inrange' depends on axioms: [propext, Quot.sound]

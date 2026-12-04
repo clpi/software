@@ -146,6 +146,21 @@ class Sem:
             return a[0] | a[1]
         if h == "^":
             return a[0] ^ a[1]
+        if h == "~":
+            return ~a[0]
+        one, zero = z3.BitVecVal(1, W), z3.BitVecVal(0, W)
+        if h == "lt":
+            return z3.If(a[0] < a[1], one, zero)
+        if h == "le":
+            return z3.If(a[0] <= a[1], one, zero)
+        if h == "eq":
+            return z3.If(a[0] == a[1], one, zero)
+        if h == "ne":
+            return z3.If(a[0] != a[1], one, zero)
+        if h == "ult":
+            return z3.If(z3.ULT(a[0], a[1]), one, zero)
+        if h == "ite":
+            return z3.If(a[0] != zero, a[1], a[2])
         raise ValueError(h)
 
 
