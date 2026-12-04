@@ -42,4 +42,5 @@ Both are found by `rank`: for every instance and simp lemma in the closure, the 
 ## Results
 
 - GRH formalization (lsernau/grh-lean @ 72fead10, see `../grh-compact`): cut 33. 27 detours passed trial, one combined build, `select` kept 18 declarations and predicted 212,373 constants; the rebuild measured exactly 212,373 (from 212,690).
+- Mathlib's Dirichlet theorem (`examples/dirichlet`): 67,438 -> 67,089 constants from 11 detours in 14 Mathlib files, each file compiled against built Mathlib.
 - A bug the combined build exposed and this version fixes: a recompiled declaration can reach library constants that were outside the old closure, and the old graph has no edges for them. The trial dump now walks everything the recompiled file reaches, so such constants carry their whole subtree.

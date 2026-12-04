@@ -1,0 +1,15 @@
+{"X": "Polynomial.instIsGCDMonoid", "kind": "instance", "status": "ok", "delta": -1, "removed": 2, "added": 1, "entries": ["Polynomial.uniqueFactorizationMonoid"]}
+{"X": "invariantBasisNumber_of_nontrivial_of_commRing", "kind": "instance", "status": "ok", "delta": -108, "removed": 109, "added": 1, "entries": ["equivOfPiLEquivPi"]}
+{"X": "Polynomial.instIsCancelMulZeroOfIsCancelAdd", "kind": "instance", "status": "ok", "delta": -57, "removed": 64, "added": 7, "entries": ["Polynomial.associated_primPart_mul", "Polynomial.normalizedGcdMonoid", "Polynomial.rootMultiplicity_mul", "Polynomial.uniqueFactorizationMonoid"]}
+{"X": "Submodule.instIsReduced", "kind": "instance", "status": "ok", "delta": -42, "removed": 56, "added": 14, "entries": ["Ideal.irreducible_pow_sup", "Submodule.isInternal_prime_power_torsion_of_is_torsion_by_ideal"]}
+{"X": "ContinuousMap.instNormedRing", "kind": "instance", "status": "ok", "delta": 5, "removed": 1, "added": 6, "entries": ["ContinuousMap.abs_mem_subalgebra_closure", "ContinuousMap.comp_attachBound_mem_closure", "ContinuousMap.polynomial_comp_attachBound", "ContinuousMap.polynomial_comp_attachBound_mem"]}
+{"X": "QuotientGroup.Quotient.group", "kind": "instance", "status": "ok", "delta": 10, "removed": 3, "added": 13, "entries": ["MulAction.orbitZPowersEquiv", "MulAction.zpowersQuotientStabilizerEquiv"]}
+{"X": "CompletelyNormalSpace.of_regularSpace_secondCountableTopology", "kind": "instance", "status": "ok", "delta": -7, "removed": 7, "added": 0, "entries": ["exists_borelSpace_of_countablyGenerated_of_separatesPoints"]}
+{"X": "Pi.normedRing", "kind": "instance", "status": "ok", "delta": 8, "removed": 30, "added": 38, "entries": ["BoxIntegral.norm_volume_sub_integral_face_upper_sub_lower_smul_le", "summable_norm_iff"]}
+{"X": "ContinuousMap.instNormedStarGroup", "kind": "instance", "status": "ok", "delta": -24, "removed": 44, "added": 20, "entries": ["ContinuousMap.starSubalgebra_topologicalClosure_eq_top_of_separatesPoints", "fourierSubalgebra_closure_eq_top", "span_fourier_closure_eq_top"]}
+{"X": "PUnit.commRing", "kind": "instance", "status": "ok", "delta": -26, "removed": 26, "added": 0, "entries": ["PUnit.distribMulAction", "PUnit.module"]}
+{"X": "QuotientAddGroup.completeSpace_left", "kind": "instance", "status": "ok", "delta": -24, "removed": 27, "added": 3, "entries": ["AddCircle.measurableEquivIoc"]}
+{"X": "PreLp.ring", "kind": "instance", "status": "ok", "delta": -24, "removed": 26, "added": 2, "entries": ["HilbertBasis.hasSum_repr_symm"]}
+{"X": "Encodable.finPi", "kind": "instance", "status": "ok", "delta": -17, "removed": 17, "added": 0, "entries": ["Encodable.fintypeArrowOfEncodable"]}
+{"X": "Subalgebra.normedRing", "kind": "instance", "status": "ok", "delta": 17, "removed": 1, "added": 18, "entries": ["ContinuousMap.abs_mem_subalgebra_closure", "ContinuousMap.comp_attachBound_mem_closure", "ContinuousMap.polynomial_comp_attachBound", "ContinuousMap.polynomial_comp_attachBound_mem"]}
+{"X": "CategoryTheory.Limits.instFinCategoryWalkingParallelPair", "kind": "instance", "status": "ok", "delta": -19, "removed": 20, "added": 1, "entries": ["ModuleCat.abelian"]}
