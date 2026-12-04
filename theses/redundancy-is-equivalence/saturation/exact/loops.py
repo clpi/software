@@ -366,18 +366,41 @@ def exact(ta, tb, timeout=3000):
 
 
 def verify(a, b, best):
-    """Exact check; untyped pairs are tried as 64-bit, then 32-bit."""
+    """Exact check; untyped pairs are tried as 64-bit, then 32-bit. Where
+    a component still fails, the 64-bit inputs it reads are tried once
+    more below 2^63 (top bit clear): a match found so is conditional,
+    stated with that precondition, and kept only if every restricted
+    state variable stays below 2^63 after a step (the set is closed)."""
     tries = ["i64"] if (a.typed or b.typed) else ["i64", "u32", "i32"]
     out = None
     for uniform in tries:
         r = verify_in(a, b, best, uniform)
         if r is not None and (out is None or len(r["pairs"]) > len(out["pairs"])):
             out = r
+    got = set(out["pairs"]) if out else set()
+    failed = [v for v in best["pairs"] if v not in got]
+    if failed:
+        wide = {}
+        for v in failed:
+            if trivial(a.u.comps[v]):
+                continue  # a counter fails only with the rest; leave it whole
+            for x in free(a.u.comps[v]):
+                y = best["sig"].get(x)
+                if y is None or (b.typed and b.u.types.get(y, "i64") not in ("i64", "u64")):
+                    continue
+                if a.typed and a.u.types.get(x, "i64") not in ("i64", "u64"):
+                    continue
+                wide[y] = True
+        if wide:
+            r = verify_in(a, b, best, "i64", frozenset(wide))
+            if r is not None and (out is None or len(r["pairs"]) > len(out["pairs"])):
+                out = r
     return out
 
 
-def verify_in(a, b, best, uniform):
+def verify_in(a, b, best, uniform, restrict=frozenset()):
     sig, pairs = best["sig"], dict(best["pairs"])
+    force = bool(restrict)
     proofs, terms = {}, {}
     while True:
         m = set(pairs)
@@ -399,17 +422,23 @@ def verify_in(a, b, best, uniform):
         if not pairs or all(trivial(a.u.comps[v]) for v in pairs):
             return None
         dom = doms_for(a, b, sig, pairs, uniform)
+        for y in restrict:
+            dom[y] = "u63"
         failed = None
         for v, (w, ma, mb) in sorted(pairs.items()):
             if v in proofs:
                 continue
             try:
                 ta = rename(a.u.comps[v], sig, dom)
-                tb = masked(b.u.comps[w], dom, b.typed)
+                tb = masked(b.u.comps[w], dom, b.typed and not force)
             except KeyError:
                 failed = v
                 break
             how = exact(ta, tb)
+            if how in ("nf", "solver") and w in restrict:
+                # closed: the restricted variable stays below 2^63
+                if exact(mask(tb, "u63"), tb) not in ("nf", "solver"):
+                    how = "open"
             if how in ("nf", "solver"):
                 proofs[v] = how
                 terms[v] = (ta, tb)
@@ -434,12 +463,12 @@ def verify_in(a, b, best, uniform):
                 for x in free(ga):
                     y = sig[x]
                     gdom.setdefault(y, b.u.types.get(y, "i64") if b.typed else uniform)
-                g = exact(rename(ga, sig, gdom), masked(gb, gdom, b.typed))
+                g = exact(rename(ga, sig, gdom), masked(gb, gdom, b.typed and not force))
                 guard = g if g in ("nf", "solver") else None
             except KeyError:
                 guard = None
     return {"pairs": pairs, "proofs": proofs, "sig": sig, "dom": dom, "guard": guard,
-            "terms": {v: terms[v] for v in pairs}}
+            "terms": {v: terms[v] for v in pairs}, "precondition": sorted(restrict)}
 
 
 def concrete(m, n=200):
@@ -518,7 +547,10 @@ def match_all(units, kind, log):
     index = {}
     for i, p in enumerate(preps):
         for (v, m), (fp, _) in p.fps.items():
-            if v == "@guard" or trivial(p.u.comps[v]) or m != keymode(p, v):
+            # a typed C component reading bytes keys only where bytes read
+            # the same (small values); an untyped one keys in every mode,
+            # so it can meet that C component on its own ground
+            if v == "@guard" or trivial(p.u.comps[v]) or (p.typed and m != keymode(p, v)):
                 continue
             index.setdefault((m, fp), set()).add(i)
     pairs = set()
@@ -591,7 +623,8 @@ def report(m):
             "matched": {v: w for v, (w, _, _) in m["pairs"].items()},
             "proofs": m["proofs"], "inputs": {x: y for x, y in m["sig"].items()
                                               if not x.startswith("r:") and not y.startswith("r:")},
-            "reads": reads, "domains": m["dom"]}
+            "reads": reads, "domains": m["dom"],
+            "precondition": [f"{y} < 2^63" for y in m.get("precondition", [])]}
 
 
 def main():
@@ -627,6 +660,7 @@ def main():
     stats["solver_proofs"] = sum(1 for r in rows for p in r["proofs"].values() if p == "solver")
     stats["nf_proofs"] = sum(1 for r in rows for p in r["proofs"].values() if p == "nf")
     stats["loop_classes"] = len(cls)
+    stats["conditional_matches"] = sum(1 for r in rows if r["precondition"])
     stats["wall_s"] = round(time.perf_counter() - t0, 2)
     json.dump({"stats": stats, "matches": rows}, open(out, "w"), indent=1)
     print(json.dumps(stats))

@@ -60,4 +60,6 @@ for c in $(ls "$ARR"); do git -C "$IDOL_LIB" worktree remove --force "$ARR/$c"; 
 mkdir -p results/loops
 python3 exact/loops.py results/loops/loops.json "$IDOL_LIB" $C_ROOTS -- $PY_ROOTS > /dev/null
 python3 exact/extract.py "$IDOL_LIB" results/allpairs/x_full.classes.json results/loops/loops.json results/rewrite.json $PY_ROOTS > /dev/null
+mkdir -p results/synth
+python3 exact/synth.py results/synth/synth.json "$IDOL_LIB" $C_ROOTS -- > /dev/null
 python3 exact/gate_exact.py results

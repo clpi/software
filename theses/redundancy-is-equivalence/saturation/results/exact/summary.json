@@ -578,37 +578,199 @@
  "loops": {
   "idol_files": 305,
   "c_files": 102,
-  "c_parsed": 79,
-  "py_files": 550,
-  "idol_fn_units": 447,
-  "idol_loop_units": 412,
-  "c_fn_units": 62,
-  "c_loop_units": 59,
-  "py_fn_units": 87,
-  "py_loop_units": 57,
-  "collect_s": 3.39,
-  "loop_s": 43.4,
-  "loop_candidate_pairs": 294,
-  "fn_s": 122.82,
-  "fn_candidate_pairs": 336,
-  "lifted_atoms": 1,
+  "c_parsed": 101,
+  "py_files": 552,
+  "tables": [
+   {
+    "file": "idol-lib/crc32/crc32.id",
+    "table": "tab",
+    "entries": 256,
+    "generator": "idol idol-lib/crc32/crc32.id:build.loop1:c",
+    "offset": 1,
+    "term": "(^ (// (^ (// (^ (// (^ (// (^ (// (^ (// (^ (// (^ (// n 2) (& 3988292384 (neg (eq (% n 2) 1)))) 2) (& 3988292384 (neg (eq (% (^ (// n 2) (& 3988292384 (neg (eq (% n 2) 1)))) 2) 1)))) 2) (& 398829238",
+    "reads_rewritten": 3
+   },
+   {
+    "file": "idol-lib/crc32/crc32.id",
+    "table": "tabs",
+    "entries": 1024,
+    "generator": null
+   },
+   {
+    "file": "idol-lib/crc32c/crc32c.id",
+    "table": "tab",
+    "entries": 256,
+    "generator": "idol idol-lib/crc32c/crc32c.id:build.loop1:c",
+    "offset": 1,
+    "term": "(^ (// (^ (// (^ (// (^ (// (^ (// (^ (// (^ (// (^ (// n 2) (& 2197175160 (neg (eq (% n 2) 1)))) 2) (& 2197175160 (neg (eq (% (^ (// n 2) (& 2197175160 (neg (eq (% n 2) 1)))) 2) 1)))) 2) (& 219717516",
+    "reads_rewritten": 2
+   },
+   {
+    "file": "idol-lib/sha3/sha3.id",
+    "table": "off",
+    "entries": 25,
+    "generator": null
+   },
+   {
+    "file": "idol-lib/sha3/sha3.id",
+    "table": "dst",
+    "entries": 25,
+    "generator": null
+   },
+   {
+    "file": "idol-lib/sha3/sha3.id",
+    "table": "inv",
+    "entries": 25,
+    "generator": null
+   },
+   {
+    "file": "idol-lib/sha3/sha3.id",
+    "table": "rclo",
+    "entries": 24,
+    "generator": null
+   },
+   {
+    "file": "idol-lib/sha3/sha3.id",
+    "table": "rchi",
+    "entries": 24,
+    "generator": null
+   }
+  ],
+  "idol_fn_units": 431,
+  "idol_loop_units": 441,
+  "c_fn_units": 74,
+  "c_loop_units": 78,
+  "py_fn_units": 88,
+  "py_loop_units": 55,
+  "collect_s": 5.61,
+  "loop_s": 50.22,
+  "loop_candidate_pairs": 374,
+  "fn_s": 155.43,
+  "fn_candidate_pairs": 422,
+  "lifted_atoms": 0,
   "concrete_disagreements": 0,
-  "matches": 138,
+  "matches": 171,
   "run_matches": 6,
-  "step_matches": 41,
-  "fn_matches": 91,
-  "cross_language": 19,
+  "step_matches": 57,
+  "fn_matches": 108,
+  "cross_language": 51,
   "by_languages": {
-   "c": 7,
-   "c+idol": 16,
-   "idol": 86,
+   "c": 8,
+   "c+idol": 48,
+   "idol": 81,
    "idol+py": 3,
-   "py": 26
+   "py": 31
   },
-  "solver_proofs": 22,
-  "nf_proofs": 168,
+  "solver_proofs": 40,
+  "nf_proofs": 184,
   "loop_classes": 4,
-  "wall_s": 202.64
+  "conditional_matches": 2,
+  "wall_s": 212.09
+ },
+ "synth": {
+  "idol_files": 305,
+  "c_files": 102,
+  "c_parsed": 101,
+  "py_files": 0,
+  "tables": [
+   {
+    "file": "idol-lib/crc32/crc32.id",
+    "table": "tab",
+    "entries": 256,
+    "generator": "idol idol-lib/crc32/crc32.id:build.loop1:c",
+    "offset": 1,
+    "term": "(^ (// (^ (// (^ (// (^ (// (^ (// (^ (// (^ (// (^ (// n 2) (& 3988292384 (neg (eq (% n 2) 1)))) 2) (& 3988292384 (neg (eq (% (^ (// n 2) (& 3988292384 (neg (eq (% n 2) 1)))) 2) 1)))) 2) (& 398829238",
+    "reads_rewritten": 3
+   },
+   {
+    "file": "idol-lib/crc32/crc32.id",
+    "table": "tabs",
+    "entries": 1024,
+    "generator": null
+   },
+   {
+    "file": "idol-lib/crc32c/crc32c.id",
+    "table": "tab",
+    "entries": 256,
+    "generator": "idol idol-lib/crc32c/crc32c.id:build.loop1:c",
+    "offset": 1,
+    "term": "(^ (// (^ (// (^ (// (^ (// (^ (// (^ (// (^ (// (^ (// n 2) (& 2197175160 (neg (eq (% n 2) 1)))) 2) (& 2197175160 (neg (eq (% (^ (// n 2) (& 2197175160 (neg (eq (% n 2) 1)))) 2) 1)))) 2) (& 219717516",
+    "reads_rewritten": 2
+   },
+   {
+    "file": "idol-lib/sha3/sha3.id",
+    "table": "off",
+    "entries": 25,
+    "generator": null
+   },
+   {
+    "file": "idol-lib/sha3/sha3.id",
+    "table": "dst",
+    "entries": 25,
+    "generator": null
+   },
+   {
+    "file": "idol-lib/sha3/sha3.id",
+    "table": "inv",
+    "entries": 25,
+    "generator": null
+   },
+   {
+    "file": "idol-lib/sha3/sha3.id",
+    "table": "rclo",
+    "entries": 24,
+    "generator": null
+   },
+   {
+    "file": "idol-lib/sha3/sha3.id",
+    "table": "rchi",
+    "entries": 24,
+    "generator": null
+   }
+  ],
+  "idol_fn_units": 431,
+  "idol_loop_units": 441,
+  "c_fn_units": 74,
+  "c_loop_units": 78,
+  "py_fn_units": 0,
+  "py_loop_units": 0,
+  "K": 3,
+  "samples": 64,
+  "components": 1287,
+  "components_rewritten": 301,
+  "cycles_before": 18204,
+  "cycles_after": 14249,
+  "cycles_saved": 3955,
+  "ops_before": 4737,
+  "ops_after": 4066,
+  "ops_saved": 671,
+  "by_language": {
+   "idol": {
+    "components": 154,
+    "cycles_saved": 3246,
+    "ops_saved": 23
+   },
+   "c": {
+    "components": 147,
+    "cycles_saved": 713,
+    "ops_saved": 650
+   }
+  },
+  "whole_proofs": {
+   "nf": 149,
+   "solver": 152,
+   "unknown": 2
+  },
+  "concrete_disagreements": 0,
+  "subterms": 4592,
+  "candidates": 1080,
+  "nf": 485,
+  "solver": 336,
+  "differ": 235,
+  "unknown": 24,
+  "libraries": 949,
+  "library_terms": 167712229,
+  "wall_s": 1501.34
  },
  "rewrite": {
   "term_classes_with_savings": 3,
@@ -949,7 +1111,7 @@
   {
    "gate": "loops and functions: every matched component carries an exact proof",
    "pass": true,
-   "detail": "138 matches, 168 by normal form, 22 by solver"
+   "detail": "171 matches, 184 by normal form, 40 by solver"
   },
   {
    "gate": "loops and functions: both sides of every match agree on random points (independent of the proofs)",
@@ -960,6 +1122,31 @@
    "gate": "Idol and C SHA-256 compression rounds join as one whole loop, guard included",
    "pass": true,
    "detail": "idol idol-lib/sha256/sha256.id:digest.loop1.loop3 = c idol-lib/sha256/realize.c:block.loop3"
+  },
+  {
+   "gate": "the table-driven Idol CRC-32 loop and the bit-by-bit C loop join as one whole loop step",
+   "pass": true,
+   "detail": "idol idol-lib/crc32/crc32.id:narrow.loop1 = c idol-lib/crc32/realize.c:narrow.loop1 given c < 2^63"
+  },
+  {
+   "gate": "conditional matches: each states its precondition (64-bit inputs below 2^63) and was checked closed",
+   "pass": true,
+   "detail": "2 conditional"
+  },
+  {
+   "gate": "constant tables: a generator reproduces every entry, checked at every index",
+   "pass": true,
+   "detail": "2 of 8 tables have a generator; 5 reads rewritten"
+  },
+  {
+   "gate": "C front end reads all but one C file",
+   "pass": true,
+   "detail": "101 of 102"
+  },
+  {
+   "gate": "synthesis: every rewrite is proved whole (normal form or solver) and agrees on random points",
+   "pass": true,
+   "detail": "301 of 1287 components, 3955 cycles and 671 operators saved; 1080 candidates, 235 refuted"
   },
   {
    "gate": "rewrites: every cheaper form comes from a proven class",

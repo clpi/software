@@ -3,7 +3,118 @@
 Everything here is stated inside the finite resolved bound: a finite
 set of terms, a finite rule set, finite witness points, finite fuel.
 
-## The answer: whole loops and whole functions, across Idol, C and Python
+## This round: tables, unrolled loops, all of C, and code nobody wrote
+
+Four additions, each gated, each with its proof obligation stated.
+
+**Constant tables are functions of their index** (`exact/tables.py`).
+A small concrete interpreter of the statement language runs each Idol
+file's top-level table definitions (`tab = build()`). For every table
+the matcher then looks, across Idol, C and Python, for a unit whose
+value has one free input and reproduces the whole table, checking every
+index (a proof, not a sample; `../proof/Tables.lean`, `checkall`,
+`tableread`). A read `tab[e]` whose index the range analysis puts inside
+the table becomes that function of `e`. crc32's and crc32c's tables are
+reproduced by their own `build` loops; sha3's five tables and crc32's
+slice table have no generator in the corpus and stay inputs.
+
+**Constant-bound loops unroll** (`exact/units.py`, `unroll`). A loop
+whose guard constants decide at every step (`for k = 0 while k < 8`) is
+its body written out, so an eight-step bit loop is a term of its inputs,
+not an atom, and a helper holding such a loop can be inlined. A select
+`c ? (x ^ k) : x` becomes `x ^ (k & -c)`, so each unrolled step names
+`x` once and eight steps stay small. Never inlined: a helper whose loop
+would stay an atom, since that atom would name no unit.
+
+**Matches under a stated precondition** (`exact/loops.py`, `verify`).
+When a component fails on all 64-bit inputs, the 64-bit inputs it reads
+are tried once more below 2^63 (top bit clear). The match is kept only if
+every restricted state variable stays below 2^63 after a step, so the
+precondition is an invariant; it is reported with the match. This is
+`stepcongr` with `D` the precondition (`Tables.lean`, `condcongr`).
+
+Together they close the gap the last round listed:
+
+- **CRC-32, table against bits.** Idol's table-driven byte loop
+  (`crc32.id`, `narrow`, and the tail of `broad`) and the C realization's
+  bit-by-bit loop (`realize.c`, `narrow`, eight shifts per byte) are one
+  whole loop step, both state variables, for CRC states below 2^63. Below
+  that bound the two are equal for every byte; above it they differ in
+  fact (Idol divides with sign, C shifts unsigned), so the precondition is
+  the true one, not a gap in the prover.
+
+**All of C, almost.** The C front end now declares the type names system
+headers would have supplied (`z_off_t`, `XXH64_hash_t`, `Display`, ...)
+from where the parser stops, and expands varargs and printf width macros.
+101 of 102 C files are read (was 79); the one left is an X11 test stub.
+
+**Code nobody wrote** (`exact/synth.py`). For every subterm of every
+Idol and C unit, every term of at most 3 operators over the subterm's own
+inputs and constants is enumerated bottom up, one per behaviour on 64
+fixed samples, with each operator costed by its latency (divide and
+remainder 20, multiply 3, the rest 1). A subterm matching a cheaper term
+is a candidate; it counts only once the normal form or the solver proves
+it equal on every input (for C, on every value of each variable's type).
+Rewrites compose bottom up, and each rewritten component is proved again
+whole and checked on random points.
+
+| Corpus | Components | Rewritten | Cycles | Operators | Candidates | Refuted by proof | Disagree | Time |
+|---|---|---|---|---|---|---|---|---|
+| Idol and C units, all four repositories | 1,287 | 301 | 18,204 to 14,249 (22% less) | 4,737 to 4,066 | 1,080 | 235 | 0 | 1,501 s |
+
+What the savings are, honestly:
+
+- **Idol: 154 components, 3,246 cycles, 23 operators.** Almost all of it
+  is strength reduction: Idol writes every mask and shift as `%`, `//`
+  and `*` by powers of two, and under Idol's floor semantics `x % 2^k`
+  is `x & (2^k - 1)` and `x // 2^k` is `x >> k` for every signed input.
+  A compiler that knows those semantics makes the same change, so this is
+  what Idol's own compiler should do, proved, not a speedup over one that
+  already does. Beyond that: SHA-256's majority `(a & b) ^ (a & c)` is
+  `a & (b ^ c)`, and adler32's unrolled body has a one-operator cheaper
+  form. Some of the rest is on terms the unrolling itself makes (a first
+  iteration that starts from 0).
+- **C: 147 components, 713 cycles, 650 operators.** Nearly all are masks
+  that the C front end inserts to model unsigned widths and that the C
+  type already guarantees. A C compiler removes those too. They make the
+  model smaller for the solver, not the program faster.
+- **235 candidates were refuted** by the proof after agreeing on all 64
+  samples, so sampling alone would have made wrong rewrites; none reached
+  the counted results.
+
+**Re-run on the whole corpus.**
+
+| Run | Units read | Matches | Across languages | Proof per component | Concrete re-check | Time |
+|---|---|---|---|---|---|---|
+| idol-lib, idol-eyes, software, software-redundant-compute-expands | 593 functions, 574 loops (305 Idol, 101 of 102 C, 552 Python files) | 171 (6 whole loops, 57 step, 108 functions; 2 under a precondition) | 51 (was 19) | 184 normal form, 40 solver | 0 of 171 disagree | 212 s |
+
+New across languages, beyond CRC-32: Idol's 32-bit big- and
+little-endian word loaders in chacha, md5, qoi, sha1, sha256, snappy and
+xxh32 equal qoi's C `be32` under a reordering of the four byte reads, and
+the byte-accumulating loops of Idol's cbor, msgpack and protobuf decoders
+equal the 64-bit loaders in blake2b's and xxhash's C on the accumulator.
+
+**Five old matches are gone, on purpose.** Two Idol functions in
+different files that call their own helper of the same name (`hash`,
+`push`) were treated as calling one function. A call to a function the
+file defines now names that definition by its text, so identical
+definitions still meet and different ones do not; that drops
+`murmur3.text = xxh32.text` and `flatbuf.put32 = md5.emit`. The other
+three paired crc32 with crc32c structurally, with each table as an
+input; with the tables now known, the two polynomials differ, so they
+are not equal.
+
+The normal form now refuses a term whose atom keys would explode (the
+unrolled CRC terms), leaving it to the solver instead of exhausting
+memory.
+
+Still out of reach: md5 and sha1 rounds read shift and choice tables in
+C whose index is the loop counter, so substituting the generator needs
+the counter's range, which is an invariant of the loop, not a fact of
+the term. Python's CRC reference iterates bytes without a type, so its
+byte reads are not known to be below 256.
+
+## Previous answer: whole loops and whole functions, across Idol, C and Python
 
 The graph no longer stops at straight-line blocks or at matching names.
 Three front ends (`exact/units.py`) read Idol, C and Python into one
@@ -341,7 +452,14 @@ normal form claims against the solver.
 | `runcongr` | If the guards also agree through the map, the loops run while their guards hold agree, with any fuel |
 | `projcongr`, `matchcongr` | The same for projections: matched parts that evolve on their own match as loops |
 
-All 31 use at most propext and Quot.sound; the thesis gate passes. The
+`../proof/Tables.lean` adds tables and preconditions:
+
+| Theorem | Statement |
+|---|---|
+| `checkall`, `tableread` | Checking a table against a function at every index below its length makes every read below that length equal to the function |
+| `condcongr` | A loop match under a precondition that each step keeps is a match on every run that starts inside it |
+
+All 34 use at most propext and Quot.sound; the thesis gate passes. The
 key in `boundedexact` and `decidermax` is any observer, so they hold
 for the finest-grain key (every input, every callee) as well as for
 64 points.

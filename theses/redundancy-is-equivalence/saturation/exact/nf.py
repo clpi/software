@@ -111,8 +111,14 @@ def canonical(p, n=N):
     return tuple(sorted(res))
 
 
+KEYMAX = 200_000   # longest atom key; a longer one means the form explodes
+
+
 def key_of(p):
-    return repr(canonical(p))
+    k = repr(canonical(p))
+    if len(k) > KEYMAX:
+        raise TooBig
+    return k
 
 
 # Low bits and right shifts by constants, exactly:
@@ -468,5 +474,5 @@ def nfkey(t):
     """Canonical key of a parsed term, or None when it is too large."""
     try:
         return key_of(poly(t, {}))
-    except TooBig:
-        return None
+    except (TooBig, RecursionError, MemoryError):
+        return None  # the solver decides it instead

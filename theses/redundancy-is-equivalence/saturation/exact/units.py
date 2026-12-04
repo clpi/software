@@ -87,7 +87,7 @@ def impure(t):
 
 def mask(t, dom):
     """The value t takes when stored in a variable of domain dom."""
-    if dom in ("u8", "u16", "u32"):
+    if dom in ("u8", "u16", "u32", "u63"):
         return ("&", t, str((1 << int(dom[1:])) - 1))
     if dom == "i32":
         return ("-", ("^", ("&", t, M32), "2147483648"), "2147483648")
@@ -129,10 +129,33 @@ def subst(e, env, ctx):
     if h == "py":
         r = subst(k[0], env, ctx)
         return IMPURE if impure(r) else ("py", r)
+    if h == "newtable":
+        return IMPURE  # a fresh table is no value a unit can name
     args = [subst(x, env, ctx) for x in k]
     if any(impure(a) for a in args):
         return IMPURE
+    if h in ("ite", "pyite"):
+        return mk_ite(h, *args)
     return (h, *args)
+
+
+BOOL = ("ne", "eq", "lt", "le", "ult")
+
+
+def mk_ite(h, c, a, b):
+    """(ite c (x ^ k) x) is x ^ (k & -c) when c is 0 or 1: the select a bit
+    loop makes each step names x once, not twice, so eight unrolled steps
+    stay a small term instead of one that triples at every step."""
+    if a == b:
+        return a
+    if isinstance(c, tuple) and (c[0] in BOOL or c[0].startswith("pycmp")):
+        if isinstance(a, tuple) and a[0] == "^" and len(a) == 3 and (a[1] == b or a[2] == b):
+            k = a[2] if a[1] == b else a[1]
+            return ("^", b, ("&", k, ("neg", c)))
+        if isinstance(b, tuple) and b[0] == "^" and len(b) == 3 and (b[1] == a or b[2] == a):
+            k = b[2] if b[1] == a else b[1]
+            return ("^", a, ("&", k, ("neg", ("-", "1", c))))
+    return (h, c, a, b)
 
 
 def assigned(stmts, out):
@@ -217,7 +240,7 @@ def run(stmts, env, ctx):
                 return False, None
             for v in set(e1) | set(e2):
                 a, b = e1.get(v, v), e2.get(v, v)
-                env[v] = a if a == b else (IMPURE if impure(c) else (ITE[ctx.lang], c, a, b))
+                env[v] = a if a == b else (IMPURE if impure(c) else mk_ite(ITE[ctx.lang], c, a, b))
             if r1 is not None:
                 return True, (r1 if r1 == r2 else (IMPURE if impure(c) else (ITE[ctx.lang], c, r1, r2)))
         elif kind == "loop":
@@ -237,6 +260,66 @@ def returns(stmts):
         if s[0] == "if" and returns(s[2]) and returns(s[3]):
             return True
     return False
+
+
+UNROLL = 64        # iterations a constant-bound loop is unrolled to
+TREE = 60000       # largest unrolled term, counted as a tree (its DAG is far smaller)
+
+
+def fold(t, lang):
+    """A term with no free names is the constant it evaluates to."""
+    if isinstance(t, str) or names(t, set()):
+        return t
+    from sem import ev, evz
+    try:
+        v = evz(t, {}, [0]) if lang == "py" else ev(t, {}, [0])
+    except Exception:
+        return t
+    return str(v)
+
+
+def dsize(t, seen):
+    """Distinct nodes: the size once equal subterms are counted once."""
+    if isinstance(t, str) or t in seen:
+        return 0
+    seen.add(t)
+    return 1 + sum(dsize(x, seen) for x in t[1:])
+
+
+def tsize(t, memo):
+    if isinstance(t, str):
+        return 1
+    k = id(t)
+    if k not in memo:
+        memo[k] = 1 + sum(tsize(x, memo) for x in t[1:])
+    return memo[k]
+
+
+def unroll(cond, body, env, ctx, asg):
+    """A loop whose guard is decided by constants at every step (for k = 0
+    while k < 8) is the same as its body written out that many times. Its
+    values are then terms of the loop's inputs, not a loop atom, so a
+    table-free bit loop meets the code that unrolls it by hand."""
+    if stores(body, set()):
+        return None
+    e = dict(env)
+    dummy = Ctx(ctx.lang, ctx.site + ".unrolled", [], ctx.inline, ctx.stored)
+    for _ in range(UNROLL + 1):
+        g = fold(subst(cond, e, dummy), ctx.lang)
+        if not is_num(g):
+            return None
+        if int(g) == 0:
+            return {v: e.get(v, v) for v in asg}
+        ok, r = run(body, e, dummy)
+        if not ok or r is not None:
+            return None
+        memo = {}
+        for v in asg:
+            if v in e:
+                e[v] = fold(e[v], ctx.lang)
+                if impure(e[v]) or tsize(e[v], memo) > TREE:
+                    return None
+    return None
 
 
 def loop(s, env, ctx):
@@ -269,6 +352,11 @@ def loop(s, env, ctx):
     # at the function level an array the function changed before the loop
     # is not the array the loop's atom names
     stale = any(x in ctx.stored for x in inputs)
+    done = None if stale else unroll(cond, body, env, ctx, asg)
+    if done is not None:
+        env.update(done)
+        ctx.stored |= inner.stored
+        return
     for v in asg:
         if stale or any(impure(a) for a in args) or v not in u.comps:
             env[v] = IMPURE
@@ -499,7 +587,7 @@ def iblock(lines, i, ind):
             m = ASG.match(s)
             try:
                 if m and m.group(1) not in KW:
-                    val = iparse(m.group(4))
+                    val = ("newtable",) if m.group(4).strip() == "{}" else iparse(m.group(4))
                     if m.group(2):
                         out.append(("store", m.group(1), iparse(m.group(3)), val))
                     elif "." in m.group(1):
@@ -579,7 +667,9 @@ def make_inliner(params, body, inline, lang="inl", depth=[0]):
             ctx = Ctx(lang, "", [], inline)
             env = dict(zip(params, args))
             ok, r = run(body, env, ctx)
-            if not ok or r is None or ctx.out or ctx.stored:
+            if not ok or r is None or ctx.stored or loop_atom(r):
+                # a loop left as an atom would be named after this
+                # throwaway context, not after a unit: refuse it
                 raise Unsupported("impure helper")
             return r
         finally:
@@ -589,6 +679,8 @@ def make_inliner(params, body, inline, lang="inl", depth=[0]):
 
 def no_effects(stmts):
     for s in stmts:
+        if s[0] == "loop" and no_effects(s[2]):
+            continue  # pure if it unrolls; make_inliner refuses it otherwise
         if s[0] in ("loop", "store", "effect", "stop"):
             return False
         if s[0] == "if" and not (no_effects(s[2]) and no_effects(s[3])):
@@ -596,8 +688,39 @@ def no_effects(stmts):
     return True
 
 
+def loop_atom(t):
+    if isinstance(t, str):
+        return False
+    if t[0] in ("call", "pycall") and t[1].startswith("loop#"):
+        return True
+    return any(loop_atom(x) for x in t[1:])
+
+
 def pure_body(stmts):
     return no_effects(stmts) and returns(stmts)
+
+
+def qualify(units, qual):
+    """A call to a function the file defines (and could not inline) names
+    that definition, not just its name: two files that each define their
+    own push stay apart unless the two definitions are the same text."""
+    def go(t):
+        if isinstance(t, str):
+            return t
+        h, *k = t
+        if h in ("call", "pycall"):
+            return (h, qual.get(k[0], k[0]), *[go(x) for x in k[1:]])
+        if h in ("idx", "pyidx"):
+            return (h, k[0], go(k[1]))
+        return (h, *[go(x) for x in k])
+    for u in units:
+        u.comps = {k: go(t) for k, t in u.comps.items()}
+        if getattr(u, "guard", None) is not None:
+            u.guard = go(u.guard)
+
+
+def defhash(x):
+    return zlib.crc32(repr(x).encode()) & 0xFFFFFFFF
 
 
 def collect_idol(root, out):
@@ -622,9 +745,12 @@ def collect_idol(root, out):
                     st = finish_exprs(stmts, inline)
                     if name not in inline and pure_body(st):
                         inline[name] = make_inliner(params, st, inline)
+            start = len(out)
             for name, params, stmts in parsed:
                 st = finish_exprs(stmts, inline)
                 emit_fn("idol", f"{rel}:{name}", params, st, inline, out, {})
+            qualify(out[start:], {name: f"{name}@{defhash((params, stmts)):08x}"
+                                  for name, params, stmts in parsed if name not in inline})
     return files
 
 
@@ -922,11 +1048,58 @@ def preprocess(path):
     src = open(path, encoding="utf-8", errors="replace").read()
     src = "\n".join(ln for ln in src.split("\n") if not ln.lstrip().startswith("#include"))
     p = subprocess.run(["gcc", "-E", "-P", "-x", "c", "-", "-D__attribute__(x)=", "-D__inline=inline",
-                        "-D__restrict=", "-Drestrict=", "-D__extension__="],
+                        "-D__restrict=", "-Drestrict=", "-D__extension__=",
+                        "-Dva_start(a,b)=0", "-Dva_end(a)=0", "-Dva_arg(a,t)=(*(t*)0)", "-Dva_copy(a,b)=0",
+                        '-DPRIu64="lu"', '-DPRId64="ld"', '-DPRIx64="lx"', '-DPRIu32="u"', '-DPRIx32="x"'],
                        input=CPRE + src, capture_output=True, text=True, timeout=60)
     if p.returncode != 0:
         raise Unsupported("cpp")
     return p.stdout
+
+
+CKW = {"int", "long", "short", "char", "unsigned", "signed", "void", "const", "static", "struct", "union",
+       "enum", "return", "if", "else", "for", "while", "do", "sizeof", "typedef", "extern", "volatile",
+       "inline", "float", "double", "register", "auto", "switch", "case", "default", "break", "continue"}
+
+
+def parse_c(path):
+    """Parse with the system headers left out. A type those headers would
+    have named (z_off_t, XXH64_hash_t, ...) stops the parser just after
+    it; each such name is declared as a 64-bit integer type (unsigned
+    when its name says so) and the parse is tried again."""
+    from pycparser import c_parser
+    src = preprocess(path)
+    extra = []
+    for _ in range(12):
+        try:
+            return c_parser.CParser().parse("".join(extra) + src, filename=os.path.basename(path)), len(extra)
+        except Exception as e:  # pycparser raises ParseError
+            m = re.search(r":(\d+):(\d+): ", str(e))
+            if not m:
+                # no position: name every unknown type a parameter list uses
+                known = set(re.findall(r"typedef[^;]*?([A-Za-z_]\w*)\s*;", CPRE + src)) | CKW
+                pat = r"[(,]\s*(?:const\s+)?([A-Za-z_]\w*)\s*(?:\*+\s*[A-Za-z_]\w*|\*+|\s+[A-Za-z_]\w*)\s*(?=[,)\[])"
+                new = sorted(set(re.findall(pat, src)) - known - {x.split()[-1].rstrip(";") for x in extra})
+                if not new:
+                    raise
+                extra += [f"typedef long {n};\n" for n in new]
+                continue
+            ln = int(m.group(1)) - len(extra)
+            lines = src.split("\n")
+            if not 1 <= ln <= len(lines):
+                raise
+            line, col = lines[ln - 1], int(m.group(2)) - 1
+            before = re.findall(r"[A-Za-z_]\w*", line[:col])
+            at = re.match(r"[A-Za-z_]\w*", line[col:])
+            cands = ([before[-1]] if "before: " in str(e) and before else []) + ([at.group(0)] if at else [])
+            cands = [c for c in cands if c not in CKW and not any(f" {c};" in x for x in extra)]
+            if not cands:
+                raise
+            name = cands[0]
+            low = name.lower()
+            base = "unsigned long" if low.startswith("u") or "uint" in low or "size" in low or "hash" in low else "long"
+            extra.append(f"typedef {base} {name};\n")
+    raise Unsupported("parse")
 
 
 def collect_c(roots, out):
@@ -942,7 +1115,7 @@ def collect_c(roots, out):
                 path = os.path.join(d, fn)
                 rel = os.path.relpath(path, os.path.dirname(root))
                 try:
-                    ast_ = c_parser.CParser().parse(preprocess(path), filename=fn)
+                    ast_, _ = parse_c(path)
                 except Exception:
                     continue
                 parsed += 1
@@ -992,6 +1165,7 @@ def collect_c(roots, out):
                         inline[f.decl.name] = (cf.ret, make_inliner(params, st, {}))
                 # inline pure helpers: the C front end emits calls; resolve now
                 inl = {k: v[1] for k, v in inline.items()}
+                start = len(out)
                 for name, params, st, cf in bodies:
                     types = {p: cf.vt[p] for p in params if p in cf.vt}
                     n0 = len(out)
@@ -1000,6 +1174,8 @@ def collect_c(roots, out):
                         if not u.types:
                             u.types = dict(cf.vt)
                             u.arrays = dict(cf.arrays)
+                qualify(out[start:], {name: f"{name}@{defhash((params, st)):08x}"
+                                      for name, params, st, cf in bodies if name not in inline})
     return files, parsed
 
 
@@ -1086,6 +1262,7 @@ def collect_python(roots, out, skip=(".git", "node_modules", "target", "__pycach
                     st = pyir(f.body)
                     if pure_body(st) and not f.args.vararg and not f.args.kwarg:
                         inline[f.name] = make_inliner([a.arg for a in f.args.args], st, inline, "py")
+                first = len(out)
                 for f in ast.walk(tree):
                     if not isinstance(f, ast.FunctionDef):
                         continue
@@ -1093,6 +1270,8 @@ def collect_python(roots, out, skip=(".git", "node_modules", "target", "__pycach
                     emit_fn("py", f"{rel}:{f.name}", [a.arg for a in f.args.args], pyir(f.body),
                             inline, out, {})
                     py_wrap_units(out, start)
+                qualify(out[first:], {f.name: f"{f.name}@{defhash(ast.dump(f)):08x}"
+                                      for f in fdefs if f.name not in inline})
     return files
 
 
@@ -1133,12 +1312,16 @@ def collect_all(idol_root, c_roots, py_roots):
     stats = {"idol_files": collect_idol(idol_root, out) if idol_root else 0}
     stats["c_files"], stats["c_parsed"] = collect_c(c_roots, out) if c_roots else (0, 0)
     stats["py_files"] = collect_python(py_roots, out) if py_roots else 0
+    from tables import apply_tables
+    stats["tables"] = []
+    apply_tables(out, idol_root, stats["tables"])
     for u in out:
         readvars(u)
         # a loop may copy one variable into another (b = a); a function's
         # bare variable or constant result says nothing worth matching
         u.comps = {k: t for k, t in u.comps.items()
-                   if size(t) <= 400 and (u.kind == "loop" or not isinstance(t, str))}
+                   if dsize(t, set()) <= 400 and tsize(t, {}) <= TREE
+                   and (u.kind == "loop" or not isinstance(t, str))}
     out = [u for u in out if u.comps]
     for lang in ("idol", "c", "py"):
         stats[f"{lang}_fn_units"] = sum(1 for u in out if u.lang == lang and u.kind == "fn")
