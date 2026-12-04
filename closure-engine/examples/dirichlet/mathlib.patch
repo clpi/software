@@ -1,0 +1,190 @@
+diff --git a/Mathlib/RingTheory/Polynomial/UniqueFactorization.lean b/Mathlib/RingTheory/Polynomial/UniqueFactorization.lean
+index 3e03082..2a3cb6a 100644
+--- a/Mathlib/RingTheory/Polynomial/UniqueFactorization.lean
++++ b/Mathlib/RingTheory/Polynomial/UniqueFactorization.lean
+@@ -87,6 +87,7 @@ open UniqueFactorizationMonoid
+ 
+ namespace Polynomial
+ 
++attribute [-instance] Polynomial.instIsCancelMulZeroOfIsCancelAdd Polynomial.instIsGCDMonoid in
+ instance (priority := 100) uniqueFactorizationMonoid : UniqueFactorizationMonoid D[X] := by
+   let := Classical.arbitrary (NormalizedGCDMonoid D)
+   exact ufm_of_decomposition_of_wfDvdMonoid
+diff --git a/Mathlib/LinearAlgebra/Determinant.lean b/Mathlib/LinearAlgebra/Determinant.lean
+index e03c49a..7a800b1 100644
+--- a/Mathlib/LinearAlgebra/Determinant.lean
++++ b/Mathlib/LinearAlgebra/Determinant.lean
+@@ -60,6 +60,7 @@ section Conjugate
+ variable {A : Type*} [CommRing A]
+ variable {m n : Type*}
+ 
++attribute [-instance] invariantBasisNumber_of_nontrivial_of_commRing in
+ /-- If `R^m` and `R^n` are linearly equivalent, then `m` and `n` are also equivalent. -/
+ def equivOfPiLEquivPi {R : Type*} [Finite m] [Finite n] [CommRing R] [Nontrivial R]
+     (e : (m → R) ≃ₗ[R] n → R) : m ≃ n :=
+diff --git a/Mathlib/RingTheory/Polynomial/Content.lean b/Mathlib/RingTheory/Polynomial/Content.lean
+index 37eb98e..91bec05 100644
+--- a/Mathlib/RingTheory/Polynomial/Content.lean
++++ b/Mathlib/RingTheory/Polynomial/Content.lean
+@@ -374,6 +374,7 @@ theorem IsPrimitive.mul {p q : R[X]} (hp : p.IsPrimitive) (hq : q.IsPrimitive) :
+   refine (associated_content_mul p q).symm.isUnit ?_
+   simp_rw [hp.content_eq_one, hq.content_eq_one, mul_one, isUnit_one]
+ 
++attribute [-instance] Polynomial.instIsCancelMulZeroOfIsCancelAdd in
+ theorem associated_primPart_mul {p q : R[X]} (h0 : p * q ≠ 0) :
+     Associated (p * q).primPart (p.primPart * q.primPart) := by
+   rw [Ne, ← content_eq_zero_iff, ← C_eq_zero] at h0
+@@ -454,6 +455,7 @@ theorem dvd_iff_content_dvd_content_and_primPart_dvd_primPart {p q : R[X]} (hq :
+     rw [p.eq_C_content_mul_primPart, q.eq_C_content_mul_primPart]
+     gcongr
+ 
++attribute [-instance] Polynomial.instIsCancelMulZeroOfIsCancelAdd in
+ noncomputable instance normalizedGcdMonoid : NormalizedGCDMonoid R[X] :=
+   letI := Classical.decEq R
+   normalizedGCDMonoidOfExistsLCM fun p q => by
+diff --git a/Mathlib/Algebra/Polynomial/RingDivision.lean b/Mathlib/Algebra/Polynomial/RingDivision.lean
+index 870edec..9dfb341 100644
+--- a/Mathlib/Algebra/Polynomial/RingDivision.lean
++++ b/Mathlib/Algebra/Polynomial/RingDivision.lean
+@@ -304,6 +304,7 @@ theorem pairwise_coprime_X_sub_C {K} [Field K] {I : Type v} {s : I → K} (H : F
+     Pairwise (IsCoprime on fun i : I => X - C (s i)) := fun _ _ hij =>
+   isCoprime_X_sub_C_of_isUnit_sub (sub_ne_zero_of_ne <| H.ne hij).isUnit
+ 
++attribute [-instance] Polynomial.instIsCancelMulZeroOfIsCancelAdd in
+ theorem rootMultiplicity_mul {p q : R[X]} {x : R} (hpq : p * q ≠ 0) :
+     rootMultiplicity x (p * q) = rootMultiplicity x p + rootMultiplicity x q := by
+   classical
+diff --git a/Mathlib/RingTheory/DedekindDomain/Ideal/Lemmas.lean b/Mathlib/RingTheory/DedekindDomain/Ideal/Lemmas.lean
+index 992a93d..438a6d9 100644
+--- a/Mathlib/RingTheory/DedekindDomain/Ideal/Lemmas.lean
++++ b/Mathlib/RingTheory/DedekindDomain/Ideal/Lemmas.lean
+@@ -415,6 +415,7 @@ theorem sup_eq_prod_inf_factors (hI : I ≠ ⊥) (hJ : J ≠ ⊥) :
+ @[deprecated (since := "2026-04-16")]
+ alias _root_.sup_eq_prod_inf_factors := sup_eq_prod_inf_factors
+ 
++attribute [-instance] Submodule.instIsReduced in
+ theorem irreducible_pow_sup (hI : I ≠ ⊥) (hJ : Irreducible J) (n : ℕ) :
+     J ^ n ⊔ I = J ^ min ((normalizedFactors I).count J) n := by
+   rw [sup_eq_prod_inf_factors (pow_ne_zero n hJ.ne_zero) hI, min_comm,
+diff --git a/Mathlib/Algebra/Module/DedekindDomain.lean b/Mathlib/Algebra/Module/DedekindDomain.lean
+index 21b02ac..bd255da 100644
+--- a/Mathlib/Algebra/Module/DedekindDomain.lean
++++ b/Mathlib/Algebra/Module/DedekindDomain.lean
+@@ -30,6 +30,7 @@ namespace Submodule
+ 
+ open UniqueFactorizationMonoid
+ 
++attribute [-instance] Submodule.instIsReduced in
+ /-- Over a Dedekind domain, an `I`-torsion module is the internal direct sum of its `p i ^ e i`-
+ torsion submodules, where `I = ∏ i, p i ^ e i` is its unique decomposition in prime ideals. -/
+ theorem isInternal_prime_power_torsion_of_is_torsion_by_ideal
+diff --git a/Mathlib/MeasureTheory/Constructions/BorelSpace/Metric.lean b/Mathlib/MeasureTheory/Constructions/BorelSpace/Metric.lean
+index 63572f8..af8c943 100644
+--- a/Mathlib/MeasureTheory/Constructions/BorelSpace/Metric.lean
++++ b/Mathlib/MeasureTheory/Constructions/BorelSpace/Metric.lean
+@@ -189,6 +189,7 @@ theorem tendsto_measure_cthickening_of_isCompact [MetricSpace α] [MeasurableSpa
+   tendsto_measure_cthickening_of_isClosed
+     ⟨1, zero_lt_one, hs.isBounded.cthickening.measure_lt_top.ne⟩ hs.isClosed
+ 
++attribute [-instance] CompletelyNormalSpace.of_regularSpace_secondCountableTopology in
+ /-- If a measurable space is countably generated and separates points, it arises as
+ the Borel sets of some second countable t4 topology (i.e. a separable metrizable one). -/
+ theorem exists_borelSpace_of_countablyGenerated_of_separatesPoints (α : Type*)
+diff --git a/Mathlib/Topology/ContinuousMap/StoneWeierstrass.lean b/Mathlib/Topology/ContinuousMap/StoneWeierstrass.lean
+index bba9e7c..32a2f1b 100644
+--- a/Mathlib/Topology/ContinuousMap/StoneWeierstrass.lean
++++ b/Mathlib/Topology/ContinuousMap/StoneWeierstrass.lean
+@@ -394,6 +394,7 @@ theorem Subalgebra.SeparatesPoints.rclike_to_real {A : StarSubalgebra 𝕜 C(X,
+ 
+ variable [CompactSpace X]
+ 
++attribute [-instance] ContinuousMap.instNormedStarGroup in
+ set_option backward.isDefEq.respectTransparency false in
+ /-- The Stone-Weierstrass approximation theorem, `RCLike` version, that a star subalgebra `A` of
+ `C(X, 𝕜)`, where `X` is a compact topological space and `RCLike 𝕜`, is dense if it separates
+diff --git a/Mathlib/Analysis/Fourier/AddCircle.lean b/Mathlib/Analysis/Fourier/AddCircle.lean
+index 8cb31b0..ae57ecc 100644
+--- a/Mathlib/Analysis/Fourier/AddCircle.lean
++++ b/Mathlib/Analysis/Fourier/AddCircle.lean
+@@ -236,11 +236,13 @@ theorem fourierSubalgebra_separatesPoints : (@fourierSubalgebra T).SeparatesPoin
+   rw [Subtype.coe_inj] at hxy
+   exact injective_toCircle hT.elim.ne' hxy
+ 
++attribute [-instance] ContinuousMap.instNormedStarGroup in
+ /-- The subalgebra of `C(AddCircle T, ℂ)` generated by `fourier n` for `n ∈ ℤ` is dense. -/
+ theorem fourierSubalgebra_closure_eq_top : (@fourierSubalgebra T).topologicalClosure = ⊤ :=
+   ContinuousMap.starSubalgebra_topologicalClosure_eq_top_of_separatesPoints fourierSubalgebra
+     fourierSubalgebra_separatesPoints
+ 
++attribute [-instance] ContinuousMap.instNormedStarGroup in
+ /-- The linear span of the monomials `fourier n` is dense in `C(AddCircle T, ℂ)`. -/
+ theorem span_fourier_closure_eq_top : (span ℂ (range <| @fourier T)).topologicalClosure = ⊤ := by
+   rw [← fourierSubalgebra_coe]
+diff --git a/Mathlib/Algebra/Module/PUnit.lean b/Mathlib/Algebra/Module/PUnit.lean
+index 126207e..4253002 100644
+--- a/Mathlib/Algebra/Module/PUnit.lean
++++ b/Mathlib/Algebra/Module/PUnit.lean
+@@ -51,6 +51,7 @@ instance mulAction [Monoid R] : MulAction R PUnit where
+   one_smul := by subsingleton
+   mul_smul := by subsingleton
+ 
++attribute [-instance] PUnit.commRing in
+ instance distribMulAction [Monoid R] : DistribMulAction R PUnit where
+   __ := PUnit.mulAction
+   smul_zero := by subsingleton
+@@ -67,6 +68,7 @@ instance mulSemiringAction [Semiring R] : MulSemiringAction R PUnit :=
+ instance mulActionWithZero [MonoidWithZero R] : MulActionWithZero R PUnit :=
+   { PUnit.mulAction, PUnit.smulWithZero with }
+ 
++attribute [-instance] PUnit.commRing in
+ instance module [Semiring R] : Module R PUnit where
+   __ := PUnit.distribMulAction
+   add_smul := by subsingleton
+diff --git a/Mathlib/MeasureTheory/Integral/IntervalIntegral/Periodic.lean b/Mathlib/MeasureTheory/Integral/IntervalIntegral/Periodic.lean
+index 076a4a7..28f35c8 100644
+--- a/Mathlib/MeasureTheory/Integral/IntervalIntegral/Periodic.lean
++++ b/Mathlib/MeasureTheory/Integral/IntervalIntegral/Periodic.lean
+@@ -126,6 +126,7 @@ instance : IsUnifLocDoublingMeasure (volume : Measure (AddCircle T)) := by
+   rw [mul_min_of_nonneg _ _ (zero_le_two : (0 : ℝ) ≤ 2)]
+   exact min_le_min (by linarith [hT.out]) (le_refl _)
+ 
++attribute [-instance] QuotientAddGroup.completeSpace_left in
+ /-- The isomorphism `AddCircle T ≃ Ioc a (a + T)` whose inverse is the natural quotient map,
+   as an equivalence of measurable spaces. -/
+ noncomputable def measurableEquivIoc (a : ℝ) : AddCircle T ≃ᵐ Ioc a (a + T) where
+diff --git a/Mathlib/Analysis/InnerProductSpace/l2Space.lean b/Mathlib/Analysis/InnerProductSpace/l2Space.lean
+index 5d2cacc..9852941 100644
+--- a/Mathlib/Analysis/InnerProductSpace/l2Space.lean
++++ b/Mathlib/Analysis/InnerProductSpace/l2Space.lean
+@@ -425,6 +425,7 @@ protected theorem orthonormal (b : HilbertBasis ι 𝕜 E) : Orthonormal 𝕜 b
+     lp.single_apply, Pi.single_apply]
+   simp
+ 
++attribute [-instance] PreLp.ring in
+ protected theorem hasSum_repr_symm (b : HilbertBasis ι 𝕜 E) (f : ℓ²(ι, 𝕜)) :
+     HasSum (fun i => f i • b i) (b.repr.symm f) := by
+   classical
+diff --git a/Mathlib/Logic/Encodable/Pi.lean b/Mathlib/Logic/Encodable/Pi.lean
+index 37545eb..0309561 100644
+--- a/Mathlib/Logic/Encodable/Pi.lean
++++ b/Mathlib/Logic/Encodable/Pi.lean
+@@ -61,6 +61,7 @@ def fintypePi (α : Type*) (π : α → Type*) [DecidableEq α] [Fintype α] [
+         @Encodable.ofEquiv _ _ (@Subtype.encodable _ _ f _)
+           (Equiv.piEquivSubtypeSigma α π)
+ 
++attribute [-instance] Encodable.finPi in
+ /-- If `α` and `β` are encodable and `α` is a fintype, then `α → β` is encodable as well. -/
+ instance fintypeArrowOfEncodable {α β : Type*} [Encodable α] [Fintype α] [Encodable β] :
+     Encodable (α → β) :=
+diff --git a/Mathlib/Algebra/Category/ModuleCat/Abelian.lean b/Mathlib/Algebra/Category/ModuleCat/Abelian.lean
+index d73a3ef..d78a406 100644
+--- a/Mathlib/Algebra/Category/ModuleCat/Abelian.lean
++++ b/Mathlib/Algebra/Category/ModuleCat/Abelian.lean
+@@ -70,6 +70,7 @@ def normalEpi (hf : Epi f) : NormalEpi f where
+                 LinearMap.quotKerEquivRange f.hom ≪≫ₗ
+               LinearEquiv.ofTop _ (range_eq_top_of_epi _))) <| by ext; rfl
+ 
++attribute [-instance] CategoryTheory.Limits.instFinCategoryWalkingParallelPair in
+ /-- The category of R-modules is abelian. -/
+ instance abelian : Abelian (ModuleCat.{v} R) where
+   has_cokernels := hasCokernels_moduleCat
