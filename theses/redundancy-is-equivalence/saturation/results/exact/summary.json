@@ -887,6 +887,57 @@
    }
   }
  },
+ "rules": {
+  "sealed": {
+   "components": 688,
+   "rewritten": 85,
+   "cycles_before": 13286,
+   "cycles_after": 5928,
+   "applications": 8518,
+   "outside_grammar": 1422,
+   "whole_proofs": {
+    "nf": 73,
+    "solver": 12,
+    "unknown": 3
+   },
+   "disagree": 0,
+   "enum_rewritten": 151,
+   "enum_cycles_after": 11110,
+   "both": 69,
+   "rules_only": 16,
+   "enum_only": 82,
+   "rules_cheaper": 45,
+   "enum_cheaper": 85,
+   "same_cost": 37
+  },
+  "search_vs_rules": {
+   "components": 688,
+   "cycles_before": 13286,
+   "enumeration_alone": {
+    "seconds": 875.7,
+    "cycles_after": 11110,
+    "whole_checks": {
+     "checked": 153,
+     "rejected": 2
+    },
+    "subterms_searched": 3206,
+    "libraries": 560,
+    "library_terms": 84621112
+   },
+   "rules_then_enumeration": {
+    "seconds": 711.4,
+    "rules_seconds": 1.38,
+    "whole_checks": {
+     "checked": 169,
+     "rejected": 4
+    },
+    "cycles_after": 5846,
+    "subterms_searched": 2742,
+    "libraries": 434,
+    "library_terms": 57915263
+   }
+  }
+ },
  "rewrite": {
   "term_classes_with_savings": 3,
   "sites_rewritten": 4,
@@ -1292,6 +1343,26 @@
    "gate": "no-loss selection: no kept rewrite compiles larger under gcc or clang -O2",
    "pass": true,
    "detail": "238 kept; gcc 4745 -> 4463, clang 4238 -> 3951 instructions"
+  },
+  {
+   "gate": "learned-rule results present",
+   "pass": true,
+   "detail": "rules.json present, cc_rules.json present"
+  },
+  {
+   "gate": "learned rules on the sealed half: every rewrite proved whole and agrees on random points",
+   "pass": true,
+   "detail": "15 rules from the learning half; sealed 85 of 688 components, 13286 -> 5928 cycles (enumeration 11110); forcing verdicts {'no match': 63084, 'forced': 13148, 'UNKNOWN': 2889, 'refused': 662}"
+  },
+  {
+   "gate": "rules then enumeration vs enumeration alone: every counted output checked whole against its original",
+   "pass": true,
+   "detail": "enumeration alone 11110 cycles in 875.7 s (checked {'checked': 153, 'rejected': 2}); rules then enumeration 5846 in 711.4 s (checked {'checked': 169, 'rejected': 4})"
+  },
+  {
+   "gate": "learned-rule rewrites compiled with gcc and clang -O2: of this run's rewrites, agree on random inputs, none kept larger",
+   "pass": true,
+   "detail": "gcc: 1747 -> 1517 instructions; clang: 1587 -> 1350 instructions (63 of 64 kept)"
   },
   {
    "gate": "rewrites: every cheaper form comes from a proven class",

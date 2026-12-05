@@ -1,0 +1,75 @@
+{
+ "learning_steps": 1212,
+ "groups": 50,
+ "rules": 15,
+ "not_rules": 35,
+ "families": {
+  "strength reduction": 10,
+  "arithmetic algebra": 2,
+  "bitwise algebra": 3
+ },
+ "sealed": {
+  "components": 688,
+  "rewritten": 85,
+  "cycles_before": 13286,
+  "cycles_after": 5928,
+  "applications": 8518,
+  "outside_grammar": 1422,
+  "whole_proofs": {
+   "nf": 73,
+   "solver": 12,
+   "unknown": 3
+  },
+  "disagree": 0,
+  "enum_rewritten": 151,
+  "enum_cycles_after": 11110,
+  "both": 69,
+  "rules_only": 16,
+  "enum_only": 82,
+  "rules_cheaper": 45,
+  "enum_cheaper": 85,
+  "same_cost": 37
+ },
+ "learning": {
+  "components": 570,
+  "rewritten": 101
+ },
+ "collect_s": 3.2,
+ "learn_s": 69.4,
+ "apply_s": 83.1,
+ "rules_sealed_s": 1.47,
+ "forcing_verdicts_sealed": {
+  "no match": 63084,
+  "forced": 13148,
+  "UNKNOWN": 2889,
+  "refused": 662
+ },
+ "search_vs_rules": {
+  "components": 688,
+  "cycles_before": 13286,
+  "enumeration_alone": {
+   "seconds": 875.7,
+   "cycles_after": 11110,
+   "whole_checks": {
+    "checked": 153,
+    "rejected": 2
+   },
+   "subterms_searched": 3206,
+   "libraries": 560,
+   "library_terms": 84621112
+  },
+  "rules_then_enumeration": {
+   "seconds": 711.4,
+   "rules_seconds": 1.38,
+   "whole_checks": {
+    "checked": 169,
+    "rejected": 4
+   },
+   "cycles_after": 5846,
+   "subterms_searched": 2742,
+   "libraries": 434,
+   "library_terms": 57915263
+  }
+ },
+ "enum_wall_s_all": 1600.03
+}

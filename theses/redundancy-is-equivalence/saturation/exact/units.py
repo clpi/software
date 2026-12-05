@@ -1625,12 +1625,20 @@ def collect_cached(idol_root, c_roots, py_roots):
         st = os.stat(x)
         return st.st_uid == os.getuid() and not st.st_mode & 0o022
     if os.path.exists(p) and trusted(d) and trusted(p):
-        return pickle.load(open(p, "rb"))
+        try:
+            with open(p, "rb") as f:
+                return pickle.load(f)
+        except Exception:  # a torn or stale entry is a miss
+            pass
     res = collect_all(idol_root, c_roots, py_roots)
     os.makedirs(d, mode=0o700, exist_ok=True)
+    import tempfile
+    fd, tmp = tempfile.mkstemp(dir=d, suffix=".tmp")   # one temporary file per writer
     try:
-        pickle.dump(res, open(p + ".tmp", "wb"))
-        os.replace(p + ".tmp", p)
-    except (pickle.PicklingError, TypeError, AttributeError, RecursionError):
-        pass
+        with os.fdopen(fd, "wb") as f:
+            pickle.dump(res, f)
+        os.replace(tmp, p)
+    except (pickle.PicklingError, TypeError, AttributeError, RecursionError, OSError):
+        if os.path.exists(tmp):
+            os.remove(tmp)
     return res

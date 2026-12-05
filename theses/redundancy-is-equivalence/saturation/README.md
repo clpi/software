@@ -3,6 +3,65 @@
 Everything here is stated inside the finite resolved bound: a finite
 set of terms, a finite rule set, finite witness points, finite fuel.
 
+## This round: proved rules replace search, on code they never saw
+
+Enumeration (`exact/synth.py`) searches every subterm of every component
+for a cheaper equal term, up to three operators. Here search is the
+fallback, not the method (`exact/rules.py`, through the forcing contract
+in `exact/forcing.py`).
+
+1. **Learn.** The components are split in two by a hash of their site.
+   On the learning half only, every proved rewrite step of the earlier
+   synthesis run is anti-unified with the others of its shape; a group
+   becomes a rule only if the general rule, with its premises (`pow2`,
+   an equality between constants), is proved by the normal form or the
+   solver. 1,212 steps gave 50 groups and 15 rules: 10 strength
+   reductions, 3 bitwise and 2 arithmetic identities.
+2. **Use.** Each rule is a schema; its certificate pins every hole once,
+   so a use is extraction plus a check of its premises in that term's own
+   context, never a search. An ambiguous match answers UNKNOWN and is
+   left alone. On the sealed half: 13,148 uses forced, 662 refused by a
+   premise, 2,889 UNKNOWN, and 63,084 tries where the pattern did not
+   fit at all.
+3. **Check.** Every rewritten component is proved equal to its original
+   as a whole (73 by normal form, 12 by solver; 3 the prover could not
+   decide were dropped) and agrees on random inputs.
+
+| Sealed half, 688 components (13,286 cycles) | Cycles after | Time |
+|---|---|---|
+| Enumeration alone | 11,110 | 875.7 s |
+| Learned rules alone | 5,928 (85 components) | 1.4 s |
+| Rules, then enumeration on what they leave | **5,846** | 711.4 s |
+
+Every output counted in either row is proved equal to its original
+component as a whole and agrees on random inputs; an output that is not
+is replaced by the original, and that checking is inside both times
+(enumeration alone: 153 checked, 2 rejected; rules then enumeration: 169
+checked, 4 rejected). An earlier count of 4,654 skipped this check and
+is withdrawn: the rejected outputs were where most of its extra saving
+came from.
+
+Per component, rules alone beat enumeration on 45 and lose on 85; 16
+components only rules rewrite, 82 only enumeration rewrites. Rules then
+enumeration has fewer cycles and takes less time than enumeration
+alone, but adds little over rules alone (5,846 against 5,928): on these
+components the proved rules carry nearly all of the saving.
+
+**Compiled** (`results/rules/cc_rules.json`): 64 of the 85 rewritten
+components compile as C. After the no-loss selection (63 kept) gcc -O2
+goes 1,747 to 1,517 instructions and clang -O2 1,587 to 1,350, no kept
+component larger, 0 random-input disagreements. On the 50 components
+both methods rewrote and both compile, the rule versions take 1,228
+instructions under gcc against enumeration's 1,316 (never more), and
+1,134 against 1,274 under clang (5 components larger than enumeration's).
+
+What the savings are: almost all of it is Idol's floor division and
+modulo by a power of two (the CRC loops above all) becoming a shift or a
+mask. A C compiler cannot do that for a signed truncating division
+without a fix-up, so the gain is real for Idol compiled through C; C
+components gain little. Cycles come from the latency model; under the
+compilers only instructions were counted, not time.
+
 ## This round: array schedules, SHA-1, Python's CRC, and the compilers as baseline
 
 **Arrays a loop rewrites, as schedules** (`exact/units.py`, `array_state`).
