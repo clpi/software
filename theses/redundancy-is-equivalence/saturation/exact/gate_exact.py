@@ -230,6 +230,30 @@ def main(d):
              sel and all(sel[c]["more"] == 0 for c in ("gcc", "clang")),
              f"{sel.get('kept')} kept; gcc {sel['gcc']['before']} -> {sel['gcc']['after']}, "
              f"clang {sel['clang']['before']} -> {sel['clang']['after']} instructions" if sel else "missing")
+    rp = os.path.join(d, "rules", "rules.json")
+    if os.path.exists(rp):
+        Q = json.load(open(rp))
+        q, sv = Q["stats"]["sealed"], Q["stats"].get("search_vs_rules") or {}
+        gate("learned rules on the sealed half: every rewrite proved whole and agrees on random points",
+             q["disagree"] == 0 and all(r["proof"] in ("nf", "solver") for r in Q["sealed_rewrites"]),
+             f"{Q['stats']['rules']} rules from the learning half; sealed {q['rewritten']} of {q['components']} "
+             f"components, {q['cycles_before']} -> {q['cycles_after']} cycles (enumeration "
+             f"{q['enum_cycles_after']}); forcing verdicts {Q['stats']['forcing_verdicts_sealed']}")
+        if sv:
+            ea, re_ = sv["enumeration_alone"], sv["rules_then_enumeration"]
+            if re_["cycles_after"] > ea["cycles_after"] or re_["seconds"] > ea["seconds"]:
+                out.setdefault("losses", []).append(
+                    f"rules then enumeration vs enumeration alone on the sealed half: {re_['cycles_after']} vs "
+                    f"{ea['cycles_after']} cycles, {re_['seconds']} vs {ea['seconds']} s")
+            out["rules"] = {"sealed": q, "search_vs_rules": sv}
+        cr = os.path.join(d, "rules", "cc_rules.json")
+        if os.path.exists(cr):
+            K = json.load(open(cr))["stats"]
+            gate("learned-rule rewrites compiled with gcc and clang -O2: agree on random inputs, none kept larger",
+                 all(K[c]["random_input_disagreements"] == 0 and K["selected"][c]["more"] == 0
+                     for c in ("gcc", "clang")),
+                 "; ".join(f"{c}: {K['selected'][c]['before']} -> {K['selected'][c]['after']} instructions"
+                           for c in ("gcc", "clang")) + f" ({K['selected']['kept']} of {K['components']} kept)")
     rw = os.path.join(d, "rewrite.json")
     if os.path.exists(rw):
         R = json.load(open(rw))

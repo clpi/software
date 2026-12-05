@@ -66,4 +66,12 @@ python3 exact/synth.py results/synth/synth.json "$IDOL_LIB" $C_ROOTS -- > /dev/n
 # the same rewrites compiled by gcc and clang at -O2 (needs both)
 mkdir -p results/cc
 python3 exact/cmp_cc.py results/synth/synth.json results/cc/cc.json "$IDOL_LIB" $C_ROOTS > /dev/null
+# rules learned on one half of the components (by a hash of the site)
+# rewrite the sealed other half by direct use of proved forcing rules;
+# timed against enumeration alone and rules then enumeration, then compiled
+mkdir -p results/rules
+RULES_ENUM=1 python3 exact/rules.py results/synth/synth.json results/rules/rules.json "$IDOL_LIB" $C_ROOTS > results/rules/run.log
+python3 -c "import json,sys;d=json.load(open(sys.argv[1]));json.dump({'rewrites':[{'site':r['site'],'before':r['before'],'after':r['after']} for r in d['sealed_rewrites']]},open(sys.argv[2],'w'))" results/rules/rules.json results/rules/as_synth.json
+python3 exact/cmp_cc.py results/rules/as_synth.json results/rules/cc_rules.json "$IDOL_LIB" $C_ROOTS > /dev/null
+rm results/rules/as_synth.json
 python3 exact/gate_exact.py results
