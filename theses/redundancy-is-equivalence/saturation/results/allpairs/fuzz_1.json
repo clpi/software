@@ -1,8 +1,10 @@
 {
  "terms": 11359,
  "keyed": 11359,
- "nf_equal_pairs_checked": 3069,
+ "nf_equal_pairs_checked": 3345,
  "not_equal": 0,
  "examples": [],
- "solver_s": 2.94
+ "solver_unsettled": 0,
+ "unsettled": [],
+ "solver_s": 3.86
 }

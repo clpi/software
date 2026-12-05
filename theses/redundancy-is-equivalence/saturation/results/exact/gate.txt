@@ -1,0 +1,97 @@
+PASS real: composed decider and Z3 alone never disagree | 0 disagreements
+PASS real: composed decider decides every row | 0 unknown
+PASS real: composed exact makes no false join and decides at least as many rows as z3 alone | 1415 vs 1412 decided; z3 alone false joins 0
+PASS real: composed exact makes no false join and decides at least as many rows as egg | 1415 vs 10 decided; egg false joins 0
+PASS real: composed exact makes no false join and decides at least as many rows as decide | 1415 vs 1415 decided; decide false joins 0
+PASS real: composed exact makes no false join and decides at least as many rows as witness | 1415 vs 1414 decided; witness false joins 0
+PASS real: composed exact makes no false join and decides at least as many rows as saturate_beh | 1415 vs 1414 decided; saturate_beh false joins 0
+PASS real: composed exact makes no false join and decides at least as many rows as greedy | 1415 vs 3 decided; greedy false joins 0
+PASS real: composed exact makes no false join and decides at least as many rows as saturate | 1415 vs 11 decided; saturate false joins 0
+PASS real: composed exact makes no false join and decides at least as many rows as sat_bound | 1415 vs 11 decided; sat_bound false joins 0
+PASS suites: composed decider and Z3 alone never disagree | 0 disagreements
+PASS suites: composed decider decides every row | 0 unknown
+PASS suites: composed exact makes no false join and decides at least as many rows as z3 alone | 41 vs 41 decided; z3 alone false joins 0
+PASS suites: composed exact makes no false join and decides at least as many rows as egg | 41 vs 32 decided; egg false joins 0
+PASS suites: composed exact makes no false join and decides at least as many rows as decide | 41 vs 38 decided; decide false joins 3
+PASS suites: composed exact makes no false join and decides at least as many rows as witness | 41 vs 35 decided; witness false joins 0
+PASS suites: composed exact makes no false join and decides at least as many rows as greedy | 41 vs 19 decided; greedy false joins 0
+PASS suites: composed exact makes no false join and decides at least as many rows as saturate | 41 vs 31 decided; saturate false joins 0
+PASS suites: composed exact makes no false join and decides at least as many rows as sat_bound | 41 vs 33 decided; sat_bound false joins 0
+PASS cross: composed decider and Z3 alone never disagree | 0 disagreements
+PASS cross: composed decider decides every row | 0 unknown
+PASS cross: composed exact makes no false join and decides at least as many rows as z3 alone | 2575 vs 2571 decided; z3 alone false joins 0
+PASS cross: composed exact makes no false join and decides at least as many rows as egg | 2575 vs 9 decided; egg false joins 0
+PASS cross: composed exact makes no false join and decides at least as many rows as decide | 2575 vs 2575 decided; decide false joins 0
+PASS cross: composed exact makes no false join and decides at least as many rows as witness | 2575 vs 2575 decided; witness false joins 0
+PASS cross: composed exact makes no false join and decides at least as many rows as saturate_beh | 2575 vs 2575 decided; saturate_beh false joins 0
+PASS cross: composed exact makes no false join and decides at least as many rows as greedy | 2575 vs 6 decided; greedy false joins 0
+PASS cross: composed exact makes no false join and decides at least as many rows as saturate | 2575 vs 9 decided; saturate false joins 0
+PASS cross: composed exact makes no false join and decides at least as many rows as sat_bound | 2575 vs 9 decided; sat_bound false joins 0
+PASS one pass holds every equality egg finds (egg_10k) | egg 13 pairs, one pass 18
+PASS one pass holds every equality egg finds (egg_100k) | egg 13 pairs, one pass 18
+PASS one pass holds every equality egg finds (egg_2m) | egg 14 pairs, one pass 18
+PASS one pass decides every pair with no unknown | 180300 pairs, 18 equal, 0 solver calls
+PASS one pass, no-normal-form and pairwise modes find the same equalities | full 18, nonf 18, pairwise 18
+PASS solver confirms every equality the one pass reports | 0 not confirmed
+PASS normal form: every pair it calls equal is equal (fuzz against the solver) | 6776 pairs checked, 0 wrong
+PASS across Idol and Python: one pass decides every pair with no unknown | 334153 pairs over {'idol': 601, 'python': 217}, 33 equal, 15 classes span both languages, 3 solver calls, 1.618 s, 65008 kB
+PASS across languages: the solver refutes none of the joins (audit) | solver: 30 confirmed, 1 timed out at 60 s, 0 refuted
+PASS modular and in-range rules: every pair they call equal agrees on edge and random inputs | 14014 pairs, 0 disagree
+PASS arrival index: every line re-derives (fingerprints, keys, joins) | 835 terms, 31 joins
+PASS arrival index ends with exactly the one pass's classes | 9 arrivals; last idol arrival 24 new terms in 0.008 s
+PASS loops and functions: every matched component carries an exact proof | 138 matches, 168 by normal form, 22 by solver
+PASS loops and functions: both sides of every match agree on random points (independent of the proofs) | 0 disagree
+PASS Idol and C SHA-256 compression rounds join as one whole loop, guard included | idol idol-lib/sha256/sha256.id:digest.loop1.loop3 = c idol-lib/sha256/realize.c:block.loop3
+PASS rewrites: every cheaper form comes from a proven class | 4 source sites, 8 operators saved
+PASS rare differences: refuted at the finest grain | 3 rows
+TABLE real composed exact {'joins': 12, 'false_joins': 0, 'decided_exactly': 1415, 'undecided': 0, 'wall_s': 0.0323, 'vmhwm_kb': 13104}
+TABLE real z3 alone {'joins': 12, 'false_joins': 0, 'decided_exactly': 1412, 'undecided': 3, 'wall_s': 93.4164, 'vmhwm_kb': 376636}
+TABLE real egg {'joins': 10, 'false_joins': 0, 'decided_exactly': 10, 'undecided': 1405, 'wall_s': 1.9944, 'vmhwm_kb': 20112}
+TABLE real decide {'joins': 12, 'false_joins': 0, 'decided_exactly': 1415, 'undecided': 0, 'wall_s': 0.0416, 'vmhwm_kb': 2924}
+TABLE real witness {'joins': 11, 'false_joins': 0, 'decided_exactly': 1414, 'undecided': 1, 'wall_s': 0.0664, 'vmhwm_kb': 3248}
+TABLE real saturate_beh {'joins': 11, 'false_joins': 0, 'decided_exactly': 1414, 'undecided': 1, 'wall_s': 0.0463, 'vmhwm_kb': 3408}
+TABLE real greedy {'joins': 3, 'false_joins': 0, 'decided_exactly': 3, 'undecided': 1412, 'wall_s': 5.6723, 'vmhwm_kb': 3712}
+TABLE real saturate {'joins': 11, 'false_joins': 0, 'decided_exactly': 11, 'undecided': 1404, 'wall_s': 2.7974, 'vmhwm_kb': 10220}
+TABLE real sat_bound {'joins': 11, 'false_joins': 0, 'decided_exactly': 11, 'undecided': 1404, 'wall_s': 128.2212, 'vmhwm_kb': 2597636}
+TABLE suites composed exact {'joins': 33, 'false_joins': 0, 'decided_exactly': 41, 'undecided': 0, 'wall_s': 2.5296, 'vmhwm_kb': 176952}
+TABLE suites z3 alone {'joins': 33, 'false_joins': 0, 'decided_exactly': 41, 'undecided': 0, 'wall_s': 9.9294, 'vmhwm_kb': 168216}
+TABLE suites egg {'joins': 32, 'false_joins': 0, 'decided_exactly': 32, 'undecided': 9, 'wall_s': 0.2109, 'vmhwm_kb': 40464}
+TABLE suites decide {'joins': 36, 'false_joins': 3, 'decided_exactly': 38, 'undecided': 0, 'wall_s': 0.0054, 'vmhwm_kb': 2892}
+TABLE suites witness {'joins': 30, 'false_joins': 0, 'decided_exactly': 35, 'undecided': 6, 'wall_s': 0.2073, 'vmhwm_kb': 3400}
+TABLE suites greedy {'joins': 19, 'false_joins': 0, 'decided_exactly': 19, 'undecided': 22, 'wall_s': 0.2441, 'vmhwm_kb': 3548}
+TABLE suites saturate {'joins': 31, 'false_joins': 0, 'decided_exactly': 31, 'undecided': 10, 'wall_s': 0.0626, 'vmhwm_kb': 7908}
+TABLE suites sat_bound {'joins': 33, 'false_joins': 0, 'decided_exactly': 33, 'undecided': 8, 'wall_s': 0.0544, 'vmhwm_kb': 8772}
+TABLE cross composed exact {'joins': 9, 'false_joins': 0, 'decided_exactly': 2575, 'undecided': 0, 'wall_s': 0.0647, 'vmhwm_kb': 14008}
+TABLE cross z3 alone {'joins': 9, 'false_joins': 0, 'decided_exactly': 2571, 'undecided': 4, 'wall_s': 138.5835, 'vmhwm_kb': 642712}
+TABLE cross egg {'joins': 9, 'false_joins': 0, 'decided_exactly': 9, 'undecided': 2566, 'wall_s': 3.84, 'vmhwm_kb': 19352}
+TABLE cross decide {'joins': 9, 'false_joins': 0, 'decided_exactly': 2575, 'undecided': 0, 'wall_s': 0.0668, 'vmhwm_kb': 3028}
+TABLE cross witness {'joins': 9, 'false_joins': 0, 'decided_exactly': 2575, 'undecided': 0, 'wall_s': 0.0825, 'vmhwm_kb': 3172}
+TABLE cross saturate_beh {'joins': 9, 'false_joins': 0, 'decided_exactly': 2575, 'undecided': 0, 'wall_s': 0.0775, 'vmhwm_kb': 3052}
+TABLE cross greedy {'joins': 6, 'false_joins': 0, 'decided_exactly': 6, 'undecided': 2569, 'wall_s': 9.0338, 'vmhwm_kb': 3912}
+TABLE cross saturate {'joins': 9, 'false_joins': 0, 'decided_exactly': 9, 'undecided': 2566, 'wall_s': 3.6831, 'vmhwm_kb': 13096}
+TABLE cross sat_bound {'joins': 9, 'false_joins': 0, 'decided_exactly': 9, 'undecided': 2566, 'wall_s': 105.4857, 'vmhwm_kb': 1517052}
+ALLPAIRS full {'joined_pairs': 18, 'classes_with_2plus': 14, 'solver_calls': 0, 'nf_joins': 16, 'node_evals': 360064, 'wall_s': 0.256, 'vmhwm_kb': 14296}
+ALLPAIRS nonf {'joined_pairs': 18, 'classes_with_2plus': 14, 'solver_calls': 16, 'nf_joins': 0, 'node_evals': 360064, 'wall_s': 0.416, 'vmhwm_kb': 65040}
+ALLPAIRS pairwise {'joined_pairs': 18, 'classes_with_2plus': 14, 'solver_calls': 16, 'nf_joins': 0, 'node_evals': 3422100, 'wall_s': 2.086, 'vmhwm_kb': 63336}
+ALLPAIRS egg_10k {'terms': 495, 'classes_with_2plus': 9, 'joined_pairs': 13, 'enodes': 10809, 'iters': 13, 'wall_s': 0.026, 'vmhwm_kb': 6376, 'stop': 'Some(NodeLimit(10794))', 'covered_by_onepass': True}
+ALLPAIRS egg_100k {'terms': 495, 'classes_with_2plus': 9, 'joined_pairs': 13, 'enodes': 80928, 'iters': 30, 'wall_s': 0.165, 'vmhwm_kb': 29304, 'stop': 'Some(IterationLimit(30))', 'covered_by_onepass': True}
+ALLPAIRS egg_2m {'terms': 495, 'classes_with_2plus': 10, 'joined_pairs': 14, 'enodes': 2236598, 'iters': 90, 'wall_s': 33.378, 'vmhwm_kb': 792468, 'stop': 'Some(NodeLimit(2226155))', 'covered_by_onepass': True}
+ALLPAIRS z3 alone, estimated from its cross-corpus rate: 9703.5 s
+LOSS real: decide faster or smaller (0.0416 s, 2924 KB vs 0.0323 s, 13104 KB)
+LOSS real: witness faster or smaller (0.0664 s, 3248 KB vs 0.0323 s, 13104 KB)
+LOSS real: saturate_beh faster or smaller (0.0463 s, 3408 KB vs 0.0323 s, 13104 KB)
+LOSS real: greedy faster or smaller (5.6723 s, 3712 KB vs 0.0323 s, 13104 KB)
+LOSS real: saturate faster or smaller (2.7974 s, 10220 KB vs 0.0323 s, 13104 KB)
+LOSS suites: z3 alone faster or smaller (9.9294 s, 168216 KB vs 2.5296 s, 176952 KB)
+LOSS suites: egg faster or smaller (0.2109 s, 40464 KB vs 2.5296 s, 176952 KB)
+LOSS suites: decide faster or smaller (0.0054 s, 2892 KB vs 2.5296 s, 176952 KB)
+LOSS suites: witness faster or smaller (0.2073 s, 3400 KB vs 2.5296 s, 176952 KB)
+LOSS suites: greedy faster or smaller (0.2441 s, 3548 KB vs 2.5296 s, 176952 KB)
+LOSS suites: saturate faster or smaller (0.0626 s, 7908 KB vs 2.5296 s, 176952 KB)
+LOSS suites: sat_bound faster or smaller (0.0544 s, 8772 KB vs 2.5296 s, 176952 KB)
+LOSS cross: decide faster or smaller (0.0668 s, 3028 KB vs 0.0647 s, 14008 KB)
+LOSS cross: witness faster or smaller (0.0825 s, 3172 KB vs 0.0647 s, 14008 KB)
+LOSS cross: saturate_beh faster or smaller (0.0775 s, 3052 KB vs 0.0647 s, 14008 KB)
+LOSS cross: greedy faster or smaller (9.0338 s, 3912 KB vs 0.0647 s, 14008 KB)
+LOSS cross: saturate faster or smaller (3.6831 s, 13096 KB vs 0.0647 s, 14008 KB)
+ALL PASS

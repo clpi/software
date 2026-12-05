@@ -249,33 +249,33 @@
  "cross_language": {
   "onepass": {
    "mode": "full",
-   "distinct_terms": 689,
+   "distinct_terms": 818,
    "terms_by_language": {
-    "idol": 495,
-    "python": 194
+    "idol": 601,
+    "python": 217
    },
-   "python_files": 454,
-   "cross_language_classes": 8,
-   "occurrences": 1358,
-   "all_pairs": 237016,
-   "classes_with_2plus": 20,
-   "joined_pairs": 24,
-   "node_evals": 373184,
-   "wall_s": 1.888,
-   "vmhwm_kb": 23928,
-   "solver_calls": 0,
-   "solver_equal": 0,
+   "python_files": 550,
+   "cross_language_classes": 15,
+   "occurrences": 1626,
+   "all_pairs": 334153,
+   "classes_with_2plus": 29,
+   "joined_pairs": 33,
+   "node_evals": 441856,
+   "wall_s": 1.618,
+   "vmhwm_kb": 65008,
+   "solver_calls": 3,
+   "solver_equal": 3,
    "solver_differ": 0,
    "solver_unknown": 0,
-   "solver_s": 0.0,
-   "nf_joins": 22,
-   "nf_keys": 42,
+   "solver_s": 0.058,
+   "nf_joins": 28,
+   "nf_keys": 60,
    "nf_toobig": 0,
    "ledger": 0,
    "pairs_checked": 0
   },
   "solver_audit": {
-   "equal": 21,
+   "equal": 30,
    "differ": 0,
    "unknown": 1
   }
@@ -310,8 +310,8 @@
     "joined_existing": 0,
     "site_lines": 0,
     "index_terms_before": 0,
-    "gather_s": 0.017,
-    "index_s": 0.118,
+    "gather_s": 0.015,
+    "index_s": 0.107,
     "joined_existing_examples": []
    },
    {
@@ -327,11 +327,11 @@
     "site_lines": 22,
     "index_terms_before": 212,
     "gather_s": 0.021,
-    "index_s": 0.034,
+    "index_s": 0.031,
     "joined_existing_examples": []
    },
    {
-    "tag": "7825cd0",
+    "tag": "f6ea853",
     "terms_seen": 325,
     "terms_new": 70,
     "joins_nf": 0,
@@ -342,12 +342,12 @@
     "joined_existing": 0,
     "site_lines": 27,
     "index_terms_before": 256,
-    "gather_s": 0.028,
-    "index_s": 0.031,
+    "gather_s": 0.024,
+    "index_s": 0.039,
     "joined_existing_examples": []
    },
    {
-    "tag": "477a2a6",
+    "tag": "dfd6ce7",
     "terms_seen": 370,
     "terms_new": 51,
     "joins_nf": 2,
@@ -358,8 +358,8 @@
     "joined_existing": 2,
     "site_lines": 38,
     "index_terms_before": 326,
-    "gather_s": 0.053,
-    "index_s": 0.044,
+    "gather_s": 0.037,
+    "index_s": 0.028,
     "joined_existing_examples": [
      [
       "(+ (+ (+ (+ b (+ a (idx s i))) (+ (+ a (idx s i)) (idx s (+ i 1)))) (+ (+ (+ a (idx s i)) (idx s (+ i 1))) (idx s (+ (+ i 1) 1)))) (+ (+ (+ (+ a (idx s i)) (idx s (+ i 1))) (idx s (+ (+ i 1) 1))) (idx s (+ (+ (+ i 1) 1) 1))))",
@@ -380,19 +380,19 @@
     ]
    },
    {
-    "tag": "bf391fc",
-    "terms_seen": 478,
-    "terms_new": 113,
+    "tag": "8595bcc",
+    "terms_seen": 465,
+    "terms_new": 100,
     "joins_nf": 7,
     "joins_solver": 0,
     "solver_calls": 0,
     "solver_unknown": 0,
-    "new_classes": 106,
+    "new_classes": 93,
     "joined_existing": 5,
-    "site_lines": 73,
+    "site_lines": 70,
     "index_terms_before": 377,
-    "gather_s": 0.075,
-    "index_s": 0.064,
+    "gather_s": 0.042,
+    "index_s": 0.057,
     "joined_existing_examples": [
      [
       "(+ (+ at 32) 32)",
@@ -433,36 +433,95 @@
     ]
    },
    {
-    "tag": "f203d0f",
-    "terms_seen": 495,
-    "terms_new": 17,
+    "tag": "76c29c4",
+    "terms_seen": 581,
+    "terms_new": 117,
+    "joins_nf": 2,
+    "joins_solver": 0,
+    "solver_calls": 0,
+    "solver_unknown": 0,
+    "new_classes": 115,
+    "joined_existing": 2,
+    "site_lines": 83,
+    "index_terms_before": 477,
+    "gather_s": 0.054,
+    "index_s": 0.039,
+    "joined_existing_examples": [
+     [
+      "(% (// h 1024) 32)",
+      "(% (>> h 10) 32)",
+      [
+       "half/half.id:h2f.b0:exp"
+      ]
+     ],
+     [
+      "(// h 32768)",
+      "(>> h 15)",
+      [
+       "half/half.id:h2f.b0:sign"
+      ]
+     ]
+    ]
+   },
+   {
+    "tag": "d70c08e",
+    "terms_seen": 601,
+    "terms_new": 24,
     "joins_nf": 0,
     "joins_solver": 0,
     "solver_calls": 0,
     "solver_unknown": 0,
-    "new_classes": 17,
+    "new_classes": 24,
     "joined_existing": 0,
-    "site_lines": 75,
-    "index_terms_before": 490,
-    "gather_s": 0.072,
-    "index_s": 0.009,
+    "site_lines": 88,
+    "index_terms_before": 594,
+    "gather_s": 0.071,
+    "index_s": 0.008,
     "joined_existing_examples": []
    },
    {
-    "tag": "python-f203d0f",
-    "terms_seen": 689,
-    "terms_new": 194,
-    "joins_nf": 8,
-    "joins_solver": 0,
-    "solver_calls": 0,
+    "tag": "python-d70c08e",
+    "terms_seen": 818,
+    "terms_new": 217,
+    "joins_nf": 12,
+    "joins_solver": 3,
+    "solver_calls": 3,
     "solver_unknown": 0,
-    "new_classes": 186,
-    "joined_existing": 8,
-    "site_lines": 75,
-    "index_terms_before": 507,
-    "gather_s": 1.158,
-    "index_s": 0.051,
+    "new_classes": 202,
+    "joined_existing": 15,
+    "site_lines": 88,
+    "index_terms_before": 618,
+    "gather_s": 1.308,
+    "index_s": 0.181,
     "joined_existing_examples": [
+     [
+      "(% (// n 2) 2)",
+      "(py (& (py>> n 1) 1))",
+      [
+       "idol-lib/hamming/verify.py:oracle_enc:d2"
+      ]
+     ],
+     [
+      "(% (// n 4) 2)",
+      "(py (& (py>> n 2) 1))",
+      [
+       "idol-lib/hamming/verify.py:oracle_enc:d3"
+      ]
+     ],
+     [
+      "(% (// n 8) 2)",
+      "(py (& (py>> n 3) 1))",
+      [
+       "idol-lib/hamming/verify.py:oracle_enc:d4"
+      ]
+     ],
+     [
+      "(% n 2)",
+      "(py (& n 1))",
+      [
+       "idol-lib/hamming/verify.py:oracle_enc:d1"
+      ]
+     ],
      [
       "(% seed 4294967296)",
       "(py (& seed 4294967295))",
@@ -479,107 +538,341 @@
       ]
      ],
      [
+      "(% (+ (+ (% (// n 2) 2) (% (// n 4) 2)) (% (// n 8) 2)) 2)",
+      "(py (^ (^ (& (py>> n 1) 1) (& (py>> n 2) 1)) (& (py>> n 3) 1)))",
+      [
+       "idol-lib/hamming/verify.py:oracle_enc:p3"
+      ]
+     ],
+     [
+      "(% (+ (+ (% n 2) (% (// n 2) 2)) (% (// n 8) 2)) 2)",
+      "(py (^ (^ (& n 1) (& (py>> n 1) 1)) (& (py>> n 3) 1)))",
+      [
+       "idol-lib/hamming/verify.py:oracle_enc:p1"
+      ]
+     ],
+     [
+      "(% (+ (+ (% n 2) (% (// n 4) 2)) (% (// n 8) 2)) 2)",
+      "(py (^ (^ (& n 1) (& (py>> n 2) 1)) (& (py>> n 3) 1)))",
+      [
+       "idol-lib/hamming/verify.py:oracle_enc:p2"
+      ]
+     ],
+     [
       "(% (+ (+ (// c1 65536) (// c2 65536)) (* (% n 65521) (% (+ (% c1 65536) 65520) 65521))) 65521)",
       "(py (py% (+ (+ (py// c1 65536) (py// c2 65536)) (* (py% n 65521) (py% (- (py% c1 65536) 1) 65521))) 65521))",
       [
        "idol-lib/adler32/verify.py:combine:b"
-      ]
-     ],
-     [
-      "(% (+ (+ (% c1 65536) (% c2 65536)) 65520) 65521)",
-      "(py (py% (- (+ (py% c1 65536) (py% c2 65536)) 1) 65521))",
-      [
-       "idol-lib/adler32/verify.py:combine:a"
-      ]
-     ],
-     [
-      "(% c1 65536)",
-      "(py (py% c1 65536))",
-      [
-       "idol-lib/adler32/verify.py:combine:a1"
-      ]
-     ],
-     [
-      "(% c2 65536)",
-      "(py (py% c2 65536))",
-      [
-       "idol-lib/adler32/verify.py:combine:a2"
-      ]
-     ],
-     [
-      "(// c1 65536)",
-      "(py (py// c1 65536))",
-      [
-       "idol-lib/adler32/verify.py:combine:b1"
-      ]
-     ],
-     [
-      "(// c2 65536)",
-      "(py (py// c2 65536))",
-      [
-       "idol-lib/adler32/verify.py:combine:b2"
       ]
      ]
     ]
    }
   ],
   "check": {
-   "rows": 701,
-   "joins": 22,
-   "solver_rechecked": 0,
+   "rows": 835,
+   "joins": 31,
+   "solver_rechecked": 3,
    "bad": []
   }
+ },
+ "loops": {
+  "idol_files": 305,
+  "c_files": 102,
+  "c_parsed": 101,
+  "py_files": 552,
+  "tables": [
+   {
+    "file": "idol-lib/md5/realize.c",
+    "table": "K",
+    "entries": 64,
+    "generator": null
+   },
+   {
+    "file": "idol-lib/md5/realize.c",
+    "table": "S",
+    "entries": 64,
+    "generator": "idol idol-lib/md5/md5.id:shift:return",
+    "offset": 0,
+    "term": "(ite (eq (// j 16) 0) (ite (eq (% j 4) 0) 7 (ite (eq (% j 4) 1) 12 (ite (eq (% j 4) 2) 17 22))) (ite (eq (// j 16) 1) (ite (eq (% j 4) 0) 5 (ite (eq (% j 4) 1) 9 (ite (eq (% j 4) 2) 14 20))) (ite (eq ",
+    "reads_rewritten": 2
+   },
+   {
+    "file": "idol-lib/sha256/realize.c",
+    "table": "K",
+    "entries": 64,
+    "generator": null
+   },
+   {
+    "file": "idol-lib/crc32/crc32.id",
+    "table": "tab",
+    "entries": 256,
+    "generator": "idol idol-lib/crc32/crc32.id:build.loop1:c",
+    "offset": 1,
+    "term": "(^ (// (^ (// (^ (// (^ (// (^ (// (^ (// (^ (// (^ (// n 2) (& 3988292384 (neg (eq (% n 2) 1)))) 2) (& 3988292384 (neg (eq (% (^ (// n 2) (& 3988292384 (neg (eq (% n 2) 1)))) 2) 1)))) 2) (& 398829238",
+    "reads_rewritten": 3
+   },
+   {
+    "file": "idol-lib/crc32/crc32.id",
+    "table": "tabs",
+    "entries": 1024,
+    "generator": null
+   },
+   {
+    "file": "idol-lib/crc32c/crc32c.id",
+    "table": "tab",
+    "entries": 256,
+    "generator": "idol idol-lib/crc32c/crc32c.id:build.loop1:c",
+    "offset": 1,
+    "term": "(^ (// (^ (// (^ (// (^ (// (^ (// (^ (// (^ (// (^ (// n 2) (& 2197175160 (neg (eq (% n 2) 1)))) 2) (& 2197175160 (neg (eq (% (^ (// n 2) (& 2197175160 (neg (eq (% n 2) 1)))) 2) 1)))) 2) (& 219717516",
+    "reads_rewritten": 2
+   },
+   {
+    "file": "idol-lib/sha3/sha3.id",
+    "table": "off",
+    "entries": 25,
+    "generator": null
+   },
+   {
+    "file": "idol-lib/sha3/sha3.id",
+    "table": "dst",
+    "entries": 25,
+    "generator": null
+   },
+   {
+    "file": "idol-lib/sha3/sha3.id",
+    "table": "inv",
+    "entries": 25,
+    "generator": null
+   },
+   {
+    "file": "idol-lib/sha3/sha3.id",
+    "table": "rclo",
+    "entries": 24,
+    "generator": null
+   },
+   {
+    "file": "idol-lib/sha3/sha3.id",
+    "table": "rchi",
+    "entries": 24,
+    "generator": null
+   }
+  ],
+  "idol_fn_units": 431,
+  "idol_loop_units": 441,
+  "c_fn_units": 74,
+  "c_loop_units": 78,
+  "py_fn_units": 88,
+  "py_loop_units": 55,
+  "collect_s": 4.23,
+  "loop_s": 41.32,
+  "loop_candidate_pairs": 375,
+  "fn_s": 165.4,
+  "fn_candidate_pairs": 422,
+  "lifted_atoms": 0,
+  "concrete_disagreements": 0,
+  "matches": 172,
+  "run_matches": 7,
+  "step_matches": 57,
+  "fn_matches": 108,
+  "cross_language": 52,
+  "by_languages": {
+   "c": 8,
+   "c+idol": 49,
+   "idol": 81,
+   "idol+py": 3,
+   "py": 31
+  },
+  "solver_proofs": 45,
+  "nf_proofs": 184,
+  "loop_classes": 5,
+  "conditional_matches": 3,
+  "wall_s": 211.39
+ },
+ "synth": {
+  "idol_files": 305,
+  "c_files": 102,
+  "c_parsed": 101,
+  "py_files": 0,
+  "tables": [
+   {
+    "file": "idol-lib/md5/realize.c",
+    "table": "K",
+    "entries": 64,
+    "generator": null
+   },
+   {
+    "file": "idol-lib/md5/realize.c",
+    "table": "S",
+    "entries": 64,
+    "generator": "idol idol-lib/md5/md5.id:shift:return",
+    "offset": 0,
+    "term": "(ite (eq (// j 16) 0) (ite (eq (% j 4) 0) 7 (ite (eq (% j 4) 1) 12 (ite (eq (% j 4) 2) 17 22))) (ite (eq (// j 16) 1) (ite (eq (% j 4) 0) 5 (ite (eq (% j 4) 1) 9 (ite (eq (% j 4) 2) 14 20))) (ite (eq ",
+    "reads_rewritten": 2
+   },
+   {
+    "file": "idol-lib/sha256/realize.c",
+    "table": "K",
+    "entries": 64,
+    "generator": null
+   },
+   {
+    "file": "idol-lib/crc32/crc32.id",
+    "table": "tab",
+    "entries": 256,
+    "generator": "idol idol-lib/crc32/crc32.id:build.loop1:c",
+    "offset": 1,
+    "term": "(^ (// (^ (// (^ (// (^ (// (^ (// (^ (// (^ (// (^ (// n 2) (& 3988292384 (neg (eq (% n 2) 1)))) 2) (& 3988292384 (neg (eq (% (^ (// n 2) (& 3988292384 (neg (eq (% n 2) 1)))) 2) 1)))) 2) (& 398829238",
+    "reads_rewritten": 3
+   },
+   {
+    "file": "idol-lib/crc32/crc32.id",
+    "table": "tabs",
+    "entries": 1024,
+    "generator": null
+   },
+   {
+    "file": "idol-lib/crc32c/crc32c.id",
+    "table": "tab",
+    "entries": 256,
+    "generator": "idol idol-lib/crc32c/crc32c.id:build.loop1:c",
+    "offset": 1,
+    "term": "(^ (// (^ (// (^ (// (^ (// (^ (// (^ (// (^ (// (^ (// n 2) (& 2197175160 (neg (eq (% n 2) 1)))) 2) (& 2197175160 (neg (eq (% (^ (// n 2) (& 2197175160 (neg (eq (% n 2) 1)))) 2) 1)))) 2) (& 219717516",
+    "reads_rewritten": 2
+   },
+   {
+    "file": "idol-lib/sha3/sha3.id",
+    "table": "off",
+    "entries": 25,
+    "generator": null
+   },
+   {
+    "file": "idol-lib/sha3/sha3.id",
+    "table": "dst",
+    "entries": 25,
+    "generator": null
+   },
+   {
+    "file": "idol-lib/sha3/sha3.id",
+    "table": "inv",
+    "entries": 25,
+    "generator": null
+   },
+   {
+    "file": "idol-lib/sha3/sha3.id",
+    "table": "rclo",
+    "entries": 24,
+    "generator": null
+   },
+   {
+    "file": "idol-lib/sha3/sha3.id",
+    "table": "rchi",
+    "entries": 24,
+    "generator": null
+   }
+  ],
+  "idol_fn_units": 431,
+  "idol_loop_units": 441,
+  "c_fn_units": 74,
+  "c_loop_units": 78,
+  "py_fn_units": 0,
+  "py_loop_units": 0,
+  "K": 3,
+  "samples": 64,
+  "components": 1287,
+  "components_rewritten": 301,
+  "cycles_before": 18244,
+  "cycles_after": 14256,
+  "cycles_saved": 3988,
+  "ops_before": 4739,
+  "ops_after": 4073,
+  "ops_saved": 666,
+  "by_language": {
+   "idol": {
+    "components": 154,
+    "cycles_saved": 3246,
+    "ops_saved": 23
+   },
+   "c": {
+    "components": 147,
+    "cycles_saved": 746,
+    "ops_saved": 645
+   }
+  },
+  "whole_proofs": {
+   "nf": 149,
+   "solver": 152,
+   "unknown": 2
+  },
+  "concrete_disagreements": 0,
+  "subterms": 4604,
+  "candidates": 1083,
+  "nf": 488,
+  "solver": 337,
+  "differ": 235,
+  "unknown": 23,
+  "libraries": 956,
+  "library_terms": 168376055,
+  "wall_s": 1300.78
+ },
+ "rewrite": {
+  "term_classes_with_savings": 3,
+  "sites_rewritten": 4,
+  "ops_before": 93,
+  "ops_after": 85,
+  "ops_saved": 8,
+  "unit_pairs_with_savings": 0,
+  "unit_ops_saved": 0
  },
  "allpairs": {
   "modes": {
    "full": {
     "mode": "full",
-    "distinct_terms": 495,
+    "distinct_terms": 601,
     "terms_by_language": {
-     "idol": 495,
+     "idol": 601,
      "python": 0
     },
     "python_files": 0,
     "cross_language_classes": 0,
-    "occurrences": 1035,
-    "all_pairs": 122265,
-    "classes_with_2plus": 12,
-    "joined_pairs": 16,
-    "node_evals": 306176,
-    "wall_s": 0.236,
-    "vmhwm_kb": 14060,
+    "occurrences": 1271,
+    "all_pairs": 180300,
+    "classes_with_2plus": 14,
+    "joined_pairs": 18,
+    "node_evals": 360064,
+    "wall_s": 0.256,
+    "vmhwm_kb": 14296,
     "solver_calls": 0,
     "solver_equal": 0,
     "solver_differ": 0,
     "solver_unknown": 0,
     "solver_s": 0.0,
-    "nf_joins": 14,
-    "nf_keys": 26,
+    "nf_joins": 16,
+    "nf_keys": 30,
     "nf_toobig": 0,
     "ledger": 0,
     "pairs_checked": 0
    },
    "nonf": {
     "mode": "nonf",
-    "distinct_terms": 495,
+    "distinct_terms": 601,
     "terms_by_language": {
-     "idol": 495,
+     "idol": 601,
      "python": 0
     },
     "python_files": 0,
     "cross_language_classes": 0,
-    "occurrences": 1035,
-    "all_pairs": 122265,
-    "classes_with_2plus": 12,
-    "joined_pairs": 16,
-    "node_evals": 306176,
-    "wall_s": 0.313,
-    "vmhwm_kb": 62936,
-    "solver_calls": 14,
-    "solver_equal": 14,
+    "occurrences": 1271,
+    "all_pairs": 180300,
+    "classes_with_2plus": 14,
+    "joined_pairs": 18,
+    "node_evals": 360064,
+    "wall_s": 0.416,
+    "vmhwm_kb": 65040,
+    "solver_calls": 16,
+    "solver_equal": 16,
     "solver_differ": 0,
     "solver_unknown": 0,
-    "solver_s": 0.066,
+    "solver_s": 0.122,
     "nf_joins": 0,
     "nf_keys": 0,
     "nf_toobig": 0,
@@ -588,30 +881,30 @@
    },
    "pairwise": {
     "mode": "pairwise",
-    "distinct_terms": 495,
+    "distinct_terms": 601,
     "terms_by_language": {
-     "idol": 495,
+     "idol": 601,
      "python": 0
     },
     "python_files": 0,
     "cross_language_classes": 0,
-    "occurrences": 1035,
-    "all_pairs": 122265,
-    "classes_with_2plus": 12,
-    "joined_pairs": 16,
-    "node_evals": 2391844,
-    "wall_s": 1.496,
-    "vmhwm_kb": 62392,
-    "solver_calls": 14,
-    "solver_equal": 14,
+    "occurrences": 1271,
+    "all_pairs": 180300,
+    "classes_with_2plus": 14,
+    "joined_pairs": 18,
+    "node_evals": 3422100,
+    "wall_s": 2.086,
+    "vmhwm_kb": 63336,
+    "solver_calls": 16,
+    "solver_equal": 16,
     "solver_differ": 0,
     "solver_unknown": 0,
-    "solver_s": 0.067,
+    "solver_s": 0.123,
     "nf_joins": 0,
     "nf_keys": 0,
     "nf_toobig": 0,
     "ledger": 0,
-    "pairs_checked": 122265
+    "pairs_checked": 180300
    }
   },
   "egg": {
@@ -649,7 +942,7 @@
     "covered_by_onepass": true
    }
   },
-  "z3_alone_estimate_s": 6580.2
+  "z3_alone_estimate_s": 9703.5
  },
  "gates": [
   {
@@ -800,27 +1093,27 @@
   {
    "gate": "one pass holds every equality egg finds (egg_10k)",
    "pass": true,
-   "detail": "egg 13 pairs, one pass 16"
+   "detail": "egg 13 pairs, one pass 18"
   },
   {
    "gate": "one pass holds every equality egg finds (egg_100k)",
    "pass": true,
-   "detail": "egg 13 pairs, one pass 16"
+   "detail": "egg 13 pairs, one pass 18"
   },
   {
    "gate": "one pass holds every equality egg finds (egg_2m)",
    "pass": true,
-   "detail": "egg 14 pairs, one pass 16"
+   "detail": "egg 14 pairs, one pass 18"
   },
   {
    "gate": "one pass decides every pair with no unknown",
    "pass": true,
-   "detail": "122265 pairs, 16 equal, 0 solver calls"
+   "detail": "180300 pairs, 18 equal, 0 solver calls"
   },
   {
    "gate": "one pass, no-normal-form and pairwise modes find the same equalities",
    "pass": true,
-   "detail": "full 16, nonf 16, pairwise 16"
+   "detail": "full 18, nonf 18, pairwise 18"
   },
   {
    "gate": "solver confirms every equality the one pass reports",
@@ -830,32 +1123,82 @@
   {
    "gate": "normal form: every pair it calls equal is equal (fuzz against the solver)",
    "pass": true,
-   "detail": "6168 pairs checked, 0 wrong"
+   "detail": "6776 pairs checked, 0 wrong"
   },
   {
    "gate": "across Idol and Python: one pass decides every pair with no unknown",
    "pass": true,
-   "detail": "237016 pairs over {'idol': 495, 'python': 194}, 24 equal, 8 classes span both languages, 0 solver calls, 1.888 s, 23928 kB"
+   "detail": "334153 pairs over {'idol': 601, 'python': 217}, 33 equal, 15 classes span both languages, 3 solver calls, 1.618 s, 65008 kB"
   },
   {
    "gate": "across languages: the solver refutes none of the joins (audit)",
    "pass": true,
-   "detail": "solver: 21 confirmed, 1 timed out at 60 s, 0 refuted"
+   "detail": "solver: 30 confirmed, 1 timed out at 60 s, 0 refuted"
   },
   {
    "gate": "modular and in-range rules: every pair they call equal agrees on edge and random inputs",
    "pass": true,
-   "detail": "13992 pairs, 0 disagree"
+   "detail": "14014 pairs, 0 disagree"
   },
   {
    "gate": "arrival index: every line re-derives (fingerprints, keys, joins)",
    "pass": true,
-   "detail": "701 terms, 22 joins"
+   "detail": "835 terms, 31 joins"
   },
   {
    "gate": "arrival index ends with exactly the one pass's classes",
    "pass": true,
-   "detail": "8 arrivals; last idol arrival 17 new terms in 0.009 s"
+   "detail": "9 arrivals; last idol arrival 24 new terms in 0.008 s"
+  },
+  {
+   "gate": "loops and functions: every matched component carries an exact proof",
+   "pass": true,
+   "detail": "172 matches, 184 by normal form, 45 by solver"
+  },
+  {
+   "gate": "loops and functions: both sides of every match agree on random points (independent of the proofs)",
+   "pass": true,
+   "detail": "0 disagree"
+  },
+  {
+   "gate": "Idol and C SHA-256 compression rounds join as one whole loop, guard included",
+   "pass": true,
+   "detail": "idol idol-lib/sha256/sha256.id:digest.loop1.loop3 = c idol-lib/sha256/realize.c:block.loop3"
+  },
+  {
+   "gate": "the table-driven Idol CRC-32 loop and the bit-by-bit C loop join as one whole loop step",
+   "pass": true,
+   "detail": "idol idol-lib/crc32/crc32.id:narrow.loop1 = c idol-lib/crc32/realize.c:narrow.loop1 given c < 2^63"
+  },
+  {
+   "gate": "conditional matches: each states its precondition (64-bit inputs below 2^63, or counter ranges under the guards) and was checked closed",
+   "pass": true,
+   "detail": "3 conditional"
+  },
+  {
+   "gate": "Idol and C MD5 rounds join as one whole loop, guard included, on the iterations they make",
+   "pass": true,
+   "detail": "idol idol-lib/md5/md5.id:digest.loop1.loop2 = c idol-lib/md5/realize.c:block.loop2 given (- (^ (& j 4294967295) 2147483648) 2147483648) in [0, 64]; each step taken while both guards hold"
+  },
+  {
+   "gate": "constant tables: a generator reproduces every entry, checked at every index",
+   "pass": true,
+   "detail": "3 of 11 tables have a generator; 7 reads rewritten"
+  },
+  {
+   "gate": "C front end reads all but one C file",
+   "pass": true,
+   "detail": "101 of 102"
+  },
+  {
+   "gate": "synthesis: every rewrite is proved whole (normal form or solver) and agrees on random points",
+   "pass": true,
+   "detail": "301 of 1287 components, 3988 cycles and 666 operators saved; 1083 candidates, 235 refuted"
+  },
+  {
+   "gate": "rewrites: every cheaper form comes from a proven class",
+   "pass": true,
+   "detail": "4 source sites, 8 operators saved"
   },
   {
    "gate": "rare differences: refuted at the finest grain",

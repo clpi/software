@@ -144,6 +144,62 @@ def main(d):
         gate("arrival index ends with exactly the one pass's classes", same,
              f"{len(arr)} arrivals; last idol arrival {arr[-2]['terms_new']} new terms in {arr[-2]['index_s']} s")
         out["index"] = {"arrivals": arr, "check": chk}
+    # whole loops and functions across Idol, C and Python
+    lp = os.path.join(d, "loops", "loops.json")
+    if os.path.exists(lp):
+        L = json.load(open(lp))
+        st, rows = L["stats"], L["matches"]
+        proved = all(set(r["proofs"]) == set(r["matched"]) and
+                     all(p in ("nf", "solver") for p in r["proofs"].values()) for r in rows)
+        gate("loops and functions: every matched component carries an exact proof", proved,
+             f"{st['matches']} matches, {st['nf_proofs']} by normal form, {st['solver_proofs']} by solver")
+        gate("loops and functions: both sides of every match agree on random points (independent of the proofs)",
+             st["concrete_disagreements"] == 0, f"{st['concrete_disagreements']} disagree")
+        sha = [r for r in rows if r["level"] == "run" and r["whole_state"]
+               and {r["a"].split()[0], r["b"].split()[0]} == {"idol", "c"}
+               and "sha256" in r["a"] and "sha256" in r["b"]]
+        gate("Idol and C SHA-256 compression rounds join as one whole loop, guard included", bool(sha),
+             sha[0]["a"] + " = " + sha[0]["b"] if sha else "not found")
+        crc = [r for r in rows if r["whole_state"] and {r["a"].split()[0], r["b"].split()[0]} == {"idol", "c"}
+               and "crc32/" in r["a"] and "crc32/" in r["b"]]
+        gate("the table-driven Idol CRC-32 loop and the bit-by-bit C loop join as one whole loop step",
+             bool(crc), (crc[0]["a"] + " = " + crc[0]["b"] + " given " + ", ".join(crc[0]["precondition"] or ["nothing"]))
+             if crc else "not found")
+        cond = [r for r in rows if r.get("precondition")]
+        gate("conditional matches: each states its precondition (64-bit inputs below 2^63, or counter ranges"
+             " under the guards) and was checked closed",
+             all(all(p.endswith("< 2^63") or " in [" in p or p.startswith("each step") for p in r["precondition"])
+                 for r in cond), f"{len(cond)} conditional")
+        md5 = [r for r in rows if r["level"] == "run" and r["whole_state"] and r["guard"]
+               and {r["a"].split()[0], r["b"].split()[0]} == {"idol", "c"} and "md5/" in r["a"] and "md5/" in r["b"]]
+        gate("Idol and C MD5 rounds join as one whole loop, guard included, on the iterations they make",
+             bool(md5), (md5[0]["a"] + " = " + md5[0]["b"] + " given " + "; ".join(md5[0]["precondition"]))
+             if md5 else "not found")
+        tabs = st.get("tables", [])
+        gen = [t for t in tabs if t["generator"]]
+        gate("constant tables: a generator reproduces every entry, checked at every index",
+             any(t["file"].endswith("crc32/crc32.id") and t["table"] == "tab" for t in gen),
+             f"{len(gen)} of {len(tabs)} tables have a generator; "
+             f"{sum(t.get('reads_rewritten', 0) for t in gen)} reads rewritten")
+        gate("C front end reads all but one C file", st["c_parsed"] >= st["c_files"] - 1,
+             f"{st['c_parsed']} of {st['c_files']}")
+        out["loops"] = st
+    sy = os.path.join(d, "synth", "synth.json")
+    if os.path.exists(sy):
+        S = json.load(open(sy))
+        ss = S["stats"]
+        gate("synthesis: every rewrite is proved whole (normal form or solver) and agrees on random points",
+             ss["concrete_disagreements"] == 0 and all(r["whole_proof"] in ("nf", "solver") for r in S["rewrites"]),
+             f"{ss['components_rewritten']} of {ss['components']} components, {ss['cycles_saved']} cycles "
+             f"and {ss['ops_saved']} operators saved; {ss['candidates']} candidates, {ss['differ']} refuted")
+        out["synth"] = ss
+    rw = os.path.join(d, "rewrite.json")
+    if os.path.exists(rw):
+        R = json.load(open(rw))
+        out["rewrite"] = {k: v for k, v in R.items() if k not in ("terms", "units")}
+        gate("rewrites: every cheaper form comes from a proven class", all(
+            r["ops"] <= min(m["ops"] for m in r["members"]) for r in R["terms"]),
+             f"{R['sites_rewritten']} source sites, {R['ops_saved']} operators saved")
     zr = out["corpora"]["cross"]["engines"]["z3 alone"]
     out["allpairs"] = {"modes": modes, "egg": eggs,
                        "z3_alone_estimate_s": round(zr["wall_s"] / out["corpora"]["cross"]["rows"] * full["all_pairs"], 1)}

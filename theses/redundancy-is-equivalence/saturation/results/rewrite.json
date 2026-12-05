@@ -1,0 +1,77 @@
+{
+ "term_classes_with_savings": 3,
+ "sites_rewritten": 4,
+ "ops_before": 93,
+ "ops_after": 85,
+ "ops_saved": 8,
+ "unit_pairs_with_savings": 0,
+ "unit_ops_saved": 0,
+ "terms": [
+  {
+   "language": "idol",
+   "cheapest": "(// v 128)",
+   "ops": 1,
+   "saved_ops": 4,
+   "members": [
+    {
+     "term": "(// (- v (% (+ (% v 128) 128) 128)) 128)",
+     "ops": 5,
+     "sites": [
+      "leb128/leb128.id:senc.b1:v"
+     ]
+    },
+    {
+     "term": "(// v 128)",
+     "ops": 1,
+     "sites": [
+      "leb128/leb128.id:uenc.b1:v"
+     ]
+    }
+   ]
+  },
+  {
+   "language": "idol",
+   "cheapest": "(% v 128)",
+   "ops": 1,
+   "saved_ops": 2,
+   "members": [
+    {
+     "term": "(% (+ (% v 128) 128) 128)",
+     "ops": 3,
+     "sites": [
+      "leb128/leb128.id:senc.b1:r"
+     ]
+    },
+    {
+     "term": "(% v 128)",
+     "ops": 1,
+     "sites": [
+      "leb128/leb128.id:uenc.b1:b"
+     ]
+    }
+   ]
+  },
+  {
+   "language": "idol",
+   "cheapest": "(+ (+ (+ (+ b (+ a (idx s i))) (+ (+ a (idx s i)) (idx s (+ i 1)))) (+ (+ (+ a (idx s i)) (idx s (+ i 1))) (idx s (+ (+ i 1) 1)))) (+ (+ (+ (+ a (idx s i)) (idx s (+ i 1))) (idx s (+ (+ i 1) 1))) (idx s (+ (+ (+ i 1) 1) 1))))",
+   "ops": 15,
+   "saved_ops": 2,
+   "members": [
+    {
+     "term": "(+ (+ (+ (+ (+ b (* 4 a)) (* 4 (idx s i))) (* 3 (idx s (+ i 1)))) (* 2 (idx s (+ i 2)))) (idx s (+ i 3)))",
+     "ops": 16,
+     "sites": [
+      "adler32/adler32.id:broad.b1:b",
+      "adler32/adler32.id:broad.l0x1:b"
+     ]
+    },
+    {
+     "term": "(+ (+ (+ (+ b (+ a (idx s i))) (+ (+ a (idx s i)) (idx s (+ i 1)))) (+ (+ (+ a (idx s i)) (idx s (+ i 1))) (idx s (+ (+ i 1) 1)))) (+ (+ (+ (+ a (idx s i)) (idx s (+ i 1))) (idx s (+ (+ i 1) 1))) (idx s (+ (+ (+ i 1) 1) 1))))",
+     "ops": 15,
+     "sites": []
+    }
+   ]
+  }
+ ],
+ "units": []
+}

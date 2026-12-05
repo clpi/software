@@ -37,6 +37,7 @@ python3 exact/fuzz_nf.py 20000 2 results/allpairs/fuzz_2.json
 # the same pass across languages: every Python function in PY_ROOTS joins
 # the Idol terms under the 64-bit observer
 PY_ROOTS="${PY_ROOTS:-$IDOL_LIB}"
+C_ROOTS="${C_ROOTS:-$IDOL_LIB}"
 python3 exact/allpairs.py "$IDOL_LIB" full results/allpairs/x_full $PY_ROOTS > /dev/null
 for s in 1 2 3; do python3 exact/fuzz_mod.py 40000 $s results/allpairs/fuzzmod_$s.json > /dev/null; done
 # arrival: replay idol-lib's history through the append-only index, one
@@ -54,4 +55,11 @@ python3 exact/index.py add results/index/idol.jsonl "python-$LAST" "$ARR/$LAST" 
 python3 exact/index.py check results/index/idol.jsonl > results/index/check.json
 python3 exact/index.py classes results/index/idol.jsonl results/index/idol.classes.json > /dev/null
 for c in $(ls "$ARR"); do git -C "$IDOL_LIB" worktree remove --force "$ARR/$c"; done
+# whole loops and functions across Idol, C and Python, matched by
+# behaviour; then rewrite each proven class to its cheapest member
+mkdir -p results/loops
+python3 exact/loops.py results/loops/loops.json "$IDOL_LIB" $C_ROOTS -- $PY_ROOTS > /dev/null
+python3 exact/extract.py "$IDOL_LIB" results/allpairs/x_full.classes.json results/loops/loops.json results/rewrite.json $PY_ROOTS > /dev/null
+mkdir -p results/synth
+python3 exact/synth.py results/synth/synth.json "$IDOL_LIB" $C_ROOTS -- > /dev/null
 python3 exact/gate_exact.py results

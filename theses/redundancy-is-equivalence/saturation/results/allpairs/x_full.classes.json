@@ -37,6 +37,16 @@
  },
  {
   "terms": [
+   "(% (+ (+ (% (// n 2) 2) (% (// n 4) 2)) (% (// n 8) 2)) 2)",
+   "(py (^ (^ (& (py>> n 1) 1) (& (py>> n 2) 1)) (& (py>> n 3) 1)))"
+  ],
+  "sites": [
+   "hamming/hamming.id:enc.b1:p3",
+   "idol-lib/hamming/verify.py:oracle_enc:p3"
+  ]
+ },
+ {
+  "terms": [
    "(% (+ (+ (% c1 65536) (% c2 65536)) 65520) 65521)",
    "(py (py% (- (+ (py% c1 65536) (py% c2 65536)) 1) 65521))"
   ],
@@ -47,12 +57,72 @@
  },
  {
   "terms": [
+   "(% (+ (+ (% n 2) (% (// n 2) 2)) (% (// n 8) 2)) 2)",
+   "(py (^ (^ (& n 1) (& (py>> n 1) 1)) (& (py>> n 3) 1)))"
+  ],
+  "sites": [
+   "hamming/hamming.id:enc.b1:p1",
+   "idol-lib/hamming/verify.py:oracle_enc:p1"
+  ]
+ },
+ {
+  "terms": [
+   "(% (+ (+ (% n 2) (% (// n 4) 2)) (% (// n 8) 2)) 2)",
+   "(py (^ (^ (& n 1) (& (py>> n 2) 1)) (& (py>> n 3) 1)))"
+  ],
+  "sites": [
+   "hamming/hamming.id:enc.b1:p2",
+   "idol-lib/hamming/verify.py:oracle_enc:p2"
+  ]
+ },
+ {
+  "terms": [
    "(% (+ (+ (// c1 65536) (// c2 65536)) (* (% n 65521) (% (+ (% c1 65536) 65520) 65521))) 65521)",
    "(py (py% (+ (+ (py// c1 65536) (py// c2 65536)) (* (py% n 65521) (py% (- (py% c1 65536) 1) 65521))) 65521))"
   ],
   "sites": [
    "adler32/adler32.id:combine.b0:b",
    "idol-lib/adler32/verify.py:combine:b"
+  ]
+ },
+ {
+  "terms": [
+   "(% (// h 1024) 32)",
+   "(% (>> h 10) 32)"
+  ],
+  "sites": [
+   "cbor/cbor.id:half.b0:exp",
+   "half/half.id:h2f.b0:exp"
+  ]
+ },
+ {
+  "terms": [
+   "(% (// n 2) 2)",
+   "(py (& (py>> n 1) 1))"
+  ],
+  "sites": [
+   "hamming/hamming.id:enc.b1:d2",
+   "idol-lib/hamming/verify.py:oracle_enc:d2"
+  ]
+ },
+ {
+  "terms": [
+   "(% (// n 4) 2)",
+   "(py (& (py>> n 2) 1))"
+  ],
+  "sites": [
+   "hamming/hamming.id:enc.b1:d3",
+   "idol-lib/hamming/verify.py:oracle_enc:d3"
+  ]
+ },
+ {
+  "terms": [
+   "(% (// n 8) 2)",
+   "(py (& (py>> n 3) 1))"
+  ],
+  "sites": [
+   "hamming/hamming.id:enc.b1:d4",
+   "idol-lib/hamming/verify.py:oracle_enc:d4"
   ]
  },
  {
@@ -73,6 +143,16 @@
   "sites": [
    "adler32/adler32.id:combine.b0:low2",
    "idol-lib/adler32/verify.py:combine:a2"
+  ]
+ },
+ {
+  "terms": [
+   "(% n 2)",
+   "(py (& n 1))"
+  ],
+  "sites": [
+   "hamming/hamming.id:enc.b1:d1",
+   "idol-lib/hamming/verify.py:oracle_enc:d1"
   ]
  },
  {
@@ -143,11 +223,14 @@
    "base64/battery.id:hex.l0x4:i",
    "cbor/cbor.id:num.l0x4:i",
    "cbor/cbor.id:asnum.l0x4:i",
+   "crc16/crc16.id:crc.l0x4:i",
    "crc32/crc32.id:narrow.l0x4:i",
    "crc32/crc32.id:broad.l1x4:i",
    "crc32c/crc32c.id:feed.l0x4:i",
+   "djb2/djb2.id:hash.l0x4:i",
    "flatbuf/bench.id:walk.l0x4:i",
    "flatbuf/bench.id:walk.l1x4:i",
+   "fletcher/fletcher.id:crc.l0x4:i",
    "msgpack/msgpack.id:num.l0x4:i",
    "msgpack/msgpack.id:tally.l0x4:i",
    "msgpack/msgpack.id:span.l0x4:i",
@@ -188,11 +271,14 @@
    "base64/battery.id:hex.l0x2:i",
    "cbor/cbor.id:num.l0x2:i",
    "cbor/cbor.id:asnum.l0x2:i",
+   "crc16/crc16.id:crc.l0x2:i",
    "crc32/crc32.id:narrow.l0x2:i",
    "crc32/crc32.id:broad.l1x2:i",
    "crc32c/crc32c.id:feed.l0x2:i",
+   "djb2/djb2.id:hash.l0x2:i",
    "flatbuf/bench.id:walk.l0x2:i",
    "flatbuf/bench.id:walk.l1x2:i",
+   "fletcher/fletcher.id:crc.l0x2:i",
    "msgpack/msgpack.id:num.l0x2:i",
    "msgpack/msgpack.id:tally.l0x2:i",
    "msgpack/msgpack.id:span.l0x2:i",
@@ -205,7 +291,9 @@
    "toml/toml.id:skip.l0x2:i",
    "toml/toml.id:gap.l0x2:i",
    "toml/toml.id:eol.l0x2:i",
-   "lz4/lz4.id:pull.b3:i"
+   "fletcher32/fletcher32.id:sum.b1:i",
+   "lz4/lz4.id:pull.b3:i",
+   "roman/roman.id:decode.b0:i"
   ]
  },
  {
@@ -225,6 +313,7 @@
    "(py (+ pos 1))"
   ],
   "sites": [
+   "punycode/punycode.id:scan.b1:pos",
    "snappy/snappy.id:pull.b1:pos",
    "snappy/snappy.id:pull.b3:pos",
    "snappy/snappy.id:pull.b7:pos",
@@ -261,6 +350,16 @@
   "sites": [
    "adler32/adler32.id:combine.b0:high2",
    "idol-lib/adler32/verify.py:combine:b2"
+  ]
+ },
+ {
+  "terms": [
+   "(// h 32768)",
+   "(>> h 15)"
+  ],
+  "sites": [
+   "cbor/cbor.id:half.b0:sign",
+   "half/half.id:h2f.b0:sign"
   ]
  }
 ]

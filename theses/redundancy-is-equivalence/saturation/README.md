@@ -3,7 +3,217 @@
 Everything here is stated inside the finite resolved bound: a finite
 set of terms, a finite rule set, finite witness points, finite fuel.
 
-## The answer: one graph across languages, joined on arrival
+## This round: tables, unrolled loops, all of C, and code nobody wrote
+
+Four additions, each gated, each with its proof obligation stated.
+
+**Constant tables are functions of their index** (`exact/tables.py`).
+A small concrete interpreter of the statement language runs each Idol
+file's top-level table definitions (`tab = build()`). For every table
+the matcher then looks, across Idol, C and Python, for a unit whose
+value has one free input and reproduces the whole table, checking every
+index (a proof, not a sample; `../proof/Tables.lean`, `checkall`,
+`tableread`). A read `tab[e]` whose index the range analysis puts inside
+the table becomes that function of `e`. crc32's and crc32c's tables are
+reproduced by their own `build` loops, and C md5's `S` by Idol's `shift`;
+sha3's five tables, crc32's slice table and md5's `K` have no generator in
+the corpus and stay inputs. Tables under 8 entries are not searched: too
+many functions fit them by chance.
+
+**Constant-bound loops unroll** (`exact/units.py`, `unroll`). A loop
+whose guard constants decide at every step (`for k = 0 while k < 8`) is
+its body written out, so an eight-step bit loop is a term of its inputs,
+not an atom, and a helper holding such a loop can be inlined. A select
+`c ? (x ^ k) : x` becomes `x ^ (k & -c)`, so each unrolled step names
+`x` once and eight steps stay small. Never inlined: a helper whose loop
+would stay an atom, since that atom would name no unit.
+
+**Matches under a stated precondition** (`exact/loops.py`, `verify`).
+When a component fails on all 64-bit inputs, the 64-bit inputs it reads
+are tried once more below 2^63 (top bit clear). The match is kept only if
+every restricted state variable stays below 2^63 after a step, so the
+precondition is an invariant; it is reported with the match. This is
+`stepcongr` with `D` the precondition (`Tables.lean`, `condcongr`).
+
+**Loops matched on the iterations they make** (`exact/loops.py`,
+`verify_guarded`). A counter that starts at a constant, steps by one and
+is guarded by `i < N` stays in `[start, N]`; C constant arrays
+(`static const` with an initializer) get the same generator search as
+Idol tables, and a read whose index the range analysis cannot place is
+rewritten with its range kept as a side condition. Two loops then match
+on the iterations they actually make: assuming both sides' counter
+ranges and both guards, every side condition must follow, each matched
+component must be equal, the ranges must hold again after the step, and
+for a run match the guards must agree on the ranges. That is
+`guardcongr` in `Tables.lean`.
+
+Together they close the gap the last round listed:
+
+- **MD5, whole loop.** Idol's round loop (`md5.id`, `digest`) and the C
+  realization's (`realize.c`, `block`) are one whole loop: all four state
+  words and the counter, guard included. C reads its shift amounts from
+  the constant table `S[64]`; Idol computes them in `shift`. The generator
+  search finds that Idol's `shift` reproduces all 64 entries of C's `S`,
+  so the C read becomes Idol's function, and the match holds on every
+  iteration either loop makes (counter in `[0, 64]`, under the guards).
+  The constants `K` and `ks` still line up as reads, as SHA-256's did.
+
+- **CRC-32, table against bits.** Idol's table-driven byte loop
+  (`crc32.id`, `narrow`, and the tail of `broad`) and the C realization's
+  bit-by-bit loop (`realize.c`, `narrow`, eight shifts per byte) are one
+  whole loop step, both state variables, for CRC states below 2^63. Below
+  that bound the two are equal for every byte; above it they differ in
+  fact (Idol divides with sign, C shifts unsigned), so the precondition is
+  the true one, not a gap in the prover.
+
+**All of C, almost.** The C front end now declares the type names system
+headers would have supplied (`z_off_t`, `XXH64_hash_t`, `Display`, ...)
+from where the parser stops, and expands varargs and printf width macros.
+101 of 102 C files are read (was 79); the one left is an X11 test stub.
+
+**Code nobody wrote** (`exact/synth.py`). For every subterm of every
+Idol and C unit, every term of at most 3 operators over the subterm's own
+inputs and constants is enumerated bottom up, one per behaviour on 64
+fixed samples, with each operator costed by its latency (divide and
+remainder 20, multiply 3, the rest 1). A subterm matching a cheaper term
+is a candidate; it counts only once the normal form or the solver proves
+it equal on every input (for C, on every value of each variable's type).
+Rewrites compose bottom up, and each rewritten component is proved again
+whole and checked on random points.
+
+| Corpus | Components | Rewritten | Cycles | Operators | Candidates | Refuted by proof | Disagree | Time |
+|---|---|---|---|---|---|---|---|---|
+| Idol and C units, all four repositories | 1,287 | 301 | 18,244 to 14,256 (22% less) | 4,739 to 4,073 | 1,083 | 235 | 0 | 1,301 s |
+
+What the savings are, honestly:
+
+- **Idol: 154 components, 3,246 cycles, 23 operators.** Almost all of it
+  is strength reduction: Idol writes every mask and shift as `%`, `//`
+  and `*` by powers of two, and under Idol's floor semantics `x % 2^k`
+  is `x & (2^k - 1)` and `x // 2^k` is `x >> k` for every signed input.
+  A compiler that knows those semantics makes the same change, so this is
+  what Idol's own compiler should do, proved, not a speedup over one that
+  already does. Beyond that: SHA-256's majority `(a & b) ^ (a & c)` is
+  `a & (b ^ c)`, and adler32's unrolled body has a one-operator cheaper
+  form. Some of the rest is on terms the unrolling itself makes (a first
+  iteration that starts from 0).
+- **C: 147 components, 713 cycles, 650 operators.** Nearly all are masks
+  that the C front end inserts to model unsigned widths and that the C
+  type already guarantees. A C compiler removes those too. They make the
+  model smaller for the solver, not the program faster.
+- **235 candidates were refuted** by the proof after agreeing on all 64
+  samples, so sampling alone would have made wrong rewrites; none reached
+  the counted results.
+
+**Re-run on the whole corpus.**
+
+| Run | Units read | Matches | Across languages | Proof per component | Concrete re-check | Time |
+|---|---|---|---|---|---|---|
+| idol-lib, idol-eyes, software, software-redundant-compute-expands | 593 functions, 574 loops (305 Idol, 101 of 102 C, 552 Python files) | 172 (7 whole loops, 57 step, 108 functions; 3 under a precondition) | 52 (was 19) | 184 normal form, 45 solver | 0 of 172 disagree | 211 s |
+
+New across languages, beyond CRC-32: Idol's 32-bit big- and
+little-endian word loaders in chacha, md5, qoi, sha1, sha256, snappy and
+xxh32 equal qoi's C `be32` under a reordering of the four byte reads, and
+the byte-accumulating loops of Idol's cbor, msgpack and protobuf decoders
+equal the 64-bit loaders in blake2b's and xxhash's C on the accumulator.
+
+**Five old matches are gone, on purpose.** Two Idol functions in
+different files that call their own helper of the same name (`hash`,
+`push`) were treated as calling one function. A call to a function the
+file defines now names that definition by its text, so identical
+definitions still meet and different ones do not; that drops
+`murmur3.text = xxh32.text` and `flatbuf.put32 = md5.emit`. The other
+three paired crc32 with crc32c structurally, with each table as an
+input; with the tables now known, the two polynomials differ, so they
+are not equal.
+
+The normal form now refuses a term whose atom keys would explode (the
+unrolled CRC terms), leaving it to the solver instead of exhausting
+memory.
+
+Still out of reach: SHA-1's Idol round loop extends its message
+schedule in place (it writes the array it reads), and array state in a
+loop is not yet a component. Python's CRC reference iterates bytes
+without a type, so its byte reads are not known to be below 256.
+
+## Previous answer: whole loops and whole functions, across Idol, C and Python
+
+The graph no longer stops at straight-line blocks or at matching names.
+Three front ends (`exact/units.py`) read Idol, C and Python into one
+statement language and one symbolic executor: ifs merge into selects,
+small pure helpers are inlined (Idol's `turn`, C's `static` functions,
+Python helpers, early-return chains included), every loop becomes a unit
+whose components are the next value of each variable it assigns, and
+after the loop each variable is an atom over the loop's inputs, so the
+enclosing function stays one term. C is read under its types: unsigned
+values are masked after every operator that can leave their width,
+`int` is read as signed 32-bit, signed arithmetic is the mathematical
+one (exact for every execution C defines). Array reads become read
+inputs, so a loop that indexes from 1 can match one that indexes from 0.
+
+`exact/loops.py` then matches units by behaviour, not names. A match is
+a renaming of one unit's inputs onto the other's plus a domain for each
+input (the C type, or one uniform width when neither side is typed),
+under which the matched components are equal, decided exactly by the
+normal form or the solver. For loops it is either a step match (a set
+of state variables closed on both sides whose next values agree) or a
+run match (the guards agree too, so the whole loop agrees, whatever the
+trip count). `../proof/Loops.lean` proves both, with projections
+(`stepcongr`, `runcongr`, `projcongr`, `matchcongr`, no axioms).
+
+| Run | Units read | Matches | Across languages | Proof per component | Concrete re-check | Time |
+|---|---|---|---|---|---|---|
+| idol-lib, idol-eyes, software (C), plus four repos' Python | 596 functions, 528 loops (305 Idol, 79 of 102 C, 550 Python files) | 138 (6 whole loops, 41 step, 91 functions) | 19 | 168 normal form, 22 solver | 0 of 138 disagree | 218 s |
+
+What it found across languages:
+
+- **SHA-256.** Idol's compression loop (`sha256.id`, `digest`) and the C
+  realization's (`realize.c`, `block`) are one whole loop: all nine
+  state words and the counter, guard included, with `q` playing `hh`,
+  `j` playing `i`, and the reads `ks[j + 1]`, `w[j + 1]` lining up with
+  `K[i]`, `w[i]` (the 1-based and 0-based layouts, stated with the
+  match). All nine components close by the normal form; the guard by the
+  solver.
+- **Rotations.** Idol's 32-bit rotations in chacha, md5, murmur3, sha1
+  and xxh32 equal the C rotations in md5's `realize.c`, murmur3's and
+  xxh32's `bench.c` on 32-bit values, whatever each side calls its
+  arguments.
+- **adler32 combine.** Idol's `combine` (three copies, two of them in
+  the redundant atlas) equals Python's reference `combine` as a whole
+  function.
+
+Within one language it found the same loop twice in different homes
+(cbor and msgpack, json and toml, three byte-loaders in blake2b and
+xxhash); 86 of the 138 matches are within Idol.
+
+To get the SHA-256 match the normal form had to grow twice:
+`and` now uses the known width of an operand (one side below 2^w means
+each side counts only modulo 2^w), and nested low-bit atoms are
+expanded all the way down. Both are covered by the fuzz gates.
+
+**Rewrites.** `exact/extract.py` costs every member of every proven
+class by its operators with shared subterms counted once, and rewrites
+every source site to the cheapest member. On these repositories that
+removes only 8 operators at 4 sites (leb128's signed encoder recomputes
+a remainder it already has, and adler32's unrolled body has a one-op
+cheaper equal form). Most proven classes are already at their cheapest,
+and the pairs of loops and functions matched within one language cost
+the same on both sides.
+
+The one pass over today's idol-lib also grew: 18 equal pairs instead of
+16, 0 solver calls, 0.26 s. The two new ones are new code: cbor and half
+decode a half-float's sign and exponent the same way, one with division
+and remainder, the other with shifts. The arrival index took that commit
+in 8 ms and still ends with exactly the one pass's classes.
+
+What does not match yet, and why: md5 and sha1 rounds compute their
+shift and choice from the round number in Idol and read them from a
+table in C; crc32 in Idol reads a table where C calls a bitwise
+function. Those are equal only on the table's contents, which the
+matcher treats as inputs. 23 of the 102 C files use types or syntax the
+C front end does not read.
+
+## One graph across Idol and Python, joined on arrival (previous answer)
 
 The one pass now reads Python as well as Idol and puts both on the same
 graph. Every Python function in idol-lib, idol-eyes, software and
@@ -256,7 +466,23 @@ normal form claims against the solver.
 | `inrange` | An integer within 64 bits is its own low 64 bits read as signed, so Idol and Python compute the same number for it |
 | `idoldiv` | Idol's division by a positive constant (remainder first) is floor division, Python's |
 
-All 27 use only propext and Quot.sound; the thesis gate passes. The
+`../proof/Loops.lean` adds whole loops:
+
+| Theorem | Statement |
+|---|---|
+| `stepcongr` | Bodies that commute through a map on a set the first body keeps agree after any common number of iterations |
+| `runcongr` | If the guards also agree through the map, the loops run while their guards hold agree, with any fuel |
+| `projcongr`, `matchcongr` | The same for projections: matched parts that evolve on their own match as loops |
+
+`../proof/Tables.lean` adds tables and preconditions:
+
+| Theorem | Statement |
+|---|---|
+| `checkall`, `tableread` | Checking a table against a function at every index below its length makes every read below that length equal to the function |
+| `condcongr` | A loop match under a precondition that each step keeps is a match on every run that starts inside it |
+| `guardcongr` | A run match needs the invariant kept, and the bodies to commute, only on steps the guard allows, with the guards agreeing on the invariant |
+
+All 35 use at most propext and Quot.sound; the thesis gate passes. The
 key in `boundedexact` and `decidermax` is any observer, so they hold
 for the finest-grain key (every input, every callee) as well as for
 64 points.

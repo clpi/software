@@ -1,0 +1,5084 @@
+{
+ "stats": {
+  "idol_files": 305,
+  "c_files": 102,
+  "c_parsed": 101,
+  "py_files": 552,
+  "tables": [
+   {
+    "file": "idol-lib/md5/realize.c",
+    "table": "K",
+    "entries": 64,
+    "generator": null
+   },
+   {
+    "file": "idol-lib/md5/realize.c",
+    "table": "S",
+    "entries": 64,
+    "generator": "idol idol-lib/md5/md5.id:shift:return",
+    "offset": 0,
+    "term": "(ite (eq (// j 16) 0) (ite (eq (% j 4) 0) 7 (ite (eq (% j 4) 1) 12 (ite (eq (% j 4) 2) 17 22))) (ite (eq (// j 16) 1) (ite (eq (% j 4) 0) 5 (ite (eq (% j 4) 1) 9 (ite (eq (% j 4) 2) 14 20))) (ite (eq ",
+    "reads_rewritten": 2
+   },
+   {
+    "file": "idol-lib/sha256/realize.c",
+    "table": "K",
+    "entries": 64,
+    "generator": null
+   },
+   {
+    "file": "idol-lib/crc32/crc32.id",
+    "table": "tab",
+    "entries": 256,
+    "generator": "idol idol-lib/crc32/crc32.id:build.loop1:c",
+    "offset": 1,
+    "term": "(^ (// (^ (// (^ (// (^ (// (^ (// (^ (// (^ (// (^ (// n 2) (& 3988292384 (neg (eq (% n 2) 1)))) 2) (& 3988292384 (neg (eq (% (^ (// n 2) (& 3988292384 (neg (eq (% n 2) 1)))) 2) 1)))) 2) (& 398829238",
+    "reads_rewritten": 3
+   },
+   {
+    "file": "idol-lib/crc32/crc32.id",
+    "table": "tabs",
+    "entries": 1024,
+    "generator": null
+   },
+   {
+    "file": "idol-lib/crc32c/crc32c.id",
+    "table": "tab",
+    "entries": 256,
+    "generator": "idol idol-lib/crc32c/crc32c.id:build.loop1:c",
+    "offset": 1,
+    "term": "(^ (// (^ (// (^ (// (^ (// (^ (// (^ (// (^ (// (^ (// n 2) (& 2197175160 (neg (eq (% n 2) 1)))) 2) (& 2197175160 (neg (eq (% (^ (// n 2) (& 2197175160 (neg (eq (% n 2) 1)))) 2) 1)))) 2) (& 219717516",
+    "reads_rewritten": 2
+   },
+   {
+    "file": "idol-lib/sha3/sha3.id",
+    "table": "off",
+    "entries": 25,
+    "generator": null
+   },
+   {
+    "file": "idol-lib/sha3/sha3.id",
+    "table": "dst",
+    "entries": 25,
+    "generator": null
+   },
+   {
+    "file": "idol-lib/sha3/sha3.id",
+    "table": "inv",
+    "entries": 25,
+    "generator": null
+   },
+   {
+    "file": "idol-lib/sha3/sha3.id",
+    "table": "rclo",
+    "entries": 24,
+    "generator": null
+   },
+   {
+    "file": "idol-lib/sha3/sha3.id",
+    "table": "rchi",
+    "entries": 24,
+    "generator": null
+   }
+  ],
+  "idol_fn_units": 431,
+  "idol_loop_units": 441,
+  "c_fn_units": 74,
+  "c_loop_units": 78,
+  "py_fn_units": 88,
+  "py_loop_units": 55,
+  "collect_s": 4.23,
+  "loop_s": 41.32,
+  "loop_candidate_pairs": 375,
+  "fn_s": 165.4,
+  "fn_candidate_pairs": 422,
+  "lifted_atoms": 0,
+  "concrete_disagreements": 0,
+  "matches": 172,
+  "run_matches": 7,
+  "step_matches": 57,
+  "fn_matches": 108,
+  "cross_language": 52,
+  "by_languages": {
+   "c": 8,
+   "c+idol": 49,
+   "idol": 81,
+   "idol+py": 3,
+   "py": 31
+  },
+  "solver_proofs": 45,
+  "nf_proofs": 184,
+  "loop_classes": 5,
+  "conditional_matches": 3,
+  "wall_s": 211.39
+ },
+ "matches": [
+  {
+   "level": "step",
+   "whole_state": false,
+   "guard": null,
+   "a_ops": 2,
+   "b_ops": 2,
+   "a": "idol idol-lib/adler32/adler32.id:broad.loop1.loop2",
+   "b": "idol idol-lib/flatbuf/bench.id:walk.loop1",
+   "matched": {
+    "a": "sum",
+    "i": "i"
+   },
+   "proofs": {
+    "a": "nf",
+    "i": "nf"
+   },
+   "inputs": {
+    "a": "sum",
+    "i": "i"
+   },
+   "reads": {
+    "s[i]": "nm[i]"
+   },
+   "domains": {
+    "sum": "i64",
+    "r:nm:602d19": "i64",
+    "i": "i64"
+   },
+   "precondition": []
+  },
+  {
+   "level": "step",
+   "whole_state": false,
+   "guard": null,
+   "a_ops": 2,
+   "b_ops": 2,
+   "a": "idol idol-lib/adler32/adler32.id:broad.loop1.loop2",
+   "b": "idol idol-lib/flatbuf/bench.id:walk.loop2",
+   "matched": {
+    "a": "sum",
+    "i": "i"
+   },
+   "proofs": {
+    "a": "nf",
+    "i": "nf"
+   },
+   "inputs": {
+    "a": "sum",
+    "i": "i"
+   },
+   "reads": {
+    "s[i]": "sc[i]"
+   },
+   "domains": {
+    "sum": "i64",
+    "r:sc:cf0919": "i64",
+    "i": "i64"
+   },
+   "precondition": []
+  },
+  {
+   "level": "step",
+   "whole_state": false,
+   "guard": null,
+   "a_ops": 2,
+   "b_ops": 2,
+   "a": "idol idol-lib/adler32/adler32.id:broad.loop1.loop2",
+   "b": "idol idol-lib/flatbuf/bench.id:walk.loop3.loop1",
+   "matched": {
+    "a": "sum",
+    "i": "j"
+   },
+   "proofs": {
+    "a": "nf",
+    "i": "nf"
+   },
+   "inputs": {
+    "a": "sum",
+    "i": "j"
+   },
+   "reads": {
+    "s[i]": "lb[j]"
+   },
+   "domains": {
+    "sum": "i64",
+    "r:lb:ee3dec": "i64",
+    "j": "i64"
+   },
+   "precondition": []
+  },
+  {
+   "level": "step",
+   "whole_state": false,
+   "guard": null,
+   "a_ops": 1,
+   "b_ops": 1,
+   "a": "idol idol-lib/adler32/adler32.id:broad.loop1.loop2",
+   "b": "idol idol-lib/shake/shake.id:sponge.loop1",
+   "matched": {
+    "a": "at"
+   },
+   "proofs": {
+    "a": "nf"
+   },
+   "inputs": {
+    "a": "at"
+   },
+   "reads": {
+    "s[i]": "rate"
+   },
+   "domains": {
+    "at": "i64",
+    "rate": "i64"
+   },
+   "precondition": []
+  },
+  {
+   "level": "step",
+   "whole_state": true,
+   "guard": null,
+   "a_ops": 3,
+   "b_ops": 3,
+   "a": "idol idol-lib/cbor/cbor.id:num.loop1",
+   "b": "idol idol-lib/cbor/cbor.id:asnum.loop1",
+   "matched": {
+    "i": "i",
+    "v": "frac"
+   },
+   "proofs": {
+    "i": "nf",
+    "v": "nf"
+   },
+   "inputs": {
+    "i": "i",
+    "v": "frac"
+   },
+   "reads": {
+    "mag[i]": "b[i]"
+   },
+   "domains": {
+    "i": "i64",
+    "r:b:67dc62": "i64",
+    "frac": "i64"
+   },
+   "precondition": []
+  },
+  {
+   "level": "step",
+   "whole_state": true,
+   "guard": null,
+   "a_ops": 3,
+   "b_ops": 3,
+   "a": "idol idol-lib/cbor/cbor.id:num.loop1",
+   "b": "idol idol-lib/msgpack/msgpack.id:num.loop1",
+   "matched": {
+    "i": "i",
+    "v": "v"
+   },
+   "proofs": {
+    "i": "nf",
+    "v": "nf"
+   },
+   "inputs": {
+    "i": "i",
+    "v": "v"
+   },
+   "reads": {
+    "mag[i]": "mag[i]"
+   },
+   "domains": {
+    "i": "i64",
+    "r:mag:071096": "i64",
+    "v": "i64"
+   },
+   "precondition": []
+  },
+  {
+   "level": "step",
+   "whole_state": true,
+   "guard": null,
+   "a_ops": 3,
+   "b_ops": 3,
+   "a": "idol idol-lib/cbor/cbor.id:num.loop1",
+   "b": "idol idol-lib/msgpack/msgpack.id:fval.loop1",
+   "matched": {
+    "i": "i",
+    "v": "frac"
+   },
+   "proofs": {
+    "i": "nf",
+    "v": "nf"
+   },
+   "inputs": {
+    "i": "i",
+    "v": "frac"
+   },
+   "reads": {
+    "mag[i]": "b[i]"
+   },
+   "domains": {
+    "i": "i64",
+    "r:b:67dc62": "i64",
+    "frac": "i64"
+   },
+   "precondition": []
+  },
+  {
+   "level": "step",
+   "whole_state": true,
+   "guard": null,
+   "a_ops": 3,
+   "b_ops": 3,
+   "a": "idol idol-lib/cbor/cbor.id:num.loop1",
+   "b": "idol idol-lib/protobuf/protobuf.id:num.loop1",
+   "matched": {
+    "i": "i",
+    "v": "v"
+   },
+   "proofs": {
+    "i": "nf",
+    "v": "nf"
+   },
+   "inputs": {
+    "i": "i",
+    "v": "v"
+   },
+   "reads": {
+    "mag[i]": "m[i]"
+   },
+   "domains": {
+    "i": "i64",
+    "r:m:04cc34": "i64",
+    "v": "i64"
+   },
+   "precondition": []
+  },
+  {
+   "level": "step",
+   "whole_state": false,
+   "guard": null,
+   "a_ops": 2,
+   "b_ops": 3,
+   "a": "idol idol-lib/cbor/cbor.id:num.loop1",
+   "b": "c idol-lib/blake2b/realize.c:load64.loop1",
+   "matched": {
+    "v": "w"
+   },
+   "proofs": {
+    "v": "nf"
+   },
+   "inputs": {
+    "v": "w"
+   },
+   "reads": {
+    "mag[i]": "p[(- (^ (& i 4294967295) 2147483648) 2147483648)]"
+   },
+   "domains": {
+    "r:p:042873": "u8",
+    "w": "u64"
+   },
+   "precondition": []
+  },
+  {
+   "level": "step",
+   "whole_state": false,
+   "guard": null,
+   "a_ops": 2,
+   "b_ops": 3,
+   "a": "idol idol-lib/cbor/cbor.id:num.loop1",
+   "b": "c idol-lib/xxhash/realize.c:lane.loop1",
+   "matched": {
+    "v": "w"
+   },
+   "proofs": {
+    "v": "nf"
+   },
+   "inputs": {
+    "v": "w"
+   },
+   "reads": {
+    "mag[i]": "s[(+ at (- (^ (& i 4294967295) 2147483648) 2147483648))]"
+   },
+   "domains": {
+    "r:s:ccb031": "u8",
+    "w": "u64"
+   },
+   "precondition": []
+  },
+  {
+   "level": "step",
+   "whole_state": false,
+   "guard": null,
+   "a_ops": 2,
+   "b_ops": 3,
+   "a": "idol idol-lib/cbor/cbor.id:num.loop1",
+   "b": "c idol-lib/xxhash/realize.c:quad.loop1",
+   "matched": {
+    "v": "w"
+   },
+   "proofs": {
+    "v": "nf"
+   },
+   "inputs": {
+    "v": "w"
+   },
+   "reads": {
+    "mag[i]": "s[(+ at (- (^ (& i 4294967295) 2147483648) 2147483648))]"
+   },
+   "domains": {
+    "r:s:ccb031": "u8",
+    "w": "u64"
+   },
+   "precondition": []
+  },
+  {
+   "level": "step",
+   "whole_state": true,
+   "guard": null,
+   "a_ops": 3,
+   "b_ops": 3,
+   "a": "idol idol-lib/cbor/cbor.id:asnum.loop1",
+   "b": "idol idol-lib/msgpack/msgpack.id:num.loop1",
+   "matched": {
+    "frac": "v",
+    "i": "i"
+   },
+   "proofs": {
+    "frac": "nf",
+    "i": "nf"
+   },
+   "inputs": {
+    "frac": "v",
+    "i": "i"
+   },
+   "reads": {
+    "b[i]": "mag[i]"
+   },
+   "domains": {
+    "v": "i64",
+    "r:mag:071096": "i64",
+    "i": "i64"
+   },
+   "precondition": []
+  },
+  {
+   "level": "run",
+   "whole_state": true,
+   "guard": "nf",
+   "a_ops": 3,
+   "b_ops": 3,
+   "a": "idol idol-lib/cbor/cbor.id:asnum.loop1",
+   "b": "idol idol-lib/msgpack/msgpack.id:fval.loop1",
+   "matched": {
+    "frac": "frac",
+    "i": "i"
+   },
+   "proofs": {
+    "frac": "nf",
+    "i": "nf"
+   },
+   "inputs": {
+    "frac": "frac",
+    "i": "i"
+   },
+   "reads": {
+    "b[i]": "b[i]"
+   },
+   "domains": {
+    "frac": "i64",
+    "r:b:67dc62": "i64",
+    "i": "i64"
+   },
+   "precondition": []
+  },
+  {
+   "level": "step",
+   "whole_state": true,
+   "guard": null,
+   "a_ops": 3,
+   "b_ops": 3,
+   "a": "idol idol-lib/cbor/cbor.id:asnum.loop1",
+   "b": "idol idol-lib/protobuf/protobuf.id:num.loop1",
+   "matched": {
+    "frac": "v",
+    "i": "i"
+   },
+   "proofs": {
+    "frac": "nf",
+    "i": "nf"
+   },
+   "inputs": {
+    "frac": "v",
+    "i": "i"
+   },
+   "reads": {
+    "b[i]": "m[i]"
+   },
+   "domains": {
+    "v": "i64",
+    "r:m:04cc34": "i64",
+    "i": "i64"
+   },
+   "precondition": []
+  },
+  {
+   "level": "step",
+   "whole_state": false,
+   "guard": null,
+   "a_ops": 2,
+   "b_ops": 3,
+   "a": "idol idol-lib/cbor/cbor.id:asnum.loop1",
+   "b": "c idol-lib/blake2b/realize.c:load64.loop1",
+   "matched": {
+    "frac": "w"
+   },
+   "proofs": {
+    "frac": "nf"
+   },
+   "inputs": {
+    "frac": "w"
+   },
+   "reads": {
+    "b[i]": "p[(- (^ (& i 4294967295) 2147483648) 2147483648)]"
+   },
+   "domains": {
+    "w": "u64",
+    "r:p:042873": "u8"
+   },
+   "precondition": []
+  },
+  {
+   "level": "step",
+   "whole_state": false,
+   "guard": null,
+   "a_ops": 2,
+   "b_ops": 3,
+   "a": "idol idol-lib/cbor/cbor.id:asnum.loop1",
+   "b": "c idol-lib/xxhash/realize.c:lane.loop1",
+   "matched": {
+    "frac": "w"
+   },
+   "proofs": {
+    "frac": "nf"
+   },
+   "inputs": {
+    "frac": "w"
+   },
+   "reads": {
+    "b[i]": "s[(+ at (- (^ (& i 4294967295) 2147483648) 2147483648))]"
+   },
+   "domains": {
+    "w": "u64",
+    "r:s:ccb031": "u8"
+   },
+   "precondition": []
+  },
+  {
+   "level": "step",
+   "whole_state": false,
+   "guard": null,
+   "a_ops": 2,
+   "b_ops": 3,
+   "a": "idol idol-lib/cbor/cbor.id:asnum.loop1",
+   "b": "c idol-lib/xxhash/realize.c:quad.loop1",
+   "matched": {
+    "frac": "w"
+   },
+   "proofs": {
+    "frac": "nf"
+   },
+   "inputs": {
+    "frac": "w"
+   },
+   "reads": {
+    "b[i]": "s[(+ at (- (^ (& i 4294967295) 2147483648) 2147483648))]"
+   },
+   "domains": {
+    "w": "u64",
+    "r:s:ccb031": "u8"
+   },
+   "precondition": []
+  },
+  {
+   "level": "step",
+   "whole_state": true,
+   "guard": null,
+   "a_ops": 4,
+   "b_ops": 15,
+   "a": "idol idol-lib/cbor/cbor.id:inc.loop1",
+   "b": "c idol-lib/cbor/realize.c:inc_mag.loop1",
+   "matched": {
+    "i": "i",
+    "carry": "carry"
+   },
+   "proofs": {
+    "carry": "solver",
+    "i": "nf"
+   },
+   "inputs": {
+    "carry": "carry",
+    "i": "i"
+   },
+   "reads": {
+    "mag[i]": "mag[(- (^ (& i 4294967295) 2147483648) 2147483648)]"
+   },
+   "domains": {
+    "i": "i32",
+    "carry": "i32",
+    "r:mag:d16237": "u8"
+   },
+   "precondition": []
+  },
+  {
+   "level": "step",
+   "whole_state": true,
+   "guard": null,
+   "a_ops": 55,
+   "b_ops": 55,
+   "a": "idol idol-lib/crc32/crc32.id:narrow.loop1",
+   "b": "idol idol-lib/crc32/crc32.id:broad.loop2",
+   "matched": {
+    "c": "c",
+    "i": "i"
+   },
+   "proofs": {
+    "c": "solver",
+    "i": "nf"
+   },
+   "inputs": {
+    "c": "c",
+    "i": "i"
+   },
+   "reads": {
+    "s[i]": "s[i]"
+   },
+   "domains": {
+    "c": "i64",
+    "r:s:c2ec98": "i64",
+    "i": "i64"
+   },
+   "precondition": []
+  },
+  {
+   "level": "step",
+   "whole_state": true,
+   "guard": null,
+   "a_ops": 55,
+   "b_ops": 59,
+   "a": "idol idol-lib/crc32/crc32.id:narrow.loop1",
+   "b": "c idol-lib/crc32/realize.c:narrow.loop1",
+   "matched": {
+    "c": "c",
+    "i": "i"
+   },
+   "proofs": {
+    "c": "solver",
+    "i": "nf"
+   },
+   "inputs": {
+    "c": "c",
+    "i": "i"
+   },
+   "reads": {
+    "s[i]": "s[i]"
+   },
+   "domains": {
+    "c": "u63",
+    "r:s:c2ec98": "u8",
+    "i": "u64"
+   },
+   "precondition": [
+    "c < 2^63"
+   ]
+  },
+  {
+   "level": "step",
+   "whole_state": true,
+   "guard": null,
+   "a_ops": 55,
+   "b_ops": 59,
+   "a": "idol idol-lib/crc32/crc32.id:broad.loop2",
+   "b": "c idol-lib/crc32/realize.c:narrow.loop1",
+   "matched": {
+    "c": "c",
+    "i": "i"
+   },
+   "proofs": {
+    "c": "solver",
+    "i": "nf"
+   },
+   "inputs": {
+    "c": "c",
+    "i": "i"
+   },
+   "reads": {
+    "s[i]": "s[i]"
+   },
+   "domains": {
+    "c": "u63",
+    "r:s:c2ec98": "u8",
+    "i": "u64"
+   },
+   "precondition": [
+    "c < 2^63"
+   ]
+  },
+  {
+   "level": "step",
+   "whole_state": true,
+   "guard": null,
+   "a_ops": 2,
+   "b_ops": 2,
+   "a": "idol idol-lib/flatbuf/bench.id:walk.loop1",
+   "b": "idol idol-lib/flatbuf/bench.id:walk.loop2",
+   "matched": {
+    "i": "i",
+    "sum": "sum"
+   },
+   "proofs": {
+    "i": "nf",
+    "sum": "nf"
+   },
+   "inputs": {
+    "i": "i",
+    "sum": "sum"
+   },
+   "reads": {
+    "nm[i]": "sc[i]"
+   },
+   "domains": {
+    "i": "i64",
+    "r:sc:cf0919": "i64",
+    "sum": "i64"
+   },
+   "precondition": []
+  },
+  {
+   "level": "step",
+   "whole_state": true,
+   "guard": null,
+   "a_ops": 2,
+   "b_ops": 2,
+   "a": "idol idol-lib/flatbuf/bench.id:walk.loop1",
+   "b": "idol idol-lib/flatbuf/bench.id:walk.loop3.loop1",
+   "matched": {
+    "i": "j",
+    "sum": "sum"
+   },
+   "proofs": {
+    "i": "nf",
+    "sum": "nf"
+   },
+   "inputs": {
+    "i": "j",
+    "sum": "sum"
+   },
+   "reads": {
+    "nm[i]": "lb[j]"
+   },
+   "domains": {
+    "j": "i64",
+    "r:lb:ee3dec": "i64",
+    "sum": "i64"
+   },
+   "precondition": []
+  },
+  {
+   "level": "step",
+   "whole_state": false,
+   "guard": null,
+   "a_ops": 1,
+   "b_ops": 1,
+   "a": "idol idol-lib/flatbuf/bench.id:walk.loop1",
+   "b": "idol idol-lib/shake/shake.id:sponge.loop1",
+   "matched": {
+    "sum": "at"
+   },
+   "proofs": {
+    "sum": "nf"
+   },
+   "inputs": {
+    "sum": "at"
+   },
+   "reads": {
+    "nm[i]": "rate"
+   },
+   "domains": {
+    "rate": "i64",
+    "at": "i64"
+   },
+   "precondition": []
+  },
+  {
+   "level": "step",
+   "whole_state": true,
+   "guard": null,
+   "a_ops": 2,
+   "b_ops": 2,
+   "a": "idol idol-lib/flatbuf/bench.id:walk.loop2",
+   "b": "idol idol-lib/flatbuf/bench.id:walk.loop3.loop1",
+   "matched": {
+    "i": "j",
+    "sum": "sum"
+   },
+   "proofs": {
+    "i": "nf",
+    "sum": "nf"
+   },
+   "inputs": {
+    "i": "j",
+    "sum": "sum"
+   },
+   "reads": {
+    "sc[i]": "lb[j]"
+   },
+   "domains": {
+    "j": "i64",
+    "r:lb:ee3dec": "i64",
+    "sum": "i64"
+   },
+   "precondition": []
+  },
+  {
+   "level": "step",
+   "whole_state": false,
+   "guard": null,
+   "a_ops": 1,
+   "b_ops": 1,
+   "a": "idol idol-lib/flatbuf/bench.id:walk.loop2",
+   "b": "idol idol-lib/shake/shake.id:sponge.loop1",
+   "matched": {
+    "sum": "at"
+   },
+   "proofs": {
+    "sum": "nf"
+   },
+   "inputs": {
+    "sum": "at"
+   },
+   "reads": {
+    "sc[i]": "rate"
+   },
+   "domains": {
+    "rate": "i64",
+    "at": "i64"
+   },
+   "precondition": []
+  },
+  {
+   "level": "step",
+   "whole_state": false,
+   "guard": null,
+   "a_ops": 1,
+   "b_ops": 1,
+   "a": "idol idol-lib/flatbuf/bench.id:walk.loop3.loop1",
+   "b": "idol idol-lib/shake/shake.id:sponge.loop1",
+   "matched": {
+    "sum": "at"
+   },
+   "proofs": {
+    "sum": "nf"
+   },
+   "inputs": {
+    "sum": "at"
+   },
+   "reads": {
+    "lb[j]": "rate"
+   },
+   "domains": {
+    "rate": "i64",
+    "at": "i64"
+   },
+   "precondition": []
+  },
+  {
+   "level": "run",
+   "whole_state": true,
+   "guard": "nf",
+   "a_ops": 26,
+   "b_ops": 26,
+   "a": "idol idol-lib/json/json.id:digits.loop1",
+   "b": "idol idol-lib/toml/toml.id:digits.loop1",
+   "matched": {
+    "i": "i",
+    "seen": "seen",
+    "expv": "expv",
+    "before": "before"
+   },
+   "proofs": {
+    "before": "nf",
+    "expv": "nf",
+    "i": "nf",
+    "seen": "nf"
+   },
+   "inputs": {
+    "i": "i",
+    "s": "s",
+    "before": "before",
+    "seen": "seen",
+    "expv": "expv"
+   },
+   "reads": {},
+   "domains": {
+    "i": "i64",
+    "s": "i64",
+    "seen": "i64",
+    "expv": "i64",
+    "before": "i64"
+   },
+   "precondition": []
+  },
+  {
+   "level": "run",
+   "whole_state": true,
+   "guard": "solver",
+   "a_ops": 52,
+   "b_ops": 96,
+   "a": "idol idol-lib/md5/md5.id:digest.loop1.loop2",
+   "b": "c idol-lib/md5/realize.c:block.loop2",
+   "matched": {
+    "a": "a",
+    "b": "b",
+    "c": "c",
+    "d": "d",
+    "j": "j"
+   },
+   "proofs": {
+    "a": "solver",
+    "b": "solver",
+    "c": "solver",
+    "d": "solver",
+    "j": "solver"
+   },
+   "inputs": {
+    "b": "b",
+    "d": "d",
+    "a": "a",
+    "j": "j",
+    "c": "c"
+   },
+   "reads": {
+    "ks[(+ j 1)]": "K[(- (^ (& j 4294967295) 2147483648) 2147483648)]",
+    "w[(+ (ite (eq (// j 16) 0) (% j 16) (ite (eq (// j 16) 1) (% (+ (* 5 j) 1) 16) (ite (eq (// j 16) 2) (% (+ (* 3 j) 5) 16) (% (* 7 j) 16)))) 1)]": "w[(- (^ (& (ite (ne (lt (- (^ (& j 4294967295) 2147483648) 2147483648) 16) 0) (- (^ (& j 4294967295) 2147483648) 2147483648) (ite (ne (lt (- (^ (& j 4294967295) 2147483648) 2147483648) 32) 0) (call cmod (+ (* 5 (- (^ (& j 4294967295) 2147483648) 2147483648)) 1) 16) (ite (ne (lt (- (^ (& j 4294967295) 2147483648) 2147483648) 48) 0) (call cmod (+ (* 3 (- (^ (& j 4294967295) 2147483648) 2147483648)) 5) 16) (call cmod (* 7 (- (^ (& j 4294967295) 2147483648) 2147483648)) 16)))) 4294967295) 2147483648) 2147483648)]"
+   },
+   "domains": {
+    "a": "u32",
+    "b": "u32",
+    "c": "u32",
+    "d": "u32",
+    "j": "i32",
+    "r:K:2350b8": "u32",
+    "r:w:b40666": "u32"
+   },
+   "precondition": [
+    "(- (^ (& j 4294967295) 2147483648) 2147483648) in [0, 64]",
+    "each step taken while both guards hold"
+   ]
+  },
+  {
+   "level": "step",
+   "whole_state": true,
+   "guard": null,
+   "a_ops": 3,
+   "b_ops": 3,
+   "a": "idol idol-lib/msgpack/msgpack.id:num.loop1",
+   "b": "idol idol-lib/msgpack/msgpack.id:fval.loop1",
+   "matched": {
+    "i": "i",
+    "v": "frac"
+   },
+   "proofs": {
+    "i": "nf",
+    "v": "nf"
+   },
+   "inputs": {
+    "i": "i",
+    "v": "frac"
+   },
+   "reads": {
+    "mag[i]": "b[i]"
+   },
+   "domains": {
+    "i": "i64",
+    "r:b:67dc62": "i64",
+    "frac": "i64"
+   },
+   "precondition": []
+  },
+  {
+   "level": "step",
+   "whole_state": true,
+   "guard": null,
+   "a_ops": 3,
+   "b_ops": 3,
+   "a": "idol idol-lib/msgpack/msgpack.id:num.loop1",
+   "b": "idol idol-lib/protobuf/protobuf.id:num.loop1",
+   "matched": {
+    "i": "i",
+    "v": "v"
+   },
+   "proofs": {
+    "i": "nf",
+    "v": "nf"
+   },
+   "inputs": {
+    "i": "i",
+    "v": "v"
+   },
+   "reads": {
+    "mag[i]": "m[i]"
+   },
+   "domains": {
+    "i": "i64",
+    "r:m:04cc34": "i64",
+    "v": "i64"
+   },
+   "precondition": []
+  },
+  {
+   "level": "step",
+   "whole_state": false,
+   "guard": null,
+   "a_ops": 2,
+   "b_ops": 3,
+   "a": "idol idol-lib/msgpack/msgpack.id:num.loop1",
+   "b": "c idol-lib/blake2b/realize.c:load64.loop1",
+   "matched": {
+    "v": "w"
+   },
+   "proofs": {
+    "v": "nf"
+   },
+   "inputs": {
+    "v": "w"
+   },
+   "reads": {
+    "mag[i]": "p[(- (^ (& i 4294967295) 2147483648) 2147483648)]"
+   },
+   "domains": {
+    "r:p:042873": "u8",
+    "w": "u64"
+   },
+   "precondition": []
+  },
+  {
+   "level": "step",
+   "whole_state": false,
+   "guard": null,
+   "a_ops": 2,
+   "b_ops": 3,
+   "a": "idol idol-lib/msgpack/msgpack.id:num.loop1",
+   "b": "c idol-lib/xxhash/realize.c:lane.loop1",
+   "matched": {
+    "v": "w"
+   },
+   "proofs": {
+    "v": "nf"
+   },
+   "inputs": {
+    "v": "w"
+   },
+   "reads": {
+    "mag[i]": "s[(+ at (- (^ (& i 4294967295) 2147483648) 2147483648))]"
+   },
+   "domains": {
+    "r:s:ccb031": "u8",
+    "w": "u64"
+   },
+   "precondition": []
+  },
+  {
+   "level": "step",
+   "whole_state": false,
+   "guard": null,
+   "a_ops": 2,
+   "b_ops": 3,
+   "a": "idol idol-lib/msgpack/msgpack.id:num.loop1",
+   "b": "c idol-lib/xxhash/realize.c:quad.loop1",
+   "matched": {
+    "v": "w"
+   },
+   "proofs": {
+    "v": "nf"
+   },
+   "inputs": {
+    "v": "w"
+   },
+   "reads": {
+    "mag[i]": "s[(+ at (- (^ (& i 4294967295) 2147483648) 2147483648))]"
+   },
+   "domains": {
+    "r:s:ccb031": "u8",
+    "w": "u64"
+   },
+   "precondition": []
+  },
+  {
+   "level": "step",
+   "whole_state": true,
+   "guard": null,
+   "a_ops": 3,
+   "b_ops": 3,
+   "a": "idol idol-lib/msgpack/msgpack.id:fval.loop1",
+   "b": "idol idol-lib/protobuf/protobuf.id:num.loop1",
+   "matched": {
+    "frac": "v",
+    "i": "i"
+   },
+   "proofs": {
+    "frac": "nf",
+    "i": "nf"
+   },
+   "inputs": {
+    "frac": "v",
+    "i": "i"
+   },
+   "reads": {
+    "b[i]": "m[i]"
+   },
+   "domains": {
+    "v": "i64",
+    "r:m:04cc34": "i64",
+    "i": "i64"
+   },
+   "precondition": []
+  },
+  {
+   "level": "step",
+   "whole_state": false,
+   "guard": null,
+   "a_ops": 2,
+   "b_ops": 3,
+   "a": "idol idol-lib/msgpack/msgpack.id:fval.loop1",
+   "b": "c idol-lib/blake2b/realize.c:load64.loop1",
+   "matched": {
+    "frac": "w"
+   },
+   "proofs": {
+    "frac": "nf"
+   },
+   "inputs": {
+    "frac": "w"
+   },
+   "reads": {
+    "b[i]": "p[(- (^ (& i 4294967295) 2147483648) 2147483648)]"
+   },
+   "domains": {
+    "w": "u64",
+    "r:p:042873": "u8"
+   },
+   "precondition": []
+  },
+  {
+   "level": "step",
+   "whole_state": false,
+   "guard": null,
+   "a_ops": 2,
+   "b_ops": 3,
+   "a": "idol idol-lib/msgpack/msgpack.id:fval.loop1",
+   "b": "c idol-lib/xxhash/realize.c:lane.loop1",
+   "matched": {
+    "frac": "w"
+   },
+   "proofs": {
+    "frac": "nf"
+   },
+   "inputs": {
+    "frac": "w"
+   },
+   "reads": {
+    "b[i]": "s[(+ at (- (^ (& i 4294967295) 2147483648) 2147483648))]"
+   },
+   "domains": {
+    "w": "u64",
+    "r:s:ccb031": "u8"
+   },
+   "precondition": []
+  },
+  {
+   "level": "step",
+   "whole_state": false,
+   "guard": null,
+   "a_ops": 2,
+   "b_ops": 3,
+   "a": "idol idol-lib/msgpack/msgpack.id:fval.loop1",
+   "b": "c idol-lib/xxhash/realize.c:quad.loop1",
+   "matched": {
+    "frac": "w"
+   },
+   "proofs": {
+    "frac": "nf"
+   },
+   "inputs": {
+    "frac": "w"
+   },
+   "reads": {
+    "b[i]": "s[(+ at (- (^ (& i 4294967295) 2147483648) 2147483648))]"
+   },
+   "domains": {
+    "w": "u64",
+    "r:s:ccb031": "u8"
+   },
+   "precondition": []
+  },
+  {
+   "level": "step",
+   "whole_state": false,
+   "guard": null,
+   "a_ops": 2,
+   "b_ops": 3,
+   "a": "idol idol-lib/protobuf/protobuf.id:num.loop1",
+   "b": "c idol-lib/blake2b/realize.c:load64.loop1",
+   "matched": {
+    "v": "w"
+   },
+   "proofs": {
+    "v": "nf"
+   },
+   "inputs": {
+    "v": "w"
+   },
+   "reads": {
+    "m[i]": "p[(- (^ (& i 4294967295) 2147483648) 2147483648)]"
+   },
+   "domains": {
+    "r:p:042873": "u8",
+    "w": "u64"
+   },
+   "precondition": []
+  },
+  {
+   "level": "step",
+   "whole_state": false,
+   "guard": null,
+   "a_ops": 2,
+   "b_ops": 3,
+   "a": "idol idol-lib/protobuf/protobuf.id:num.loop1",
+   "b": "c idol-lib/xxhash/realize.c:lane.loop1",
+   "matched": {
+    "v": "w"
+   },
+   "proofs": {
+    "v": "nf"
+   },
+   "inputs": {
+    "v": "w"
+   },
+   "reads": {
+    "m[i]": "s[(+ at (- (^ (& i 4294967295) 2147483648) 2147483648))]"
+   },
+   "domains": {
+    "r:s:ccb031": "u8",
+    "w": "u64"
+   },
+   "precondition": []
+  },
+  {
+   "level": "step",
+   "whole_state": false,
+   "guard": null,
+   "a_ops": 2,
+   "b_ops": 3,
+   "a": "idol idol-lib/protobuf/protobuf.id:num.loop1",
+   "b": "c idol-lib/xxhash/realize.c:quad.loop1",
+   "matched": {
+    "v": "w"
+   },
+   "proofs": {
+    "v": "nf"
+   },
+   "inputs": {
+    "v": "w"
+   },
+   "reads": {
+    "m[i]": "s[(+ at (- (^ (& i 4294967295) 2147483648) 2147483648))]"
+   },
+   "domains": {
+    "r:s:ccb031": "u8",
+    "w": "u64"
+   },
+   "precondition": []
+  },
+  {
+   "level": "step",
+   "whole_state": true,
+   "guard": null,
+   "a_ops": 4,
+   "b_ops": 4,
+   "a": "idol idol-lib/protobuf/protobuf.id:quot.loop1",
+   "b": "idol idol-lib/protobuf/protobuf.id:rem.loop1",
+   "matched": {
+    "i": "i",
+    "cur": "cur"
+   },
+   "proofs": {
+    "cur": "nf",
+    "i": "nf"
+   },
+   "inputs": {
+    "cur": "cur",
+    "d": "d",
+    "i": "i"
+   },
+   "reads": {
+    "m[i]": "m[i]"
+   },
+   "domains": {
+    "i": "i64",
+    "cur": "i64",
+    "d": "i64",
+    "r:m:04cc34": "i64"
+   },
+   "precondition": []
+  },
+  {
+   "level": "step",
+   "whole_state": false,
+   "guard": null,
+   "a_ops": 3,
+   "b_ops": 3,
+   "a": "idol idol-lib/punycode/punycode.id:enc.loop1",
+   "b": "idol idol-lib/punycode/punycode.id:dec.loop2",
+   "matched": {
+    "b": "i"
+   },
+   "proofs": {
+    "b": "solver"
+   },
+   "inputs": {
+    "b": "i"
+   },
+   "reads": {
+    "s[i]": "s[i]"
+   },
+   "domains": {
+    "i": "i64",
+    "r:s:c2ec98": "i64"
+   },
+   "precondition": []
+  },
+  {
+   "level": "run",
+   "whole_state": true,
+   "guard": "solver",
+   "a_ops": 89,
+   "b_ops": 149,
+   "a": "idol idol-lib/sha256/sha256.id:digest.loop1.loop3",
+   "b": "c idol-lib/sha256/realize.c:block.loop3",
+   "matched": {
+    "g": "g",
+    "a": "a",
+    "b": "b",
+    "c": "c",
+    "e": "e",
+    "d": "d",
+    "q": "hh",
+    "f": "f",
+    "j": "i"
+   },
+   "proofs": {
+    "a": "nf",
+    "b": "nf",
+    "c": "nf",
+    "d": "nf",
+    "e": "nf",
+    "f": "nf",
+    "g": "nf",
+    "j": "nf",
+    "q": "nf"
+   },
+   "inputs": {
+    "a": "a",
+    "e": "e",
+    "f": "f",
+    "q": "hh",
+    "b": "b",
+    "c": "c",
+    "g": "g",
+    "d": "d",
+    "j": "i"
+   },
+   "reads": {
+    "ks[(+ j 1)]": "K[(- (^ (& i 4294967295) 2147483648) 2147483648)]",
+    "w[(+ j 1)]": "w[(- (^ (& i 4294967295) 2147483648) 2147483648)]"
+   },
+   "domains": {
+    "f": "u32",
+    "a": "u32",
+    "b": "u32",
+    "c": "u32",
+    "e": "u32",
+    "g": "u32",
+    "hh": "u32",
+    "r:K:cb50df": "u32",
+    "r:w:6ee988": "u32",
+    "d": "u32",
+    "i": "i32"
+   },
+   "precondition": []
+  },
+  {
+   "level": "step",
+   "whole_state": true,
+   "guard": null,
+   "a_ops": 9,
+   "b_ops": 9,
+   "a": "c idol-lib/adler32/realize.c:narrow.loop1",
+   "b": "c idol-lib/tools/wasm/probe.c:adler32_bytes.loop1",
+   "matched": {
+    "a": "low",
+    "i": "i",
+    "b": "high"
+   },
+   "proofs": {
+    "a": "nf",
+    "b": "nf",
+    "i": "nf"
+   },
+   "inputs": {
+    "a": "low",
+    "b": "high",
+    "i": "i"
+   },
+   "reads": {
+    "s[i]": "data[i]"
+   },
+   "domains": {
+    "low": "u64",
+    "r:data:f981e8": "u8",
+    "i": "u64",
+    "high": "u64"
+   },
+   "precondition": []
+  },
+  {
+   "level": "run",
+   "whole_state": true,
+   "guard": "solver",
+   "a_ops": 7,
+   "b_ops": 7,
+   "a": "c idol-lib/blake2b/realize.c:load64.loop1",
+   "b": "c idol-lib/xxhash/realize.c:lane.loop1",
+   "matched": {
+    "i": "i",
+    "w": "w"
+   },
+   "proofs": {
+    "i": "solver",
+    "w": "nf"
+   },
+   "inputs": {
+    "i": "i",
+    "w": "w"
+   },
+   "reads": {
+    "p[(- (^ (& i 4294967295) 2147483648) 2147483648)]": "s[(+ at (- (^ (& i 4294967295) 2147483648) 2147483648))]"
+   },
+   "domains": {
+    "i": "i32",
+    "r:s:ccb031": "u8",
+    "w": "u64"
+   },
+   "precondition": []
+  },
+  {
+   "level": "run",
+   "whole_state": true,
+   "guard": "solver",
+   "a_ops": 7,
+   "b_ops": 7,
+   "a": "c idol-lib/blake2b/realize.c:load64.loop1",
+   "b": "c idol-lib/xxhash/realize.c:quad.loop1",
+   "matched": {
+    "i": "i",
+    "w": "w"
+   },
+   "proofs": {
+    "i": "solver",
+    "w": "nf"
+   },
+   "inputs": {
+    "i": "i",
+    "w": "w"
+   },
+   "reads": {
+    "p[(- (^ (& i 4294967295) 2147483648) 2147483648)]": "s[(+ at (- (^ (& i 4294967295) 2147483648) 2147483648))]"
+   },
+   "domains": {
+    "i": "i32",
+    "r:s:ccb031": "u8",
+    "w": "u64"
+   },
+   "precondition": []
+  },
+  {
+   "level": "run",
+   "whole_state": true,
+   "guard": "solver",
+   "a_ops": 7,
+   "b_ops": 7,
+   "a": "c idol-lib/xxhash/realize.c:lane.loop1",
+   "b": "c idol-lib/xxhash/realize.c:quad.loop1",
+   "matched": {
+    "i": "i",
+    "w": "w"
+   },
+   "proofs": {
+    "i": "solver",
+    "w": "nf"
+   },
+   "inputs": {
+    "i": "i",
+    "w": "w"
+   },
+   "reads": {
+    "s[(+ at (- (^ (& i 4294967295) 2147483648) 2147483648))]": "s[(+ at (- (^ (& i 4294967295) 2147483648) 2147483648))]"
+   },
+   "domains": {
+    "i": "i32",
+    "r:s:ccb031": "u8",
+    "w": "u64"
+   },
+   "precondition": []
+  },
+  {
+   "level": "step",
+   "whole_state": true,
+   "guard": null,
+   "a_ops": 8,
+   "b_ops": 8,
+   "a": "py software/theses/emergence-is-decidable/g2/baseline2.py:live.loop1",
+   "b": "py software/theses/emergence-is-decidable/g2/engine2.py:live.loop1",
+   "matched": {
+    "a": "a",
+    "out": "out"
+   },
+   "proofs": {
+    "a": "nf",
+    "out": "nf"
+   },
+   "inputs": {
+    "a": "a",
+    "out": "out",
+    "mask": "mask"
+   },
+   "reads": {
+    "sens[a]": "sens[a]"
+   },
+   "domains": {
+    "a": "i64",
+    "mask": "i64",
+    "out": "i64",
+    "r:sens:88fb81": "i64"
+   },
+   "precondition": []
+  },
+  {
+   "level": "step",
+   "whole_state": true,
+   "guard": null,
+   "a_ops": 8,
+   "b_ops": 8,
+   "a": "py software/theses/emergence-is-decidable/g2/engine3.py:live.loop1",
+   "b": "py software/theses/emergence-is-decidable/rung3/view3.py:live.loop1",
+   "matched": {
+    "a": "a",
+    "out": "out"
+   },
+   "proofs": {
+    "a": "nf",
+    "out": "nf"
+   },
+   "inputs": {
+    "a": "a",
+    "out": "out",
+    "mask": "mask"
+   },
+   "reads": {
+    "sens[a]": "sens[a]"
+   },
+   "domains": {
+    "a": "i64",
+    "mask": "i64",
+    "out": "i64",
+    "r:sens:88fb81": "i64"
+   },
+   "precondition": []
+  },
+  {
+   "level": "step",
+   "whole_state": true,
+   "guard": null,
+   "a_ops": 8,
+   "b_ops": 8,
+   "a": "py software/theses/emergence-is-decidable/g2/engine3.py:live.loop1",
+   "b": "py software/theses/emergence-is-decidable/rung4/check4.py:live.loop1",
+   "matched": {
+    "a": "a",
+    "out": "out"
+   },
+   "proofs": {
+    "a": "nf",
+    "out": "nf"
+   },
+   "inputs": {
+    "a": "a",
+    "out": "out",
+    "mask": "mask"
+   },
+   "reads": {
+    "sens[a]": "sens[a]"
+   },
+   "domains": {
+    "a": "i64",
+    "mask": "i64",
+    "out": "i64",
+    "r:sens:88fb81": "i64"
+   },
+   "precondition": []
+  },
+  {
+   "level": "step",
+   "whole_state": true,
+   "guard": null,
+   "a_ops": 8,
+   "b_ops": 8,
+   "a": "py software/theses/emergence-is-decidable/g2/engine3.py:live.loop1",
+   "b": "py software/theses/emergence-is-decidable/rung4/harness4.py:live.loop1",
+   "matched": {
+    "a": "a",
+    "out": "out"
+   },
+   "proofs": {
+    "a": "nf",
+    "out": "nf"
+   },
+   "inputs": {
+    "a": "a",
+    "out": "out",
+    "mask": "mask"
+   },
+   "reads": {
+    "sens[a]": "sens[a]"
+   },
+   "domains": {
+    "a": "i64",
+    "mask": "i64",
+    "out": "i64",
+    "r:sens:88fb81": "i64"
+   },
+   "precondition": []
+  },
+  {
+   "level": "step",
+   "whole_state": true,
+   "guard": null,
+   "a_ops": 8,
+   "b_ops": 8,
+   "a": "py software/theses/emergence-is-decidable/g2/engine3.py:live.loop1",
+   "b": "py software/theses/emergence-is-decidable/rung5/check5.py:live.loop1",
+   "matched": {
+    "a": "a",
+    "out": "out"
+   },
+   "proofs": {
+    "a": "nf",
+    "out": "nf"
+   },
+   "inputs": {
+    "a": "a",
+    "out": "out",
+    "mask": "mask"
+   },
+   "reads": {
+    "sens[a]": "sens[a]"
+   },
+   "domains": {
+    "a": "i64",
+    "mask": "i64",
+    "out": "i64",
+    "r:sens:88fb81": "i64"
+   },
+   "precondition": []
+  },
+  {
+   "level": "step",
+   "whole_state": true,
+   "guard": null,
+   "a_ops": 8,
+   "b_ops": 8,
+   "a": "py software/theses/emergence-is-decidable/g2/engine3.py:live.loop1",
+   "b": "py software/theses/emergence-is-decidable/rung5/harness5.py:live.loop1",
+   "matched": {
+    "a": "a",
+    "out": "out"
+   },
+   "proofs": {
+    "a": "nf",
+    "out": "nf"
+   },
+   "inputs": {
+    "a": "a",
+    "out": "out",
+    "mask": "mask"
+   },
+   "reads": {
+    "sens[a]": "sens[a]"
+   },
+   "domains": {
+    "a": "i64",
+    "mask": "i64",
+    "out": "i64",
+    "r:sens:88fb81": "i64"
+   },
+   "precondition": []
+  },
+  {
+   "level": "step",
+   "whole_state": true,
+   "guard": null,
+   "a_ops": 8,
+   "b_ops": 8,
+   "a": "py software/theses/emergence-is-decidable/rung3/view3.py:live.loop1",
+   "b": "py software/theses/emergence-is-decidable/rung4/check4.py:live.loop1",
+   "matched": {
+    "a": "a",
+    "out": "out"
+   },
+   "proofs": {
+    "a": "nf",
+    "out": "nf"
+   },
+   "inputs": {
+    "a": "a",
+    "out": "out",
+    "mask": "mask"
+   },
+   "reads": {
+    "sens[a]": "sens[a]"
+   },
+   "domains": {
+    "a": "i64",
+    "mask": "i64",
+    "out": "i64",
+    "r:sens:88fb81": "i64"
+   },
+   "precondition": []
+  },
+  {
+   "level": "step",
+   "whole_state": true,
+   "guard": null,
+   "a_ops": 8,
+   "b_ops": 8,
+   "a": "py software/theses/emergence-is-decidable/rung3/view3.py:live.loop1",
+   "b": "py software/theses/emergence-is-decidable/rung4/harness4.py:live.loop1",
+   "matched": {
+    "a": "a",
+    "out": "out"
+   },
+   "proofs": {
+    "a": "nf",
+    "out": "nf"
+   },
+   "inputs": {
+    "a": "a",
+    "out": "out",
+    "mask": "mask"
+   },
+   "reads": {
+    "sens[a]": "sens[a]"
+   },
+   "domains": {
+    "a": "i64",
+    "mask": "i64",
+    "out": "i64",
+    "r:sens:88fb81": "i64"
+   },
+   "precondition": []
+  },
+  {
+   "level": "step",
+   "whole_state": true,
+   "guard": null,
+   "a_ops": 8,
+   "b_ops": 8,
+   "a": "py software/theses/emergence-is-decidable/rung3/view3.py:live.loop1",
+   "b": "py software/theses/emergence-is-decidable/rung5/check5.py:live.loop1",
+   "matched": {
+    "a": "a",
+    "out": "out"
+   },
+   "proofs": {
+    "a": "nf",
+    "out": "nf"
+   },
+   "inputs": {
+    "a": "a",
+    "out": "out",
+    "mask": "mask"
+   },
+   "reads": {
+    "sens[a]": "sens[a]"
+   },
+   "domains": {
+    "a": "i64",
+    "mask": "i64",
+    "out": "i64",
+    "r:sens:88fb81": "i64"
+   },
+   "precondition": []
+  },
+  {
+   "level": "step",
+   "whole_state": true,
+   "guard": null,
+   "a_ops": 8,
+   "b_ops": 8,
+   "a": "py software/theses/emergence-is-decidable/rung3/view3.py:live.loop1",
+   "b": "py software/theses/emergence-is-decidable/rung5/harness5.py:live.loop1",
+   "matched": {
+    "a": "a",
+    "out": "out"
+   },
+   "proofs": {
+    "a": "nf",
+    "out": "nf"
+   },
+   "inputs": {
+    "a": "a",
+    "out": "out",
+    "mask": "mask"
+   },
+   "reads": {
+    "sens[a]": "sens[a]"
+   },
+   "domains": {
+    "a": "i64",
+    "mask": "i64",
+    "out": "i64",
+    "r:sens:88fb81": "i64"
+   },
+   "precondition": []
+  },
+  {
+   "level": "step",
+   "whole_state": true,
+   "guard": null,
+   "a_ops": 8,
+   "b_ops": 8,
+   "a": "py software/theses/emergence-is-decidable/rung4/check4.py:live.loop1",
+   "b": "py software/theses/emergence-is-decidable/rung4/harness4.py:live.loop1",
+   "matched": {
+    "a": "a",
+    "out": "out"
+   },
+   "proofs": {
+    "a": "nf",
+    "out": "nf"
+   },
+   "inputs": {
+    "a": "a",
+    "out": "out",
+    "mask": "mask"
+   },
+   "reads": {
+    "sens[a]": "sens[a]"
+   },
+   "domains": {
+    "a": "i64",
+    "mask": "i64",
+    "out": "i64",
+    "r:sens:88fb81": "i64"
+   },
+   "precondition": []
+  },
+  {
+   "level": "step",
+   "whole_state": true,
+   "guard": null,
+   "a_ops": 8,
+   "b_ops": 8,
+   "a": "py software/theses/emergence-is-decidable/rung4/check4.py:live.loop1",
+   "b": "py software/theses/emergence-is-decidable/rung5/check5.py:live.loop1",
+   "matched": {
+    "a": "a",
+    "out": "out"
+   },
+   "proofs": {
+    "a": "nf",
+    "out": "nf"
+   },
+   "inputs": {
+    "a": "a",
+    "out": "out",
+    "mask": "mask"
+   },
+   "reads": {
+    "sens[a]": "sens[a]"
+   },
+   "domains": {
+    "a": "i64",
+    "mask": "i64",
+    "out": "i64",
+    "r:sens:88fb81": "i64"
+   },
+   "precondition": []
+  },
+  {
+   "level": "step",
+   "whole_state": true,
+   "guard": null,
+   "a_ops": 8,
+   "b_ops": 8,
+   "a": "py software/theses/emergence-is-decidable/rung4/check4.py:live.loop1",
+   "b": "py software/theses/emergence-is-decidable/rung5/harness5.py:live.loop1",
+   "matched": {
+    "a": "a",
+    "out": "out"
+   },
+   "proofs": {
+    "a": "nf",
+    "out": "nf"
+   },
+   "inputs": {
+    "a": "a",
+    "out": "out",
+    "mask": "mask"
+   },
+   "reads": {
+    "sens[a]": "sens[a]"
+   },
+   "domains": {
+    "a": "i64",
+    "mask": "i64",
+    "out": "i64",
+    "r:sens:88fb81": "i64"
+   },
+   "precondition": []
+  },
+  {
+   "level": "step",
+   "whole_state": true,
+   "guard": null,
+   "a_ops": 8,
+   "b_ops": 8,
+   "a": "py software/theses/emergence-is-decidable/rung4/harness4.py:live.loop1",
+   "b": "py software/theses/emergence-is-decidable/rung5/check5.py:live.loop1",
+   "matched": {
+    "a": "a",
+    "out": "out"
+   },
+   "proofs": {
+    "a": "nf",
+    "out": "nf"
+   },
+   "inputs": {
+    "a": "a",
+    "out": "out",
+    "mask": "mask"
+   },
+   "reads": {
+    "sens[a]": "sens[a]"
+   },
+   "domains": {
+    "a": "i64",
+    "mask": "i64",
+    "out": "i64",
+    "r:sens:88fb81": "i64"
+   },
+   "precondition": []
+  },
+  {
+   "level": "step",
+   "whole_state": true,
+   "guard": null,
+   "a_ops": 8,
+   "b_ops": 8,
+   "a": "py software/theses/emergence-is-decidable/rung4/harness4.py:live.loop1",
+   "b": "py software/theses/emergence-is-decidable/rung5/harness5.py:live.loop1",
+   "matched": {
+    "a": "a",
+    "out": "out"
+   },
+   "proofs": {
+    "a": "nf",
+    "out": "nf"
+   },
+   "inputs": {
+    "a": "a",
+    "out": "out",
+    "mask": "mask"
+   },
+   "reads": {
+    "sens[a]": "sens[a]"
+   },
+   "domains": {
+    "a": "i64",
+    "mask": "i64",
+    "out": "i64",
+    "r:sens:88fb81": "i64"
+   },
+   "precondition": []
+  },
+  {
+   "level": "step",
+   "whole_state": true,
+   "guard": null,
+   "a_ops": 8,
+   "b_ops": 8,
+   "a": "py software/theses/emergence-is-decidable/rung5/check5.py:live.loop1",
+   "b": "py software/theses/emergence-is-decidable/rung5/harness5.py:live.loop1",
+   "matched": {
+    "a": "a",
+    "out": "out"
+   },
+   "proofs": {
+    "a": "nf",
+    "out": "nf"
+   },
+   "inputs": {
+    "a": "a",
+    "out": "out",
+    "mask": "mask"
+   },
+   "reads": {
+    "sens[a]": "sens[a]"
+   },
+   "domains": {
+    "a": "i64",
+    "mask": "i64",
+    "out": "i64",
+    "r:sens:88fb81": "i64"
+   },
+   "precondition": []
+  },
+  {
+   "level": "fn",
+   "whole_state": false,
+   "guard": null,
+   "a_ops": 16,
+   "b_ops": 16,
+   "a": "idol idol-lib/adler32/adler32.id:combine",
+   "b": "idol idol-lib/redundant/atlas/adler/baseline.id:combine",
+   "matched": {
+    "return": "return"
+   },
+   "proofs": {
+    "return": "nf"
+   },
+   "inputs": {
+    "return": "return",
+    "c1": "c1",
+    "n": "n",
+    "c2": "c2"
+   },
+   "reads": {},
+   "domains": {
+    "c1": "i64",
+    "c2": "i64",
+    "n": "i64"
+   },
+   "precondition": []
+  },
+  {
+   "level": "fn",
+   "whole_state": false,
+   "guard": null,
+   "a_ops": 16,
+   "b_ops": 16,
+   "a": "idol idol-lib/adler32/adler32.id:combine",
+   "b": "idol idol-lib/redundant/atlas/adler/keyed.id:combine",
+   "matched": {
+    "return": "return"
+   },
+   "proofs": {
+    "return": "nf"
+   },
+   "inputs": {
+    "return": "return",
+    "c1": "c1",
+    "n": "n",
+    "c2": "c2"
+   },
+   "reads": {},
+   "domains": {
+    "c1": "i64",
+    "c2": "i64",
+    "n": "i64"
+   },
+   "precondition": []
+  },
+  {
+   "level": "fn",
+   "whole_state": false,
+   "guard": null,
+   "a_ops": 16,
+   "b_ops": 17,
+   "a": "idol idol-lib/adler32/adler32.id:combine",
+   "b": "py idol-lib/adler32/verify.py:combine",
+   "matched": {
+    "return": "return"
+   },
+   "proofs": {
+    "return": "nf"
+   },
+   "inputs": {
+    "return": "return",
+    "c1": "c1",
+    "n": "n",
+    "c2": "c2"
+   },
+   "reads": {},
+   "domains": {
+    "c1": "i64",
+    "c2": "i64",
+    "n": "i64"
+   },
+   "precondition": []
+  },
+  {
+   "level": "fn",
+   "whole_state": false,
+   "guard": null,
+   "a_ops": 1,
+   "b_ops": 1,
+   "a": "idol idol-lib/base32/base32.id:enc",
+   "b": "idol idol-lib/base32/base32.id:encx",
+   "matched": {
+    "return": "return"
+   },
+   "proofs": {
+    "return": "nf"
+   },
+   "inputs": {
+    "return": "return",
+    "alpha": "alphax",
+    "s": "s"
+   },
+   "reads": {},
+   "domains": {
+    "alphax": "i64",
+    "s": "i64"
+   },
+   "precondition": []
+  },
+  {
+   "level": "fn",
+   "whole_state": false,
+   "guard": null,
+   "a_ops": 1,
+   "b_ops": 1,
+   "a": "idol idol-lib/base32/base32.id:dec",
+   "b": "idol idol-lib/base32/base32.id:decx",
+   "matched": {
+    "return": "return"
+   },
+   "proofs": {
+    "return": "nf"
+   },
+   "inputs": {
+    "return": "return",
+    "alpha": "alphax",
+    "t": "t"
+   },
+   "reads": {},
+   "domains": {
+    "alphax": "i64",
+    "t": "i64"
+   },
+   "precondition": []
+  },
+  {
+   "level": "fn",
+   "whole_state": false,
+   "guard": null,
+   "a_ops": 5,
+   "b_ops": 5,
+   "a": "idol idol-lib/blake3/blake3.id:turn",
+   "b": "idol idol-lib/hmac/hmac.id:rotr",
+   "matched": {
+    "return": "return"
+   },
+   "proofs": {
+    "return": "nf"
+   },
+   "inputs": {
+    "return": "return",
+    "k": "r",
+    "x": "x"
+   },
+   "reads": {},
+   "domains": {
+    "r": "i64",
+    "x": "i64"
+   },
+   "precondition": []
+  },
+  {
+   "level": "fn",
+   "whole_state": false,
+   "guard": null,
+   "a_ops": 5,
+   "b_ops": 5,
+   "a": "idol idol-lib/blake3/blake3.id:turn",
+   "b": "idol idol-lib/sha256/sha256.id:turn",
+   "matched": {
+    "return": "return"
+   },
+   "proofs": {
+    "return": "nf"
+   },
+   "inputs": {
+    "return": "return",
+    "k": "k",
+    "x": "x"
+   },
+   "reads": {},
+   "domains": {
+    "k": "i64",
+    "x": "i64"
+   },
+   "precondition": []
+  },
+  {
+   "level": "fn",
+   "whole_state": false,
+   "guard": null,
+   "a_ops": 2,
+   "b_ops": 2,
+   "a": "idol idol-lib/cbor/cbor.id:samemag",
+   "b": "idol idol-lib/json/json.id:identical",
+   "matched": {
+    "return": "return"
+   },
+   "proofs": {
+    "return": "nf"
+   },
+   "inputs": {
+    "return": "return"
+   },
+   "reads": {
+    "a[0]": "a[0]",
+    "b[0]": "b[0]"
+   },
+   "domains": {
+    "r:a:ab9591": "i64",
+    "r:b:1e3a7f": "i64"
+   },
+   "precondition": []
+  },
+  {
+   "level": "fn",
+   "whole_state": false,
+   "guard": null,
+   "a_ops": 2,
+   "b_ops": 2,
+   "a": "idol idol-lib/cbor/cbor.id:samemag",
+   "b": "idol idol-lib/msgpack/msgpack.id:samemag",
+   "matched": {
+    "return": "return"
+   },
+   "proofs": {
+    "return": "nf"
+   },
+   "inputs": {
+    "return": "return"
+   },
+   "reads": {
+    "a[0]": "a[0]",
+    "b[0]": "b[0]"
+   },
+   "domains": {
+    "r:a:ab9591": "i64",
+    "r:b:1e3a7f": "i64"
+   },
+   "precondition": []
+  },
+  {
+   "level": "fn",
+   "whole_state": false,
+   "guard": null,
+   "a_ops": 2,
+   "b_ops": 2,
+   "a": "idol idol-lib/cbor/cbor.id:samemag",
+   "b": "idol idol-lib/protobuf/protobuf.id:same",
+   "matched": {
+    "return": "return"
+   },
+   "proofs": {
+    "return": "nf"
+   },
+   "inputs": {
+    "return": "return"
+   },
+   "reads": {
+    "a[0]": "a[0]",
+    "b[0]": "b[0]"
+   },
+   "domains": {
+    "r:a:ab9591": "i64",
+    "r:b:1e3a7f": "i64"
+   },
+   "precondition": []
+  },
+  {
+   "level": "fn",
+   "whole_state": false,
+   "guard": null,
+   "a_ops": 2,
+   "b_ops": 2,
+   "a": "idol idol-lib/cbor/cbor.id:samemag",
+   "b": "idol idol-lib/snappy/battery.id:same",
+   "matched": {
+    "return": "return"
+   },
+   "proofs": {
+    "return": "nf"
+   },
+   "inputs": {
+    "return": "return"
+   },
+   "reads": {
+    "a[0]": "a[0]",
+    "b[0]": "b[0]"
+   },
+   "domains": {
+    "r:a:ab9591": "i64",
+    "r:b:1e3a7f": "i64"
+   },
+   "precondition": []
+  },
+  {
+   "level": "fn",
+   "whole_state": false,
+   "guard": null,
+   "a_ops": 2,
+   "b_ops": 2,
+   "a": "idol idol-lib/cbor/cbor.id:samemag",
+   "b": "idol idol-lib/toml/toml.id:identical",
+   "matched": {
+    "return": "return"
+   },
+   "proofs": {
+    "return": "nf"
+   },
+   "inputs": {
+    "return": "return"
+   },
+   "reads": {
+    "a[0]": "a[0]",
+    "b[0]": "b[0]"
+   },
+   "domains": {
+    "r:a:ab9591": "i64",
+    "r:b:1e3a7f": "i64"
+   },
+   "precondition": []
+  },
+  {
+   "level": "fn",
+   "whole_state": false,
+   "guard": null,
+   "a_ops": 5,
+   "b_ops": 5,
+   "a": "idol idol-lib/chacha/chacha.id:turn",
+   "b": "idol idol-lib/md5/md5.id:turn",
+   "matched": {
+    "return": "return"
+   },
+   "proofs": {
+    "return": "nf"
+   },
+   "inputs": {
+    "return": "return",
+    "k": "k",
+    "x": "x"
+   },
+   "reads": {},
+   "domains": {
+    "k": "i64",
+    "x": "i64"
+   },
+   "precondition": []
+  },
+  {
+   "level": "fn",
+   "whole_state": false,
+   "guard": null,
+   "a_ops": 5,
+   "b_ops": 5,
+   "a": "idol idol-lib/chacha/chacha.id:turn",
+   "b": "idol idol-lib/murmur3/murmur3.id:turn",
+   "matched": {
+    "return": "return"
+   },
+   "proofs": {
+    "return": "nf"
+   },
+   "inputs": {
+    "return": "return",
+    "k": "k",
+    "x": "x"
+   },
+   "reads": {},
+   "domains": {
+    "k": "i64",
+    "x": "i64"
+   },
+   "precondition": []
+  },
+  {
+   "level": "fn",
+   "whole_state": false,
+   "guard": null,
+   "a_ops": 5,
+   "b_ops": 5,
+   "a": "idol idol-lib/chacha/chacha.id:turn",
+   "b": "idol idol-lib/sha1/sha1.id:turn",
+   "matched": {
+    "return": "return"
+   },
+   "proofs": {
+    "return": "nf"
+   },
+   "inputs": {
+    "return": "return",
+    "k": "k",
+    "x": "x"
+   },
+   "reads": {},
+   "domains": {
+    "k": "i64",
+    "x": "i64"
+   },
+   "precondition": []
+  },
+  {
+   "level": "fn",
+   "whole_state": false,
+   "guard": null,
+   "a_ops": 5,
+   "b_ops": 5,
+   "a": "idol idol-lib/chacha/chacha.id:turn",
+   "b": "idol idol-lib/xxh32/xxh32.id:rotl",
+   "matched": {
+    "return": "return"
+   },
+   "proofs": {
+    "return": "nf"
+   },
+   "inputs": {
+    "return": "return",
+    "k": "r",
+    "x": "x"
+   },
+   "reads": {},
+   "domains": {
+    "r": "i64",
+    "x": "i64"
+   },
+   "precondition": []
+  },
+  {
+   "level": "fn",
+   "whole_state": false,
+   "guard": null,
+   "a_ops": 5,
+   "b_ops": 10,
+   "a": "idol idol-lib/chacha/chacha.id:turn",
+   "b": "c idol-lib/md5/realize.c:turn",
+   "matched": {
+    "return": "return"
+   },
+   "proofs": {
+    "return": "solver"
+   },
+   "inputs": {
+    "return": "return",
+    "k": "k",
+    "x": "x"
+   },
+   "reads": {},
+   "domains": {
+    "k": "i32",
+    "x": "u32"
+   },
+   "precondition": []
+  },
+  {
+   "level": "fn",
+   "whole_state": false,
+   "guard": null,
+   "a_ops": 5,
+   "b_ops": 10,
+   "a": "idol idol-lib/chacha/chacha.id:turn",
+   "b": "c idol-lib/murmur3/bench.c:rotl32",
+   "matched": {
+    "return": "return"
+   },
+   "proofs": {
+    "return": "solver"
+   },
+   "inputs": {
+    "return": "return",
+    "k": "r",
+    "x": "x"
+   },
+   "reads": {},
+   "domains": {
+    "r": "i32",
+    "x": "u32"
+   },
+   "precondition": []
+  },
+  {
+   "level": "fn",
+   "whole_state": false,
+   "guard": null,
+   "a_ops": 5,
+   "b_ops": 10,
+   "a": "idol idol-lib/chacha/chacha.id:turn",
+   "b": "c idol-lib/xxh32/bench.c:rotl",
+   "matched": {
+    "return": "return"
+   },
+   "proofs": {
+    "return": "solver"
+   },
+   "inputs": {
+    "return": "return",
+    "k": "r",
+    "x": "x"
+   },
+   "reads": {},
+   "domains": {
+    "r": "i32",
+    "x": "u32"
+   },
+   "precondition": []
+  },
+  {
+   "level": "fn",
+   "whole_state": false,
+   "guard": null,
+   "a_ops": 6,
+   "b_ops": 6,
+   "a": "idol idol-lib/chacha/chacha.id:word",
+   "b": "idol idol-lib/md5/md5.id:word",
+   "matched": {
+    "return": "return"
+   },
+   "proofs": {
+    "return": "nf"
+   },
+   "inputs": {
+    "return": "return"
+   },
+   "reads": {
+    "s[(+ at 4)]": "s[(+ at 3)]",
+    "s[(+ at 3)]": "s[(+ at 2)]",
+    "s[(+ at 2)]": "s[(+ at 1)]",
+    "s[(+ at 1)]": "s[at]"
+   },
+   "domains": {
+    "r:s:424323": "i64",
+    "r:s:802914": "i64",
+    "r:s:c6974d": "i64",
+    "r:s:c0d50d": "i64"
+   },
+   "precondition": []
+  },
+  {
+   "level": "fn",
+   "whole_state": false,
+   "guard": null,
+   "a_ops": 6,
+   "b_ops": 6,
+   "a": "idol idol-lib/chacha/chacha.id:word",
+   "b": "idol idol-lib/qoi/qoi.id:word",
+   "matched": {
+    "return": "return"
+   },
+   "proofs": {
+    "return": "nf"
+   },
+   "inputs": {
+    "return": "return"
+   },
+   "reads": {
+    "s[(+ at 4)]": "s[at]",
+    "s[(+ at 3)]": "s[(+ at 1)]",
+    "s[(+ at 2)]": "s[(+ at 2)]",
+    "s[(+ at 1)]": "s[(+ at 3)]"
+   },
+   "domains": {
+    "r:s:c0d50d": "i64",
+    "r:s:c6974d": "i64",
+    "r:s:802914": "i64",
+    "r:s:424323": "i64"
+   },
+   "precondition": []
+  },
+  {
+   "level": "fn",
+   "whole_state": false,
+   "guard": null,
+   "a_ops": 6,
+   "b_ops": 6,
+   "a": "idol idol-lib/chacha/chacha.id:word",
+   "b": "idol idol-lib/sha1/sha1.id:word",
+   "matched": {
+    "return": "return"
+   },
+   "proofs": {
+    "return": "nf"
+   },
+   "inputs": {
+    "return": "return"
+   },
+   "reads": {
+    "s[(+ at 4)]": "s[at]",
+    "s[(+ at 3)]": "s[(+ at 1)]",
+    "s[(+ at 2)]": "s[(+ at 2)]",
+    "s[(+ at 1)]": "s[(+ at 3)]"
+   },
+   "domains": {
+    "r:s:c0d50d": "i64",
+    "r:s:c6974d": "i64",
+    "r:s:802914": "i64",
+    "r:s:424323": "i64"
+   },
+   "precondition": []
+  },
+  {
+   "level": "fn",
+   "whole_state": false,
+   "guard": null,
+   "a_ops": 6,
+   "b_ops": 6,
+   "a": "idol idol-lib/chacha/chacha.id:word",
+   "b": "idol idol-lib/sha256/sha256.id:word",
+   "matched": {
+    "return": "return"
+   },
+   "proofs": {
+    "return": "nf"
+   },
+   "inputs": {
+    "return": "return"
+   },
+   "reads": {
+    "s[(+ at 4)]": "s[at]",
+    "s[(+ at 3)]": "s[(+ at 1)]",
+    "s[(+ at 2)]": "s[(+ at 2)]",
+    "s[(+ at 1)]": "s[(+ at 3)]"
+   },
+   "domains": {
+    "r:s:c0d50d": "i64",
+    "r:s:c6974d": "i64",
+    "r:s:802914": "i64",
+    "r:s:424323": "i64"
+   },
+   "precondition": []
+  },
+  {
+   "level": "fn",
+   "whole_state": false,
+   "guard": null,
+   "a_ops": 6,
+   "b_ops": 6,
+   "a": "idol idol-lib/chacha/chacha.id:word",
+   "b": "idol idol-lib/snappy/snappy.id:wordat",
+   "matched": {
+    "return": "return"
+   },
+   "proofs": {
+    "return": "nf"
+   },
+   "inputs": {
+    "return": "return"
+   },
+   "reads": {
+    "s[(+ at 4)]": "s[at]",
+    "s[(+ at 3)]": "s[(+ at 1)]",
+    "s[(+ at 2)]": "s[(+ at 2)]",
+    "s[(+ at 1)]": "s[(+ at 3)]"
+   },
+   "domains": {
+    "r:s:c0d50d": "i64",
+    "r:s:c6974d": "i64",
+    "r:s:802914": "i64",
+    "r:s:424323": "i64"
+   },
+   "precondition": []
+  },
+  {
+   "level": "fn",
+   "whole_state": false,
+   "guard": null,
+   "a_ops": 6,
+   "b_ops": 6,
+   "a": "idol idol-lib/chacha/chacha.id:word",
+   "b": "idol idol-lib/xxh32/xxh32.id:lane",
+   "matched": {
+    "return": "return"
+   },
+   "proofs": {
+    "return": "nf"
+   },
+   "inputs": {
+    "return": "return"
+   },
+   "reads": {
+    "s[(+ at 4)]": "s[(+ at 4)]",
+    "s[(+ at 3)]": "s[(+ at 3)]",
+    "s[(+ at 2)]": "s[(+ at 2)]",
+    "s[(+ at 1)]": "s[(+ at 1)]"
+   },
+   "domains": {
+    "r:s:0d55a6": "i64",
+    "r:s:424323": "i64",
+    "r:s:802914": "i64",
+    "r:s:c6974d": "i64"
+   },
+   "precondition": []
+  },
+  {
+   "level": "fn",
+   "whole_state": false,
+   "guard": null,
+   "a_ops": 6,
+   "b_ops": 20,
+   "a": "idol idol-lib/chacha/chacha.id:word",
+   "b": "c idol-lib/qoi/dif.c:be32",
+   "matched": {
+    "return": "return"
+   },
+   "proofs": {
+    "return": "solver"
+   },
+   "inputs": {
+    "return": "return"
+   },
+   "reads": {
+    "s[(+ at 4)]": "p[0]",
+    "s[(+ at 3)]": "p[1]",
+    "s[(+ at 2)]": "p[2]",
+    "s[(+ at 1)]": "p[3]"
+   },
+   "domains": {
+    "r:p:0ea56b": "u8",
+    "r:p:15942a": "u8",
+    "r:p:38c7e9": "u8",
+    "r:p:23f6a8": "u8"
+   },
+   "precondition": []
+  },
+  {
+   "level": "fn",
+   "whole_state": false,
+   "guard": null,
+   "a_ops": 6,
+   "b_ops": 20,
+   "a": "idol idol-lib/chacha/chacha.id:word",
+   "b": "c idol-lib/qoi/realize.c:be32",
+   "matched": {
+    "return": "return"
+   },
+   "proofs": {
+    "return": "solver"
+   },
+   "inputs": {
+    "return": "return"
+   },
+   "reads": {
+    "s[(+ at 4)]": "p[0]",
+    "s[(+ at 3)]": "p[1]",
+    "s[(+ at 2)]": "p[2]",
+    "s[(+ at 1)]": "p[3]"
+   },
+   "domains": {
+    "r:p:0ea56b": "u8",
+    "r:p:15942a": "u8",
+    "r:p:38c7e9": "u8",
+    "r:p:23f6a8": "u8"
+   },
+   "precondition": []
+  },
+  {
+   "level": "fn",
+   "whole_state": false,
+   "guard": null,
+   "a_ops": 5,
+   "b_ops": 5,
+   "a": "idol idol-lib/hmac/hmac.id:rotr",
+   "b": "idol idol-lib/sha256/sha256.id:turn",
+   "matched": {
+    "return": "return"
+   },
+   "proofs": {
+    "return": "nf"
+   },
+   "inputs": {
+    "return": "return",
+    "r": "k",
+    "x": "x"
+   },
+   "reads": {},
+   "domains": {
+    "k": "i64",
+    "x": "i64"
+   },
+   "precondition": []
+  },
+  {
+   "level": "fn",
+   "whole_state": false,
+   "guard": null,
+   "a_ops": 2,
+   "b_ops": 2,
+   "a": "idol idol-lib/json/json.id:identical",
+   "b": "idol idol-lib/msgpack/msgpack.id:samemag",
+   "matched": {
+    "return": "return"
+   },
+   "proofs": {
+    "return": "nf"
+   },
+   "inputs": {
+    "return": "return"
+   },
+   "reads": {
+    "a[0]": "a[0]",
+    "b[0]": "b[0]"
+   },
+   "domains": {
+    "r:a:ab9591": "i64",
+    "r:b:1e3a7f": "i64"
+   },
+   "precondition": []
+  },
+  {
+   "level": "fn",
+   "whole_state": false,
+   "guard": null,
+   "a_ops": 2,
+   "b_ops": 2,
+   "a": "idol idol-lib/json/json.id:identical",
+   "b": "idol idol-lib/protobuf/protobuf.id:same",
+   "matched": {
+    "return": "return"
+   },
+   "proofs": {
+    "return": "nf"
+   },
+   "inputs": {
+    "return": "return"
+   },
+   "reads": {
+    "a[0]": "a[0]",
+    "b[0]": "b[0]"
+   },
+   "domains": {
+    "r:a:ab9591": "i64",
+    "r:b:1e3a7f": "i64"
+   },
+   "precondition": []
+  },
+  {
+   "level": "fn",
+   "whole_state": false,
+   "guard": null,
+   "a_ops": 2,
+   "b_ops": 2,
+   "a": "idol idol-lib/json/json.id:identical",
+   "b": "idol idol-lib/snappy/battery.id:same",
+   "matched": {
+    "return": "return"
+   },
+   "proofs": {
+    "return": "nf"
+   },
+   "inputs": {
+    "return": "return"
+   },
+   "reads": {
+    "a[0]": "a[0]",
+    "b[0]": "b[0]"
+   },
+   "domains": {
+    "r:a:ab9591": "i64",
+    "r:b:1e3a7f": "i64"
+   },
+   "precondition": []
+  },
+  {
+   "level": "fn",
+   "whole_state": false,
+   "guard": null,
+   "a_ops": 2,
+   "b_ops": 2,
+   "a": "idol idol-lib/json/json.id:identical",
+   "b": "idol idol-lib/toml/toml.id:identical",
+   "matched": {
+    "return": "return"
+   },
+   "proofs": {
+    "return": "nf"
+   },
+   "inputs": {
+    "return": "return"
+   },
+   "reads": {
+    "a[0]": "a[0]",
+    "b[0]": "b[0]"
+   },
+   "domains": {
+    "r:a:ab9591": "i64",
+    "r:b:1e3a7f": "i64"
+   },
+   "precondition": []
+  },
+  {
+   "level": "fn",
+   "whole_state": false,
+   "guard": null,
+   "a_ops": 5,
+   "b_ops": 5,
+   "a": "idol idol-lib/md5/md5.id:turn",
+   "b": "idol idol-lib/murmur3/murmur3.id:turn",
+   "matched": {
+    "return": "return"
+   },
+   "proofs": {
+    "return": "nf"
+   },
+   "inputs": {
+    "return": "return",
+    "k": "k",
+    "x": "x"
+   },
+   "reads": {},
+   "domains": {
+    "k": "i64",
+    "x": "i64"
+   },
+   "precondition": []
+  },
+  {
+   "level": "fn",
+   "whole_state": false,
+   "guard": null,
+   "a_ops": 5,
+   "b_ops": 5,
+   "a": "idol idol-lib/md5/md5.id:turn",
+   "b": "idol idol-lib/sha1/sha1.id:turn",
+   "matched": {
+    "return": "return"
+   },
+   "proofs": {
+    "return": "nf"
+   },
+   "inputs": {
+    "return": "return",
+    "k": "k",
+    "x": "x"
+   },
+   "reads": {},
+   "domains": {
+    "k": "i64",
+    "x": "i64"
+   },
+   "precondition": []
+  },
+  {
+   "level": "fn",
+   "whole_state": false,
+   "guard": null,
+   "a_ops": 5,
+   "b_ops": 5,
+   "a": "idol idol-lib/md5/md5.id:turn",
+   "b": "idol idol-lib/xxh32/xxh32.id:rotl",
+   "matched": {
+    "return": "return"
+   },
+   "proofs": {
+    "return": "nf"
+   },
+   "inputs": {
+    "return": "return",
+    "k": "r",
+    "x": "x"
+   },
+   "reads": {},
+   "domains": {
+    "r": "i64",
+    "x": "i64"
+   },
+   "precondition": []
+  },
+  {
+   "level": "fn",
+   "whole_state": false,
+   "guard": null,
+   "a_ops": 5,
+   "b_ops": 10,
+   "a": "idol idol-lib/md5/md5.id:turn",
+   "b": "c idol-lib/md5/realize.c:turn",
+   "matched": {
+    "return": "return"
+   },
+   "proofs": {
+    "return": "solver"
+   },
+   "inputs": {
+    "return": "return",
+    "k": "k",
+    "x": "x"
+   },
+   "reads": {},
+   "domains": {
+    "k": "i32",
+    "x": "u32"
+   },
+   "precondition": []
+  },
+  {
+   "level": "fn",
+   "whole_state": false,
+   "guard": null,
+   "a_ops": 5,
+   "b_ops": 10,
+   "a": "idol idol-lib/md5/md5.id:turn",
+   "b": "c idol-lib/murmur3/bench.c:rotl32",
+   "matched": {
+    "return": "return"
+   },
+   "proofs": {
+    "return": "solver"
+   },
+   "inputs": {
+    "return": "return",
+    "k": "r",
+    "x": "x"
+   },
+   "reads": {},
+   "domains": {
+    "r": "i32",
+    "x": "u32"
+   },
+   "precondition": []
+  },
+  {
+   "level": "fn",
+   "whole_state": false,
+   "guard": null,
+   "a_ops": 5,
+   "b_ops": 10,
+   "a": "idol idol-lib/md5/md5.id:turn",
+   "b": "c idol-lib/xxh32/bench.c:rotl",
+   "matched": {
+    "return": "return"
+   },
+   "proofs": {
+    "return": "solver"
+   },
+   "inputs": {
+    "return": "return",
+    "k": "r",
+    "x": "x"
+   },
+   "reads": {},
+   "domains": {
+    "r": "i32",
+    "x": "u32"
+   },
+   "precondition": []
+  },
+  {
+   "level": "fn",
+   "whole_state": false,
+   "guard": null,
+   "a_ops": 6,
+   "b_ops": 6,
+   "a": "idol idol-lib/md5/md5.id:word",
+   "b": "idol idol-lib/qoi/qoi.id:word",
+   "matched": {
+    "return": "return"
+   },
+   "proofs": {
+    "return": "nf"
+   },
+   "inputs": {
+    "return": "return"
+   },
+   "reads": {
+    "s[(+ at 3)]": "s[at]",
+    "s[(+ at 2)]": "s[(+ at 1)]",
+    "s[(+ at 1)]": "s[(+ at 2)]",
+    "s[at]": "s[(+ at 3)]"
+   },
+   "domains": {
+    "r:s:c0d50d": "i64",
+    "r:s:c6974d": "i64",
+    "r:s:424323": "i64",
+    "r:s:802914": "i64"
+   },
+   "precondition": []
+  },
+  {
+   "level": "fn",
+   "whole_state": false,
+   "guard": null,
+   "a_ops": 6,
+   "b_ops": 6,
+   "a": "idol idol-lib/md5/md5.id:word",
+   "b": "idol idol-lib/sha1/sha1.id:word",
+   "matched": {
+    "return": "return"
+   },
+   "proofs": {
+    "return": "nf"
+   },
+   "inputs": {
+    "return": "return"
+   },
+   "reads": {
+    "s[(+ at 3)]": "s[at]",
+    "s[(+ at 2)]": "s[(+ at 1)]",
+    "s[(+ at 1)]": "s[(+ at 2)]",
+    "s[at]": "s[(+ at 3)]"
+   },
+   "domains": {
+    "r:s:c0d50d": "i64",
+    "r:s:c6974d": "i64",
+    "r:s:424323": "i64",
+    "r:s:802914": "i64"
+   },
+   "precondition": []
+  },
+  {
+   "level": "fn",
+   "whole_state": false,
+   "guard": null,
+   "a_ops": 6,
+   "b_ops": 6,
+   "a": "idol idol-lib/md5/md5.id:word",
+   "b": "idol idol-lib/sha256/sha256.id:word",
+   "matched": {
+    "return": "return"
+   },
+   "proofs": {
+    "return": "nf"
+   },
+   "inputs": {
+    "return": "return"
+   },
+   "reads": {
+    "s[(+ at 3)]": "s[at]",
+    "s[(+ at 2)]": "s[(+ at 1)]",
+    "s[(+ at 1)]": "s[(+ at 2)]",
+    "s[at]": "s[(+ at 3)]"
+   },
+   "domains": {
+    "r:s:c0d50d": "i64",
+    "r:s:c6974d": "i64",
+    "r:s:424323": "i64",
+    "r:s:802914": "i64"
+   },
+   "precondition": []
+  },
+  {
+   "level": "fn",
+   "whole_state": false,
+   "guard": null,
+   "a_ops": 6,
+   "b_ops": 6,
+   "a": "idol idol-lib/md5/md5.id:word",
+   "b": "idol idol-lib/snappy/snappy.id:wordat",
+   "matched": {
+    "return": "return"
+   },
+   "proofs": {
+    "return": "nf"
+   },
+   "inputs": {
+    "return": "return"
+   },
+   "reads": {
+    "s[(+ at 3)]": "s[at]",
+    "s[(+ at 2)]": "s[(+ at 1)]",
+    "s[(+ at 1)]": "s[(+ at 2)]",
+    "s[at]": "s[(+ at 3)]"
+   },
+   "domains": {
+    "r:s:c0d50d": "i64",
+    "r:s:c6974d": "i64",
+    "r:s:424323": "i64",
+    "r:s:802914": "i64"
+   },
+   "precondition": []
+  },
+  {
+   "level": "fn",
+   "whole_state": false,
+   "guard": null,
+   "a_ops": 6,
+   "b_ops": 6,
+   "a": "idol idol-lib/md5/md5.id:word",
+   "b": "idol idol-lib/xxh32/xxh32.id:lane",
+   "matched": {
+    "return": "return"
+   },
+   "proofs": {
+    "return": "nf"
+   },
+   "inputs": {
+    "return": "return"
+   },
+   "reads": {
+    "s[(+ at 3)]": "s[(+ at 4)]",
+    "s[(+ at 2)]": "s[(+ at 3)]",
+    "s[(+ at 1)]": "s[(+ at 2)]",
+    "s[at]": "s[(+ at 1)]"
+   },
+   "domains": {
+    "r:s:0d55a6": "i64",
+    "r:s:424323": "i64",
+    "r:s:c6974d": "i64",
+    "r:s:802914": "i64"
+   },
+   "precondition": []
+  },
+  {
+   "level": "fn",
+   "whole_state": false,
+   "guard": null,
+   "a_ops": 6,
+   "b_ops": 20,
+   "a": "idol idol-lib/md5/md5.id:word",
+   "b": "c idol-lib/qoi/dif.c:be32",
+   "matched": {
+    "return": "return"
+   },
+   "proofs": {
+    "return": "solver"
+   },
+   "inputs": {
+    "return": "return"
+   },
+   "reads": {
+    "s[(+ at 3)]": "p[0]",
+    "s[(+ at 2)]": "p[1]",
+    "s[(+ at 1)]": "p[2]",
+    "s[at]": "p[3]"
+   },
+   "domains": {
+    "r:p:0ea56b": "u8",
+    "r:p:15942a": "u8",
+    "r:p:23f6a8": "u8",
+    "r:p:38c7e9": "u8"
+   },
+   "precondition": []
+  },
+  {
+   "level": "fn",
+   "whole_state": false,
+   "guard": null,
+   "a_ops": 6,
+   "b_ops": 20,
+   "a": "idol idol-lib/md5/md5.id:word",
+   "b": "c idol-lib/qoi/realize.c:be32",
+   "matched": {
+    "return": "return"
+   },
+   "proofs": {
+    "return": "solver"
+   },
+   "inputs": {
+    "return": "return"
+   },
+   "reads": {
+    "s[(+ at 3)]": "p[0]",
+    "s[(+ at 2)]": "p[1]",
+    "s[(+ at 1)]": "p[2]",
+    "s[at]": "p[3]"
+   },
+   "domains": {
+    "r:p:0ea56b": "u8",
+    "r:p:15942a": "u8",
+    "r:p:23f6a8": "u8",
+    "r:p:38c7e9": "u8"
+   },
+   "precondition": []
+  },
+  {
+   "level": "fn",
+   "whole_state": false,
+   "guard": null,
+   "a_ops": 2,
+   "b_ops": 2,
+   "a": "idol idol-lib/msgpack/msgpack.id:samemag",
+   "b": "idol idol-lib/protobuf/protobuf.id:same",
+   "matched": {
+    "return": "return"
+   },
+   "proofs": {
+    "return": "nf"
+   },
+   "inputs": {
+    "return": "return"
+   },
+   "reads": {
+    "a[0]": "a[0]",
+    "b[0]": "b[0]"
+   },
+   "domains": {
+    "r:a:ab9591": "i64",
+    "r:b:1e3a7f": "i64"
+   },
+   "precondition": []
+  },
+  {
+   "level": "fn",
+   "whole_state": false,
+   "guard": null,
+   "a_ops": 2,
+   "b_ops": 2,
+   "a": "idol idol-lib/msgpack/msgpack.id:samemag",
+   "b": "idol idol-lib/snappy/battery.id:same",
+   "matched": {
+    "return": "return"
+   },
+   "proofs": {
+    "return": "nf"
+   },
+   "inputs": {
+    "return": "return"
+   },
+   "reads": {
+    "a[0]": "a[0]",
+    "b[0]": "b[0]"
+   },
+   "domains": {
+    "r:a:ab9591": "i64",
+    "r:b:1e3a7f": "i64"
+   },
+   "precondition": []
+  },
+  {
+   "level": "fn",
+   "whole_state": false,
+   "guard": null,
+   "a_ops": 2,
+   "b_ops": 2,
+   "a": "idol idol-lib/msgpack/msgpack.id:samemag",
+   "b": "idol idol-lib/toml/toml.id:identical",
+   "matched": {
+    "return": "return"
+   },
+   "proofs": {
+    "return": "nf"
+   },
+   "inputs": {
+    "return": "return"
+   },
+   "reads": {
+    "a[0]": "a[0]",
+    "b[0]": "b[0]"
+   },
+   "domains": {
+    "r:a:ab9591": "i64",
+    "r:b:1e3a7f": "i64"
+   },
+   "precondition": []
+  },
+  {
+   "level": "fn",
+   "whole_state": false,
+   "guard": null,
+   "a_ops": 5,
+   "b_ops": 5,
+   "a": "idol idol-lib/murmur3/murmur3.id:turn",
+   "b": "idol idol-lib/sha1/sha1.id:turn",
+   "matched": {
+    "return": "return"
+   },
+   "proofs": {
+    "return": "nf"
+   },
+   "inputs": {
+    "return": "return",
+    "k": "k",
+    "x": "x"
+   },
+   "reads": {},
+   "domains": {
+    "k": "i64",
+    "x": "i64"
+   },
+   "precondition": []
+  },
+  {
+   "level": "fn",
+   "whole_state": false,
+   "guard": null,
+   "a_ops": 5,
+   "b_ops": 5,
+   "a": "idol idol-lib/murmur3/murmur3.id:turn",
+   "b": "idol idol-lib/xxh32/xxh32.id:rotl",
+   "matched": {
+    "return": "return"
+   },
+   "proofs": {
+    "return": "nf"
+   },
+   "inputs": {
+    "return": "return",
+    "k": "r",
+    "x": "x"
+   },
+   "reads": {},
+   "domains": {
+    "r": "i64",
+    "x": "i64"
+   },
+   "precondition": []
+  },
+  {
+   "level": "fn",
+   "whole_state": false,
+   "guard": null,
+   "a_ops": 5,
+   "b_ops": 10,
+   "a": "idol idol-lib/murmur3/murmur3.id:turn",
+   "b": "c idol-lib/md5/realize.c:turn",
+   "matched": {
+    "return": "return"
+   },
+   "proofs": {
+    "return": "solver"
+   },
+   "inputs": {
+    "return": "return",
+    "k": "k",
+    "x": "x"
+   },
+   "reads": {},
+   "domains": {
+    "k": "i32",
+    "x": "u32"
+   },
+   "precondition": []
+  },
+  {
+   "level": "fn",
+   "whole_state": false,
+   "guard": null,
+   "a_ops": 5,
+   "b_ops": 10,
+   "a": "idol idol-lib/murmur3/murmur3.id:turn",
+   "b": "c idol-lib/murmur3/bench.c:rotl32",
+   "matched": {
+    "return": "return"
+   },
+   "proofs": {
+    "return": "solver"
+   },
+   "inputs": {
+    "return": "return",
+    "k": "r",
+    "x": "x"
+   },
+   "reads": {},
+   "domains": {
+    "r": "i32",
+    "x": "u32"
+   },
+   "precondition": []
+  },
+  {
+   "level": "fn",
+   "whole_state": false,
+   "guard": null,
+   "a_ops": 5,
+   "b_ops": 10,
+   "a": "idol idol-lib/murmur3/murmur3.id:turn",
+   "b": "c idol-lib/xxh32/bench.c:rotl",
+   "matched": {
+    "return": "return"
+   },
+   "proofs": {
+    "return": "solver"
+   },
+   "inputs": {
+    "return": "return",
+    "k": "r",
+    "x": "x"
+   },
+   "reads": {},
+   "domains": {
+    "r": "i32",
+    "x": "u32"
+   },
+   "precondition": []
+  },
+  {
+   "level": "fn",
+   "whole_state": false,
+   "guard": null,
+   "a_ops": 2,
+   "b_ops": 2,
+   "a": "idol idol-lib/protobuf/protobuf.id:same",
+   "b": "idol idol-lib/snappy/battery.id:same",
+   "matched": {
+    "return": "return"
+   },
+   "proofs": {
+    "return": "nf"
+   },
+   "inputs": {
+    "return": "return"
+   },
+   "reads": {
+    "a[0]": "a[0]",
+    "b[0]": "b[0]"
+   },
+   "domains": {
+    "r:a:ab9591": "i64",
+    "r:b:1e3a7f": "i64"
+   },
+   "precondition": []
+  },
+  {
+   "level": "fn",
+   "whole_state": false,
+   "guard": null,
+   "a_ops": 2,
+   "b_ops": 2,
+   "a": "idol idol-lib/protobuf/protobuf.id:same",
+   "b": "idol idol-lib/toml/toml.id:identical",
+   "matched": {
+    "return": "return"
+   },
+   "proofs": {
+    "return": "nf"
+   },
+   "inputs": {
+    "return": "return"
+   },
+   "reads": {
+    "a[0]": "a[0]",
+    "b[0]": "b[0]"
+   },
+   "domains": {
+    "r:a:ab9591": "i64",
+    "r:b:1e3a7f": "i64"
+   },
+   "precondition": []
+  },
+  {
+   "level": "fn",
+   "whole_state": false,
+   "guard": null,
+   "a_ops": 2,
+   "b_ops": 2,
+   "a": "idol idol-lib/qoi/qoi.id:emit",
+   "b": "idol idol-lib/sha1/sha1.id:emit",
+   "matched": {
+    "return": "return"
+   },
+   "proofs": {
+    "return": "nf"
+   },
+   "inputs": {
+    "return": "return",
+    "out": "out",
+    "w": "w"
+   },
+   "reads": {},
+   "domains": {
+    "out": "i64",
+    "w": "i64"
+   },
+   "precondition": []
+  },
+  {
+   "level": "fn",
+   "whole_state": false,
+   "guard": null,
+   "a_ops": 2,
+   "b_ops": 2,
+   "a": "idol idol-lib/qoi/qoi.id:emit",
+   "b": "idol idol-lib/sha256/sha256.id:emit",
+   "matched": {
+    "return": "return"
+   },
+   "proofs": {
+    "return": "nf"
+   },
+   "inputs": {
+    "return": "return",
+    "out": "out",
+    "w": "w"
+   },
+   "reads": {},
+   "domains": {
+    "out": "i64",
+    "w": "i64"
+   },
+   "precondition": []
+  },
+  {
+   "level": "fn",
+   "whole_state": false,
+   "guard": null,
+   "a_ops": 6,
+   "b_ops": 6,
+   "a": "idol idol-lib/qoi/qoi.id:word",
+   "b": "idol idol-lib/sha1/sha1.id:word",
+   "matched": {
+    "return": "return"
+   },
+   "proofs": {
+    "return": "nf"
+   },
+   "inputs": {
+    "return": "return"
+   },
+   "reads": {
+    "s[at]": "s[at]",
+    "s[(+ at 1)]": "s[(+ at 1)]",
+    "s[(+ at 2)]": "s[(+ at 2)]",
+    "s[(+ at 3)]": "s[(+ at 3)]"
+   },
+   "domains": {
+    "r:s:424323": "i64",
+    "r:s:802914": "i64",
+    "r:s:c0d50d": "i64",
+    "r:s:c6974d": "i64"
+   },
+   "precondition": []
+  },
+  {
+   "level": "fn",
+   "whole_state": false,
+   "guard": null,
+   "a_ops": 6,
+   "b_ops": 6,
+   "a": "idol idol-lib/qoi/qoi.id:word",
+   "b": "idol idol-lib/sha256/sha256.id:word",
+   "matched": {
+    "return": "return"
+   },
+   "proofs": {
+    "return": "nf"
+   },
+   "inputs": {
+    "return": "return"
+   },
+   "reads": {
+    "s[at]": "s[at]",
+    "s[(+ at 1)]": "s[(+ at 1)]",
+    "s[(+ at 2)]": "s[(+ at 2)]",
+    "s[(+ at 3)]": "s[(+ at 3)]"
+   },
+   "domains": {
+    "r:s:424323": "i64",
+    "r:s:802914": "i64",
+    "r:s:c0d50d": "i64",
+    "r:s:c6974d": "i64"
+   },
+   "precondition": []
+  },
+  {
+   "level": "fn",
+   "whole_state": false,
+   "guard": null,
+   "a_ops": 6,
+   "b_ops": 6,
+   "a": "idol idol-lib/qoi/qoi.id:word",
+   "b": "idol idol-lib/snappy/snappy.id:wordat",
+   "matched": {
+    "return": "return"
+   },
+   "proofs": {
+    "return": "nf"
+   },
+   "inputs": {
+    "return": "return"
+   },
+   "reads": {
+    "s[at]": "s[at]",
+    "s[(+ at 1)]": "s[(+ at 1)]",
+    "s[(+ at 2)]": "s[(+ at 2)]",
+    "s[(+ at 3)]": "s[(+ at 3)]"
+   },
+   "domains": {
+    "r:s:424323": "i64",
+    "r:s:802914": "i64",
+    "r:s:c0d50d": "i64",
+    "r:s:c6974d": "i64"
+   },
+   "precondition": []
+  },
+  {
+   "level": "fn",
+   "whole_state": false,
+   "guard": null,
+   "a_ops": 6,
+   "b_ops": 6,
+   "a": "idol idol-lib/qoi/qoi.id:word",
+   "b": "idol idol-lib/xxh32/xxh32.id:lane",
+   "matched": {
+    "return": "return"
+   },
+   "proofs": {
+    "return": "nf"
+   },
+   "inputs": {
+    "return": "return"
+   },
+   "reads": {
+    "s[at]": "s[(+ at 4)]",
+    "s[(+ at 1)]": "s[(+ at 3)]",
+    "s[(+ at 2)]": "s[(+ at 2)]",
+    "s[(+ at 3)]": "s[(+ at 1)]"
+   },
+   "domains": {
+    "r:s:c6974d": "i64",
+    "r:s:802914": "i64",
+    "r:s:0d55a6": "i64",
+    "r:s:424323": "i64"
+   },
+   "precondition": []
+  },
+  {
+   "level": "fn",
+   "whole_state": false,
+   "guard": null,
+   "a_ops": 6,
+   "b_ops": 20,
+   "a": "idol idol-lib/qoi/qoi.id:word",
+   "b": "c idol-lib/qoi/dif.c:be32",
+   "matched": {
+    "return": "return"
+   },
+   "proofs": {
+    "return": "solver"
+   },
+   "inputs": {
+    "return": "return"
+   },
+   "reads": {
+    "s[at]": "p[0]",
+    "s[(+ at 1)]": "p[1]",
+    "s[(+ at 2)]": "p[2]",
+    "s[(+ at 3)]": "p[3]"
+   },
+   "domains": {
+    "r:p:23f6a8": "u8",
+    "r:p:38c7e9": "u8",
+    "r:p:0ea56b": "u8",
+    "r:p:15942a": "u8"
+   },
+   "precondition": []
+  },
+  {
+   "level": "fn",
+   "whole_state": false,
+   "guard": null,
+   "a_ops": 6,
+   "b_ops": 20,
+   "a": "idol idol-lib/qoi/qoi.id:word",
+   "b": "c idol-lib/qoi/realize.c:be32",
+   "matched": {
+    "return": "return"
+   },
+   "proofs": {
+    "return": "solver"
+   },
+   "inputs": {
+    "return": "return"
+   },
+   "reads": {
+    "s[at]": "p[0]",
+    "s[(+ at 1)]": "p[1]",
+    "s[(+ at 2)]": "p[2]",
+    "s[(+ at 3)]": "p[3]"
+   },
+   "domains": {
+    "r:p:23f6a8": "u8",
+    "r:p:38c7e9": "u8",
+    "r:p:0ea56b": "u8",
+    "r:p:15942a": "u8"
+   },
+   "precondition": []
+  },
+  {
+   "level": "fn",
+   "whole_state": false,
+   "guard": null,
+   "a_ops": 16,
+   "b_ops": 16,
+   "a": "idol idol-lib/redundant/atlas/adler/baseline.id:combine",
+   "b": "idol idol-lib/redundant/atlas/adler/keyed.id:combine",
+   "matched": {
+    "return": "return"
+   },
+   "proofs": {
+    "return": "nf"
+   },
+   "inputs": {
+    "return": "return",
+    "c1": "c1",
+    "n": "n",
+    "c2": "c2"
+   },
+   "reads": {},
+   "domains": {
+    "c1": "i64",
+    "c2": "i64",
+    "n": "i64"
+   },
+   "precondition": []
+  },
+  {
+   "level": "fn",
+   "whole_state": false,
+   "guard": null,
+   "a_ops": 16,
+   "b_ops": 17,
+   "a": "idol idol-lib/redundant/atlas/adler/baseline.id:combine",
+   "b": "py idol-lib/adler32/verify.py:combine",
+   "matched": {
+    "return": "return"
+   },
+   "proofs": {
+    "return": "nf"
+   },
+   "inputs": {
+    "return": "return",
+    "c1": "c1",
+    "n": "n",
+    "c2": "c2"
+   },
+   "reads": {},
+   "domains": {
+    "c1": "i64",
+    "c2": "i64",
+    "n": "i64"
+   },
+   "precondition": []
+  },
+  {
+   "level": "fn",
+   "whole_state": false,
+   "guard": null,
+   "a_ops": 16,
+   "b_ops": 17,
+   "a": "idol idol-lib/redundant/atlas/adler/keyed.id:combine",
+   "b": "py idol-lib/adler32/verify.py:combine",
+   "matched": {
+    "return": "return"
+   },
+   "proofs": {
+    "return": "nf"
+   },
+   "inputs": {
+    "return": "return",
+    "c1": "c1",
+    "n": "n",
+    "c2": "c2"
+   },
+   "reads": {},
+   "domains": {
+    "c1": "i64",
+    "c2": "i64",
+    "n": "i64"
+   },
+   "precondition": []
+  },
+  {
+   "level": "fn",
+   "whole_state": false,
+   "guard": null,
+   "a_ops": 5,
+   "b_ops": 5,
+   "a": "idol idol-lib/sha1/sha1.id:turn",
+   "b": "idol idol-lib/xxh32/xxh32.id:rotl",
+   "matched": {
+    "return": "return"
+   },
+   "proofs": {
+    "return": "nf"
+   },
+   "inputs": {
+    "return": "return",
+    "k": "r",
+    "x": "x"
+   },
+   "reads": {},
+   "domains": {
+    "r": "i64",
+    "x": "i64"
+   },
+   "precondition": []
+  },
+  {
+   "level": "fn",
+   "whole_state": false,
+   "guard": null,
+   "a_ops": 5,
+   "b_ops": 10,
+   "a": "idol idol-lib/sha1/sha1.id:turn",
+   "b": "c idol-lib/md5/realize.c:turn",
+   "matched": {
+    "return": "return"
+   },
+   "proofs": {
+    "return": "solver"
+   },
+   "inputs": {
+    "return": "return",
+    "k": "k",
+    "x": "x"
+   },
+   "reads": {},
+   "domains": {
+    "k": "i32",
+    "x": "u32"
+   },
+   "precondition": []
+  },
+  {
+   "level": "fn",
+   "whole_state": false,
+   "guard": null,
+   "a_ops": 5,
+   "b_ops": 10,
+   "a": "idol idol-lib/sha1/sha1.id:turn",
+   "b": "c idol-lib/murmur3/bench.c:rotl32",
+   "matched": {
+    "return": "return"
+   },
+   "proofs": {
+    "return": "solver"
+   },
+   "inputs": {
+    "return": "return",
+    "k": "r",
+    "x": "x"
+   },
+   "reads": {},
+   "domains": {
+    "r": "i32",
+    "x": "u32"
+   },
+   "precondition": []
+  },
+  {
+   "level": "fn",
+   "whole_state": false,
+   "guard": null,
+   "a_ops": 5,
+   "b_ops": 10,
+   "a": "idol idol-lib/sha1/sha1.id:turn",
+   "b": "c idol-lib/xxh32/bench.c:rotl",
+   "matched": {
+    "return": "return"
+   },
+   "proofs": {
+    "return": "solver"
+   },
+   "inputs": {
+    "return": "return",
+    "k": "r",
+    "x": "x"
+   },
+   "reads": {},
+   "domains": {
+    "r": "i32",
+    "x": "u32"
+   },
+   "precondition": []
+  },
+  {
+   "level": "fn",
+   "whole_state": false,
+   "guard": null,
+   "a_ops": 6,
+   "b_ops": 6,
+   "a": "idol idol-lib/sha1/sha1.id:word",
+   "b": "idol idol-lib/sha256/sha256.id:word",
+   "matched": {
+    "return": "return"
+   },
+   "proofs": {
+    "return": "nf"
+   },
+   "inputs": {
+    "return": "return"
+   },
+   "reads": {
+    "s[at]": "s[at]",
+    "s[(+ at 1)]": "s[(+ at 1)]",
+    "s[(+ at 2)]": "s[(+ at 2)]",
+    "s[(+ at 3)]": "s[(+ at 3)]"
+   },
+   "domains": {
+    "r:s:424323": "i64",
+    "r:s:802914": "i64",
+    "r:s:c0d50d": "i64",
+    "r:s:c6974d": "i64"
+   },
+   "precondition": []
+  },
+  {
+   "level": "fn",
+   "whole_state": false,
+   "guard": null,
+   "a_ops": 6,
+   "b_ops": 6,
+   "a": "idol idol-lib/sha1/sha1.id:word",
+   "b": "idol idol-lib/snappy/snappy.id:wordat",
+   "matched": {
+    "return": "return"
+   },
+   "proofs": {
+    "return": "nf"
+   },
+   "inputs": {
+    "return": "return"
+   },
+   "reads": {
+    "s[at]": "s[at]",
+    "s[(+ at 1)]": "s[(+ at 1)]",
+    "s[(+ at 2)]": "s[(+ at 2)]",
+    "s[(+ at 3)]": "s[(+ at 3)]"
+   },
+   "domains": {
+    "r:s:424323": "i64",
+    "r:s:802914": "i64",
+    "r:s:c0d50d": "i64",
+    "r:s:c6974d": "i64"
+   },
+   "precondition": []
+  },
+  {
+   "level": "fn",
+   "whole_state": false,
+   "guard": null,
+   "a_ops": 6,
+   "b_ops": 6,
+   "a": "idol idol-lib/sha1/sha1.id:word",
+   "b": "idol idol-lib/xxh32/xxh32.id:lane",
+   "matched": {
+    "return": "return"
+   },
+   "proofs": {
+    "return": "nf"
+   },
+   "inputs": {
+    "return": "return"
+   },
+   "reads": {
+    "s[at]": "s[(+ at 4)]",
+    "s[(+ at 1)]": "s[(+ at 3)]",
+    "s[(+ at 2)]": "s[(+ at 2)]",
+    "s[(+ at 3)]": "s[(+ at 1)]"
+   },
+   "domains": {
+    "r:s:c6974d": "i64",
+    "r:s:802914": "i64",
+    "r:s:0d55a6": "i64",
+    "r:s:424323": "i64"
+   },
+   "precondition": []
+  },
+  {
+   "level": "fn",
+   "whole_state": false,
+   "guard": null,
+   "a_ops": 6,
+   "b_ops": 20,
+   "a": "idol idol-lib/sha1/sha1.id:word",
+   "b": "c idol-lib/qoi/dif.c:be32",
+   "matched": {
+    "return": "return"
+   },
+   "proofs": {
+    "return": "solver"
+   },
+   "inputs": {
+    "return": "return"
+   },
+   "reads": {
+    "s[at]": "p[0]",
+    "s[(+ at 1)]": "p[1]",
+    "s[(+ at 2)]": "p[2]",
+    "s[(+ at 3)]": "p[3]"
+   },
+   "domains": {
+    "r:p:23f6a8": "u8",
+    "r:p:38c7e9": "u8",
+    "r:p:0ea56b": "u8",
+    "r:p:15942a": "u8"
+   },
+   "precondition": []
+  },
+  {
+   "level": "fn",
+   "whole_state": false,
+   "guard": null,
+   "a_ops": 6,
+   "b_ops": 20,
+   "a": "idol idol-lib/sha1/sha1.id:word",
+   "b": "c idol-lib/qoi/realize.c:be32",
+   "matched": {
+    "return": "return"
+   },
+   "proofs": {
+    "return": "solver"
+   },
+   "inputs": {
+    "return": "return"
+   },
+   "reads": {
+    "s[at]": "p[0]",
+    "s[(+ at 1)]": "p[1]",
+    "s[(+ at 2)]": "p[2]",
+    "s[(+ at 3)]": "p[3]"
+   },
+   "domains": {
+    "r:p:23f6a8": "u8",
+    "r:p:38c7e9": "u8",
+    "r:p:0ea56b": "u8",
+    "r:p:15942a": "u8"
+   },
+   "precondition": []
+  },
+  {
+   "level": "fn",
+   "whole_state": false,
+   "guard": null,
+   "a_ops": 2,
+   "b_ops": 2,
+   "a": "idol idol-lib/sha1/sha1.id:emit",
+   "b": "idol idol-lib/sha256/sha256.id:emit",
+   "matched": {
+    "return": "return"
+   },
+   "proofs": {
+    "return": "nf"
+   },
+   "inputs": {
+    "return": "return",
+    "out": "out",
+    "w": "w"
+   },
+   "reads": {},
+   "domains": {
+    "out": "i64",
+    "w": "i64"
+   },
+   "precondition": []
+  },
+  {
+   "level": "fn",
+   "whole_state": false,
+   "guard": null,
+   "a_ops": 6,
+   "b_ops": 6,
+   "a": "idol idol-lib/sha256/sha256.id:word",
+   "b": "idol idol-lib/snappy/snappy.id:wordat",
+   "matched": {
+    "return": "return"
+   },
+   "proofs": {
+    "return": "nf"
+   },
+   "inputs": {
+    "return": "return"
+   },
+   "reads": {
+    "s[at]": "s[at]",
+    "s[(+ at 1)]": "s[(+ at 1)]",
+    "s[(+ at 2)]": "s[(+ at 2)]",
+    "s[(+ at 3)]": "s[(+ at 3)]"
+   },
+   "domains": {
+    "r:s:424323": "i64",
+    "r:s:802914": "i64",
+    "r:s:c0d50d": "i64",
+    "r:s:c6974d": "i64"
+   },
+   "precondition": []
+  },
+  {
+   "level": "fn",
+   "whole_state": false,
+   "guard": null,
+   "a_ops": 6,
+   "b_ops": 6,
+   "a": "idol idol-lib/sha256/sha256.id:word",
+   "b": "idol idol-lib/xxh32/xxh32.id:lane",
+   "matched": {
+    "return": "return"
+   },
+   "proofs": {
+    "return": "nf"
+   },
+   "inputs": {
+    "return": "return"
+   },
+   "reads": {
+    "s[at]": "s[(+ at 4)]",
+    "s[(+ at 1)]": "s[(+ at 3)]",
+    "s[(+ at 2)]": "s[(+ at 2)]",
+    "s[(+ at 3)]": "s[(+ at 1)]"
+   },
+   "domains": {
+    "r:s:c6974d": "i64",
+    "r:s:802914": "i64",
+    "r:s:0d55a6": "i64",
+    "r:s:424323": "i64"
+   },
+   "precondition": []
+  },
+  {
+   "level": "fn",
+   "whole_state": false,
+   "guard": null,
+   "a_ops": 6,
+   "b_ops": 20,
+   "a": "idol idol-lib/sha256/sha256.id:word",
+   "b": "c idol-lib/qoi/dif.c:be32",
+   "matched": {
+    "return": "return"
+   },
+   "proofs": {
+    "return": "solver"
+   },
+   "inputs": {
+    "return": "return"
+   },
+   "reads": {
+    "s[at]": "p[0]",
+    "s[(+ at 1)]": "p[1]",
+    "s[(+ at 2)]": "p[2]",
+    "s[(+ at 3)]": "p[3]"
+   },
+   "domains": {
+    "r:p:23f6a8": "u8",
+    "r:p:38c7e9": "u8",
+    "r:p:0ea56b": "u8",
+    "r:p:15942a": "u8"
+   },
+   "precondition": []
+  },
+  {
+   "level": "fn",
+   "whole_state": false,
+   "guard": null,
+   "a_ops": 6,
+   "b_ops": 20,
+   "a": "idol idol-lib/sha256/sha256.id:word",
+   "b": "c idol-lib/qoi/realize.c:be32",
+   "matched": {
+    "return": "return"
+   },
+   "proofs": {
+    "return": "solver"
+   },
+   "inputs": {
+    "return": "return"
+   },
+   "reads": {
+    "s[at]": "p[0]",
+    "s[(+ at 1)]": "p[1]",
+    "s[(+ at 2)]": "p[2]",
+    "s[(+ at 3)]": "p[3]"
+   },
+   "domains": {
+    "r:p:23f6a8": "u8",
+    "r:p:38c7e9": "u8",
+    "r:p:0ea56b": "u8",
+    "r:p:15942a": "u8"
+   },
+   "precondition": []
+  },
+  {
+   "level": "fn",
+   "whole_state": false,
+   "guard": null,
+   "a_ops": 2,
+   "b_ops": 2,
+   "a": "idol idol-lib/snappy/battery.id:same",
+   "b": "idol idol-lib/toml/toml.id:identical",
+   "matched": {
+    "return": "return"
+   },
+   "proofs": {
+    "return": "nf"
+   },
+   "inputs": {
+    "return": "return"
+   },
+   "reads": {
+    "a[0]": "a[0]",
+    "b[0]": "b[0]"
+   },
+   "domains": {
+    "r:a:ab9591": "i64",
+    "r:b:1e3a7f": "i64"
+   },
+   "precondition": []
+  },
+  {
+   "level": "fn",
+   "whole_state": false,
+   "guard": null,
+   "a_ops": 6,
+   "b_ops": 6,
+   "a": "idol idol-lib/snappy/snappy.id:wordat",
+   "b": "idol idol-lib/xxh32/xxh32.id:lane",
+   "matched": {
+    "return": "return"
+   },
+   "proofs": {
+    "return": "nf"
+   },
+   "inputs": {
+    "return": "return"
+   },
+   "reads": {
+    "s[at]": "s[(+ at 4)]",
+    "s[(+ at 1)]": "s[(+ at 3)]",
+    "s[(+ at 2)]": "s[(+ at 2)]",
+    "s[(+ at 3)]": "s[(+ at 1)]"
+   },
+   "domains": {
+    "r:s:c6974d": "i64",
+    "r:s:802914": "i64",
+    "r:s:0d55a6": "i64",
+    "r:s:424323": "i64"
+   },
+   "precondition": []
+  },
+  {
+   "level": "fn",
+   "whole_state": false,
+   "guard": null,
+   "a_ops": 6,
+   "b_ops": 20,
+   "a": "idol idol-lib/snappy/snappy.id:wordat",
+   "b": "c idol-lib/qoi/dif.c:be32",
+   "matched": {
+    "return": "return"
+   },
+   "proofs": {
+    "return": "solver"
+   },
+   "inputs": {
+    "return": "return"
+   },
+   "reads": {
+    "s[at]": "p[0]",
+    "s[(+ at 1)]": "p[1]",
+    "s[(+ at 2)]": "p[2]",
+    "s[(+ at 3)]": "p[3]"
+   },
+   "domains": {
+    "r:p:23f6a8": "u8",
+    "r:p:38c7e9": "u8",
+    "r:p:0ea56b": "u8",
+    "r:p:15942a": "u8"
+   },
+   "precondition": []
+  },
+  {
+   "level": "fn",
+   "whole_state": false,
+   "guard": null,
+   "a_ops": 6,
+   "b_ops": 20,
+   "a": "idol idol-lib/snappy/snappy.id:wordat",
+   "b": "c idol-lib/qoi/realize.c:be32",
+   "matched": {
+    "return": "return"
+   },
+   "proofs": {
+    "return": "solver"
+   },
+   "inputs": {
+    "return": "return"
+   },
+   "reads": {
+    "s[at]": "p[0]",
+    "s[(+ at 1)]": "p[1]",
+    "s[(+ at 2)]": "p[2]",
+    "s[(+ at 3)]": "p[3]"
+   },
+   "domains": {
+    "r:p:23f6a8": "u8",
+    "r:p:38c7e9": "u8",
+    "r:p:0ea56b": "u8",
+    "r:p:15942a": "u8"
+   },
+   "precondition": []
+  },
+  {
+   "level": "fn",
+   "whole_state": false,
+   "guard": null,
+   "a_ops": 5,
+   "b_ops": 10,
+   "a": "idol idol-lib/xxh32/xxh32.id:rotl",
+   "b": "c idol-lib/md5/realize.c:turn",
+   "matched": {
+    "return": "return"
+   },
+   "proofs": {
+    "return": "solver"
+   },
+   "inputs": {
+    "return": "return",
+    "r": "k",
+    "x": "x"
+   },
+   "reads": {},
+   "domains": {
+    "k": "i32",
+    "x": "u32"
+   },
+   "precondition": []
+  },
+  {
+   "level": "fn",
+   "whole_state": false,
+   "guard": null,
+   "a_ops": 5,
+   "b_ops": 10,
+   "a": "idol idol-lib/xxh32/xxh32.id:rotl",
+   "b": "c idol-lib/murmur3/bench.c:rotl32",
+   "matched": {
+    "return": "return"
+   },
+   "proofs": {
+    "return": "solver"
+   },
+   "inputs": {
+    "return": "return",
+    "r": "r",
+    "x": "x"
+   },
+   "reads": {},
+   "domains": {
+    "r": "i32",
+    "x": "u32"
+   },
+   "precondition": []
+  },
+  {
+   "level": "fn",
+   "whole_state": false,
+   "guard": null,
+   "a_ops": 5,
+   "b_ops": 10,
+   "a": "idol idol-lib/xxh32/xxh32.id:rotl",
+   "b": "c idol-lib/xxh32/bench.c:rotl",
+   "matched": {
+    "return": "return"
+   },
+   "proofs": {
+    "return": "solver"
+   },
+   "inputs": {
+    "return": "return",
+    "r": "r",
+    "x": "x"
+   },
+   "reads": {},
+   "domains": {
+    "r": "i32",
+    "x": "u32"
+   },
+   "precondition": []
+  },
+  {
+   "level": "fn",
+   "whole_state": false,
+   "guard": null,
+   "a_ops": 6,
+   "b_ops": 20,
+   "a": "idol idol-lib/xxh32/xxh32.id:lane",
+   "b": "c idol-lib/qoi/dif.c:be32",
+   "matched": {
+    "return": "return"
+   },
+   "proofs": {
+    "return": "solver"
+   },
+   "inputs": {
+    "return": "return"
+   },
+   "reads": {
+    "s[(+ at 4)]": "p[0]",
+    "s[(+ at 3)]": "p[1]",
+    "s[(+ at 2)]": "p[2]",
+    "s[(+ at 1)]": "p[3]"
+   },
+   "domains": {
+    "r:p:0ea56b": "u8",
+    "r:p:15942a": "u8",
+    "r:p:38c7e9": "u8",
+    "r:p:23f6a8": "u8"
+   },
+   "precondition": []
+  },
+  {
+   "level": "fn",
+   "whole_state": false,
+   "guard": null,
+   "a_ops": 6,
+   "b_ops": 20,
+   "a": "idol idol-lib/xxh32/xxh32.id:lane",
+   "b": "c idol-lib/qoi/realize.c:be32",
+   "matched": {
+    "return": "return"
+   },
+   "proofs": {
+    "return": "solver"
+   },
+   "inputs": {
+    "return": "return"
+   },
+   "reads": {
+    "s[(+ at 4)]": "p[0]",
+    "s[(+ at 3)]": "p[1]",
+    "s[(+ at 2)]": "p[2]",
+    "s[(+ at 1)]": "p[3]"
+   },
+   "domains": {
+    "r:p:0ea56b": "u8",
+    "r:p:15942a": "u8",
+    "r:p:38c7e9": "u8",
+    "r:p:23f6a8": "u8"
+   },
+   "precondition": []
+  },
+  {
+   "level": "fn",
+   "whole_state": false,
+   "guard": null,
+   "a_ops": 10,
+   "b_ops": 10,
+   "a": "c idol-lib/md5/realize.c:turn",
+   "b": "c idol-lib/murmur3/bench.c:rotl32",
+   "matched": {
+    "return": "return"
+   },
+   "proofs": {
+    "return": "solver"
+   },
+   "inputs": {
+    "return": "return",
+    "k": "r",
+    "x": "x"
+   },
+   "reads": {},
+   "domains": {
+    "r": "i32",
+    "x": "u32"
+   },
+   "precondition": []
+  },
+  {
+   "level": "fn",
+   "whole_state": false,
+   "guard": null,
+   "a_ops": 10,
+   "b_ops": 10,
+   "a": "c idol-lib/md5/realize.c:turn",
+   "b": "c idol-lib/xxh32/bench.c:rotl",
+   "matched": {
+    "return": "return"
+   },
+   "proofs": {
+    "return": "solver"
+   },
+   "inputs": {
+    "return": "return",
+    "k": "r",
+    "x": "x"
+   },
+   "reads": {},
+   "domains": {
+    "r": "i32",
+    "x": "u32"
+   },
+   "precondition": []
+  },
+  {
+   "level": "fn",
+   "whole_state": false,
+   "guard": null,
+   "a_ops": 10,
+   "b_ops": 10,
+   "a": "c idol-lib/murmur3/bench.c:rotl32",
+   "b": "c idol-lib/xxh32/bench.c:rotl",
+   "matched": {
+    "return": "return"
+   },
+   "proofs": {
+    "return": "solver"
+   },
+   "inputs": {
+    "return": "return",
+    "r": "r",
+    "x": "x"
+   },
+   "reads": {},
+   "domains": {
+    "r": "i32",
+    "x": "u32"
+   },
+   "precondition": []
+  },
+  {
+   "level": "fn",
+   "whole_state": false,
+   "guard": null,
+   "a_ops": 20,
+   "b_ops": 20,
+   "a": "c idol-lib/qoi/dif.c:be32",
+   "b": "c idol-lib/qoi/realize.c:be32",
+   "matched": {
+    "return": "return"
+   },
+   "proofs": {
+    "return": "nf"
+   },
+   "inputs": {
+    "return": "return"
+   },
+   "reads": {
+    "p[0]": "p[0]",
+    "p[1]": "p[1]",
+    "p[2]": "p[2]",
+    "p[3]": "p[3]"
+   },
+   "domains": {
+    "r:p:0ea56b": "u8",
+    "r:p:15942a": "u8",
+    "r:p:23f6a8": "u8",
+    "r:p:38c7e9": "u8"
+   },
+   "precondition": []
+  },
+  {
+   "level": "fn",
+   "whole_state": false,
+   "guard": null,
+   "a_ops": 6,
+   "b_ops": 6,
+   "a": "py idol-lib/chacha/verify.py:rotl",
+   "b": "py idol-lib/murmur3/verify.py:rotl",
+   "matched": {
+    "return": "return"
+   },
+   "proofs": {
+    "return": "nf"
+   },
+   "inputs": {
+    "return": "return",
+    "k": "k",
+    "x": "x",
+    "M32": "M32"
+   },
+   "reads": {},
+   "domains": {
+    "M32": "i64",
+    "k": "i64",
+    "x": "i64"
+   },
+   "precondition": []
+  },
+  {
+   "level": "fn",
+   "whole_state": false,
+   "guard": null,
+   "a_ops": 6,
+   "b_ops": 6,
+   "a": "py idol-lib/chacha/verify.py:rotl",
+   "b": "py idol-lib/port/model-2026-11-22-three.py:rol",
+   "matched": {
+    "return": "return"
+   },
+   "proofs": {
+    "return": "nf"
+   },
+   "inputs": {
+    "return": "return",
+    "k": "n",
+    "x": "x",
+    "M32": "MASK32"
+   },
+   "reads": {},
+   "domains": {
+    "MASK32": "i64",
+    "n": "i64",
+    "x": "i64"
+   },
+   "precondition": []
+  },
+  {
+   "level": "fn",
+   "whole_state": false,
+   "guard": null,
+   "a_ops": 6,
+   "b_ops": 6,
+   "a": "py idol-lib/chacha/verify.py:rotl",
+   "b": "py idol-lib/xxh32/verify.py:rotl",
+   "matched": {
+    "return": "return"
+   },
+   "proofs": {
+    "return": "nf"
+   },
+   "inputs": {
+    "return": "return",
+    "k": "r",
+    "x": "x",
+    "M32": "M32"
+   },
+   "reads": {},
+   "domains": {
+    "M32": "i64",
+    "r": "i64",
+    "x": "i64"
+   },
+   "precondition": []
+  },
+  {
+   "level": "fn",
+   "whole_state": false,
+   "guard": null,
+   "a_ops": 26,
+   "b_ops": 26,
+   "a": "py idol-lib/date/gen.py:serial",
+   "b": "py idol-lib/date/verify.py:serial",
+   "matched": {
+    "return": "return"
+   },
+   "proofs": {
+    "return": "nf"
+   },
+   "inputs": {
+    "return": "return",
+    "y": "y",
+    "m": "m",
+    "d": "d"
+   },
+   "reads": {},
+   "domains": {
+    "d": "i64",
+    "m": "i64",
+    "y": "i64"
+   },
+   "precondition": []
+  },
+  {
+   "level": "fn",
+   "whole_state": false,
+   "guard": null,
+   "a_ops": 6,
+   "b_ops": 6,
+   "a": "py idol-lib/murmur3/verify.py:rotl",
+   "b": "py idol-lib/port/model-2026-11-22-three.py:rol",
+   "matched": {
+    "return": "return"
+   },
+   "proofs": {
+    "return": "nf"
+   },
+   "inputs": {
+    "return": "return",
+    "k": "n",
+    "x": "x",
+    "M32": "MASK32"
+   },
+   "reads": {},
+   "domains": {
+    "MASK32": "i64",
+    "n": "i64",
+    "x": "i64"
+   },
+   "precondition": []
+  },
+  {
+   "level": "fn",
+   "whole_state": false,
+   "guard": null,
+   "a_ops": 6,
+   "b_ops": 6,
+   "a": "py idol-lib/murmur3/verify.py:rotl",
+   "b": "py idol-lib/xxh32/verify.py:rotl",
+   "matched": {
+    "return": "return"
+   },
+   "proofs": {
+    "return": "nf"
+   },
+   "inputs": {
+    "return": "return",
+    "k": "r",
+    "x": "x",
+    "M32": "M32"
+   },
+   "reads": {},
+   "domains": {
+    "M32": "i64",
+    "r": "i64",
+    "x": "i64"
+   },
+   "precondition": []
+  },
+  {
+   "level": "fn",
+   "whole_state": false,
+   "guard": null,
+   "a_ops": 6,
+   "b_ops": 6,
+   "a": "py idol-lib/port/model-2026-11-22-three.py:rol",
+   "b": "py idol-lib/xxh32/verify.py:rotl",
+   "matched": {
+    "return": "return"
+   },
+   "proofs": {
+    "return": "nf"
+   },
+   "inputs": {
+    "return": "return",
+    "n": "r",
+    "x": "x",
+    "MASK32": "M32"
+   },
+   "reads": {},
+   "domains": {
+    "M32": "i64",
+    "r": "i64",
+    "x": "i64"
+   },
+   "precondition": []
+  },
+  {
+   "level": "fn",
+   "whole_state": false,
+   "guard": null,
+   "a_ops": 6,
+   "b_ops": 6,
+   "a": "py idol-lib/port/model-2026-11-22-three.py:ror",
+   "b": "py idol-lib/port/model-2026-11-23-three.py:ror",
+   "matched": {
+    "return": "return"
+   },
+   "proofs": {
+    "return": "nf"
+   },
+   "inputs": {
+    "return": "return",
+    "n": "k",
+    "x": "x",
+    "MASK64": "MASK"
+   },
+   "reads": {},
+   "domains": {
+    "MASK": "i64",
+    "k": "i64",
+    "x": "i64"
+   },
+   "precondition": []
+  },
+  {
+   "level": "fn",
+   "whole_state": false,
+   "guard": null,
+   "a_ops": 6,
+   "b_ops": 6,
+   "a": "py software/theses/redundancy-is-equivalence/saturation/exact/loops.py:wrapv",
+   "b": "py software/theses/redundancy-is-equivalence/saturation/exact/sem.py:wrap",
+   "matched": {
+    "return": "return"
+   },
+   "proofs": {
+    "return": "nf"
+   },
+   "inputs": {
+    "return": "return",
+    "M64": "M64",
+    "v": "v"
+   },
+   "reads": {},
+   "domains": {
+    "M64": "i64",
+    "v": "i64"
+   },
+   "precondition": []
+  },
+  {
+   "level": "fn",
+   "whole_state": false,
+   "guard": null,
+   "a_ops": 6,
+   "b_ops": 6,
+   "a": "py software/theses/redundancy-is-equivalence/saturation/exact/loops.py:wrapv",
+   "b": "py software/theses/redundancy-is-equivalence/saturation/exact/synth.py:i64",
+   "matched": {
+    "return": "return"
+   },
+   "proofs": {
+    "return": "nf"
+   },
+   "inputs": {
+    "return": "return",
+    "M64": "M64",
+    "v": "v"
+   },
+   "reads": {},
+   "domains": {
+    "M64": "i64",
+    "v": "i64"
+   },
+   "precondition": []
+  },
+  {
+   "level": "fn",
+   "whole_state": false,
+   "guard": null,
+   "a_ops": 6,
+   "b_ops": 6,
+   "a": "py software/theses/redundancy-is-equivalence/saturation/exact/loops.py:wrapv",
+   "b": "py software/theses/redundancy-is-equivalence/saturation/exact/tables.py:wrap",
+   "matched": {
+    "return": "return"
+   },
+   "proofs": {
+    "return": "nf"
+   },
+   "inputs": {
+    "return": "return",
+    "M64": "M64",
+    "v": "v"
+   },
+   "reads": {},
+   "domains": {
+    "M64": "i64",
+    "v": "i64"
+   },
+   "precondition": []
+  },
+  {
+   "level": "fn",
+   "whole_state": false,
+   "guard": null,
+   "a_ops": 6,
+   "b_ops": 6,
+   "a": "py software/theses/redundancy-is-equivalence/saturation/exact/sem.py:wrap",
+   "b": "py software/theses/redundancy-is-equivalence/saturation/exact/synth.py:i64",
+   "matched": {
+    "return": "return"
+   },
+   "proofs": {
+    "return": "nf"
+   },
+   "inputs": {
+    "return": "return",
+    "M64": "M64",
+    "v": "v"
+   },
+   "reads": {},
+   "domains": {
+    "M64": "i64",
+    "v": "i64"
+   },
+   "precondition": []
+  },
+  {
+   "level": "fn",
+   "whole_state": false,
+   "guard": null,
+   "a_ops": 6,
+   "b_ops": 6,
+   "a": "py software/theses/redundancy-is-equivalence/saturation/exact/sem.py:wrap",
+   "b": "py software/theses/redundancy-is-equivalence/saturation/exact/tables.py:wrap",
+   "matched": {
+    "return": "return"
+   },
+   "proofs": {
+    "return": "nf"
+   },
+   "inputs": {
+    "return": "return",
+    "M64": "M64",
+    "v": "v"
+   },
+   "reads": {},
+   "domains": {
+    "M64": "i64",
+    "v": "i64"
+   },
+   "precondition": []
+  },
+  {
+   "level": "fn",
+   "whole_state": false,
+   "guard": null,
+   "a_ops": 6,
+   "b_ops": 6,
+   "a": "py software/theses/redundancy-is-equivalence/saturation/exact/synth.py:i64",
+   "b": "py software/theses/redundancy-is-equivalence/saturation/exact/tables.py:wrap",
+   "matched": {
+    "return": "return"
+   },
+   "proofs": {
+    "return": "nf"
+   },
+   "inputs": {
+    "return": "return",
+    "M64": "M64",
+    "v": "v"
+   },
+   "reads": {},
+   "domains": {
+    "M64": "i64",
+    "v": "i64"
+   },
+   "precondition": []
+  },
+  {
+   "level": "fn",
+   "whole_state": false,
+   "guard": null,
+   "a_ops": 4,
+   "b_ops": 4,
+   "a": "py software/theses/redundant-compute-expands/examples/admission/replay_space.py:add",
+   "b": "py software-redundant-compute-expands/examples/admission/replay_space.py:add",
+   "matched": {
+    "return": "return"
+   },
+   "proofs": {
+    "return": "nf"
+   },
+   "inputs": {
+    "return": "return",
+    "extra": "extra",
+    "rows": "rows"
+   },
+   "reads": {},
+   "domains": {
+    "extra": "i64",
+    "rows": "i64"
+   },
+   "precondition": []
+  }
+ ]
+}

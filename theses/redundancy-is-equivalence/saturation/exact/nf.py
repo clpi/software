@@ -111,8 +111,14 @@ def canonical(p, n=N):
     return tuple(sorted(res))
 
 
+KEYMAX = 200_000   # longest atom key; a longer one means the form explodes
+
+
 def key_of(p):
-    return repr(canonical(p))
+    k = repr(canonical(p))
+    if len(k) > KEYMAX:
+        raise TooBig
+    return k
 
 
 # Low bits and right shifts by constants, exactly:
@@ -125,19 +131,25 @@ def key_of(p):
 INNER = {}
 
 
-def reduce_mod(p, k):
+def expand_low(p, k):
+    """p with every low_j atom, j >= k, replaced by what it was taken of,
+    all the way down: modulo 2^k, low_j(q) and q are the same."""
     out = {}
     for m, c in p.items():
         term = const(c)
         for x, e in m:
             if x.startswith("low:") and int(x[4:x.index("(")]) >= k:
-                f = INNER[x]
+                f = expand_low(INNER[x], k)
             else:
                 f = atom(x)
             for _ in range(e):
                 term = pmul(term, f)
         out = padd(out, term)
-    return canonical(out, k)
+    return out
+
+
+def reduce_mod(p, k):
+    return canonical(expand_low(p, k), k)
 
 
 def low(p, k):
@@ -162,6 +174,31 @@ def shr(p, k):
         return p
     cleared = padd(p, low(p, k), -1)
     return atom(f"shr:{k}(" + key_of(cleared) + ")")
+
+
+def uwidth(t):
+    """A w with the term's 64-bit value always in [0, 2^w), or N."""
+    if isinstance(t, str):
+        if isconst(t) and int(t) >= 0:
+            return min(int(t).bit_length(), N)
+        return N
+    h, *k = t
+    if h == "&":
+        return min(uwidth(k[0]), uwidth(k[1]))
+    if h in ("|", "^"):
+        return max(uwidth(k[0]), uwidth(k[1]))
+    if h == ">>" and isconst(k[1]):
+        w = uwidth(k[0])
+        return max(w - (int(k[1]) & 63), 0) if w < N else N
+    if h == "%" and isconst(k[1]) and int(k[1]) > 0:
+        return (int(k[1]) - 1).bit_length()
+    if h == "//" and isconst(k[1]) and int(k[1]) > 0:
+        return uwidth(k[0])
+    if h in ("lt", "le", "eq", "ne", "ult"):
+        return 1
+    if h == "ite":
+        return max(uwidth(k[1]), uwidth(k[2]))
+    return N
 
 
 def pow2(t):
@@ -234,6 +271,11 @@ def poly(t, memo):
         r = low(poly(k[1], memo), pow2(str(int(k[0]) + 1)))
     elif h == "&":
         a, b = poly(k[0], memo), poly(k[1], memo)
+        w = min(uwidth(k[0]), uwidth(k[1]))
+        if w < N:
+            # one side is below 2^w, so no bit at or above w survives and
+            # each side counts only modulo 2^w
+            a, b = low(a, w), low(b, w)
         ka, kb = key_of(a), key_of(b)
         if ka == kb:
             r = a
@@ -432,5 +474,5 @@ def nfkey(t):
     """Canonical key of a parsed term, or None when it is too large."""
     try:
         return key_of(poly(t, {}))
-    except TooBig:
-        return None
+    except (TooBig, RecursionError, MemoryError):
+        return None  # the solver decides it instead
