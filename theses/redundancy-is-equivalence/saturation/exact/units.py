@@ -346,17 +346,193 @@ def counters(comps, guard, env, lang):
     return out
 
 
+def counter_of(cond):
+    """(name, term as read, bound N) for a guard of the form term < N."""
+    g = cond
+    if isinstance(g, tuple) and g[0] == "ne" and g[2] == "0":
+        g = g[1]
+    if isinstance(g, tuple) and g[0] == "lt" and is_num(g[2]):
+        fv = names(g[1], set())
+        if len(fv) == 1:
+            return next(iter(fv)), g[1], int(g[2])
+    return None
+
+
+def evi(t, v, x):
+    from sem import ev
+    try:
+        return ev(t, {v: x}, [0])
+    except Exception:
+        return None
+
+
+def map_reads(t, A, new, offs):
+    """Replace every read A[R] by new[v - d], where offs(R) gives d (or
+    raises Unsupported)."""
+    if isinstance(t, str):
+        return t
+    h, *k = t
+    if h == "idx" and k[0] == A:
+        d, v = offs(k[1])
+        return ("idx", new, v if d == 0 else ("-", v, str(d)))
+    if h in ("idx", "call", "pycall", "pyidx"):
+        return (h, k[0], *[map_reads(x, A, new, offs) for x in k[1:]])
+    return (h, *[map_reads(x, A, new, offs) for x in k])
+
+
+def array_state(cond, body, env, ctx):
+    """An array a loop writes, as a schedule S indexed by the counter.
+
+    fill: the loop writes A[v + o] (v the counter); then A[v + o - d] read
+      in the loop is S[v - d], S[v] = the stored value.
+    ring: the loop writes A[v % L + o] when v >= L (or always); a window
+      of the last L entries of S lives in the L slots. Reads inside the
+      stored value at slot (v - d) % L + o, 1 <= d <= L, are S[v - d];
+      after the store, slot v % L + o holds S[v]. For v < L the slot holds
+      the array's initial entry, which is S[v] by definition.
+    The window property is `ringwindow` in ../proof/Arrays.lean. Returns
+    the rewritten body and the schedule's definition, or None."""
+    c = counter_of(cond)
+    if not c:
+        return None
+    v, X, N = c
+    if N > 4096:
+        return None
+    cands = [(k, s) for k, s in enumerate(body) if s[0] == "store"] + \
+            [(k, s) for k, s in enumerate(body) if s[0] == "if" and len(s[2]) == 1
+             and s[2][0][0] == "store" and not s[3]]
+    if len(cands) != 1:
+        return None
+    k, s = cands[0]
+    st = s if s[0] == "store" else s[2][0]
+    A, I, val = st[1], st[2], st[3]
+    if A in stores(body[:k] + body[k + 1:], set()) or A in assigned(body, []):
+        return None
+    # the counter must step by exactly one per iteration, as the last
+    # statement of the body and nowhere else: the window and fill reads
+    # below are computed with the counter's value for the whole body. X is
+    # the counter as the guard reads it (C reads it through its type); the
+    # bound N <= 4096 keeps X + 1 from wrapping
+    last = body[-1] if body else None
+    if assigned(body, []).count(v) != 1 or not (
+            last and last[0] == "assign" and last[1] == v
+            and last[2] in (("+", v, "1"), ("+", "1", v), ("+", X, "1"), ("+", "1", X))):
+        return None
+    init = fold(subst(v, env, Ctx(ctx.lang, "", [], {})), ctx.lang)
+    if not is_num(init):
+        return None
+    init = int(init)
+    js = range(max(init, 0), N)
+    o = evi(I, v, init)
+    if o is None:
+        return None
+    new = "sched:" + A
+    if all(evi(I, v, j) == j + o - init for j in js):           # fill
+        kind, start, o = "fill", init, o - init
+        if s[0] != "store":
+            return None
+
+        def pre(R):
+            ds = {j + o - evi(R, v, j) for j in js} if all(evi(R, v, j) is not None for j in js) else set()
+            if len(ds) != 1 or min(ds) < 0:
+                raise Unsupported("fill read")
+            return ds.pop(), v
+        post = pre
+    else:
+        Ls = sorted({int(x) for x in re.findall(r"\d+", sexpr(I)) if 1 < int(x) <= N})
+        L = None
+        for cand in Ls:
+            oo = evi(I, v, 0)
+            if oo is not None and all(evi(I, v, j) == j % cand + oo for j in range(0, N)):
+                L, o = cand, oo
+                break
+        if L is None:
+            return None
+        kind = "ring"
+        if s[0] == "if":
+            if not all((evi(s[1], v, j) != 0) == (j >= L) for j in range(0, N)):
+                return None
+            start = L
+        else:
+            start = 0
+        dom = range(start, N)
+
+        def find(R, choices, rng):
+            for d in choices:
+                if all(evi(R, v, j) == (j - d) % L + o for j in rng):
+                    return d
+            raise Unsupported("ring read")
+
+        def pre(R):
+            return find(R, range(1, L + 1), dom), v
+
+        def post(R):
+            return find(R, [0], range(0, N)), v
+    try:
+        val2 = map_reads(val, A, new, pre)
+        before = [map_reads_stmt(x, A, new, post if kind == "fill" else pre) for x in body[:k]]
+        after = [map_reads_stmt(x, A, new, post) for x in body[k + 1:]]
+    except Unsupported:
+        return None
+    body2 = before + [("assign", "__sched", val2)] + after
+    return body2, {"array": new, "orig": A, "kind": kind, "from": start, "to": N, "counter": v,
+                   "init": init, "window": L if kind == "ring" else None}
+
+
+def map_reads_stmt(s, A, new, offs):
+    k = s[0]
+    if k == "assign":
+        return ("assign", s[1], map_reads(s[2], A, new, offs))
+    if k == "if":
+        return ("if", map_reads(s[1], A, new, offs), [map_reads_stmt(x, A, new, offs) for x in s[2]],
+                [map_reads_stmt(x, A, new, offs) for x in s[3]])
+    if k == "return":
+        return ("return", map_reads(s[1], A, new, offs))
+    if k == "store":
+        return ("store", s[1], map_reads(s[2], A, new, offs), map_reads(s[3], A, new, offs))
+    if k == "loop":
+        raise Unsupported("nested loop over schedule")
+    return s
+
+
+_LOOPIDS = __import__("itertools").count()
+
+
 def loop(s, env, ctx):
     _, cond, body = s
     ctx.nloop += 1
-    uid = f"{ctx.lang}{len(ctx.out)}_{ctx.nloop}"
-    asg = sorted(set(assigned(body, [])))
+    # one counter for every loop in the run, taken before the body is read,
+    # so a nested loop can never get its enclosing loop's id
+    uid = f"{ctx.lang}{next(_LOOPIDS)}_{ctx.nloop}"
+    sched = None
+    # arrays the loop writes, read before a schedule replaces their stores:
+    # after the loop they are changed whatever form the body takes
+    written = stores(body, set())
+    try:
+        r = array_state(cond, body, env, ctx)
+    except (Unsupported, RecursionError):
+        r = None
+    if r is not None:
+        body, sched = r
+    asg = sorted(set(assigned(body, [])) - {"__sched"})
     # inside the loop an array is an input unless the body itself stores
     # to it: reads become read inputs, whose correspondence a match states
     inner = Ctx(ctx.lang, f"{ctx.site}.loop{ctx.nloop}", ctx.out, ctx.inline,
                 stores(body, set()))
     benv = {}
-    run(body, benv, inner)
+    finished, returned = run(body, benv, inner)
+    if not finished or returned is not None:
+        # the body can stop or return part way (break, an early return, a
+        # statement not modelled): its environment is not one iteration,
+        # so the loop is no unit and its values are opaque
+        for v in assigned(body, []):
+            env[v] = IMPURE
+        ctx.stored |= inner.stored | stores(body, set()) | written
+        return
+    if sched is not None:
+        sched["def"] = benv.get("__sched")
+        if sched["def"] is None or impure(sched["def"]):
+            sched = None
     comps = {v: benv.get(v, v) for v in asg}
     guard = subst(cond, {}, inner)
     free = set()
@@ -368,6 +544,7 @@ def loop(s, env, ctx):
     u = Unit(ctx.lang, inner.site, "loop")
     u.uid = uid
     u.inv = counters(comps, guard, env, ctx.lang)
+    u.schedule = sched
     u.comps = {v: t for v, t in comps.items() if not impure(t)}
     u.guard = None if impure(guard) else guard
     u.state = state
@@ -377,17 +554,17 @@ def loop(s, env, ctx):
     # at the function level an array the function changed before the loop
     # is not the array the loop's atom names
     stale = any(x in ctx.stored for x in inputs)
-    done = None if stale else unroll(cond, body, env, ctx, asg)
+    done = None if (stale or sched) else unroll(cond, body, env, ctx, asg)
     if done is not None:
         env.update(done)
-        ctx.stored |= inner.stored
+        ctx.stored |= inner.stored | written
         return
     for v in asg:
         if stale or any(impure(a) for a in args) or v not in u.comps:
             env[v] = IMPURE
         else:
             env[v] = ("pycall" if ctx.lang == "py" else "call", f"loop#{uid}.{v}", *args)
-    ctx.stored |= inner.stored
+    ctx.stored |= inner.stored | written
 
 
 # ------------------------------------------------------------------ Idol
@@ -859,6 +1036,8 @@ class CF:
         if to is None or frm == to:
             return term
         bits_from, bits_to = int(frm[1:]), int(to[1:])
+        if frm[0] == "u" and bits_from < bits_to:
+            return term   # an unsigned value always fits a wider type unchanged
         if to[0] == "u" and bits_to < 64:
             return mask(term, to)
         if to in ("i8", "i16", "i32") and not (frm[0] == "i" and bits_from <= bits_to):
@@ -940,6 +1119,9 @@ class CF:
                     return ("call", "lshr64", a, b), t
                 return (">>", a, b), t
             t = arith(ta, tb)
+            # the usual arithmetic conversions: both operands to the common
+            # type first (int -1 against 1U compares 0xffffffff with 1)
+            a, b = self.conv(a, ta, t), self.conv(b, tb, t)
             if op in ("<", ">", "<=", ">=", "==", "!="):
                 x, y = (a, b) if op in ("<", "<=", "==", "!=") else (b, a)
                 o = {"<": "lt", ">": "lt", "<=": "le", ">=": "le", "==": "eq", "!=": "ne"}[op]
@@ -1009,7 +1191,14 @@ class CF:
                 if isinstance(n.lvalue, c_ast.ID):
                     return [self.assign_to(n.lvalue.name, v, vt)]
                 if isinstance(n.lvalue, c_ast.ArrayRef) and isinstance(n.lvalue.name, c_ast.ID):
-                    return [("store", n.lvalue.name.name, "0", v)]
+                    a = n.lvalue.name.name
+                    try:
+                        ix = self.e(n.lvalue.subscript)[0]
+                        et = self.arrays.get(a)
+                        val = self.conv(v, vt, et) if et else v
+                    except Unsupported:
+                        ix, val = "0", v
+                    return [("store", a, ix, val)]
                 if isinstance(n.lvalue, c_ast.UnaryOp) and isinstance(n.lvalue.expr, c_ast.ID):
                     return [("store", n.lvalue.expr.name, "0", v)]
                 return [("stop",)]
@@ -1234,6 +1423,9 @@ def collect_c(roots, out):
 # ------------------------------------------------------------------ Python
 
 
+_PYCOUNTERS = __import__("itertools").count()
+
+
 def pyir(stmts):
     from pyfront import expr, No
     out = []
@@ -1264,8 +1456,31 @@ def pyir(stmts):
                     out.append(("stop",))
                     continue
                 v = s.target.id
+                body = pyir(s.body)
+                # range() is read once and Python rebinds v each iteration:
+                # the while form is the same only if the body assigns
+                # neither v nor anything the bound reads
+                if v in assigned(body, []) or names(hi, set()) & set(assigned(body, [])):
+                    out.append(("stop",))
+                    continue
                 out.append(("assign", v, lo))
-                out.append(("loop", ("pycmp<", v, hi), pyir(s.body) + [("assign", v, ("+", v, step))]))
+                out.append(("loop", ("pycmp<", v, hi), body + [("assign", v, ("+", v, step))]))
+            elif (isinstance(s, ast.For) and isinstance(s.target, ast.Name) and isinstance(s.iter, ast.Name)
+                  and not s.orelse):
+                # for x in seq  ==  i = 0; while i < len(seq): x = seq[i]; ...; i += 1
+                # with i a fresh name for each loop (# is in no Python name),
+                # so nested loops over one sequence keep separate counters
+                k, seq = f"#i{next(_PYCOUNTERS)}_{s.iter.id}", s.iter.id
+                body = pyir(s.body)
+                # the iterator holds the sequence it started with: a body
+                # that rebinds or changes it is not this while loop
+                if seq in assigned(body, []) or seq in stores(body, set()):
+                    out.append(("stop",))
+                    continue
+                out.append(("assign", k, "0"))
+                out.append(("loop", ("pycmp<", k, ("pycall", "len", seq)),
+                            [("assign", s.target.id, ("pyidx", seq, k))] + body
+                            + [("assign", k, ("+", k, "1"))]))
             elif isinstance(s, ast.Return) and s.value is not None:
                 out.append(("return", expr(s.value, {})))
             elif isinstance(s, ast.Expr) and isinstance(s.value, ast.Call):
@@ -1379,3 +1594,43 @@ def collect_all(idol_root, c_roots, py_roots):
         stats[f"{lang}_fn_units"] = sum(1 for u in out if u.lang == lang and u.kind == "fn")
         stats[f"{lang}_loop_units"] = sum(1 for u in out if u.lang == lang and u.kind == "loop")
     return out, stats
+
+
+def collect_cached(idol_root, c_roots, py_roots):
+    """collect_all, kept in a pickle named by everything it depends on: the
+    roots' file paths, sizes and times, and this directory's own code. Set
+    UNITS_CACHE to a directory to use it; unset, it is collect_all."""
+    d = os.environ.get("UNITS_CACHE")
+    if not d:
+        return collect_all(idol_root, c_roots, py_roots)
+    import hashlib
+    import pickle
+    h = hashlib.sha256()
+    here = os.path.dirname(os.path.abspath(__file__))
+    for f in sorted(os.listdir(here)):
+        if f.endswith(".py"):
+            h.update(f.encode() + open(os.path.join(here, f), "rb").read())
+    for r in [idol_root or ""] + list(c_roots) + ["--"] + list(py_roots):
+        h.update(r.encode())
+        for dp, dn, fn in os.walk(r) if r else []:
+            dn[:] = sorted(x for x in dn if not x.startswith("."))
+            for f in sorted(fn):
+                if f.endswith((".id", ".c", ".h", ".py")):
+                    st = os.stat(os.path.join(dp, f))
+                    h.update(f"{dp}/{f}:{st.st_size}:{st.st_mtime_ns}".encode())
+    p = os.path.join(d, h.hexdigest()[:16] + ".pkl")
+    # a pickle runs code when loaded: only read one from a directory and
+    # file this user owns and nobody else can write
+    def trusted(x):
+        st = os.stat(x)
+        return st.st_uid == os.getuid() and not st.st_mode & 0o022
+    if os.path.exists(p) and trusted(d) and trusted(p):
+        return pickle.load(open(p, "rb"))
+    res = collect_all(idol_root, c_roots, py_roots)
+    os.makedirs(d, mode=0o700, exist_ok=True)
+    try:
+        pickle.dump(res, open(p + ".tmp", "wb"))
+        os.replace(p + ".tmp", p)
+    except (pickle.PicklingError, TypeError, AttributeError, RecursionError):
+        pass
+    return res

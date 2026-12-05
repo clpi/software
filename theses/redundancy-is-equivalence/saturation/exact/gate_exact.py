@@ -168,13 +168,31 @@ def main(d):
         cond = [r for r in rows if r.get("precondition")]
         gate("conditional matches: each states its precondition (64-bit inputs below 2^63, or counter ranges"
              " under the guards) and was checked closed",
-             all(all(p.endswith("< 2^63") or " in [" in p or p.startswith("each step") for p in r["precondition"])
+             all(all(p.endswith("< 2^63") or " in [" in p or p.startswith("each step")
+                     or p.endswith("< 256 (an input byte)") for p in r["precondition"])
                  for r in cond), f"{len(cond)} conditional")
         md5 = [r for r in rows if r["level"] == "run" and r["whole_state"] and r["guard"]
                and {r["a"].split()[0], r["b"].split()[0]} == {"idol", "c"} and "md5/" in r["a"] and "md5/" in r["b"]]
         gate("Idol and C MD5 rounds join as one whole loop, guard included, on the iterations they make",
              bool(md5), (md5[0]["a"] + " = " + md5[0]["b"] + " given " + "; ".join(md5[0]["precondition"]))
              if md5 else "not found")
+        sha1 = [r for r in rows if r["level"] == "run" and r["whole_state"] and r["guard"]
+                and {r["a"].split()[0], r["b"].split()[0]} == {"idol", "c"} and "sha1" in r["a"]
+                and (r.get("schedule") or {}).get("recurrence") in ("nf", "solver")
+                and (r.get("schedule") or {}).get("ring_words_stay_in")]
+        gate("Idol and C SHA-1 rounds join as one whole loop, guard included, and Idol's 16-word ring"
+             " and C's 80-word schedule are proved one recurrence", bool(sha1),
+             (sha1[0]["a"] + " = " + sha1[0]["b"] + "; schedule indices " + str(sha1[0]["schedule"]["indices"])
+              + " by " + sha1[0]["schedule"]["recurrence"]) if sha1 else "not found")
+        gate("array schedules: every schedule a match relies on is proved", st.get("schedules_proved", 0) >= 1
+             and all((r["schedule"]["recurrence"] in ("nf", "solver") and r["schedule"]["ring_words_stay_in"])
+                     for r in rows if r.get("schedule")),
+             f"{st.get('schedules_proved', 0)} proved")
+        pycrc = [r for r in rows if r["whole_state"] and "py " in (r["a"] + " " + r["b"])
+                 and any("crc" in x for x in (r["a"], r["b"])) and {r["a"].split()[0], r["b"].split()[0]} & {"idol", "c"}]
+        gate("the Python CRC reference joins the Idol and C CRC loops, for input bytes below 256", bool(pycrc),
+             "; ".join(f"{r['a']} = {r['b']} given {', '.join(r['precondition'] or ['nothing'])}" for r in pycrc[:2])
+             if pycrc else "not found")
         tabs = st.get("tables", [])
         gen = [t for t in tabs if t["generator"]]
         gate("constant tables: a generator reproduces every entry, checked at every index",
@@ -193,6 +211,25 @@ def main(d):
              f"{ss['components_rewritten']} of {ss['components']} components, {ss['cycles_saved']} cycles "
              f"and {ss['ops_saved']} operators saved; {ss['candidates']} candidates, {ss['differ']} refuted")
         out["synth"] = ss
+    cp = os.path.join(d, "cc", "cc.json")
+    if os.path.exists(cp):
+        C = json.load(open(cp))["stats"]
+        gate("rewrites compiled with gcc and clang -O2: both versions agree on random inputs",
+             all(C[c]["random_input_disagreements"] == 0 for c in ("gcc", "clang")),
+             "; ".join(f"{c}: {C[c]['instructions_before']} -> {C[c]['instructions_after']} instructions, "
+                       f"{C[c]['rewrite_fewer']} fewer, {C[c]['same']} same, {C[c]['rewrite_more']} more"
+                       for c in ("gcc", "clang")))
+        out["cc"] = C
+        for c in ("gcc", "clang"):
+            if C[c]["rewrite_more"]:
+                out.setdefault("losses", []).append(
+                    f"{c} -O2 compiles {C[c]['rewrite_more']} rewritten components to more instructions than the "
+                    f"originals (before the no-loss selection, which drops them: {C['selected']['dropped']} dropped)")
+        sel = C.get("selected", {})
+        gate("no-loss selection: no kept rewrite compiles larger under gcc or clang -O2",
+             sel and all(sel[c]["more"] == 0 for c in ("gcc", "clang")),
+             f"{sel.get('kept')} kept; gcc {sel['gcc']['before']} -> {sel['gcc']['after']}, "
+             f"clang {sel['clang']['before']} -> {sel['clang']['after']} instructions" if sel else "missing")
     rw = os.path.join(d, "rewrite.json")
     if os.path.exists(rw):
         R = json.load(open(rw))

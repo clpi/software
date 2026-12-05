@@ -79,6 +79,8 @@ proofs-are-portable	lake:.
 qualification-is-two-sided	proof/check.sh
 redundancy-is-equivalence	proof/check.sh
 redundancy-is-equivalence	lake:proof
+redundancy-is-equivalence	composition/check.sh
+redundancy-is-equivalence	composition/gate.py
 redundant-compute-expands	examples/admission/run.sh
 redundant-compute-expands	examples/monotone-synthesis/run.sh
 redundant-compute-expands	examples/worklist/run.sh

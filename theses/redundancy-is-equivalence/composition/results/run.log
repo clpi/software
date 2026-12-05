@@ -1,0 +1,386 @@
+{"v": 1, "pcs": 3, "memories": 2, "cold_s": 1e-05, "reuse_s": 2e-05, "both_certify": true, "reuse_by": ["fuse", "halt", "same"], "search_one_context_s": 0.0, "search_states": 3, "lean_rules_s": 0.57, "lean_checkpc_s": 0.61}
+{"v": 2, "pcs": 4, "memories": 4, "cold_s": 5e-05, "reuse_s": 7e-05, "both_certify": true, "reuse_by": ["fuse", "halt", "same"], "search_one_context_s": 0.0, "search_states": 10, "lean_rules_s": 0.59, "lean_checkpc_s": 0.6}
+{"v": 4, "pcs": 6, "memories": 16, "cold_s": 0.0001, "reuse_s": 6e-05, "both_certify": true, "reuse_by": ["fuse", "halt", "same"], "search_one_context_s": 0.0, "search_states": 18, "lean_rules_s": 0.61, "lean_checkpc_s": 0.87}
+{"v": 6, "pcs": 8, "memories": 64, "cold_s": 0.00067, "reuse_s": 0.00016, "both_certify": true, "reuse_by": ["fuse", "halt", "same"], "search_one_context_s": 0.0001, "search_states": 26, "lean_rules_s": 0.7, "lean_checkpc_s": 2.29}
+{"v": 8, "pcs": 10, "memories": 256, "cold_s": 0.0022, "reuse_s": 0.00023, "both_certify": true, "reuse_by": ["fuse", "halt", "same"], "search_one_context_s": 0.0, "search_states": 34, "lean_rules_s": 0.65, "lean_checkpc_s": 9.44}
+{"v": 10, "pcs": 12, "memories": 1024, "cold_s": 0.01099, "reuse_s": 9e-05, "both_certify": true, "reuse_by": ["fuse", "halt", "same"], "search_one_context_s": 0.0, "search_states": 42, "lean_rules_s": 0.68, "lean_checkpc_s": "failed: results/Scale_checkpc_10.lean:49:94: error: (deterministic) timeout at `whnf`, maximum number of heartbeats (200000) has been reached\nUse `set_option maxHeartbeats <num>` to set the limit.\n\nAdditional"}
+{"v": 12, "pcs": 14, "memories": 4096, "cold_s": 0.04964, "reuse_s": 9e-05, "both_certify": true, "reuse_by": ["fuse", "halt", "same"], "search_one_context_s": 0.0001, "search_states": 50, "lean_rules_s": 0.63, "lean_checkpc_s": "not run: the kernel enumerates every memory at every pc"}
+{"v": 14, "pcs": 16, "memories": 16384, "cold_s": 0.24074, "reuse_s": 0.0001, "both_certify": true, "reuse_by": ["fuse", "halt", "same"], "lean_rules_s": 0.83, "lean_checkpc_s": "not run: the kernel enumerates every memory at every pc"}
+{"v": 16, "pcs": 18, "memories": 65536, "cold_s": 1.13778, "reuse_s": 0.00013, "both_certify": true, "reuse_by": ["fuse", "halt", "same"], "lean_rules_s": 0.87, "lean_checkpc_s": "not run: the kernel enumerates every memory at every pc"}
+{
+ "pr9": {
+  "atomic_to_nonatomic": "refines",
+  "by": [
+   "fuse",
+   "halt",
+   "same"
+  ],
+  "nonatomic_to_atomic": "refuted",
+  "failing_pc": [
+   0,
+   1
+  ],
+  "refutation": {
+   "partner": "old",
+   "config": [
+    2,
+    2,
+    1
+   ],
+   "observation": "collision",
+   "trace": [
+    [
+     0,
+     0,
+     0
+    ],
+    [
+     1,
+     0,
+     0
+    ],
+    [
+     1,
+     2,
+     1
+    ],
+    [
+     2,
+     2,
+     1
+    ]
+   ]
+  },
+  "learned_rules_only": {
+   "verdict": "refines",
+   "by": [
+    "learned:learned_3_general",
+    "learned:learned_4_general",
+    "learned:learned_0_general"
+   ]
+  }
+ },
+ "learning": {
+  "shapes": 24,
+  "lemmas_tried": 25,
+  "lemmas_proved": 12,
+  "seconds": 14.0,
+  "rules": [
+   {
+    "name": "learned_0_general",
+    "instances": 380,
+    "new": "write",
+    "old_path": [
+     "write"
+    ],
+    "literal": []
+   },
+   {
+    "name": "learned_1_general",
+    "instances": 152,
+    "new": "branch",
+    "old_path": [
+     "branch"
+    ],
+    "literal": []
+   },
+   {
+    "name": "learned_2_general",
+    "instances": 138,
+    "new": "jump",
+    "old_path": [
+     "jump"
+    ],
+    "literal": []
+   },
+   {
+    "name": "learned_3_general",
+    "instances": 65,
+    "new": "atw",
+    "old_path": [
+     "branch",
+     "write"
+    ],
+    "literal": []
+   },
+   {
+    "name": "learned_4_general",
+    "instances": 53,
+    "new": "halt",
+    "old_path": [],
+    "literal": []
+   },
+   {
+    "name": "learned_5_general",
+    "instances": 39,
+    "new": "jump",
+    "old_path": [],
+    "literal": []
+   },
+   {
+    "name": "learned_6_general",
+    "instances": 32,
+    "new": "branch",
+    "old_path": [
+     "branch"
+    ],
+    "literal": []
+   },
+   {
+    "name": "learned_7_general",
+    "instances": 25,
+    "new": "branch",
+    "old_path": [
+     "branch"
+    ],
+    "literal": []
+   },
+   {
+    "name": "learned_12_general",
+    "instances": 14,
+    "new": "atw",
+    "old_path": [
+     "branch",
+     "write"
+    ],
+    "literal": []
+   },
+   {
+    "name": "learned_14_general",
+    "instances": 10,
+    "new": "jump",
+    "old_path": [
+     "jump",
+     "jump"
+    ],
+    "literal": []
+   },
+   {
+    "name": "learned_15_general",
+    "instances": 9,
+    "new": "branch",
+    "old_path": [],
+    "literal": []
+   },
+   {
+    "name": "learned_22_guards",
+    "instances": 1,
+    "new": "jump",
+    "old_path": [
+     "branch"
+    ],
+    "literal": [
+     "guard"
+    ]
+   }
+  ]
+ },
+ "workload": {
+  "learning": {
+   "pairs": 199,
+   "refines": 150,
+   "refuted": 26,
+   "UNKNOWN": 23,
+   "pcs": 1067,
+   "pcs_by_rule": 1012,
+   "pcs_by_run": 6,
+   "cold_s": 0.0081,
+   "reuse_s": 0.01,
+   "search_s": 0.0168,
+   "search_contexts": 1580,
+   "disagree": 0,
+   "claims_contradicted_by_search": 0,
+   "learned_s": 0.0092,
+   "disagree_learned": 0,
+   "pcs_by_learned": 1015
+  },
+  "sealed": {
+   "pairs": 201,
+   "refines": 141,
+   "refuted": 27,
+   "UNKNOWN": 33,
+   "pcs": 1112,
+   "pcs_by_rule": 1049,
+   "pcs_by_run": 3,
+   "cold_s": 0.0091,
+   "reuse_s": 0.0101,
+   "search_s": 0.0159,
+   "search_contexts": 1572,
+   "disagree": 0,
+   "claims_contradicted_by_search": 0,
+   "learned_s": 0.0104,
+   "disagree_learned": 0,
+   "pcs_by_learned": 1048
+  }
+ },
+ "rules_used": {
+  "same": 1771,
+  "fuse": 257,
+  "constbranch": 7,
+  "thread": 26
+ },
+ "replay": {
+  "entries": 600,
+  "pairs": 40,
+  "pcs_rederived": 832,
+  "pcs_cold": 3463,
+  "verdict_mismatches": 0,
+  "incremental_s": 0.0158,
+  "cold_s": 0.0448
+ },
+ "scaling": [
+  {
+   "v": 1,
+   "pcs": 3,
+   "memories": 2,
+   "cold_s": 1e-05,
+   "reuse_s": 2e-05,
+   "both_certify": true,
+   "reuse_by": [
+    "fuse",
+    "halt",
+    "same"
+   ],
+   "search_one_context_s": 0.0,
+   "search_states": 3,
+   "lean_rules_s": 0.57,
+   "lean_checkpc_s": 0.61
+  },
+  {
+   "v": 2,
+   "pcs": 4,
+   "memories": 4,
+   "cold_s": 5e-05,
+   "reuse_s": 7e-05,
+   "both_certify": true,
+   "reuse_by": [
+    "fuse",
+    "halt",
+    "same"
+   ],
+   "search_one_context_s": 0.0,
+   "search_states": 10,
+   "lean_rules_s": 0.59,
+   "lean_checkpc_s": 0.6
+  },
+  {
+   "v": 4,
+   "pcs": 6,
+   "memories": 16,
+   "cold_s": 0.0001,
+   "reuse_s": 6e-05,
+   "both_certify": true,
+   "reuse_by": [
+    "fuse",
+    "halt",
+    "same"
+   ],
+   "search_one_context_s": 0.0,
+   "search_states": 18,
+   "lean_rules_s": 0.61,
+   "lean_checkpc_s": 0.87
+  },
+  {
+   "v": 6,
+   "pcs": 8,
+   "memories": 64,
+   "cold_s": 0.00067,
+   "reuse_s": 0.00016,
+   "both_certify": true,
+   "reuse_by": [
+    "fuse",
+    "halt",
+    "same"
+   ],
+   "search_one_context_s": 0.0001,
+   "search_states": 26,
+   "lean_rules_s": 0.7,
+   "lean_checkpc_s": 2.29
+  },
+  {
+   "v": 8,
+   "pcs": 10,
+   "memories": 256,
+   "cold_s": 0.0022,
+   "reuse_s": 0.00023,
+   "both_certify": true,
+   "reuse_by": [
+    "fuse",
+    "halt",
+    "same"
+   ],
+   "search_one_context_s": 0.0,
+   "search_states": 34,
+   "lean_rules_s": 0.65,
+   "lean_checkpc_s": 9.44
+  },
+  {
+   "v": 10,
+   "pcs": 12,
+   "memories": 1024,
+   "cold_s": 0.01099,
+   "reuse_s": 9e-05,
+   "both_certify": true,
+   "reuse_by": [
+    "fuse",
+    "halt",
+    "same"
+   ],
+   "search_one_context_s": 0.0,
+   "search_states": 42,
+   "lean_rules_s": 0.68,
+   "lean_checkpc_s": "failed: results/Scale_checkpc_10.lean:49:94: error: (deterministic) timeout at `whnf`, maximum number of heartbeats (200000) has been reached\nUse `set_option maxHeartbeats <num>` to set the limit.\n\nAdditional"
+  },
+  {
+   "v": 12,
+   "pcs": 14,
+   "memories": 4096,
+   "cold_s": 0.04964,
+   "reuse_s": 9e-05,
+   "both_certify": true,
+   "reuse_by": [
+    "fuse",
+    "halt",
+    "same"
+   ],
+   "search_one_context_s": 0.0001,
+   "search_states": 50,
+   "lean_rules_s": 0.63,
+   "lean_checkpc_s": "not run: the kernel enumerates every memory at every pc"
+  },
+  {
+   "v": 14,
+   "pcs": 16,
+   "memories": 16384,
+   "cold_s": 0.24074,
+   "reuse_s": 0.0001,
+   "both_certify": true,
+   "reuse_by": [
+    "fuse",
+    "halt",
+    "same"
+   ],
+   "lean_rules_s": 0.83,
+   "lean_checkpc_s": "not run: the kernel enumerates every memory at every pc"
+  },
+  {
+   "v": 16,
+   "pcs": 18,
+   "memories": 65536,
+   "cold_s": 1.13778,
+   "reuse_s": 0.00013,
+   "both_certify": true,
+   "reuse_by": [
+    "fuse",
+    "halt",
+    "same"
+   ],
+   "lean_rules_s": 0.87,
+   "lean_checkpc_s": "not run: the kernel enumerates every memory at every pc"
+  }
+ ]
+}
+
+real	1m6.957s
+user	1m3.700s
+sys	0m5.424s

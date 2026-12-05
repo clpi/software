@@ -57,9 +57,13 @@ python3 exact/index.py classes results/index/idol.jsonl results/index/idol.class
 for c in $(ls "$ARR"); do git -C "$IDOL_LIB" worktree remove --force "$ARR/$c"; done
 # whole loops and functions across Idol, C and Python, matched by
 # behaviour; then rewrite each proven class to its cheapest member
+python3 exact/test_review.py   # the review's four counterexamples stay fixed
 mkdir -p results/loops
 python3 exact/loops.py results/loops/loops.json "$IDOL_LIB" $C_ROOTS -- $PY_ROOTS > /dev/null
 python3 exact/extract.py "$IDOL_LIB" results/allpairs/x_full.classes.json results/loops/loops.json results/rewrite.json $PY_ROOTS > /dev/null
 mkdir -p results/synth
 python3 exact/synth.py results/synth/synth.json "$IDOL_LIB" $C_ROOTS -- > /dev/null
+# the same rewrites compiled by gcc and clang at -O2 (needs both)
+mkdir -p results/cc
+python3 exact/cmp_cc.py results/synth/synth.json results/cc/cc.json "$IDOL_LIB" $C_ROOTS > /dev/null
 python3 exact/gate_exact.py results

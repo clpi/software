@@ -1,0 +1,13 @@
+name = "composition"
+defaultTargets = ["Composition"]
+moreLeanArgs = ["-DwarningAsError=true"]
+
+# The model and its proved lifting theorems, at the exact pin of
+# software-is-composable PR #9 (commit 2961b7f, tree fc33bc8).
+[[require]]
+name = "software-is-composable"
+git = "https://github.com/clpi/software-is-composable"
+rev = "2961b7f7c1065328ca5268d7f894c05f179c3faf"
+
+[[lean_lib]]
+name = "Composition"
