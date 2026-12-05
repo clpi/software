@@ -383,8 +383,6 @@ def learn(steps):
     groups = {}
     for st in steps:
         lhs, rhs, params, holes = generalize(st["a"], st["b"])
-        if not params and not lits(rhs, []) and len(holes) > 3:
-            pass
         key = (shape(lhs), shape(rhs))
         groups.setdefault(key, []).append({"lhs": lhs, "rhs": rhs, "params": params, "holes": holes,
                                            "ranges": {h: hole_range(p, st["doms"]) for h, p in holes.items()},
