@@ -505,6 +505,9 @@ def loop(s, env, ctx):
     # so a nested loop can never get its enclosing loop's id
     uid = f"{ctx.lang}{next(_LOOPIDS)}_{ctx.nloop}"
     sched = None
+    # arrays the loop writes, read before a schedule replaces their stores:
+    # after the loop they are changed whatever form the body takes
+    written = stores(body, set())
     try:
         r = array_state(cond, body, env, ctx)
     except (Unsupported, RecursionError):
@@ -524,7 +527,7 @@ def loop(s, env, ctx):
         # so the loop is no unit and its values are opaque
         for v in assigned(body, []):
             env[v] = IMPURE
-        ctx.stored |= inner.stored | stores(body, set())
+        ctx.stored |= inner.stored | stores(body, set()) | written
         return
     if sched is not None:
         sched["def"] = benv.get("__sched")
@@ -554,14 +557,14 @@ def loop(s, env, ctx):
     done = None if (stale or sched) else unroll(cond, body, env, ctx, asg)
     if done is not None:
         env.update(done)
-        ctx.stored |= inner.stored
+        ctx.stored |= inner.stored | written
         return
     for v in asg:
         if stale or any(impure(a) for a in args) or v not in u.comps:
             env[v] = IMPURE
         else:
             env[v] = ("pycall" if ctx.lang == "py" else "call", f"loop#{uid}.{v}", *args)
-    ctx.stored |= inner.stored
+    ctx.stored |= inner.stored | written
 
 
 # ------------------------------------------------------------------ Idol
@@ -1420,6 +1423,9 @@ def collect_c(roots, out):
 # ------------------------------------------------------------------ Python
 
 
+_PYCOUNTERS = __import__("itertools").count()
+
+
 def pyir(stmts):
     from pyfront import expr, No
     out = []
@@ -1450,15 +1456,30 @@ def pyir(stmts):
                     out.append(("stop",))
                     continue
                 v = s.target.id
+                body = pyir(s.body)
+                # range() is read once and Python rebinds v each iteration:
+                # the while form is the same only if the body assigns
+                # neither v nor anything the bound reads
+                if v in assigned(body, []) or names(hi, set()) & set(assigned(body, [])):
+                    out.append(("stop",))
+                    continue
                 out.append(("assign", v, lo))
-                out.append(("loop", ("pycmp<", v, hi), pyir(s.body) + [("assign", v, ("+", v, step))]))
+                out.append(("loop", ("pycmp<", v, hi), body + [("assign", v, ("+", v, step))]))
             elif (isinstance(s, ast.For) and isinstance(s.target, ast.Name) and isinstance(s.iter, ast.Name)
                   and not s.orelse):
                 # for x in seq  ==  i = 0; while i < len(seq): x = seq[i]; ...; i += 1
-                k, seq = "__i_" + s.iter.id, s.iter.id
+                # with i a fresh name for each loop (# is in no Python name),
+                # so nested loops over one sequence keep separate counters
+                k, seq = f"#i{next(_PYCOUNTERS)}_{s.iter.id}", s.iter.id
+                body = pyir(s.body)
+                # the iterator holds the sequence it started with: a body
+                # that rebinds or changes it is not this while loop
+                if seq in assigned(body, []) or seq in stores(body, set()):
+                    out.append(("stop",))
+                    continue
                 out.append(("assign", k, "0"))
                 out.append(("loop", ("pycmp<", k, ("pycall", "len", seq)),
-                            [("assign", s.target.id, ("pyidx", seq, k))] + pyir(s.body)
+                            [("assign", s.target.id, ("pyidx", seq, k))] + body
                             + [("assign", k, ("+", k, "1"))]))
             elif isinstance(s, ast.Return) and s.value is not None:
                 out.append(("return", expr(s.value, {})))

@@ -251,25 +251,25 @@
  "cross_language": {
   "onepass": {
    "mode": "full",
-   "distinct_terms": 818,
+   "distinct_terms": 836,
    "terms_by_language": {
     "idol": 601,
-    "python": 217
+    "python": 235
    },
-   "python_files": 550,
+   "python_files": 602,
    "cross_language_classes": 15,
-   "occurrences": 1626,
-   "all_pairs": 334153,
+   "occurrences": 1660,
+   "all_pairs": 349030,
    "classes_with_2plus": 29,
    "joined_pairs": 33,
-   "node_evals": 441856,
-   "wall_s": 1.618,
-   "vmhwm_kb": 65008,
+   "node_evals": 445824,
+   "wall_s": 1.477,
+   "vmhwm_kb": 65196,
    "solver_calls": 3,
    "solver_equal": 3,
    "solver_differ": 0,
    "solver_unknown": 0,
-   "solver_s": 0.058,
+   "solver_s": 0.052,
    "nf_joins": 28,
    "nf_keys": 60,
    "nf_toobig": 0,
@@ -312,8 +312,8 @@
     "joined_existing": 0,
     "site_lines": 0,
     "index_terms_before": 0,
-    "gather_s": 0.015,
-    "index_s": 0.107,
+    "gather_s": 0.014,
+    "index_s": 0.076,
     "joined_existing_examples": []
    },
    {
@@ -328,8 +328,8 @@
     "joined_existing": 0,
     "site_lines": 22,
     "index_terms_before": 212,
-    "gather_s": 0.021,
-    "index_s": 0.031,
+    "gather_s": 0.017,
+    "index_s": 0.025,
     "joined_existing_examples": []
    },
    {
@@ -344,8 +344,8 @@
     "joined_existing": 0,
     "site_lines": 27,
     "index_terms_before": 256,
-    "gather_s": 0.024,
-    "index_s": 0.039,
+    "gather_s": 0.022,
+    "index_s": 0.025,
     "joined_existing_examples": []
    },
    {
@@ -360,8 +360,8 @@
     "joined_existing": 2,
     "site_lines": 38,
     "index_terms_before": 326,
-    "gather_s": 0.037,
-    "index_s": 0.028,
+    "gather_s": 0.027,
+    "index_s": 0.02,
     "joined_existing_examples": [
      [
       "(+ (+ (+ (+ b (+ a (idx s i))) (+ (+ a (idx s i)) (idx s (+ i 1)))) (+ (+ (+ a (idx s i)) (idx s (+ i 1))) (idx s (+ (+ i 1) 1)))) (+ (+ (+ (+ a (idx s i)) (idx s (+ i 1))) (idx s (+ (+ i 1) 1))) (idx s (+ (+ (+ i 1) 1) 1))))",
@@ -393,8 +393,8 @@
     "joined_existing": 5,
     "site_lines": 70,
     "index_terms_before": 377,
-    "gather_s": 0.042,
-    "index_s": 0.057,
+    "gather_s": 0.034,
+    "index_s": 0.046,
     "joined_existing_examples": [
      [
       "(+ (+ at 32) 32)",
@@ -446,8 +446,8 @@
     "joined_existing": 2,
     "site_lines": 83,
     "index_terms_before": 477,
-    "gather_s": 0.054,
-    "index_s": 0.039,
+    "gather_s": 0.044,
+    "index_s": 0.031,
     "joined_existing_examples": [
      [
       "(% (// h 1024) 32)",
@@ -477,24 +477,24 @@
     "joined_existing": 0,
     "site_lines": 88,
     "index_terms_before": 594,
-    "gather_s": 0.071,
-    "index_s": 0.008,
+    "gather_s": 0.061,
+    "index_s": 0.007,
     "joined_existing_examples": []
    },
    {
     "tag": "python-d70c08e",
-    "terms_seen": 818,
-    "terms_new": 217,
+    "terms_seen": 836,
+    "terms_new": 235,
     "joins_nf": 12,
     "joins_solver": 3,
     "solver_calls": 3,
     "solver_unknown": 0,
-    "new_classes": 202,
+    "new_classes": 220,
     "joined_existing": 15,
     "site_lines": 88,
     "index_terms_before": 618,
-    "gather_s": 1.308,
-    "index_s": 0.181,
+    "gather_s": 1.235,
+    "index_s": 0.178,
     "joined_existing_examples": [
      [
       "(% (// n 2) 2)",
@@ -571,7 +571,7 @@
    }
   ],
   "check": {
-   "rows": 835,
+   "rows": 853,
    "joins": 31,
    "solver_rechecked": 3,
    "bad": []
@@ -581,7 +581,7 @@
   "idol_files": 305,
   "c_files": 102,
   "c_parsed": 101,
-  "py_files": 556,
+  "py_files": 602,
   "tables": [
    {
     "file": "idol-lib/md5/realize.c",
@@ -663,12 +663,12 @@
   "idol_loop_units": 376,
   "c_fn_units": 72,
   "c_loop_units": 75,
-  "py_fn_units": 111,
-  "py_loop_units": 61,
-  "collect_s": 7.74,
-  "loop_s": 536.74,
+  "py_fn_units": 113,
+  "py_loop_units": 62,
+  "collect_s": 5.46,
+  "loop_s": 523.85,
   "loop_candidate_pairs": 407,
-  "fn_s": 418.37,
+  "fn_s": 419.08,
   "fn_candidate_pairs": 381,
   "lifted_atoms": 0,
   "concrete_disagreements": 0,
@@ -690,7 +690,7 @@
   "nf_proofs": 205,
   "loop_classes": 3,
   "conditional_matches": 8,
-  "wall_s": 964.95
+  "wall_s": 951.26
  },
  "synth": {
   "idol_files": 305,
@@ -812,11 +812,11 @@
   "candidates": 1082,
   "nf": 484,
   "solver": 341,
-  "differ": 233,
-  "unknown": 24,
+  "differ": 231,
+  "unknown": 26,
   "libraries": 991,
   "library_terms": 174125797,
-  "wall_s": 1576.12
+  "wall_s": 1600.03
  },
  "cc": {
   "components": 251,
@@ -1201,7 +1201,7 @@
   {
    "gate": "across Idol and Python: one pass decides every pair with no unknown",
    "pass": true,
-   "detail": "334153 pairs over {'idol': 601, 'python': 217}, 33 equal, 15 classes span both languages, 3 solver calls, 1.618 s, 65008 kB"
+   "detail": "349030 pairs over {'idol': 601, 'python': 235}, 33 equal, 15 classes span both languages, 3 solver calls, 1.477 s, 65196 kB"
   },
   {
    "gate": "across languages: the solver refutes none of the joins (audit)",
@@ -1216,12 +1216,12 @@
   {
    "gate": "arrival index: every line re-derives (fingerprints, keys, joins)",
    "pass": true,
-   "detail": "835 terms, 31 joins"
+   "detail": "853 terms, 31 joins"
   },
   {
    "gate": "arrival index ends with exactly the one pass's classes",
    "pass": true,
-   "detail": "9 arrivals; last idol arrival 24 new terms in 0.008 s"
+   "detail": "9 arrivals; last idol arrival 24 new terms in 0.007 s"
   },
   {
    "gate": "loops and functions: every matched component carries an exact proof",
@@ -1266,7 +1266,7 @@
   {
    "gate": "the Python CRC reference joins the Idol and C CRC loops, for input bytes below 256",
    "pass": true,
-   "detail": "idol idol-lib/crc16/crc16.id:crc.loop1 = py idol-lib/crc16/verify.py:model.loop1 given c < 2^63, data[__i_data] < 256 (an input byte); idol idol-lib/crc32/crc32.id:narrow.loop1 = py idol-lib/crc32/verify.py:crc.loop1 given c < 2^63, data[__i_data] < 256 (an input byte)"
+   "detail": "idol idol-lib/crc16/crc16.id:crc.loop1 = py idol-lib/crc16/verify.py:model.loop1 given c < 2^63, data[#i24_data] < 256 (an input byte); idol idol-lib/crc32/crc32.id:narrow.loop1 = py idol-lib/crc32/verify.py:crc.loop1 given c < 2^63, data[#i27_data] < 256 (an input byte)"
   },
   {
    "gate": "constant tables: a generator reproduces every entry, checked at every index",
@@ -1281,7 +1281,7 @@
   {
    "gate": "synthesis: every rewrite is proved whole (normal form or solver) and agrees on random points",
    "pass": true,
-   "detail": "303 of 1258 components, 3980 cycles and 658 operators saved; 1082 candidates, 233 refuted"
+   "detail": "303 of 1258 components, 3980 cycles and 658 operators saved; 1082 candidates, 231 refuted"
   },
   {
    "gate": "rewrites compiled with gcc and clang -O2: both versions agree on random inputs",

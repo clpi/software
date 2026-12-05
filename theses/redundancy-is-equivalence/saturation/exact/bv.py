@@ -198,7 +198,7 @@ def py2idol(t):
     right shift by a constant map only when their argument's integer value
     stays within 64 bits. Lets the solver reason in bit-vectors alone
     instead of mixing integers and bit-vectors."""
-    from nf import inrange, isconst
+    from nf import inrange, isconst, zrange, I64
 
     def go(u):
         if isinstance(u, str):
@@ -226,6 +226,12 @@ def py2idol(t):
             return {"<": ("lt", a[0], a[1]), "<=": ("le", a[0], a[1]), ">": ("lt", a[1], a[0]),
                     ">=": ("le", a[1], a[0]), "==": ("eq", a[0], a[1]), "!=": ("ne", a[0], a[1])}[op]
         if h == "pyite":
+            # the branch taken depends on whether the condition is zero; its
+            # Idol twin equals the condition's integer value modulo 2^64, so
+            # the two agree on zero only if that value stays within 64 bits
+            r = zrange(k[0])
+            if r is None or r[0] < I64[0] or r[1] > I64[1]:
+                return None
             a = [go(x) for x in k]
             return None if None in a else ("ite", *a)
         return None

@@ -119,11 +119,11 @@
   "candidates": 1082,
   "nf": 484,
   "solver": 341,
-  "differ": 233,
-  "unknown": 24,
+  "differ": 231,
+  "unknown": 26,
   "libraries": 991,
   "library_terms": 174125797,
-  "wall_s": 1576.12
+  "wall_s": 1600.03
  },
  "rewrites": [
   {

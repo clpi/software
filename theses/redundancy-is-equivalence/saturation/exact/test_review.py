@@ -91,9 +91,50 @@ def counter_step():
         f"two increments: {'schedule' if twice else 'none'}"
 
 
+def pyite_truth():
+    # a Python condition beyond 64 bits keeps its truth; its low 64 bits
+    # may not: at x = 0 the left side is 1, the right side 0
+    from bv import decide
+    r, env = decide("(py (pyite (+ x 18446744073709551616) 1 0))", "(py (pyite x 1 0))")
+    return r != "equal", f"decide says {r} {env or ''}"
+
+
+def store_after_schedule():
+    # a loop that becomes a schedule still changes its array: the function
+    # that writes A[0] = 9 first is not the one that reads A[0] untouched
+    import loops
+    root = tree({"a/a.id": "f = (A, x)\n    i = 0\n    while i < 2\n        A[i] = 9\n        i = i + 1\n"
+                           "    A[0] + x\n",
+                 "b/b.id": "f = (A, x)\n    A[0] + x\n"})
+    us, st = collect_all(root, [], [])
+    sch = [u for u in us if u.kind == "loop" and getattr(u, "schedule", None)]
+    log = {}
+    fm = loops.match_all(us, "fn", log)
+    bad = [m for m in fm if {m["a"].site.split(":")[0], m["b"].site.split(":")[0]} == {"lib/a/a.id", "lib/b/b.id"}
+           and loops.unconditional(m)]
+    return bool(sch) and not bad, f"{len(sch)} scheduled loops, {len(bad)} unconditional matches of the two"
+
+
+def nested_sequence():
+    # two loops over one sequence, one inside the other, need two counters
+    import ast
+    src = "def f(seq):\n    s = 0\n    for x in seq:\n        for y in seq:\n            s += x * y\n    return s\n"
+    ir = units.pyir(ast.parse(src).body[0].body)
+    ks = []
+
+    def walk(b):
+        for st in b:
+            if st[0] == "loop":
+                ks.append(st[1][1])
+                walk(st[2])
+    walk(ir)
+    return len(ks) == 2 and ks[0] != ks[1], f"loop counters {ks}"
+
+
 if __name__ == "__main__":
     ok = True
-    for t in (nested_ids, early_stop, restricted_lift, mixed_compare, counter_step):
+    for t in (nested_ids, early_stop, restricted_lift, mixed_compare, counter_step, pyite_truth, store_after_schedule,
+              nested_sequence):
         try:
             p, det = t()
         except Exception as e:  # a crash is a failure, with its reason

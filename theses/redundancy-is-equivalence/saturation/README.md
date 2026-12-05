@@ -101,12 +101,35 @@ optional unit cache (`UNITS_CACHE`) not load a pickle anyone else could
 have written; it now loads only from a directory and file this user
 owns and no one else can write.
 
+A second bot review found three more, each now a regression test that
+fails on the old code and passes on the new:
+
+6. A Python conditional whose condition can exceed 64 bits was handed to
+   the solver as its low 64 bits, which can be zero when the integer is
+   not (`pyite_truth`: the old checker proved a false equality). The
+   shortcut now applies only when the condition's range stays within 64
+   bits; otherwise the exact integer encoding is used.
+7. A loop turned into an array schedule no longer recorded that it
+   writes the array, so a later read of that array in the function could
+   be taken as the untouched input (`store_after_schedule`: the old code
+   matched a function that writes `A[0] = 9` first with one that does
+   not). The loop's writes are now recorded whatever form its body takes.
+8. Two nested Python loops over one sequence shared one counter
+   (`nested_sequence`). Each lowered loop now gets its own counter, under
+   a name no Python identifier can take; a `for` loop whose body rebinds
+   its counter, its bound or its sequence is not lowered at all.
+
+The whole corpus was re-run with all eight fixes: the same 188 matches
+(only the internal counter names differ), the same 303 rewrites and the
+same compiler counts. Two synthesis candidates the solver used to refute
+are now left undecided, and are not used.
+
 **Re-run on the whole corpus with the fixes.**
 
 | Run | Matches | Across languages | Proof per component | Concrete re-check | Time |
 |---|---|---|---|---|---|
-| loops and functions | 188 (8 whole loops, 67 step, 113 functions; 8 under a precondition) | 62 (was 52) | 205 normal form, 57 solver | 0 disagree | 965 s |
-| synthesis | 303 of 1,258 components rewritten; 18,299 to 14,319 cycles | | 1,082 candidates, 233 refuted by proof | 0 disagree | 1,576 s |
+| loops and functions | 188 (8 whole loops, 67 step, 113 functions; 8 under a precondition) | 62 (was 52) | 205 normal form, 57 solver | 0 disagree | 951 s |
+| synthesis | 303 of 1,258 components rewritten; 18,299 to 14,319 cycles | | 1,082 candidates, 231 refuted by proof, 26 undecided and not used | 0 disagree | 1,600 s |
 
 New across languages: the Python CRC references of crc16 and crc32 join
 the Idol loops, and the SHA-1 round loop joins C. Fix 3 removed the
