@@ -20,22 +20,32 @@ in `exact/forcing.py`).
 2. **Use.** Each rule is a schema; its certificate pins every hole once,
    so a use is extraction plus a check of its premises in that term's own
    context, never a search. An ambiguous match answers UNKNOWN and is
-   left alone. On the sealed half: 13,148 uses forced, 63,746 refused by
-   a premise, 2,889 UNKNOWN.
+   left alone. On the sealed half: 13,148 uses forced, 662 refused by a
+   premise, 2,889 UNKNOWN, and 63,084 tries where the pattern did not
+   fit at all.
 3. **Check.** Every rewritten component is proved equal to its original
    as a whole (73 by normal form, 12 by solver; 3 the prover could not
    decide were dropped) and agrees on random inputs.
 
 | Sealed half, 688 components (13,286 cycles) | Cycles after | Time |
 |---|---|---|
-| Enumeration alone | 11,066 | 847.6 s |
+| Enumeration alone | 11,110 | 875.7 s |
 | Learned rules alone | 5,928 (85 components) | 1.4 s |
-| Rules, then enumeration on what they leave | **4,654** | 628.6 s |
+| Rules, then enumeration on what they leave | **5,846** | 711.4 s |
+
+Every output counted in either row is proved equal to its original
+component as a whole and agrees on random inputs; an output that is not
+is replaced by the original, and that checking is inside both times
+(enumeration alone: 153 checked, 2 rejected; rules then enumeration: 169
+checked, 4 rejected). An earlier count of 4,654 skipped this check and
+is withdrawn: the rejected outputs were where most of its extra saving
+came from.
 
 Per component, rules alone beat enumeration on 45 and lose on 85; 16
 components only rules rewrite, 82 only enumeration rewrites. Rules then
 enumeration has fewer cycles and takes less time than enumeration
-alone.
+alone, but adds little over rules alone (5,846 against 5,928): on these
+components the proved rules carry nearly all of the saving.
 
 **Compiled** (`results/rules/cc_rules.json`): 64 of the 85 rewritten
 components compile as C. After the no-loss selection (63 kept) gcc -O2

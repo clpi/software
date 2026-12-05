@@ -34,29 +34,38 @@
   "components": 570,
   "rewritten": 101
  },
- "collect_s": 2.8,
- "learn_s": 68.9,
- "apply_s": 81.9,
- "rules_sealed_s": 1.39,
+ "collect_s": 3.2,
+ "learn_s": 69.4,
+ "apply_s": 83.1,
+ "rules_sealed_s": 1.47,
  "forcing_verdicts_sealed": {
-  "refused": 63746,
+  "no match": 63084,
   "forced": 13148,
-  "UNKNOWN": 2889
+  "UNKNOWN": 2889,
+  "refused": 662
  },
  "search_vs_rules": {
   "components": 688,
   "cycles_before": 13286,
   "enumeration_alone": {
-   "seconds": 847.6,
-   "cycles_after": 11066,
+   "seconds": 875.7,
+   "cycles_after": 11110,
+   "whole_checks": {
+    "checked": 153,
+    "rejected": 2
+   },
    "subterms_searched": 3206,
    "libraries": 560,
    "library_terms": 84621112
   },
   "rules_then_enumeration": {
-   "seconds": 628.6,
-   "rules_seconds": 1.25,
-   "cycles_after": 4654,
+   "seconds": 711.4,
+   "rules_seconds": 1.38,
+   "whole_checks": {
+    "checked": 169,
+    "rejected": 4
+   },
+   "cycles_after": 5846,
    "subterms_searched": 2742,
    "libraries": 434,
    "library_terms": 57915263
@@ -64,4 +73,3 @@
  },
  "enum_wall_s_all": 1600.03
 }
-exit 0

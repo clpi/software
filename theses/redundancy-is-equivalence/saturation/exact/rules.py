@@ -49,7 +49,7 @@ from nf import zrange  # noqa: E402
 from synth import COMM, concrete, cost, leaves, masked_inputs, OPS  # noqa: E402
 from loops import exact, free, is_num  # noqa: E402
 from units import collect_cached as collect_all, sexpr  # noqa: E402
-from forcing import FORCED, Schema  # noqa: E402
+from forcing import FORCED, REFUSED, Schema  # noqa: E402
 
 M64 = (1 << 64) - 1
 
@@ -557,7 +557,9 @@ def rewrite(t, rules, doms, log, verdicts=None):
             continue
         verdict, val = sc.use(t, doms)
         if verdicts is not None:
-            verdicts[verdict] = verdicts.get(verdict, 0) + 1
+            # a pattern that does not fit is no refusal: count it apart
+            k = "no match" if verdict == REFUSED and val == "no match" else verdict
+            verdicts[k] = verdicts.get(k, 0) + 1
         if verdict != FORCED:
             continue
         if cost(val) < cost(best):
@@ -659,6 +661,22 @@ def main():
         from synth import Synth, subterms
         sealed_comps = [(t, d) for site, (t, d) in sorted(comp.items()) if sealed(site)]
 
+        def accept(items, outs, st):
+            # the same acceptance as every other rewrite here: the whole
+            # output proved equal to its original and agreeing on random
+            # inputs, else the original is kept
+            res = []
+            for (t, d), x in zip(items, outs):
+                if cost(x) < cost(t):
+                    dd = {v: d.get(v, "i64") for v in free(t)}
+                    how = exact(masked_inputs(t, dd), masked_inputs(x, dd), 20000)
+                    ok = how in ("nf", "solver") and concrete(masked_inputs(t, dd), masked_inputs(x, dd), dd)
+                    st["checked"] = st.get("checked", 0) + 1
+                    st["rejected"] = st.get("rejected", 0) + (not ok)
+                    x = x if ok else t
+                res.append(x)
+            return res
+
         def run_enum(items):
             t3 = time.time()
             sy = Synth()
@@ -679,18 +697,26 @@ def main():
             return outs, time.time() - t3, dict(sy.stats)
 
         alone, e1_s, e1_st = run_enum(sealed_comps)
+        t5 = time.time()
+        v1 = {}
+        alone = accept(sealed_comps, alone, v1)
+        e1_s += time.time() - t5
         t4 = time.time()
         pre = [(rewrite(t, rules, d, []), d) for t, d in sealed_comps]
         r_s = time.time() - t4
         after, e2_s, e2_st = run_enum(pre)
+        t5 = time.time()
+        v2 = {}
+        after = accept(sealed_comps, after, v2)   # checked against the originals, not the rule outputs
+        e2_s += time.time() - t5
         c0 = sum(cost(t) for t, _ in sealed_comps)
         c1 = sum(min(cost(t), cost(x)) for (t, _), x in zip(sealed_comps, alone))
         c2 = sum(min(cost(t), cost(x)) for (t, _), x in zip(sealed_comps, after))
         enum = {"components": len(sealed_comps), "cycles_before": c0,
-                "enumeration_alone": {"seconds": round(e1_s, 1), "cycles_after": c1,
+                "enumeration_alone": {"seconds": round(e1_s, 1), "cycles_after": c1, "whole_checks": v1,
                                       "subterms_searched": e1_st["subterms"], "libraries": e1_st["libraries"],
                                       "library_terms": e1_st["library_terms"]},
-                "rules_then_enumeration": {"seconds": round(r_s + e2_s, 1), "rules_seconds": round(r_s, 2),
+                "rules_then_enumeration": {"seconds": round(r_s + e2_s, 1), "rules_seconds": round(r_s, 2), "whole_checks": v2,
                                            "cycles_after": c2, "subterms_searched": e2_st["subterms"],
                                            "libraries": e2_st["libraries"], "library_terms": e2_st["library_terms"]}}
     def txt(t):

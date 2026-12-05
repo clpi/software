@@ -4,6 +4,11 @@
 set -eu
 HERE="$(cd "$(dirname "$0")" && pwd)"
 cd "$HERE/.."
+# one run at a time per results directory: overlapping runs would read and
+# overwrite each other's outputs
+mkdir -p results
+exec 9> results/.run.lock
+flock -n 9 || { echo "another run_exact.sh holds results/.run.lock" >&2; exit 1; }
 IDOL_LIB="${IDOL_LIB:?set IDOL_LIB to a clpi/idol-lib checkout}"
 W=wsat/target/release/wsat
 (cd egg-floor && cargo build --release -q)
@@ -70,6 +75,7 @@ python3 exact/cmp_cc.py results/synth/synth.json results/cc/cc.json "$IDOL_LIB" 
 # rewrite the sealed other half by direct use of proved forcing rules;
 # timed against enumeration alone and rules then enumeration, then compiled
 mkdir -p results/rules
+rm -f results/rules/cc_rules.json   # never gate an older run's compiler report
 RULES_ENUM=1 python3 exact/rules.py results/synth/synth.json results/rules/rules.json "$IDOL_LIB" $C_ROOTS > results/rules/run.log
 python3 -c "import json,sys;d=json.load(open(sys.argv[1]));json.dump({'rewrites':[{'site':r['site'],'before':r['before'],'after':r['after']} for r in d['sealed_rewrites']]},open(sys.argv[2],'w'))" results/rules/rules.json results/rules/as_synth.json
 python3 exact/cmp_cc.py results/rules/as_synth.json results/rules/cc_rules.json "$IDOL_LIB" $C_ROOTS > /dev/null
