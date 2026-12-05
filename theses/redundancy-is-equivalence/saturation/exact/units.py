@@ -408,8 +408,16 @@ def array_state(cond, body, env, ctx):
     A, I, val = st[1], st[2], st[3]
     if A in stores(body[:k] + body[k + 1:], set()) or A in assigned(body, []):
         return None
-    if any(x in assigned(body, []) for x in [v] if False):
-        pass
+    # the counter must step by exactly one per iteration, as the last
+    # statement of the body and nowhere else: the window and fill reads
+    # below are computed with the counter's value for the whole body. X is
+    # the counter as the guard reads it (C reads it through its type); the
+    # bound N <= 4096 keeps X + 1 from wrapping
+    last = body[-1] if body else None
+    if assigned(body, []).count(v) != 1 or not (
+            last and last[0] == "assign" and last[1] == v
+            and last[2] in (("+", v, "1"), ("+", "1", v), ("+", X, "1"), ("+", "1", X))):
+        return None
     init = fold(subst(v, env, Ctx(ctx.lang, "", [], {})), ctx.lang)
     if not is_num(init):
         return None
@@ -1590,10 +1598,15 @@ def collect_cached(idol_root, c_roots, py_roots):
                     st = os.stat(os.path.join(dp, f))
                     h.update(f"{dp}/{f}:{st.st_size}:{st.st_mtime_ns}".encode())
     p = os.path.join(d, h.hexdigest()[:16] + ".pkl")
-    if os.path.exists(p):
+    # a pickle runs code when loaded: only read one from a directory and
+    # file this user owns and nobody else can write
+    def trusted(x):
+        st = os.stat(x)
+        return st.st_uid == os.getuid() and not st.st_mode & 0o022
+    if os.path.exists(p) and trusted(d) and trusted(p):
         return pickle.load(open(p, "rb"))
     res = collect_all(idol_root, c_roots, py_roots)
-    os.makedirs(d, exist_ok=True)
+    os.makedirs(d, mode=0o700, exist_ok=True)
     try:
         pickle.dump(res, open(p + ".tmp", "wb"))
         os.replace(p + ".tmp", p)

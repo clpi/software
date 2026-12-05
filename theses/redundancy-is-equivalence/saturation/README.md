@@ -90,6 +90,17 @@ old code (`exact/test_review.py`, run first by `run_exact.sh`):
    arithmetic conversions (`-1 < 1U` read as true). Both operands are now
    converted to the common type first.
 
+A bot review of PR 6 then found a fifth: the check that an array
+schedule's loop counter steps by exactly one was dead code, so a loop
+stepping by two, or moving its counter twice, could be read as a
+schedule. The counter must now be moved once, by one, as the body's last
+statement (test `counter_step`, which fails on the old code). The 21
+schedules found on the whole corpus are the same before and after the
+fix, so the results below stand. The same review asked that the
+optional unit cache (`UNITS_CACHE`) not load a pickle anyone else could
+have written; it now loads only from a directory and file this user
+owns and no one else can write.
+
 **Re-run on the whole corpus with the fixes.**
 
 | Run | Matches | Across languages | Proof per component | Concrete re-check | Time |

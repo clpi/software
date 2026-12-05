@@ -13,6 +13,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import units  # noqa: E402
 from units import collect_all  # noqa: E402
+from units import array_state, Ctx  # noqa: E402
 
 
 def tree(files):
@@ -74,9 +75,25 @@ def mixed_compare():
     return vf == 0 and vg == 1, f"x = -1: (x < 1U) = {vf} (C says 0), (x < 1) = {vg} (C says 1)"
 
 
+def counter_step():
+    # a fill loop: A[i] = A[i - 1] + 1. Stepping by one, it is a schedule;
+    # stepping by two, A[i - 1] is a slot the loop never wrote, so no
+    # schedule may be read off it. Likewise if the counter moves elsewhere.
+    cond = ("lt", "i", "8")
+    store = ("store", "A", "i", ("+", ("idx", "A", ("-", "i", "1")), "1"))
+    env = {"i": "1"}
+    ok1 = array_state(cond, [store, ("assign", "i", ("+", "i", "1"))], env, Ctx("id", "", [], {}))
+    by2 = array_state(cond, [store, ("assign", "i", ("+", "i", "2"))], env, Ctx("id", "", [], {}))
+    twice = array_state(cond, [("assign", "i", ("+", "i", "1")), store, ("assign", "i", ("+", "i", "1"))],
+                        env, Ctx("id", "", [], {}))
+    return ok1 is not None and by2 is None and twice is None, \
+        f"step 1: {'schedule' if ok1 else 'none'}, step 2: {'schedule' if by2 else 'none'}, " \
+        f"two increments: {'schedule' if twice else 'none'}"
+
+
 if __name__ == "__main__":
     ok = True
-    for t in (nested_ids, early_stop, restricted_lift, mixed_compare):
+    for t in (nested_ids, early_stop, restricted_lift, mixed_compare, counter_step):
         try:
             p, det = t()
         except Exception as e:  # a crash is a failure, with its reason
