@@ -252,10 +252,19 @@ def modes_pair(a, b):
 
 
 def fpmatch(a, v, b, w):
-    """Mid values when neither side reads a byte, else small values."""
+    """Mid values when neither side reads a byte, else small values. When
+    neither side is typed, small values are tried too: two untyped units
+    can agree only where bytes stay bytes, which the byte precondition in
+    verify then states and proves."""
     m = "small" if (narrow(a, v) or narrow(b, w)) else "mid"
     fa, fb = a.fps.get((v, m)), b.fps.get((w, m))
-    return (fa, fb, m) if fa and fb and fa[0] == fb[0] else None
+    if fa and fb and fa[0] == fb[0]:
+        return fa, fb, m
+    if m == "mid" and not a.typed and not b.typed:
+        fa, fb = a.fps.get((v, "small")), b.fps.get((w, "small"))
+        if fa and fb and fa[0] == fb[0]:
+            return fa, fb, "small"
+    return None
 
 
 def search(a, b, budget=4000):
@@ -395,6 +404,14 @@ def verify(a, b, best):
             r = verify_in(a, b, best, "i64", frozenset(wide))
             if r is not None and (out is None or len(r["pairs"]) > len(out["pairs"])):
                 out = r
+            # neither side types its byte reads (Idol, Python): try once more
+            # with each read input taken as a byte, a stated precondition on
+            # the input data (it is not state, so there is nothing to close)
+            reads = frozenset(y for y in wide if y.startswith("r:"))
+            if reads and not (a.typed or b.typed) and (out is None or len(out["pairs"]) < len(best["pairs"])):
+                r = verify_in(a, b, best, "i64", frozenset(wide) - reads, reads)
+                if r is not None and (out is None or len(r["pairs"]) > len(out["pairs"])):
+                    out = r
     got = set(out["pairs"]) if out else set()
     if any(v not in got for v in best["pairs"]) and (getattr(a.u, "inv", None) or getattr(b.u, "inv", None)):
         r = verify_guarded(a, b, best)
@@ -486,9 +503,9 @@ def verify_guarded(a, b, best):
             "terms": terms, "precondition_text": pre, "precondition": []}
 
 
-def verify_in(a, b, best, uniform, restrict=frozenset()):
+def verify_in(a, b, best, uniform, restrict=frozenset(), bytes8=frozenset()):
     sig, pairs = best["sig"], dict(best["pairs"])
-    force = bool(restrict)
+    force = bool(restrict) or bool(bytes8)
     proofs, terms = {}, {}
     while True:
         m = set(pairs)
@@ -512,6 +529,8 @@ def verify_in(a, b, best, uniform, restrict=frozenset()):
         dom = doms_for(a, b, sig, pairs, uniform)
         for y in restrict:
             dom[y] = "u63"
+        for y in bytes8:
+            dom[y] = "u8"
         failed = None
         for v, (w, ma, mb) in sorted(pairs.items()):
             if v in proofs:
@@ -556,7 +575,8 @@ def verify_in(a, b, best, uniform, restrict=frozenset()):
             except KeyError:
                 guard = None
     return {"pairs": pairs, "proofs": proofs, "sig": sig, "dom": dom, "guard": guard,
-            "terms": {v: terms[v] for v in pairs}, "precondition": sorted(restrict)}
+            "terms": {v: terms[v] for v in pairs}, "precondition": sorted(restrict),
+            "bytes8": sorted(bytes8)}
 
 
 def concrete(m, n=200):
@@ -669,6 +689,24 @@ def match_all(units, kind, log):
     return matches
 
 
+def unconditional(m):
+    """A match that holds wherever the two loops' atoms are used: no
+    precondition, no byte restriction, and every variable compared on the
+    values its own program gives it (64-bit everywhere, or one C type that
+    both C loops declare). Only these are lifted into function matching;
+    a match under a restriction stays a loop match."""
+    if m.get("precondition") or m.get("precondition_text") or m.get("bytes8"):
+        return False
+    a, b, sig, dom = m["a"], m["b"], m.get("sig", {}), m.get("dom", {})
+    inv = {y: x for x, y in sig.items()}
+    for y, d in dom.items():
+        if d == "i64":
+            continue
+        if not (a.lang == b.lang == "c" and b.types.get(y) == d and a.types.get(inv.get(y)) == d):
+            return False
+    return True
+
+
 def classes_of(matches):
     parent = {}
 
@@ -679,11 +717,11 @@ def classes_of(matches):
         return x
 
     for m in matches:
-        if m["level"] == "run" and m["whole_state"]:
+        if m["level"] == "run" and m["whole_state"] and unconditional(m):
             parent[find(m["a"].uid)] = find(m["b"].uid)
     groups = {}
     for m in matches:
-        if m["level"] == "run" and m["whole_state"]:
+        if m["level"] == "run" and m["whole_state"] and unconditional(m):
             groups.setdefault(find(m["b"].uid), []).append(m)
     out = {}
     for cid, (root, ms) in enumerate(sorted(groups.items())):
@@ -712,7 +750,74 @@ def report(m):
             "proofs": m["proofs"], "inputs": {x: y for x, y in m["sig"].items()
                                               if not x.startswith("r:") and not y.startswith("r:")},
             "reads": reads, "domains": m["dom"],
-            "precondition": [f"{y} < 2^63" for y in m.get("precondition", [])] + m.get("precondition_text", [])}
+            "precondition": [f"{y} < 2^63" for y in m.get("precondition", [])]
+            + [f"{b.reads.get(y, y)} < 256 (an input byte)" for y in m.get("bytes8", [])]
+            + m.get("precondition_text", [])}
+
+
+def sched_vars(t, arr, v):
+    """Replace arr[v - d] by s{d} and the counter by k."""
+    from units import evi
+    if isinstance(t, str):
+        return "k" if t == v else t
+    h, *kk = t
+    if h == "idx" and kk[0] == arr:
+        d = evi(kk[1], v, 1000)
+        if d is None:
+            raise KeyError("index")
+        return f"s{1000 - d}"
+    if h in ("idx", "call", "pycall", "pyidx"):
+        return (h, kk[0], *[sched_vars(x, arr, v) for x in kk[1:]])
+    return (h, *[sched_vars(x, arr, v) for x in kk])
+
+
+def check_schedules(units, rows):
+    """For a loop match whose reads line up a schedule on one side
+    (sched:A[j], built in the loop itself as a ring) with an array on the
+    other (B[i], filled by an earlier loop of the same function), prove the
+    two schedules have one recurrence: the ring's stored value and the
+    fill loop's stored value are equal on every index both define, with
+    each earlier entry read as a 32- or 64-bit word as the C type says.
+    The entries before the recurrence starts (the message words) line up
+    as reads, as SHA-256's do."""
+    by = {f"{u.lang} {u.site}": u for u in units}
+    n = 0
+    for r in rows:
+        A, B = by.get(r["a"]), by.get(r["b"])
+        if not A or not B:
+            continue
+        for ra, rb in r["reads"].items():
+            sa = getattr(A, "schedule", None)
+            if not sa or not ra.startswith(sa["array"] + "["):
+                continue
+            arr_b = rb.split("[")[0]
+            fn_b = B.site.rsplit(".loop", 1)[0]
+            fills = [u for u in units if u.lang == B.lang and u.kind == "loop" and u.site.startswith(fn_b + ".loop")
+                     and getattr(u, "schedule", None) and u.schedule["orig"] == arr_b
+                     and u.schedule["kind"] == "fill" and u.schedule["from"] == sa["from"]
+                     and u.schedule["to"] >= sa["to"]]
+            if not fills:
+                continue
+            sb = fills[0].schedule
+            dom = getattr(fills[0], "arrays", {}).get(arr_b, "i64")
+            try:
+                ta = sched_vars(sa["def"], sa["array"], sa["counter"])
+                tb = sched_vars(sb["def"], sb["array"], sb["counter"])
+            except KeyError:
+                continue
+            words = {x: dom for x in set(free(ta)) | set(free(tb)) if x != "k"}
+            ta = rename(ta, {x: x for x in free(ta)}, words)   # each earlier entry read as a word
+            tb = rename(tb, {x: x for x in free(tb)}, words)
+            D = within("k", sa["from"], sa["to"] - 1)
+            how = exact(("ite", ("ne", D, "0"), ta, "0"), ("ite", ("ne", D, "0"), tb, "0"), 30000)
+            closed = holds(("eq", mask(ta, dom), ta), D) if dom != "i64" else True
+            r["schedule"] = {"ring": f"{A.lang} {A.site}", "fill": f"{fills[0].lang} {fills[0].site}",
+                             "indices": [sa["from"], sa["to"] - 1], "window": sa["window"],
+                             "recurrence": how, "ring_words_stay_in": dom if closed else None,
+                             "entries_before": f"0..{sa['from'] - 1} line up as reads"}
+            if how in ("nf", "solver") and closed:
+                n += 1
+    return n
 
 
 def main():
@@ -739,6 +844,7 @@ def main():
     stats["lifted_atoms"] = lifted
     stats["concrete_disagreements"] = sum(concrete(m) for m in allm)
     rows = [report(m) for m in allm]
+    stats["schedules_proved"] = check_schedules(units, rows)
     langs = lambda r: tuple(sorted({r["a"].split()[0], r["b"].split()[0]}))
     stats["matches"] = len(rows)
     for lvl in ("run", "step", "fn"):

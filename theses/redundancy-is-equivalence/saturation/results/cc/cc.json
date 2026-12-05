@@ -1,0 +1,4430 @@
+{
+ "stats": {
+  "components": 251,
+  "gcc": {
+   "instructions_before": 4745,
+   "instructions_after": 4493,
+   "rewrite_fewer": 61,
+   "same": 179,
+   "rewrite_more": 11,
+   "random_input_disagreements": 0,
+   "version": "gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0"
+  },
+  "clang": {
+   "instructions_before": 4238,
+   "instructions_after": 3926,
+   "rewrite_fewer": 28,
+   "same": 218,
+   "rewrite_more": 5,
+   "random_input_disagreements": 0,
+   "version": "Ubuntu clang version 18.1.3 (1ubuntu1)"
+  },
+  "selected": {
+   "kept": 238,
+   "dropped": 13,
+   "gcc": {
+    "before": 4745,
+    "after": 4463,
+    "fewer": 59,
+    "more": 0
+   },
+   "clang": {
+    "before": 4238,
+    "after": 3951,
+    "fewer": 23,
+    "more": 0
+   }
+  },
+  "idol": {
+   "gcc": {
+    "components": 129,
+    "before": 3242,
+    "after": 3035,
+    "fewer": 34,
+    "more": 6
+   },
+   "clang": {
+    "components": 129,
+    "before": 3078,
+    "after": 2804,
+    "fewer": 23,
+    "more": 0
+   }
+  },
+  "c": {
+   "gcc": {
+    "components": 122,
+    "before": 1503,
+    "after": 1458,
+    "fewer": 27,
+    "more": 5
+   },
+   "clang": {
+    "components": 122,
+    "before": 1160,
+    "after": 1122,
+    "fewer": 5,
+    "more": 5
+   }
+  }
+ },
+ "rows": [
+  {
+   "n": 0,
+   "site": "idol idol-lib/bech32/bech32.id:polymod.loop1:chk",
+   "domains": {
+    "chk": "i64",
+    "r:vals:384f58": "i64"
+   },
+   "gcc": [
+    56,
+    48
+   ],
+   "clang": [
+    29,
+    29
+   ],
+   "kept": true
+  },
+  {
+   "n": 2,
+   "site": "idol idol-lib/adler32/adler32.id:combine:return",
+   "domains": {
+    "c1": "i64",
+    "c2": "i64",
+    "n": "i64"
+   },
+   "gcc": [
+    85,
+    53
+   ],
+   "clang": [
+    74,
+    53
+   ],
+   "kept": true
+  },
+  {
+   "n": 3,
+   "site": "idol idol-lib/redundant/atlas/adler/baseline.id:combine:return",
+   "domains": {
+    "c1": "i64",
+    "c2": "i64",
+    "n": "i64"
+   },
+   "gcc": [
+    85,
+    53
+   ],
+   "clang": [
+    74,
+    53
+   ],
+   "kept": true
+  },
+  {
+   "n": 4,
+   "site": "idol idol-lib/redundant/atlas/adler/keyed.id:combine:return",
+   "domains": {
+    "c1": "i64",
+    "c2": "i64",
+    "n": "i64"
+   },
+   "gcc": [
+    85,
+    53
+   ],
+   "clang": [
+    74,
+    53
+   ],
+   "kept": true
+  },
+  {
+   "n": 5,
+   "site": "idol idol-lib/xxh32/xxh32.id:mul:return",
+   "domains": {
+    "a": "i64",
+    "b": "i64"
+   },
+   "gcc": [
+    16,
+    14
+   ],
+   "clang": [
+    12,
+    12
+   ],
+   "kept": true
+  },
+  {
+   "n": 6,
+   "site": "idol idol-lib/crc32/crc32.id:build.loop1:bit",
+   "domains": {
+    "n": "i64"
+   },
+   "gcc": [
+    41,
+    41
+   ],
+   "clang": [
+    6,
+    6
+   ],
+   "kept": true
+  },
+  {
+   "n": 7,
+   "site": "idol idol-lib/crc32/crc32.id:build.loop1:c",
+   "domains": {
+    "n": "i64"
+   },
+   "gcc": [
+    51,
+    50
+   ],
+   "clang": [
+    65,
+    62
+   ],
+   "kept": true
+  },
+  {
+   "n": 8,
+   "site": "idol idol-lib/crc32c/crc32c.id:build.loop1:bit",
+   "domains": {
+    "n": "i64"
+   },
+   "gcc": [
+    41,
+    41
+   ],
+   "clang": [
+    13,
+    13
+   ],
+   "kept": true
+  },
+  {
+   "n": 9,
+   "site": "idol idol-lib/crc32c/crc32c.id:build.loop1:c",
+   "domains": {
+    "n": "i64"
+   },
+   "gcc": [
+    51,
+    50
+   ],
+   "clang": [
+    86,
+    81
+   ],
+   "kept": true
+  },
+  {
+   "n": 10,
+   "site": "c idol-lib/md5/realize.c:block.loop2:b",
+   "domains": {
+    "a": "u32",
+    "b": "u32",
+    "c": "u32",
+    "d": "u32",
+    "j": "i32",
+    "r:K:2350b8": "u32",
+    "r:w:b40666": "u32"
+   },
+   "gcc": [
+    175,
+    150
+   ],
+   "clang": [
+    238,
+    188
+   ],
+   "kept": true
+  },
+  {
+   "n": 11,
+   "site": "idol idol-lib/leb128/leb128.id:senc.loop1:v",
+   "domains": {
+    "v": "i64"
+   },
+   "gcc": [
+    12,
+    4
+   ],
+   "clang": [
+    3,
+    3
+   ],
+   "kept": true
+  },
+  {
+   "n": 12,
+   "site": "idol idol-lib/leb128/leb128.id:senc.loop1:more",
+   "domains": {
+    "more": "i64",
+    "v": "i64"
+   },
+   "gcc": [
+    30,
+    15
+   ],
+   "clang": [
+    11,
+    8
+   ],
+   "kept": true
+  },
+  {
+   "n": 13,
+   "site": "idol idol-lib/half/half.id:f2h:return",
+   "domains": {
+    "bits": "i64"
+   },
+   "gcc": [
+    75,
+    63
+   ],
+   "clang": [
+    99,
+    71
+   ],
+   "kept": true
+  },
+  {
+   "n": 14,
+   "site": "idol idol-lib/crc32/crc32.id:tick:return",
+   "domains": {
+    "b": "i64",
+    "c": "i64"
+   },
+   "gcc": [
+    56,
+    50
+   ],
+   "clang": [
+    49,
+    46
+   ],
+   "kept": true
+  },
+  {
+   "n": 15,
+   "site": "idol idol-lib/crc32/crc32.id:narrow.loop1:c",
+   "domains": {
+    "c": "i64",
+    "r:s:c2ec98": "i64"
+   },
+   "gcc": [
+    56,
+    50
+   ],
+   "clang": [
+    49,
+    45
+   ],
+   "kept": true
+  },
+  {
+   "n": 16,
+   "site": "idol idol-lib/crc32/crc32.id:broad.loop2:c",
+   "domains": {
+    "c": "i64",
+    "r:s:c2ec98": "i64"
+   },
+   "gcc": [
+    56,
+    50
+   ],
+   "clang": [
+    49,
+    45
+   ],
+   "kept": true
+  },
+  {
+   "n": 17,
+   "site": "idol idol-lib/crc32c/crc32c.id:tick:return",
+   "domains": {
+    "b": "i64",
+    "c": "i64"
+   },
+   "gcc": [
+    56,
+    50
+   ],
+   "clang": [
+    68,
+    50
+   ],
+   "kept": true
+  },
+  {
+   "n": 18,
+   "site": "idol idol-lib/crc32c/crc32c.id:feed.loop1:c",
+   "domains": {
+    "c": "i64",
+    "r:s:c2ec98": "i64"
+   },
+   "gcc": [
+    56,
+    50
+   ],
+   "clang": [
+    68,
+    50
+   ],
+   "kept": true
+  },
+  {
+   "n": 19,
+   "site": "idol idol-lib/murmur3/murmur3.id:mul:return",
+   "domains": {
+    "a": "i64",
+    "b": "i64"
+   },
+   "gcc": [
+    13,
+    11
+   ],
+   "clang": [
+    3,
+    3
+   ],
+   "kept": true
+  },
+  {
+   "n": 22,
+   "site": "idol idol-lib/date/date.id:yday:return",
+   "domains": {
+    "d": "i64",
+    "m": "i64",
+    "y": "i64"
+   },
+   "gcc": [
+    164,
+    170
+   ],
+   "clang": [
+    127,
+    118
+   ],
+   "kept": false
+  },
+  {
+   "n": 23,
+   "site": "idol idol-lib/leb128/leb128.id:senc.loop1:r",
+   "domains": {
+    "v": "i64"
+   },
+   "gcc": [
+    4,
+    4
+   ],
+   "clang": [
+    3,
+    3
+   ],
+   "kept": true
+  },
+  {
+   "n": 24,
+   "site": "idol idol-lib/leb128/leb128.id:senc.loop1:sb",
+   "domains": {
+    "v": "i64"
+   },
+   "gcc": [
+    6,
+    5
+   ],
+   "clang": [
+    4,
+    4
+   ],
+   "kept": true
+  },
+  {
+   "n": 25,
+   "site": "idol idol-lib/md5/md5.id:slot:return",
+   "domains": {
+    "j": "i64"
+   },
+   "gcc": [
+    22,
+    20
+   ],
+   "clang": [
+    24,
+    22
+   ],
+   "kept": true
+  },
+  {
+   "n": 27,
+   "site": "idol idol-lib/crc32/crc32.id:build.loop1.loop1:c",
+   "domains": {
+    "c": "i64"
+   },
+   "gcc": [
+    9,
+    8
+   ],
+   "clang": [
+    7,
+    7
+   ],
+   "kept": true
+  },
+  {
+   "n": 28,
+   "site": "idol idol-lib/crc32c/crc32c.id:build.loop1.loop1:c",
+   "domains": {
+    "c": "i64"
+   },
+   "gcc": [
+    9,
+    8
+   ],
+   "clang": [
+    7,
+    7
+   ],
+   "kept": true
+  },
+  {
+   "n": 31,
+   "site": "idol idol-lib/gray/gray.id:decode:return",
+   "domains": {
+    "g": "i64"
+   },
+   "gcc": [
+    20,
+    20
+   ],
+   "clang": [
+    23,
+    21
+   ],
+   "kept": true
+  },
+  {
+   "n": 32,
+   "site": "idol idol-lib/koopman/koopman.id:crc.loop1.loop1:c",
+   "domains": {
+    "c": "i64"
+   },
+   "gcc": [
+    9,
+    8
+   ],
+   "clang": [
+    7,
+    7
+   ],
+   "kept": true
+  },
+  {
+   "n": 33,
+   "site": "idol idol-lib/md5/md5.id:shift:return",
+   "domains": {
+    "j": "i64"
+   },
+   "gcc": [
+    59,
+    54
+   ],
+   "clang": [
+    75,
+    62
+   ],
+   "kept": true
+  },
+  {
+   "n": 35,
+   "site": "idol idol-lib/md5/md5.id:digest.loop1.loop2:b",
+   "domains": {
+    "a": "i64",
+    "b": "i64",
+    "c": "i64",
+    "d": "i64",
+    "j": "i64",
+    "r:ks:0badc4": "i64",
+    "r:w:5a33d9": "i64"
+   },
+   "gcc": [
+    133,
+    132
+   ],
+   "clang": [
+    232,
+    174
+   ],
+   "kept": true
+  },
+  {
+   "n": 36,
+   "site": "idol idol-lib/xxh32/xxh32.id:round:return",
+   "domains": {
+    "ln": "i64",
+    "v": "i64"
+   },
+   "gcc": [
+    33,
+    32
+   ],
+   "clang": [
+    22,
+    19
+   ],
+   "kept": true
+  },
+  {
+   "n": 38,
+   "site": "idol idol-lib/koopman/koopman.id:crc.loop1:c",
+   "domains": {
+    "c": "i64",
+    "r:s:c2ec98": "i64"
+   },
+   "gcc": [
+    52,
+    53
+   ],
+   "clang": [
+    110,
+    98
+   ],
+   "kept": false
+  },
+  {
+   "n": 41,
+   "site": "c idol-lib/md5/realize.c:block.loop2:sum",
+   "domains": {
+    "a": "u32",
+    "b": "u32",
+    "c": "u32",
+    "d": "u32",
+    "j": "i32",
+    "r:K:2350b8": "u32",
+    "r:w:b40666": "u32"
+   },
+   "gcc": [
+    34,
+    46
+   ],
+   "clang": [
+    24,
+    24
+   ],
+   "kept": false
+  },
+  {
+   "n": 42,
+   "site": "idol idol-lib/date/date.id:leap:return",
+   "domains": {
+    "y": "i64"
+   },
+   "gcc": [
+    58,
+    56
+   ],
+   "clang": [
+    47,
+    47
+   ],
+   "kept": true
+  },
+  {
+   "n": 43,
+   "site": "idol idol-lib/date/date.id:monthlen:return",
+   "domains": {
+    "m": "i64",
+    "y": "i64"
+   },
+   "gcc": [
+    73,
+    70
+   ],
+   "clang": [
+    66,
+    66
+   ],
+   "kept": true
+  },
+  {
+   "n": 44,
+   "site": "idol idol-lib/date/date.id:valid:return",
+   "domains": {
+    "d": "i64",
+    "m": "i64",
+    "y": "i64"
+   },
+   "gcc": [
+    83,
+    79
+   ],
+   "clang": [
+    76,
+    76
+   ],
+   "kept": true
+  },
+  {
+   "n": 45,
+   "site": "c idol-lib/lz4/realize.c:lcg.loop1:s",
+   "domains": {
+    "s": "u32"
+   },
+   "gcc": [
+    6,
+    6
+   ],
+   "clang": [
+    6,
+    4
+   ],
+   "kept": true
+  },
+  {
+   "n": 46,
+   "site": "idol idol-lib/crc8/crc8.id:crc.loop1.loop1:c",
+   "domains": {
+    "c": "i64"
+   },
+   "gcc": [
+    9,
+    9
+   ],
+   "clang": [
+    8,
+    8
+   ],
+   "kept": true
+  },
+  {
+   "n": 47,
+   "site": "idol idol-lib/crc8/crc8.id:crc.loop1:c",
+   "domains": {
+    "c": "i64",
+    "r:s:c2ec98": "i64"
+   },
+   "gcc": [
+    52,
+    56
+   ],
+   "clang": [
+    65,
+    60
+   ],
+   "kept": false
+  },
+  {
+   "n": 48,
+   "site": "idol idol-lib/joaat/joaat.id:once.loop1:h",
+   "domains": {
+    "h": "i64",
+    "r:s:c2ec98": "i64"
+   },
+   "gcc": [
+    10,
+    9
+   ],
+   "clang": [
+    8,
+    8
+   ],
+   "kept": true
+  },
+  {
+   "n": 50,
+   "site": "idol idol-lib/levenshtein/levenshtein.id:dist.loop2:p",
+   "domains": {
+    "i": "i64",
+    "w": "i64"
+   },
+   "gcc": [
+    14,
+    5
+   ],
+   "clang": [
+    4,
+    4
+   ],
+   "kept": true
+  },
+  {
+   "n": 51,
+   "site": "idol idol-lib/shake/shake.id:rbyte:return",
+   "domains": {
+    "at": "i64",
+    "r:st:20087f": "i64",
+    "r:st:66b626": "i64"
+   },
+   "gcc": [
+    13,
+    13
+   ],
+   "clang": [
+    9,
+    9
+   ],
+   "kept": true
+  },
+  {
+   "n": 52,
+   "site": "idol idol-lib/levenshtein/levenshtein.id:dist.loop2:c",
+   "domains": {
+    "i": "i64",
+    "w": "i64"
+   },
+   "gcc": [
+    5,
+    6
+   ],
+   "clang": [
+    5,
+    5
+   ],
+   "kept": false
+  },
+  {
+   "n": 53,
+   "site": "idol idol-lib/qoi/qoi.id:wrap:return",
+   "domains": {
+    "x": "i64"
+   },
+   "gcc": [
+    3,
+    3
+   ],
+   "clang": [
+    2,
+    2
+   ],
+   "kept": true
+  },
+  {
+   "n": 54,
+   "site": "c idol-lib/md5/realize.c:block.loop2:f",
+   "domains": {
+    "b": "u32",
+    "c": "u32",
+    "d": "u32",
+    "j": "i32"
+   },
+   "gcc": [
+    27,
+    26
+   ],
+   "clang": [
+    21,
+    21
+   ],
+   "kept": true
+  },
+  {
+   "n": 55,
+   "site": "idol idol-lib/bech32/bech32.id:polymod.loop1:top",
+   "domains": {
+    "chk": "i64"
+   },
+   "gcc": [
+    4,
+    4
+   ],
+   "clang": [
+    3,
+    3
+   ],
+   "kept": true
+  },
+  {
+   "n": 56,
+   "site": "idol idol-lib/cbor/cbor.id:magnitude.loop1:m",
+   "domains": {
+    "m": "i64"
+   },
+   "gcc": [
+    4,
+    4
+   ],
+   "clang": [
+    3,
+    3
+   ],
+   "kept": true
+  },
+  {
+   "n": 57,
+   "site": "idol idol-lib/chacha/chacha.id:block.loop3:w",
+   "domains": {
+    "r:st:01663f": "i64",
+    "r:v:1c1caa": "i64"
+   },
+   "gcc": [
+    3,
+    3
+   ],
+   "clang": [
+    2,
+    2
+   ],
+   "kept": true
+  },
+  {
+   "n": 58,
+   "site": "idol idol-lib/crc16/crc16.id:step:return",
+   "domains": {
+    "b": "i64",
+    "c": "i64"
+   },
+   "gcc": [
+    24,
+    26
+   ],
+   "clang": [
+    30,
+    22
+   ],
+   "kept": false
+  },
+  {
+   "n": 59,
+   "site": "idol idol-lib/crc16/crc16.id:crc.loop1:c",
+   "domains": {
+    "c": "i64",
+    "r:s:c2ec98": "i64"
+   },
+   "gcc": [
+    24,
+    26
+   ],
+   "clang": [
+    31,
+    21
+   ],
+   "kept": false
+  },
+  {
+   "n": 60,
+   "site": "idol idol-lib/crc32/crc32.id:build.loop1.loop1:bit",
+   "domains": {
+    "c": "i64"
+   },
+   "gcc": [
+    4,
+    4
+   ],
+   "clang": [
+    3,
+    3
+   ],
+   "kept": true
+  },
+  {
+   "n": 61,
+   "site": "idol idol-lib/crc32/crc32.id:shift.loop2:n",
+   "domains": {
+    "n": "i64"
+   },
+   "gcc": [
+    4,
+    4
+   ],
+   "clang": [
+    3,
+    3
+   ],
+   "kept": true
+  },
+  {
+   "n": 63,
+   "site": "idol idol-lib/crc32c/crc32c.id:build.loop1.loop1:bit",
+   "domains": {
+    "c": "i64"
+   },
+   "gcc": [
+    4,
+    4
+   ],
+   "clang": [
+    3,
+    3
+   ],
+   "kept": true
+  },
+  {
+   "n": 64,
+   "site": "idol idol-lib/date/date.id:serial:return",
+   "domains": {
+    "d": "i64",
+    "m": "i64",
+    "y": "i64"
+   },
+   "gcc": [
+    87,
+    87
+   ],
+   "clang": [
+    75,
+    72
+   ],
+   "kept": true
+  },
+  {
+   "n": 66,
+   "site": "idol idol-lib/fnv/fnv.id:onea.loop1:h",
+   "domains": {
+    "h": "i64",
+    "r:s:c2ec98": "i64"
+   },
+   "gcc": [
+    4,
+    4
+   ],
+   "clang": [
+    3,
+    3
+   ],
+   "kept": true
+  },
+  {
+   "n": 67,
+   "site": "idol idol-lib/fnv/fnv.id:one.loop1:h",
+   "domains": {
+    "h": "i64",
+    "r:s:c2ec98": "i64"
+   },
+   "gcc": [
+    4,
+    4
+   ],
+   "clang": [
+    3,
+    3
+   ],
+   "kept": true
+  },
+  {
+   "n": 68,
+   "site": "idol idol-lib/gray/gray.id:encode:return",
+   "domains": {
+    "n": "i64"
+   },
+   "gcc": [
+    5,
+    5
+   ],
+   "clang": [
+    4,
+    4
+   ],
+   "kept": true
+  },
+  {
+   "n": 69,
+   "site": "idol idol-lib/hmac/hmac.id:add:return",
+   "domains": {
+    "a": "i64",
+    "b": "i64"
+   },
+   "gcc": [
+    3,
+    3
+   ],
+   "clang": [
+    2,
+    2
+   ],
+   "kept": true
+  },
+  {
+   "n": 70,
+   "site": "idol idol-lib/lz4/battery.id:lcg.loop1:s",
+   "domains": {
+    "s": "i64"
+   },
+   "gcc": [
+    5,
+    5
+   ],
+   "clang": [
+    4,
+    4
+   ],
+   "kept": true
+  },
+  {
+   "n": 71,
+   "site": "idol idol-lib/md5/md5.id:band:return",
+   "domains": {
+    "b": "i64",
+    "c": "i64",
+    "d": "i64",
+    "j": "i64"
+   },
+   "gcc": [
+    30,
+    28
+   ],
+   "clang": [
+    30,
+    30
+   ],
+   "kept": true
+  },
+  {
+   "n": 72,
+   "site": "idol idol-lib/md5/md5.id:digest.loop1.loop2:sum",
+   "domains": {
+    "a": "i64",
+    "b": "i64",
+    "c": "i64",
+    "d": "i64",
+    "j": "i64",
+    "r:ks:0badc4": "i64",
+    "r:w:5a33d9": "i64"
+   },
+   "gcc": [
+    42,
+    40
+   ],
+   "clang": [
+    33,
+    33
+   ],
+   "kept": true
+  },
+  {
+   "n": 73,
+   "site": "idol idol-lib/msgpack/msgpack.id:magnitude.loop1:m",
+   "domains": {
+    "m": "i64"
+   },
+   "gcc": [
+    4,
+    4
+   ],
+   "clang": [
+    3,
+    3
+   ],
+   "kept": true
+  },
+  {
+   "n": 74,
+   "site": "idol idol-lib/protobuf/protobuf.id:mag.loop1:m",
+   "domains": {
+    "m": "i64"
+   },
+   "gcc": [
+    4,
+    4
+   ],
+   "clang": [
+    3,
+    3
+   ],
+   "kept": true
+  },
+  {
+   "n": 75,
+   "site": "idol idol-lib/protobuf/protobuf.id:step.loop1:carry",
+   "domains": {
+    "carry": "i64",
+    "mult": "i64",
+    "r:m:04cc34": "i64"
+   },
+   "gcc": [
+    5,
+    5
+   ],
+   "clang": [
+    4,
+    4
+   ],
+   "kept": true
+  },
+  {
+   "n": 76,
+   "site": "idol idol-lib/protobuf/protobuf.id:step.loop2:carry",
+   "domains": {
+    "carry": "i64"
+   },
+   "gcc": [
+    4,
+    4
+   ],
+   "clang": [
+    3,
+    3
+   ],
+   "kept": true
+  },
+  {
+   "n": 77,
+   "site": "idol idol-lib/protobuf/protobuf.id:putkey.loop1:v",
+   "domains": {
+    "v": "i64"
+   },
+   "gcc": [
+    4,
+    4
+   ],
+   "clang": [
+    3,
+    3
+   ],
+   "kept": true
+  },
+  {
+   "n": 79,
+   "site": "idol idol-lib/qoi/qoi.id:dist:return",
+   "domains": {
+    "x": "i64"
+   },
+   "gcc": [
+    6,
+    5
+   ],
+   "clang": [
+    2,
+    2
+   ],
+   "kept": true
+  },
+  {
+   "n": 83,
+   "site": "idol idol-lib/sha3/sha3.id:theta.loop2:nhi",
+   "domains": {
+    "r:c:8f0425": "i64",
+    "r:c:c9ba7c": "i64"
+   },
+   "gcc": [
+    5,
+    5
+   ],
+   "clang": [
+    4,
+    4
+   ],
+   "kept": true
+  },
+  {
+   "n": 84,
+   "site": "idol idol-lib/sha3/sha3.id:theta.loop2:nlo",
+   "domains": {
+    "r:c:8f0425": "i64",
+    "r:c:c9ba7c": "i64"
+   },
+   "gcc": [
+    5,
+    5
+   ],
+   "clang": [
+    4,
+    4
+   ],
+   "kept": true
+  },
+  {
+   "n": 85,
+   "site": "idol idol-lib/sha3/sha3.id:absorb.loop1:l",
+   "domains": {
+    "final": "i64",
+    "l": "i64",
+    "n": "i64",
+    "p": "i64",
+    "r:s:bb3a91": "i64"
+   },
+   "gcc": [
+    21,
+    21
+   ],
+   "clang": [
+    23,
+    23
+   ],
+   "kept": true
+  },
+  {
+   "n": 86,
+   "site": "idol idol-lib/sha3/sha3.id:absorb.loop1:w",
+   "domains": {
+    "final": "i64",
+    "n": "i64",
+    "p": "i64",
+    "r:s:bb3a91": "i64",
+    "w": "i64"
+   },
+   "gcc": [
+    28,
+    21
+   ],
+   "clang": [
+    23,
+    23
+   ],
+   "kept": true
+  },
+  {
+   "n": 87,
+   "site": "idol idol-lib/sha3/sha3.id:digest.loop3:l",
+   "domains": {
+    "p": "i64"
+   },
+   "gcc": [
+    4,
+    4
+   ],
+   "clang": [
+    3,
+    3
+   ],
+   "kept": true
+  },
+  {
+   "n": 88,
+   "site": "idol idol-lib/sha3/sha3.id:digest.loop3:w",
+   "domains": {
+    "p": "i64"
+   },
+   "gcc": [
+    4,
+    4
+   ],
+   "clang": [
+    3,
+    3
+   ],
+   "kept": true
+  },
+  {
+   "n": 89,
+   "site": "idol idol-lib/snappy/snappy.id:putv.loop1:v",
+   "domains": {
+    "v": "i64"
+   },
+   "gcc": [
+    4,
+    4
+   ],
+   "clang": [
+    3,
+    3
+   ],
+   "kept": true
+  },
+  {
+   "n": 90,
+   "site": "idol idol-lib/toml/toml.id:leap:return",
+   "domains": {
+    "y": "i64"
+   },
+   "gcc": [
+    39,
+    35
+   ],
+   "clang": [
+    33,
+    33
+   ],
+   "kept": true
+  },
+  {
+   "n": 92,
+   "site": "c idol-lib/sha1/realize.c:block.loop3:a",
+   "domains": {
+    "a": "u32",
+    "b": "u32",
+    "c": "u32",
+    "d": "u32",
+    "e": "u32",
+    "i": "i32",
+    "r:w:6ee988": "u32"
+   },
+   "gcc": [
+    61,
+    58
+   ],
+   "clang": [
+    33,
+    33
+   ],
+   "kept": true
+  },
+  {
+   "n": 93,
+   "site": "c idol-lib/sha1/realize.c:block.loop3:t",
+   "domains": {
+    "a": "u32",
+    "b": "u32",
+    "c": "u32",
+    "d": "u32",
+    "e": "u32",
+    "i": "i32",
+    "r:w:6ee988": "u32"
+   },
+   "gcc": [
+    61,
+    58
+   ],
+   "clang": [
+    33,
+    33
+   ],
+   "kept": true
+  },
+  {
+   "n": 94,
+   "site": "c idol-lib/sha256/realize.c:block.loop3:a",
+   "domains": {
+    "a": "u32",
+    "b": "u32",
+    "c": "u32",
+    "e": "u32",
+    "f": "u32",
+    "g": "u32",
+    "hh": "u32",
+    "r:K:cb50df": "u32",
+    "r:w:6ee988": "u32"
+   },
+   "gcc": [
+    68,
+    70
+   ],
+   "clang": [
+    31,
+    32
+   ],
+   "kept": false
+  },
+  {
+   "n": 95,
+   "site": "c idol-lib/sha1/realize.c:block.loop3:f",
+   "domains": {
+    "b": "u32",
+    "c": "u32",
+    "d": "u32",
+    "i": "i32"
+   },
+   "gcc": [
+    24,
+    21
+   ],
+   "clang": [
+    21,
+    22
+   ],
+   "kept": false
+  },
+  {
+   "n": 96,
+   "site": "c idol-lib/snappy/realize.c:wordat:return",
+   "domains": {
+    "r:s:424323": "i64",
+    "r:s:802914": "i64",
+    "r:s:c0d50d": "i64",
+    "r:s:c6974d": "i64"
+   },
+   "gcc": [
+    13,
+    9
+   ],
+   "clang": [
+    8,
+    8
+   ],
+   "kept": true
+  },
+  {
+   "n": 97,
+   "site": "idol idol-lib/blake3/blake3.id:blockwords.loop1:w",
+   "domains": {
+    "j": "i64",
+    "limit": "i64",
+    "r:s:1fa327": "i64",
+    "r:s:437082": "i64",
+    "r:s:8bd189": "i64",
+    "r:s:bb0a85": "i64",
+    "r:s:d7022c": "i64",
+    "start": "i64"
+   },
+   "gcc": [
+    25,
+    25
+   ],
+   "clang": [
+    35,
+    35
+   ],
+   "kept": true
+  },
+  {
+   "n": 99,
+   "site": "idol idol-lib/utf8/utf8.id:point:return",
+   "domains": {
+    "r:s:273e6f": "i64",
+    "r:s:a3ea01": "i64",
+    "r:s:c24580": "i64",
+    "r:s:e55458": "i64",
+    "w": "i64"
+   },
+   "gcc": [
+    28,
+    28
+   ],
+   "clang": [
+    25,
+    25
+   ],
+   "kept": true
+  },
+  {
+   "n": 101,
+   "site": "c idol-lib/sha256/realize.c:block.loop3:e",
+   "domains": {
+    "d": "u32",
+    "e": "u32",
+    "f": "u32",
+    "g": "u32",
+    "hh": "u32",
+    "r:K:cb50df": "u32",
+    "r:w:6ee988": "u32"
+   },
+   "gcc": [
+    41,
+    38
+   ],
+   "clang": [
+    18,
+    16
+   ],
+   "kept": true
+  },
+  {
+   "n": 102,
+   "site": "c idol-lib/sha256/realize.c:block.loop3:t1",
+   "domains": {
+    "e": "u32",
+    "f": "u32",
+    "g": "u32",
+    "hh": "u32",
+    "r:K:cb50df": "u32",
+    "r:w:6ee988": "u32"
+   },
+   "gcc": [
+    39,
+    38
+   ],
+   "clang": [
+    17,
+    15
+   ],
+   "kept": true
+  },
+  {
+   "n": 104,
+   "site": "idol idol-lib/adler32/adler32.id:broad.loop1.loop1:b",
+   "domains": {
+    "a": "i64",
+    "b": "i64",
+    "r:s:15a1ab": "i64",
+    "r:s:531ff2": "i64",
+    "r:s:c2ec98": "i64",
+    "r:s:d7cb9c": "i64"
+   },
+   "gcc": [
+    8,
+    8
+   ],
+   "clang": [
+    7,
+    7
+   ],
+   "kept": true
+  },
+  {
+   "n": 105,
+   "site": "c idol-lib/hamming/bench.c:enc:return",
+   "domains": {
+    "n": "i32"
+   },
+   "gcc": [
+    38,
+    37
+   ],
+   "clang": [
+    28,
+    37
+   ],
+   "kept": false
+  },
+  {
+   "n": 107,
+   "site": "c idol-lib/sha256/realize.c:block.loop3:ch",
+   "domains": {
+    "e": "u32",
+    "f": "u32",
+    "g": "u32"
+   },
+   "gcc": [
+    7,
+    6
+   ],
+   "clang": [
+    5,
+    5
+   ],
+   "kept": true
+  },
+  {
+   "n": 108,
+   "site": "c idol-lib/sha256/realize.c:block.loop3:maj",
+   "domains": {
+    "a": "u32",
+    "b": "u32",
+    "c": "u32"
+   },
+   "gcc": [
+    7,
+    7
+   ],
+   "clang": [
+    6,
+    6
+   ],
+   "kept": true
+  },
+  {
+   "n": 109,
+   "site": "c idol-lib/sha256/realize.c:block.loop3:t2",
+   "domains": {
+    "a": "u32",
+    "b": "u32",
+    "c": "u32"
+   },
+   "gcc": [
+    30,
+    30
+   ],
+   "clang": [
+    14,
+    14
+   ],
+   "kept": true
+  },
+  {
+   "n": 110,
+   "site": "c idol-lib/qoi/dif.c:be32:return",
+   "domains": {
+    "r:p:0ea56b": "u8",
+    "r:p:15942a": "u8",
+    "r:p:23f6a8": "u8",
+    "r:p:38c7e9": "u8"
+   },
+   "gcc": [
+    13,
+    12
+   ],
+   "clang": [
+    7,
+    7
+   ],
+   "kept": true
+  },
+  {
+   "n": 111,
+   "site": "c idol-lib/qoi/realize.c:be32:return",
+   "domains": {
+    "r:p:0ea56b": "u8",
+    "r:p:15942a": "u8",
+    "r:p:23f6a8": "u8",
+    "r:p:38c7e9": "u8"
+   },
+   "gcc": [
+    13,
+    12
+   ],
+   "clang": [
+    7,
+    7
+   ],
+   "kept": true
+  },
+  {
+   "n": 112,
+   "site": "idol idol-lib/chacha/chacha.id:word:return",
+   "domains": {
+    "r:s:0d55a6": "i64",
+    "r:s:424323": "i64",
+    "r:s:802914": "i64",
+    "r:s:c6974d": "i64"
+   },
+   "gcc": [
+    8,
+    8
+   ],
+   "clang": [
+    7,
+    7
+   ],
+   "kept": true
+  },
+  {
+   "n": 113,
+   "site": "idol idol-lib/md5/md5.id:word:return",
+   "domains": {
+    "r:s:424323": "i64",
+    "r:s:802914": "i64",
+    "r:s:c0d50d": "i64",
+    "r:s:c6974d": "i64"
+   },
+   "gcc": [
+    8,
+    8
+   ],
+   "clang": [
+    7,
+    7
+   ],
+   "kept": true
+  },
+  {
+   "n": 114,
+   "site": "idol idol-lib/murmur3/murmur3.id:hash.loop1:k",
+   "domains": {
+    "r:s:3620e3": "i64",
+    "r:s:709eba": "i64",
+    "r:s:b2f48d": "i64",
+    "r:s:fde208": "i64"
+   },
+   "gcc": [
+    37,
+    37
+   ],
+   "clang": [
+    22,
+    22
+   ],
+   "kept": true
+  },
+  {
+   "n": 115,
+   "site": "idol idol-lib/qoi/qoi.id:word:return",
+   "domains": {
+    "r:s:424323": "i64",
+    "r:s:802914": "i64",
+    "r:s:c0d50d": "i64",
+    "r:s:c6974d": "i64"
+   },
+   "gcc": [
+    8,
+    8
+   ],
+   "clang": [
+    7,
+    7
+   ],
+   "kept": true
+  },
+  {
+   "n": 116,
+   "site": "idol idol-lib/sha1/sha1.id:word:return",
+   "domains": {
+    "r:s:424323": "i64",
+    "r:s:802914": "i64",
+    "r:s:c0d50d": "i64",
+    "r:s:c6974d": "i64"
+   },
+   "gcc": [
+    8,
+    8
+   ],
+   "clang": [
+    7,
+    7
+   ],
+   "kept": true
+  },
+  {
+   "n": 117,
+   "site": "idol idol-lib/sha256/sha256.id:word:return",
+   "domains": {
+    "r:s:424323": "i64",
+    "r:s:802914": "i64",
+    "r:s:c0d50d": "i64",
+    "r:s:c6974d": "i64"
+   },
+   "gcc": [
+    8,
+    8
+   ],
+   "clang": [
+    7,
+    7
+   ],
+   "kept": true
+  },
+  {
+   "n": 118,
+   "site": "idol idol-lib/snappy/snappy.id:wordat:return",
+   "domains": {
+    "r:s:424323": "i64",
+    "r:s:802914": "i64",
+    "r:s:c0d50d": "i64",
+    "r:s:c6974d": "i64"
+   },
+   "gcc": [
+    8,
+    8
+   ],
+   "clang": [
+    7,
+    7
+   ],
+   "kept": true
+  },
+  {
+   "n": 119,
+   "site": "idol idol-lib/xxh32/xxh32.id:lane:return",
+   "domains": {
+    "r:s:0d55a6": "i64",
+    "r:s:424323": "i64",
+    "r:s:802914": "i64",
+    "r:s:c6974d": "i64"
+   },
+   "gcc": [
+    8,
+    8
+   ],
+   "clang": [
+    7,
+    7
+   ],
+   "kept": true
+  },
+  {
+   "n": 120,
+   "site": "idol idol-lib/xxh32/xxh32.id:hash.loop1:v1",
+   "domains": {
+    "r:s:0d55a6": "i64",
+    "r:s:424323": "i64",
+    "r:s:802914": "i64",
+    "r:s:c6974d": "i64",
+    "v1": "i64"
+   },
+   "gcc": [
+    39,
+    39
+   ],
+   "clang": [
+    28,
+    28
+   ],
+   "kept": true
+  },
+  {
+   "n": 121,
+   "site": "idol idol-lib/xxh32/xxh32.id:hash.loop1:v2",
+   "domains": {
+    "r:s:34ccb2": "i64",
+    "r:s:7272eb": "i64",
+    "r:s:b9b000": "i64",
+    "r:s:f6a685": "i64",
+    "v2": "i64"
+   },
+   "gcc": [
+    39,
+    39
+   ],
+   "clang": [
+    27,
+    27
+   ],
+   "kept": true
+  },
+  {
+   "n": 122,
+   "site": "idol idol-lib/xxh32/xxh32.id:hash.loop1:v3",
+   "domains": {
+    "r:s:3466fe": "i64",
+    "r:s:7b707b": "i64",
+    "r:s:b0b290": "i64",
+    "r:s:f60cc9": "i64",
+    "v3": "i64"
+   },
+   "gcc": [
+    39,
+    39
+   ],
+   "clang": [
+    28,
+    28
+   ],
+   "kept": true
+  },
+  {
+   "n": 123,
+   "site": "idol idol-lib/xxh32/xxh32.id:hash.loop1:v4",
+   "domains": {
+    "r:s:3f4a08": "i64",
+    "r:s:79f451": "i64",
+    "r:s:bb9e66": "i64",
+    "r:s:f488e3": "i64",
+    "v4": "i64"
+   },
+   "gcc": [
+    39,
+    39
+   ],
+   "clang": [
+    28,
+    28
+   ],
+   "kept": true
+  },
+  {
+   "n": 125,
+   "site": "c idol-lib/msgpack/realize.c:mag_cmp:return",
+   "domains": {
+    "alen": "i32",
+    "blen": "i32"
+   },
+   "gcc": [
+    10,
+    8
+   ],
+   "clang": [
+    7,
+    7
+   ],
+   "kept": true
+  },
+  {
+   "n": 129,
+   "site": "c idol-lib/xxh32/bench.c:xxh32.loop1:v1",
+   "domains": {
+    "P1": "u32",
+    "P2": "u32",
+    "l1": "u32",
+    "v1": "u32"
+   },
+   "gcc": [
+    6,
+    6
+   ],
+   "clang": [
+    5,
+    5
+   ],
+   "kept": true
+  },
+  {
+   "n": 130,
+   "site": "c idol-lib/xxh32/bench.c:xxh32.loop1:v2",
+   "domains": {
+    "P1": "u32",
+    "P2": "u32",
+    "l2": "u32",
+    "v2": "u32"
+   },
+   "gcc": [
+    6,
+    6
+   ],
+   "clang": [
+    5,
+    5
+   ],
+   "kept": true
+  },
+  {
+   "n": 131,
+   "site": "c idol-lib/xxh32/bench.c:xxh32.loop1:v3",
+   "domains": {
+    "P1": "u32",
+    "P2": "u32",
+    "l3": "u32",
+    "v3": "u32"
+   },
+   "gcc": [
+    6,
+    6
+   ],
+   "clang": [
+    5,
+    5
+   ],
+   "kept": true
+  },
+  {
+   "n": 132,
+   "site": "c idol-lib/xxh32/bench.c:xxh32.loop1:v4",
+   "domains": {
+    "P1": "u32",
+    "P2": "u32",
+    "l4": "u32",
+    "v4": "u32"
+   },
+   "gcc": [
+    6,
+    6
+   ],
+   "clang": [
+    5,
+    5
+   ],
+   "kept": true
+  },
+  {
+   "n": 133,
+   "site": "c idol-lib/blake2b/realize.c:load64:return",
+   "domains": {
+    "r:p:071b1d": "u8",
+    "r:p:3f1bb4": "u8",
+    "r:p:5fe631": "u8",
+    "r:p:67e698": "u8",
+    "r:p:8fe6ff": "u8",
+    "r:p:b7e656": "u8",
+    "r:p:d71bd3": "u8",
+    "r:p:ef1b7a": "u8"
+   },
+   "gcc": [
+    25,
+    25
+   ],
+   "clang": [
+    19,
+    19
+   ],
+   "kept": true
+  },
+  {
+   "n": 134,
+   "site": "c idol-lib/cbor/realize.c:inc_mag.loop1:carry",
+   "domains": {
+    "carry": "i32",
+    "r:mag:d16237": "u8"
+   },
+   "gcc": [
+    7,
+    7
+   ],
+   "clang": [
+    5,
+    5
+   ],
+   "kept": true
+  },
+  {
+   "n": 135,
+   "site": "c idol-lib/cbor/realize.c:inc_mag.loop1:v",
+   "domains": {
+    "carry": "i32",
+    "r:mag:d16237": "u8"
+   },
+   "gcc": [
+    5,
+    5
+   ],
+   "clang": [
+    4,
+    4
+   ],
+   "kept": true
+  },
+  {
+   "n": 137,
+   "site": "c idol-lib/gtin/bench.c:digit.loop1:total",
+   "domains": {
+    "r:s:c2ec98": "u8",
+    "total": "i64",
+    "w": "i32"
+   },
+   "gcc": [
+    7,
+    7
+   ],
+   "clang": [
+    6,
+    6
+   ],
+   "kept": true
+  },
+  {
+   "n": 139,
+   "site": "c idol-lib/murmur3/bench.c:murmur3.loop1:h",
+   "domains": {
+    "c1": "u32",
+    "c2": "u32",
+    "h": "u32",
+    "k": "u32"
+   },
+   "gcc": [
+    13,
+    13
+   ],
+   "clang": [
+    8,
+    8
+   ],
+   "kept": true
+  },
+  {
+   "n": 140,
+   "site": "c idol-lib/murmur3/bench.c:murmur3.loop1:k",
+   "domains": {
+    "c1": "u32",
+    "c2": "u32",
+    "k": "u32"
+   },
+   "gcc": [
+    6,
+    6
+   ],
+   "clang": [
+    5,
+    5
+   ],
+   "kept": true
+  },
+  {
+   "n": 141,
+   "site": "c idol-lib/adler32/dif.c:hexval:return",
+   "domains": {
+    "c": "i8"
+   },
+   "gcc": [
+    22,
+    22
+   ],
+   "clang": [
+    17,
+    17
+   ],
+   "kept": true
+  },
+  {
+   "n": 142,
+   "site": "c idol-lib/adler32/realize.c:report:return",
+   "domains": {
+    "cond": "i32"
+   },
+   "gcc": [
+    5,
+    5
+   ],
+   "clang": [
+    4,
+    4
+   ],
+   "kept": true
+  },
+  {
+   "n": 143,
+   "site": "c idol-lib/adler32/realize.c:hex8.loop1:j",
+   "domains": {
+    "j": "i32"
+   },
+   "gcc": [
+    4,
+    4
+   ],
+   "clang": [
+    3,
+    3
+   ],
+   "kept": true
+  },
+  {
+   "n": 144,
+   "site": "c idol-lib/base64/dif.c:hexval:return",
+   "domains": {
+    "c": "i8"
+   },
+   "gcc": [
+    22,
+    22
+   ],
+   "clang": [
+    17,
+    17
+   ],
+   "kept": true
+  },
+  {
+   "n": 145,
+   "site": "c idol-lib/base64/realize.c:table.loop1:i",
+   "domains": {
+    "i": "i32"
+   },
+   "gcc": [
+    4,
+    4
+   ],
+   "clang": [
+    3,
+    3
+   ],
+   "kept": true
+  },
+  {
+   "n": 146,
+   "site": "c idol-lib/base64/realize.c:table.loop2:i",
+   "domains": {
+    "i": "i32"
+   },
+   "gcc": [
+    4,
+    4
+   ],
+   "clang": [
+    3,
+    3
+   ],
+   "kept": true
+  },
+  {
+   "n": 147,
+   "site": "c idol-lib/base64/realize.c:report:return",
+   "domains": {
+    "cond": "i32"
+   },
+   "gcc": [
+    5,
+    5
+   ],
+   "clang": [
+    4,
+    4
+   ],
+   "kept": true
+  },
+  {
+   "n": 149,
+   "site": "c idol-lib/bech32/bench.c:polymod.loop1.loop1:k",
+   "domains": {
+    "k": "i32"
+   },
+   "gcc": [
+    4,
+    4
+   ],
+   "clang": [
+    3,
+    3
+   ],
+   "kept": true
+  },
+  {
+   "n": 151,
+   "site": "c idol-lib/blake2b/realize.c:load64.loop1:i",
+   "domains": {
+    "i": "i32"
+   },
+   "gcc": [
+    5,
+    4
+   ],
+   "clang": [
+    3,
+    3
+   ],
+   "kept": true
+  },
+  {
+   "n": 152,
+   "site": "c idol-lib/blake2b/realize.c:compress.loop1:i",
+   "domains": {
+    "i": "i32"
+   },
+   "gcc": [
+    4,
+    4
+   ],
+   "clang": [
+    3,
+    3
+   ],
+   "kept": true
+  },
+  {
+   "n": 153,
+   "site": "c idol-lib/blake2b/realize.c:digest.loop2.loop1:j",
+   "domains": {
+    "j": "i32"
+   },
+   "gcc": [
+    4,
+    4
+   ],
+   "clang": [
+    3,
+    3
+   ],
+   "kept": true
+  },
+  {
+   "n": 154,
+   "site": "c idol-lib/blake2b/realize.c:digest.loop2:i",
+   "domains": {
+    "i": "i32"
+   },
+   "gcc": [
+    4,
+    4
+   ],
+   "clang": [
+    3,
+    3
+   ],
+   "kept": true
+  },
+  {
+   "n": 155,
+   "site": "c idol-lib/blake2b/realize.c:report:return",
+   "domains": {
+    "cond": "i32"
+   },
+   "gcc": [
+    5,
+    5
+   ],
+   "clang": [
+    4,
+    4
+   ],
+   "kept": true
+  },
+  {
+   "n": 156,
+   "site": "c idol-lib/cbor/realize.c:report:return",
+   "domains": {
+    "cond": "i32"
+   },
+   "gcc": [
+    5,
+    5
+   ],
+   "clang": [
+    4,
+    4
+   ],
+   "kept": true
+  },
+  {
+   "n": 157,
+   "site": "c idol-lib/cbor/realize.c:inc_mag.loop1:i",
+   "domains": {
+    "i": "i32"
+   },
+   "gcc": [
+    5,
+    4
+   ],
+   "clang": [
+    3,
+    3
+   ],
+   "kept": true
+  },
+  {
+   "n": 158,
+   "site": "c idol-lib/cbor/realize.c:inc_mag.loop2:i",
+   "domains": {
+    "i": "i32"
+   },
+   "gcc": [
+    4,
+    4
+   ],
+   "clang": [
+    3,
+    3
+   ],
+   "kept": true
+  },
+  {
+   "n": 159,
+   "site": "c idol-lib/cbor/realize.c:hex_bytes.loop1:i",
+   "domains": {
+    "i": "i32"
+   },
+   "gcc": [
+    4,
+    4
+   ],
+   "clang": [
+    3,
+    3
+   ],
+   "kept": true
+  },
+  {
+   "n": 160,
+   "site": "c idol-lib/crc32/dif.c:hexval:return",
+   "domains": {
+    "c": "i8"
+   },
+   "gcc": [
+    22,
+    22
+   ],
+   "clang": [
+    17,
+    17
+   ],
+   "kept": true
+  },
+  {
+   "n": 161,
+   "site": "c idol-lib/crc32/realize.c:build.loop1.loop1:k",
+   "domains": {
+    "k": "i32"
+   },
+   "gcc": [
+    4,
+    4
+   ],
+   "clang": [
+    3,
+    3
+   ],
+   "kept": true
+  },
+  {
+   "n": 162,
+   "site": "c idol-lib/crc32/realize.c:tick.loop1:k",
+   "domains": {
+    "k": "i32"
+   },
+   "gcc": [
+    4,
+    4
+   ],
+   "clang": [
+    3,
+    3
+   ],
+   "kept": true
+  },
+  {
+   "n": 163,
+   "site": "c idol-lib/crc32/realize.c:combine.loop1:i",
+   "domains": {
+    "i": "i32"
+   },
+   "gcc": [
+    4,
+    4
+   ],
+   "clang": [
+    3,
+    3
+   ],
+   "kept": true
+  },
+  {
+   "n": 164,
+   "site": "c idol-lib/crc32/realize.c:report:return",
+   "domains": {
+    "cond": "i32"
+   },
+   "gcc": [
+    5,
+    5
+   ],
+   "clang": [
+    4,
+    4
+   ],
+   "kept": true
+  },
+  {
+   "n": 165,
+   "site": "c idol-lib/crc32/realize.c:hex8.loop1:j",
+   "domains": {
+    "j": "i32"
+   },
+   "gcc": [
+    4,
+    4
+   ],
+   "clang": [
+    3,
+    3
+   ],
+   "kept": true
+  },
+  {
+   "n": 167,
+   "site": "c idol-lib/flatbuf/realize.c:bs64.loop1:k",
+   "domains": {
+    "k": "i32"
+   },
+   "gcc": [
+    5,
+    4
+   ],
+   "clang": [
+    3,
+    3
+   ],
+   "kept": true
+  },
+  {
+   "n": 168,
+   "site": "c idol-lib/flatbuf/realize.c:span:return",
+   "domains": {
+    "kind": "i32"
+   },
+   "gcc": [
+    9,
+    8
+   ],
+   "clang": [
+    25,
+    25
+   ],
+   "kept": true
+  },
+  {
+   "n": 169,
+   "site": "c idol-lib/gtin/bench.c:digit.loop1:w",
+   "domains": {
+    "w": "i32"
+   },
+   "gcc": [
+    5,
+    5
+   ],
+   "clang": [
+    4,
+    4
+   ],
+   "kept": true
+  },
+  {
+   "n": 170,
+   "site": "c idol-lib/json/realize.c:report:return",
+   "domains": {
+    "cond": "i32"
+   },
+   "gcc": [
+    5,
+    5
+   ],
+   "clang": [
+    4,
+    4
+   ],
+   "kept": true
+  },
+  {
+   "n": 171,
+   "site": "c idol-lib/json/realize.c:indent.loop1:i",
+   "domains": {
+    "i": "i32"
+   },
+   "gcc": [
+    4,
+    4
+   ],
+   "clang": [
+    3,
+    3
+   ],
+   "kept": true
+  },
+  {
+   "n": 172,
+   "site": "c idol-lib/lz4/realize.c:report:return",
+   "domains": {
+    "cond": "i32"
+   },
+   "gcc": [
+    5,
+    5
+   ],
+   "clang": [
+    4,
+    4
+   ],
+   "kept": true
+  },
+  {
+   "n": 173,
+   "site": "c idol-lib/lz4/realize.c:emitlen.loop1:rest",
+   "domains": {
+    "rest": "i32"
+   },
+   "gcc": [
+    5,
+    4
+   ],
+   "clang": [
+    3,
+    3
+   ],
+   "kept": true
+  },
+  {
+   "n": 174,
+   "site": "c idol-lib/lz4/realize.c:print_hex.loop1:i",
+   "domains": {
+    "i": "i32"
+   },
+   "gcc": [
+    4,
+    4
+   ],
+   "clang": [
+    3,
+    3
+   ],
+   "kept": true
+  },
+  {
+   "n": 175,
+   "site": "c idol-lib/lz4/realize.c:lcg.loop1:i",
+   "domains": {
+    "i": "i32"
+   },
+   "gcc": [
+    4,
+    4
+   ],
+   "clang": [
+    3,
+    3
+   ],
+   "kept": true
+  },
+  {
+   "n": 176,
+   "site": "c idol-lib/lz4/realize.c:repbyte.loop1:i",
+   "domains": {
+    "i": "i32"
+   },
+   "gcc": [
+    4,
+    4
+   ],
+   "clang": [
+    3,
+    3
+   ],
+   "kept": true
+  },
+  {
+   "n": 177,
+   "site": "c idol-lib/md5/dif.c:hexval:return",
+   "domains": {
+    "c": "i8"
+   },
+   "gcc": [
+    22,
+    22
+   ],
+   "clang": [
+    17,
+    17
+   ],
+   "kept": true
+  },
+  {
+   "n": 178,
+   "site": "c idol-lib/md5/realize.c:turn:return",
+   "domains": {
+    "k": "i32",
+    "x": "u32"
+   },
+   "gcc": [
+    11,
+    11
+   ],
+   "clang": [
+    11,
+    11
+   ],
+   "kept": true
+  },
+  {
+   "n": 179,
+   "site": "c idol-lib/md5/realize.c:block.loop1:i",
+   "domains": {
+    "i": "i32"
+   },
+   "gcc": [
+    4,
+    4
+   ],
+   "clang": [
+    3,
+    3
+   ],
+   "kept": true
+  },
+  {
+   "n": 180,
+   "site": "c idol-lib/md5/realize.c:block.loop2:j",
+   "domains": {
+    "j": "i32"
+   },
+   "gcc": [
+    4,
+    4
+   ],
+   "clang": [
+    3,
+    3
+   ],
+   "kept": true
+  },
+  {
+   "n": 181,
+   "site": "c idol-lib/md5/realize.c:report:return",
+   "domains": {
+    "cond": "i32"
+   },
+   "gcc": [
+    5,
+    5
+   ],
+   "clang": [
+    4,
+    4
+   ],
+   "kept": true
+  },
+  {
+   "n": 182,
+   "site": "c idol-lib/msgpack/realize.c:report:return",
+   "domains": {
+    "cond": "i32"
+   },
+   "gcc": [
+    5,
+    5
+   ],
+   "clang": [
+    4,
+    4
+   ],
+   "kept": true
+  },
+  {
+   "n": 183,
+   "site": "c idol-lib/msgpack/realize.c:mag_trim.loop1:start",
+   "domains": {
+    "start": "i32"
+   },
+   "gcc": [
+    4,
+    4
+   ],
+   "clang": [
+    3,
+    3
+   ],
+   "kept": true
+  },
+  {
+   "n": 184,
+   "site": "c idol-lib/msgpack/realize.c:mag_trim.loop2:i",
+   "domains": {
+    "i": "i32"
+   },
+   "gcc": [
+    4,
+    4
+   ],
+   "clang": [
+    3,
+    3
+   ],
+   "kept": true
+  },
+  {
+   "n": 186,
+   "site": "c idol-lib/msgpack/realize.c:mag_pad.loop1:i",
+   "domains": {
+    "i": "i32"
+   },
+   "gcc": [
+    4,
+    4
+   ],
+   "clang": [
+    3,
+    3
+   ],
+   "kept": true
+  },
+  {
+   "n": 187,
+   "site": "c idol-lib/msgpack/realize.c:mag_pad.loop2:i",
+   "domains": {
+    "i": "i32"
+   },
+   "gcc": [
+    4,
+    4
+   ],
+   "clang": [
+    3,
+    3
+   ],
+   "kept": true
+  },
+  {
+   "n": 188,
+   "site": "c idol-lib/msgpack/realize.c:mag_negate.loop1:i",
+   "domains": {
+    "i": "i32"
+   },
+   "gcc": [
+    4,
+    4
+   ],
+   "clang": [
+    3,
+    3
+   ],
+   "kept": true
+  },
+  {
+   "n": 189,
+   "site": "c idol-lib/msgpack/realize.c:mag_negate.loop2:i",
+   "domains": {
+    "i": "i32"
+   },
+   "gcc": [
+    5,
+    4
+   ],
+   "clang": [
+    3,
+    3
+   ],
+   "kept": true
+  },
+  {
+   "n": 190,
+   "site": "c idol-lib/msgpack/realize.c:emit.loop1:i",
+   "domains": {
+    "i": "i32"
+   },
+   "gcc": [
+    4,
+    4
+   ],
+   "clang": [
+    3,
+    3
+   ],
+   "kept": true
+  },
+  {
+   "n": 191,
+   "site": "c idol-lib/msgpack/realize.c:copy_bytes.loop1:i",
+   "domains": {
+    "i": "i32"
+   },
+   "gcc": [
+    4,
+    4
+   ],
+   "clang": [
+    3,
+    3
+   ],
+   "kept": true
+  },
+  {
+   "n": 192,
+   "site": "c idol-lib/msgpack/realize.c:hex_bytes.loop1:i",
+   "domains": {
+    "i": "i32"
+   },
+   "gcc": [
+    4,
+    4
+   ],
+   "clang": [
+    3,
+    3
+   ],
+   "kept": true
+  },
+  {
+   "n": 193,
+   "site": "c idol-lib/murmur3/bench.c:rotl32:return",
+   "domains": {
+    "r": "i32",
+    "x": "u32"
+   },
+   "gcc": [
+    11,
+    11
+   ],
+   "clang": [
+    11,
+    11
+   ],
+   "kept": true
+  },
+  {
+   "n": 194,
+   "site": "c idol-lib/murmur3/bench.c:fmix32:return",
+   "domains": {
+    "h": "u32"
+   },
+   "gcc": [
+    19,
+    19
+   ],
+   "clang": [
+    14,
+    13
+   ],
+   "kept": true
+  },
+  {
+   "n": 195,
+   "site": "c idol-lib/protobuf/realize.c:report:return",
+   "domains": {
+    "cond": "i32"
+   },
+   "gcc": [
+    5,
+    5
+   ],
+   "clang": [
+    4,
+    4
+   ],
+   "kept": true
+  },
+  {
+   "n": 196,
+   "site": "c idol-lib/protobuf/realize.c:hex_bytes.loop1:i",
+   "domains": {
+    "i": "i32"
+   },
+   "gcc": [
+    4,
+    4
+   ],
+   "clang": [
+    3,
+    3
+   ],
+   "kept": true
+  },
+  {
+   "n": 197,
+   "site": "c idol-lib/protobuf/realize.c:print_hex.loop1:i",
+   "domains": {
+    "i": "i32"
+   },
+   "gcc": [
+    4,
+    4
+   ],
+   "clang": [
+    3,
+    3
+   ],
+   "kept": true
+  },
+  {
+   "n": 199,
+   "site": "c idol-lib/qoi/dif.c:hexval:return",
+   "domains": {
+    "c": "i8"
+   },
+   "gcc": [
+    22,
+    22
+   ],
+   "clang": [
+    17,
+    17
+   ],
+   "kept": true
+  },
+  {
+   "n": 202,
+   "site": "c idol-lib/qoi/realize.c:report:return",
+   "domains": {
+    "cond": "i32"
+   },
+   "gcc": [
+    5,
+    5
+   ],
+   "clang": [
+    4,
+    4
+   ],
+   "kept": true
+  },
+  {
+   "n": 203,
+   "site": "c idol-lib/quoted-printable/bench.c:literal:return",
+   "domains": {
+    "b": "i32"
+   },
+   "gcc": [
+    16,
+    15
+   ],
+   "clang": [
+    9,
+    9
+   ],
+   "kept": true
+  },
+  {
+   "n": 204,
+   "site": "c idol-lib/railfence/bench.c:idx:return",
+   "domains": {
+    "c": "i8"
+   },
+   "gcc": [
+    5,
+    4
+   ],
+   "clang": [
+    3,
+    3
+   ],
+   "kept": true
+  },
+  {
+   "n": 205,
+   "site": "c idol-lib/sha1/dif.c:hexval:return",
+   "domains": {
+    "c": "i8"
+   },
+   "gcc": [
+    22,
+    22
+   ],
+   "clang": [
+    17,
+    17
+   ],
+   "kept": true
+  },
+  {
+   "n": 206,
+   "site": "c idol-lib/sha1/realize.c:block.loop1:i",
+   "domains": {
+    "i": "i32"
+   },
+   "gcc": [
+    4,
+    4
+   ],
+   "clang": [
+    3,
+    3
+   ],
+   "kept": true
+  },
+  {
+   "n": 207,
+   "site": "c idol-lib/sha1/realize.c:block.loop2:i",
+   "domains": {
+    "i": "i32"
+   },
+   "gcc": [
+    4,
+    4
+   ],
+   "clang": [
+    3,
+    3
+   ],
+   "kept": true
+  },
+  {
+   "n": 208,
+   "site": "c idol-lib/sha1/realize.c:block.loop3:i",
+   "domains": {
+    "i": "i32"
+   },
+   "gcc": [
+    4,
+    4
+   ],
+   "clang": [
+    3,
+    3
+   ],
+   "kept": true
+  },
+  {
+   "n": 209,
+   "site": "c idol-lib/sha1/realize.c:block.loop3:k",
+   "domains": {
+    "i": "i32"
+   },
+   "gcc": [
+    14,
+    13
+   ],
+   "clang": [
+    11,
+    11
+   ],
+   "kept": true
+  },
+  {
+   "n": 210,
+   "site": "c idol-lib/sha1/realize.c:digest.loop1:i",
+   "domains": {
+    "i": "i32"
+   },
+   "gcc": [
+    4,
+    4
+   ],
+   "clang": [
+    3,
+    3
+   ],
+   "kept": true
+  },
+  {
+   "n": 211,
+   "site": "c idol-lib/sha1/realize.c:digest.loop3:i",
+   "domains": {
+    "i": "i32"
+   },
+   "gcc": [
+    4,
+    4
+   ],
+   "clang": [
+    3,
+    3
+   ],
+   "kept": true
+  },
+  {
+   "n": 212,
+   "site": "c idol-lib/sha1/realize.c:report:return",
+   "domains": {
+    "cond": "i32"
+   },
+   "gcc": [
+    5,
+    5
+   ],
+   "clang": [
+    4,
+    4
+   ],
+   "kept": true
+  },
+  {
+   "n": 213,
+   "site": "c idol-lib/sha256/realize.c:block.loop1:i",
+   "domains": {
+    "i": "i32"
+   },
+   "gcc": [
+    4,
+    4
+   ],
+   "clang": [
+    3,
+    3
+   ],
+   "kept": true
+  },
+  {
+   "n": 214,
+   "site": "c idol-lib/sha256/realize.c:block.loop2:i",
+   "domains": {
+    "i": "i32"
+   },
+   "gcc": [
+    4,
+    4
+   ],
+   "clang": [
+    3,
+    3
+   ],
+   "kept": true
+  },
+  {
+   "n": 215,
+   "site": "c idol-lib/sha256/realize.c:block.loop3:i",
+   "domains": {
+    "i": "i32"
+   },
+   "gcc": [
+    4,
+    4
+   ],
+   "clang": [
+    3,
+    3
+   ],
+   "kept": true
+  },
+  {
+   "n": 216,
+   "site": "c idol-lib/sha256/realize.c:digest.loop1:i",
+   "domains": {
+    "i": "i32"
+   },
+   "gcc": [
+    4,
+    4
+   ],
+   "clang": [
+    3,
+    3
+   ],
+   "kept": true
+  },
+  {
+   "n": 217,
+   "site": "c idol-lib/sha256/realize.c:digest.loop3:i",
+   "domains": {
+    "i": "i32"
+   },
+   "gcc": [
+    4,
+    4
+   ],
+   "clang": [
+    3,
+    3
+   ],
+   "kept": true
+  },
+  {
+   "n": 218,
+   "site": "c idol-lib/sha256/realize.c:report:return",
+   "domains": {
+    "cond": "i32"
+   },
+   "gcc": [
+    5,
+    5
+   ],
+   "clang": [
+    4,
+    4
+   ],
+   "kept": true
+  },
+  {
+   "n": 219,
+   "site": "c idol-lib/snappy/dif.c:hexval:return",
+   "domains": {
+    "c": "i8"
+   },
+   "gcc": [
+    22,
+    22
+   ],
+   "clang": [
+    17,
+    17
+   ],
+   "kept": true
+  },
+  {
+   "n": 220,
+   "site": "c idol-lib/snappy/realize.c:report:return",
+   "domains": {
+    "cond": "i32"
+   },
+   "gcc": [
+    5,
+    5
+   ],
+   "clang": [
+    4,
+    4
+   ],
+   "kept": true
+  },
+  {
+   "n": 221,
+   "site": "c idol-lib/xxh32/bench.c:rotl:return",
+   "domains": {
+    "r": "i32",
+    "x": "u32"
+   },
+   "gcc": [
+    11,
+    11
+   ],
+   "clang": [
+    11,
+    11
+   ],
+   "kept": true
+  },
+  {
+   "n": 222,
+   "site": "c idol-lib/xxhash/dif.c:hexval:return",
+   "domains": {
+    "c": "i8"
+   },
+   "gcc": [
+    22,
+    22
+   ],
+   "clang": [
+    17,
+    17
+   ],
+   "kept": true
+  },
+  {
+   "n": 224,
+   "site": "c idol-lib/xxhash/realize.c:lane.loop1:i",
+   "domains": {
+    "i": "i32"
+   },
+   "gcc": [
+    5,
+    4
+   ],
+   "clang": [
+    3,
+    3
+   ],
+   "kept": true
+  },
+  {
+   "n": 225,
+   "site": "c idol-lib/xxhash/realize.c:quad.loop1:i",
+   "domains": {
+    "i": "i32"
+   },
+   "gcc": [
+    5,
+    4
+   ],
+   "clang": [
+    3,
+    3
+   ],
+   "kept": true
+  },
+  {
+   "n": 226,
+   "site": "c idol-lib/xxhash/realize.c:report:return",
+   "domains": {
+    "cond": "i32"
+   },
+   "gcc": [
+    5,
+    5
+   ],
+   "clang": [
+    4,
+    4
+   ],
+   "kept": true
+  },
+  {
+   "n": 229,
+   "site": "idol idol-lib/blake2s/blake2s.id:compress.loop1:at",
+   "domains": {
+    "i": "i64"
+   },
+   "gcc": [
+    3,
+    3
+   ],
+   "clang": [
+    2,
+    2
+   ],
+   "kept": true
+  },
+  {
+   "n": 230,
+   "site": "idol idol-lib/blake2s/blake2s.id:compress.loop3:s",
+   "domains": {
+    "r": "i64"
+   },
+   "gcc": [
+    4,
+    4
+   ],
+   "clang": [
+    3,
+    3
+   ],
+   "kept": true
+  },
+  {
+   "n": 231,
+   "site": "idol idol-lib/blake3/blake3.id:blockwords.loop1.loop1:b",
+   "domains": {
+    "j": "i64",
+    "k": "i64",
+    "limit": "i64",
+    "r:s:bb0a85": "i64",
+    "r:s:c229bd": "i64",
+    "start": "i64"
+   },
+   "gcc": [
+    9,
+    9
+   ],
+   "clang": [
+    8,
+    8
+   ],
+   "kept": true
+  },
+  {
+   "n": 232,
+   "site": "idol idol-lib/blake3/blake3.id:blockwords.loop1.loop1:mult",
+   "domains": {
+    "mult": "i64"
+   },
+   "gcc": [
+    4,
+    4
+   ],
+   "clang": [
+    3,
+    3
+   ],
+   "kept": true
+  },
+  {
+   "n": 233,
+   "site": "idol idol-lib/blake3/blake3.id:blockwords.loop1.loop1:pos",
+   "domains": {
+    "j": "i64",
+    "k": "i64",
+    "start": "i64"
+   },
+   "gcc": [
+    4,
+    4
+   ],
+   "clang": [
+    3,
+    3
+   ],
+   "kept": true
+  },
+  {
+   "n": 234,
+   "site": "idol idol-lib/blake3/blake3.id:blockwords.loop1.loop1:w",
+   "domains": {
+    "j": "i64",
+    "k": "i64",
+    "limit": "i64",
+    "mult": "i64",
+    "r:s:bb0a85": "i64",
+    "r:s:c229bd": "i64",
+    "start": "i64",
+    "w": "i64"
+   },
+   "gcc": [
+    14,
+    14
+   ],
+   "clang": [
+    10,
+    10
+   ],
+   "kept": true
+  },
+  {
+   "n": 235,
+   "site": "idol idol-lib/blake3/blake3.id:blockwords.loop1:b",
+   "domains": {
+    "j": "i64",
+    "limit": "i64",
+    "r:s:1fa327": "i64",
+    "r:s:bb0a85": "i64",
+    "start": "i64"
+   },
+   "gcc": [
+    8,
+    8
+   ],
+   "clang": [
+    8,
+    8
+   ],
+   "kept": true
+  },
+  {
+   "n": 236,
+   "site": "idol idol-lib/blake3/blake3.id:blockwords.loop1:pos",
+   "domains": {
+    "j": "i64",
+    "start": "i64"
+   },
+   "gcc": [
+    3,
+    3
+   ],
+   "clang": [
+    3,
+    3
+   ],
+   "kept": true
+  },
+  {
+   "n": 237,
+   "site": "idol idol-lib/cbor/cbor.id:num.loop1:v",
+   "domains": {
+    "r:mag:071096": "i64",
+    "v": "i64"
+   },
+   "gcc": [
+    4,
+    4
+   ],
+   "clang": [
+    3,
+    3
+   ],
+   "kept": true
+  },
+  {
+   "n": 238,
+   "site": "idol idol-lib/cbor/cbor.id:half.loop3:f",
+   "domains": {
+    "f": "i64"
+   },
+   "gcc": [
+    3,
+    3
+   ],
+   "clang": [
+    2,
+    2
+   ],
+   "kept": true
+  },
+  {
+   "n": 239,
+   "site": "idol idol-lib/cbor/cbor.id:single.loop3:f",
+   "domains": {
+    "f": "i64"
+   },
+   "gcc": [
+    3,
+    3
+   ],
+   "clang": [
+    2,
+    2
+   ],
+   "kept": true
+  },
+  {
+   "n": 240,
+   "site": "idol idol-lib/cbor/cbor.id:asnum.loop1:frac",
+   "domains": {
+    "frac": "i64",
+    "r:b:67dc62": "i64"
+   },
+   "gcc": [
+    4,
+    4
+   ],
+   "clang": [
+    3,
+    3
+   ],
+   "kept": true
+  },
+  {
+   "n": 242,
+   "site": "idol idol-lib/flatbuf/bench.id:build.loop4:tp",
+   "domains": {
+    "first": "i64",
+    "i": "i64"
+   },
+   "gcc": [
+    4,
+    4
+   ],
+   "clang": [
+    3,
+    3
+   ],
+   "kept": true
+  },
+  {
+   "n": 244,
+   "site": "idol idol-lib/fletcher32/fletcher32.id:sum.loop1:a",
+   "domains": {
+    "a": "i64",
+    "i": "i64",
+    "r:s:531ff2": "i64",
+    "r:s:bb0a85": "i64",
+    "r:s:c2ec98": "i64"
+   },
+   "gcc": [
+    22,
+    22
+   ],
+   "clang": [
+    23,
+    23
+   ],
+   "kept": true
+  },
+  {
+   "n": 245,
+   "site": "idol idol-lib/fletcher32/fletcher32.id:sum.loop1:b",
+   "domains": {
+    "a": "i64",
+    "b": "i64",
+    "i": "i64",
+    "r:s:531ff2": "i64",
+    "r:s:bb0a85": "i64",
+    "r:s:c2ec98": "i64"
+   },
+   "gcc": [
+    38,
+    38
+   ],
+   "clang": [
+    38,
+    38
+   ],
+   "kept": true
+  },
+  {
+   "n": 246,
+   "site": "idol idol-lib/fletcher32/fletcher32.id:sum.loop1:w",
+   "domains": {
+    "i": "i64",
+    "r:s:531ff2": "i64",
+    "r:s:bb0a85": "i64",
+    "r:s:c2ec98": "i64"
+   },
+   "gcc": [
+    8,
+    8
+   ],
+   "clang": [
+    7,
+    7
+   ],
+   "kept": true
+  },
+  {
+   "n": 248,
+   "site": "idol idol-lib/half/half.id:h2f.loop1:f",
+   "domains": {
+    "f": "i64"
+   },
+   "gcc": [
+    3,
+    3
+   ],
+   "clang": [
+    2,
+    2
+   ],
+   "kept": true
+  },
+  {
+   "n": 249,
+   "site": "idol idol-lib/hamming/hamming.id:bit.loop1:d",
+   "domains": {
+    "d": "i64"
+   },
+   "gcc": [
+    3,
+    3
+   ],
+   "clang": [
+    2,
+    2
+   ],
+   "kept": true
+  },
+  {
+   "n": 250,
+   "site": "idol idol-lib/hmac/hmac.id:block.loop1:j",
+   "domains": {
+    "at": "i64",
+    "i": "i64"
+   },
+   "gcc": [
+    3,
+    3
+   ],
+   "clang": [
+    2,
+    2
+   ],
+   "kept": true
+  },
+  {
+   "n": 251,
+   "site": "idol idol-lib/msgpack/msgpack.id:num.loop1:v",
+   "domains": {
+    "r:mag:071096": "i64",
+    "v": "i64"
+   },
+   "gcc": [
+    4,
+    4
+   ],
+   "clang": [
+    3,
+    3
+   ],
+   "kept": true
+  },
+  {
+   "n": 252,
+   "site": "idol idol-lib/msgpack/msgpack.id:span.loop1:w",
+   "domains": {
+    "w": "i64"
+   },
+   "gcc": [
+    3,
+    3
+   ],
+   "clang": [
+    2,
+    2
+   ],
+   "kept": true
+  },
+  {
+   "n": 253,
+   "site": "idol idol-lib/msgpack/msgpack.id:single.loop3:f",
+   "domains": {
+    "f": "i64"
+   },
+   "gcc": [
+    3,
+    3
+   ],
+   "clang": [
+    2,
+    2
+   ],
+   "kept": true
+  },
+  {
+   "n": 254,
+   "site": "idol idol-lib/msgpack/msgpack.id:fval.loop1:frac",
+   "domains": {
+    "frac": "i64",
+    "r:b:67dc62": "i64"
+   },
+   "gcc": [
+    4,
+    4
+   ],
+   "clang": [
+    3,
+    3
+   ],
+   "kept": true
+  },
+  {
+   "n": 255,
+   "site": "idol idol-lib/murmur3/murmur3.id:hash.loop1:at",
+   "domains": {
+    "i": "i64"
+   },
+   "gcc": [
+    3,
+    3
+   ],
+   "clang": [
+    2,
+    2
+   ],
+   "kept": true
+  },
+  {
+   "n": 256,
+   "site": "idol idol-lib/protobuf/protobuf.id:num.loop1:v",
+   "domains": {
+    "r:m:04cc34": "i64",
+    "v": "i64"
+   },
+   "gcc": [
+    4,
+    4
+   ],
+   "clang": [
+    3,
+    3
+   ],
+   "kept": true
+  },
+  {
+   "n": 257,
+   "site": "idol idol-lib/protobuf/protobuf.id:quot.loop1:cur",
+   "domains": {
+    "cur": "i64",
+    "d": "i64",
+    "r:m:04cc34": "i64"
+   },
+   "gcc": [
+    21,
+    21
+   ],
+   "clang": [
+    29,
+    29
+   ],
+   "kept": true
+  },
+  {
+   "n": 258,
+   "site": "idol idol-lib/protobuf/protobuf.id:quot.loop1:q",
+   "domains": {
+    "cur": "i64",
+    "d": "i64",
+    "r:m:04cc34": "i64"
+   },
+   "gcc": [
+    20,
+    20
+   ],
+   "clang": [
+    30,
+    30
+   ],
+   "kept": true
+  },
+  {
+   "n": 259,
+   "site": "idol idol-lib/protobuf/protobuf.id:rem.loop1:cur",
+   "domains": {
+    "cur": "i64",
+    "d": "i64",
+    "r:m:04cc34": "i64"
+   },
+   "gcc": [
+    21,
+    21
+   ],
+   "clang": [
+    29,
+    29
+   ],
+   "kept": true
+  },
+  {
+   "n": 260,
+   "site": "idol idol-lib/shake/shake.id:permute.loop1.loop1:l",
+   "domains": {
+    "x": "i64"
+   },
+   "gcc": [
+    3,
+    3
+   ],
+   "clang": [
+    2,
+    2
+   ],
+   "kept": true
+  },
+  {
+   "n": 263,
+   "site": "c idol-lib/cbor/realize.c:sb_raw.loop1:cap",
+   "domains": {
+    "cap": "u64"
+   },
+   "gcc": [
+    3,
+    3
+   ],
+   "clang": [
+    2,
+    2
+   ],
+   "kept": true
+  },
+  {
+   "n": 266,
+   "site": "c idol-lib/json/realize.c:sb_raw.loop1:cap",
+   "domains": {
+    "cap": "u64"
+   },
+   "gcc": [
+    3,
+    3
+   ],
+   "clang": [
+    2,
+    2
+   ],
+   "kept": true
+  },
+  {
+   "n": 267,
+   "site": "c idol-lib/md5/realize.c:block.loop2:a",
+   "domains": {
+    "d": "u32"
+   },
+   "gcc": [
+    3,
+    3
+   ],
+   "clang": [
+    2,
+    2
+   ],
+   "kept": true
+  },
+  {
+   "n": 268,
+   "site": "c idol-lib/msgpack/realize.c:sb_raw.loop1:cap",
+   "domains": {
+    "cap": "u64"
+   },
+   "gcc": [
+    3,
+    3
+   ],
+   "clang": [
+    2,
+    2
+   ],
+   "kept": true
+  },
+  {
+   "n": 269,
+   "site": "c idol-lib/protobuf/realize.c:sb_raw.loop1:cap",
+   "domains": {
+    "cap": "u64"
+   },
+   "gcc": [
+    3,
+    3
+   ],
+   "clang": [
+    2,
+    2
+   ],
+   "kept": true
+  },
+  {
+   "n": 270,
+   "site": "c idol-lib/sha256/realize.c:block.loop3:s1",
+   "domains": {
+    "e": "u32"
+   },
+   "gcc": [
+    21,
+    23
+   ],
+   "clang": [
+    8,
+    8
+   ],
+   "kept": false
+  },
+  {
+   "n": 271,
+   "site": "c idol-lib/xxhash/realize.c:lane:return",
+   "domains": {
+    "r:s:2edc11": "i64",
+    "r:s:3ccb43": "i64",
+    "r:s:69e3a6": "i64",
+    "r:s:7bf4f4": "i64",
+    "r:s:a7d7b8": "i64",
+    "r:s:b5c0ea": "i64",
+    "r:s:e0e80f": "i64",
+    "r:s:f2ff5d": "i64"
+   },
+   "gcc": [
+    25,
+    25
+   ],
+   "clang": [
+    22,
+    22
+   ],
+   "kept": true
+  },
+  {
+   "n": 272,
+   "site": "c idol-lib/xxhash/realize.c:quad:return",
+   "domains": {
+    "r:s:69e3a6": "i64",
+    "r:s:7bf4f4": "i64",
+    "r:s:e0e80f": "i64",
+    "r:s:f2ff5d": "i64"
+   },
+   "gcc": [
+    13,
+    13
+   ],
+   "clang": [
+    10,
+    10
+   ],
+   "kept": true
+  },
+  {
+   "n": 273,
+   "site": "idol idol-lib/base85/base85.id:enc.loop1:d1",
+   "domains": {
+    "d1": "i64",
+    "i": "i64",
+    "n": "i64",
+    "r:s:15a1ab": "i64",
+    "r:s:531ff2": "i64",
+    "r:s:9175c5": "i64",
+    "r:s:d7cb9c": "i64"
+   },
+   "gcc": [
+    50,
+    50
+   ],
+   "clang": [
+    48,
+    48
+   ],
+   "kept": true
+  },
+  {
+   "n": 274,
+   "site": "idol idol-lib/base85/base85.id:enc.loop1:d2",
+   "domains": {
+    "d2": "i64",
+    "i": "i64",
+    "n": "i64",
+    "r:s:15a1ab": "i64",
+    "r:s:531ff2": "i64",
+    "r:s:9175c5": "i64",
+    "r:s:d7cb9c": "i64"
+   },
+   "gcc": [
+    65,
+    65
+   ],
+   "clang": [
+    56,
+    56
+   ],
+   "kept": true
+  },
+  {
+   "n": 275,
+   "site": "idol idol-lib/base85/base85.id:enc.loop1:d3",
+   "domains": {
+    "d3": "i64",
+    "i": "i64",
+    "n": "i64",
+    "r:s:15a1ab": "i64",
+    "r:s:531ff2": "i64",
+    "r:s:9175c5": "i64",
+    "r:s:d7cb9c": "i64"
+   },
+   "gcc": [
+    73,
+    73
+   ],
+   "clang": [
+    66,
+    66
+   ],
+   "kept": true
+  },
+  {
+   "n": 276,
+   "site": "idol idol-lib/base85/base85.id:enc.loop1:d4",
+   "domains": {
+    "d4": "i64",
+    "i": "i64",
+    "n": "i64",
+    "r:s:15a1ab": "i64",
+    "r:s:531ff2": "i64",
+    "r:s:9175c5": "i64",
+    "r:s:d7cb9c": "i64"
+   },
+   "gcc": [
+    69,
+    69
+   ],
+   "clang": [
+    60,
+    60
+   ],
+   "kept": true
+  },
+  {
+   "n": 277,
+   "site": "idol idol-lib/base85/base85.id:enc.loop1:d5",
+   "domains": {
+    "d5": "i64",
+    "i": "i64",
+    "n": "i64",
+    "r:s:15a1ab": "i64",
+    "r:s:531ff2": "i64",
+    "r:s:9175c5": "i64",
+    "r:s:d7cb9c": "i64"
+   },
+   "gcc": [
+    69,
+    69
+   ],
+   "clang": [
+    60,
+    60
+   ],
+   "kept": true
+  },
+  {
+   "n": 278,
+   "site": "idol idol-lib/base85/base85.id:enc.loop1:pos",
+   "domains": {
+    "i": "i64",
+    "n": "i64",
+    "pos": "i64",
+    "r:s:15a1ab": "i64",
+    "r:s:531ff2": "i64",
+    "r:s:9175c5": "i64",
+    "r:s:d7cb9c": "i64"
+   },
+   "gcc": [
+    21,
+    21
+   ],
+   "clang": [
+    17,
+    17
+   ],
+   "kept": true
+  },
+  {
+   "n": 279,
+   "site": "idol idol-lib/base85/base85.id:enc.loop1:v",
+   "domains": {
+    "i": "i64",
+    "n": "i64",
+    "r:s:15a1ab": "i64",
+    "r:s:531ff2": "i64",
+    "r:s:9175c5": "i64",
+    "r:s:d7cb9c": "i64"
+   },
+   "gcc": [
+    52,
+    52
+   ],
+   "clang": [
+    47,
+    47
+   ],
+   "kept": true
+  },
+  {
+   "n": 281,
+   "site": "idol idol-lib/hmac/hmac.id:block.loop2:mj",
+   "domains": {
+    "a": "i64",
+    "b": "i64",
+    "c": "i64"
+   },
+   "gcc": [
+    7,
+    7
+   ],
+   "clang": [
+    6,
+    6
+   ],
+   "kept": true
+  },
+  {
+   "n": 282,
+   "site": "idol idol-lib/hmac/hmac.id:block.loop2:t2",
+   "domains": {
+    "a": "i64",
+    "b": "i64",
+    "c": "i64"
+   },
+   "gcc": [
+    28,
+    28
+   ],
+   "clang": [
+    23,
+    23
+   ],
+   "kept": true
+  },
+  {
+   "n": 283,
+   "site": "idol idol-lib/qoi/qoi.id:slot:return",
+   "domains": {
+    "a": "i64",
+    "b": "i64",
+    "g": "i64",
+    "r": "i64"
+   },
+   "gcc": [
+    11,
+    11
+   ],
+   "clang": [
+    11,
+    11
+   ],
+   "kept": true
+  },
+  {
+   "n": 284,
+   "site": "idol idol-lib/sha256/sha256.id:digest.loop1.loop3:a",
+   "domains": {
+    "a": "i64",
+    "b": "i64",
+    "c": "i64",
+    "e": "i64",
+    "f": "i64",
+    "g": "i64",
+    "q": "i64",
+    "r:ks:0badc4": "i64",
+    "r:w:18c558": "i64"
+   },
+   "gcc": [
+    59,
+    59
+   ],
+   "clang": [
+    53,
+    53
+   ],
+   "kept": true
+  },
+  {
+   "n": 285,
+   "site": "idol idol-lib/sha256/sha256.id:digest.loop1.loop3:most",
+   "domains": {
+    "a": "i64",
+    "b": "i64",
+    "c": "i64"
+   },
+   "gcc": [
+    7,
+    7
+   ],
+   "clang": [
+    6,
+    6
+   ],
+   "kept": true
+  },
+  {
+   "n": 286,
+   "site": "idol idol-lib/sha256/sha256.id:digest.loop1.loop3:two",
+   "domains": {
+    "a": "i64",
+    "b": "i64",
+    "c": "i64"
+   },
+   "gcc": [
+    28,
+    28
+   ],
+   "clang": [
+    23,
+    23
+   ],
+   "kept": true
+  },
+  {
+   "n": 287,
+   "site": "idol idol-lib/shake/shake.id:permute.loop1.loop1:hi",
+   "domains": {
+    "r:st:2b0138": "i64",
+    "r:st:4408bf": "i64",
+    "r:st:610fc2": "i64",
+    "r:st:cb0f5c": "i64",
+    "r:st:ee0821": "i64"
+   },
+   "gcc": [
+    7,
+    7
+   ],
+   "clang": [
+    6,
+    6
+   ],
+   "kept": true
+  },
+  {
+   "n": 288,
+   "site": "idol idol-lib/shake/shake.id:permute.loop1.loop1:lo",
+   "domains": {
+    "r:st:02b6e6": "i64",
+    "r:st:27b19b": "i64",
+    "r:st:6dbf61": "i64",
+    "r:st:8db105": "i64",
+    "r:st:a8b678": "i64"
+   },
+   "gcc": [
+    7,
+    7
+   ],
+   "clang": [
+    6,
+    6
+   ],
+   "kept": true
+  },
+  {
+   "n": 292,
+   "site": "c idol-lib/blake2b/realize.c:load64.loop1:w",
+   "domains": {
+    "r:p:042873": "u8",
+    "w": "u64"
+   },
+   "gcc": [
+    6,
+    5
+   ],
+   "clang": [
+    4,
+    4
+   ],
+   "kept": true
+  },
+  {
+   "n": 293,
+   "site": "c idol-lib/crc32/realize.c:narrow.loop1:c",
+   "domains": {
+    "c": "u64",
+    "r:s:c2ec98": "u8"
+   },
+   "gcc": [
+    46,
+    46
+   ],
+   "clang": [
+    47,
+    47
+   ],
+   "kept": true
+  },
+  {
+   "n": 294,
+   "site": "c idol-lib/sha1/realize.c:block.loop3:c",
+   "domains": {
+    "b": "u32"
+   },
+   "gcc": [
+    7,
+    7
+   ],
+   "clang": [
+    3,
+    3
+   ],
+   "kept": true
+  },
+  {
+   "n": 295,
+   "site": "c idol-lib/sha256/realize.c:block.loop2:s0",
+   "domains": {
+    "r:sched:w:4e7456": "i64"
+   },
+   "gcc": [
+    20,
+    21
+   ],
+   "clang": [
+    8,
+    12
+   ],
+   "kept": false
+  },
+  {
+   "n": 296,
+   "site": "c idol-lib/sha256/realize.c:block.loop2:s1",
+   "domains": {
+    "r:sched:w:3b8304": "i64"
+   },
+   "gcc": [
+    20,
+    21
+   ],
+   "clang": [
+    8,
+    12
+   ],
+   "kept": false
+  },
+  {
+   "n": 297,
+   "site": "c idol-lib/sha256/realize.c:block.loop3:s0",
+   "domains": {
+    "a": "u32"
+   },
+   "gcc": [
+    21,
+    21
+   ],
+   "clang": [
+    8,
+    8
+   ],
+   "kept": true
+  },
+  {
+   "n": 301,
+   "site": "c idol-lib/xxhash/realize.c:lane.loop1:w",
+   "domains": {
+    "r:s:ccb031": "u8",
+    "w": "u64"
+   },
+   "gcc": [
+    6,
+    5
+   ],
+   "clang": [
+    4,
+    4
+   ],
+   "kept": true
+  },
+  {
+   "n": 302,
+   "site": "c idol-lib/xxhash/realize.c:quad.loop1:w",
+   "domains": {
+    "r:s:ccb031": "u8",
+    "w": "u64"
+   },
+   "gcc": [
+    6,
+    5
+   ],
+   "clang": [
+    4,
+    4
+   ],
+   "kept": true
+  }
+ ]
+}

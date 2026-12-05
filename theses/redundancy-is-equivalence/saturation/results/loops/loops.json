@@ -3,7 +3,7 @@
   "idol_files": 305,
   "c_files": 102,
   "c_parsed": 101,
-  "py_files": 552,
+  "py_files": 556,
   "tables": [
    {
     "file": "idol-lib/md5/realize.c",
@@ -81,38 +81,74 @@
     "generator": null
    }
   ],
-  "idol_fn_units": 431,
-  "idol_loop_units": 441,
-  "c_fn_units": 74,
-  "c_loop_units": 78,
-  "py_fn_units": 88,
-  "py_loop_units": 55,
-  "collect_s": 4.23,
-  "loop_s": 41.32,
-  "loop_candidate_pairs": 375,
-  "fn_s": 165.4,
-  "fn_candidate_pairs": 422,
+  "idol_fn_units": 424,
+  "idol_loop_units": 376,
+  "c_fn_units": 72,
+  "c_loop_units": 75,
+  "py_fn_units": 111,
+  "py_loop_units": 61,
+  "collect_s": 7.74,
+  "loop_s": 536.74,
+  "loop_candidate_pairs": 407,
+  "fn_s": 418.37,
+  "fn_candidate_pairs": 381,
   "lifted_atoms": 0,
   "concrete_disagreements": 0,
-  "matches": 172,
-  "run_matches": 7,
-  "step_matches": 57,
-  "fn_matches": 108,
-  "cross_language": 52,
+  "schedules_proved": 1,
+  "matches": 188,
+  "run_matches": 8,
+  "step_matches": 67,
+  "fn_matches": 113,
+  "cross_language": 62,
   "by_languages": {
    "c": 8,
-   "c+idol": 49,
+   "c+idol": 50,
+   "c+py": 1,
    "idol": 81,
-   "idol+py": 3,
-   "py": 31
+   "idol+py": 11,
+   "py": 37
   },
-  "solver_proofs": 45,
-  "nf_proofs": 184,
-  "loop_classes": 5,
-  "conditional_matches": 3,
-  "wall_s": 211.39
+  "solver_proofs": 57,
+  "nf_proofs": 205,
+  "loop_classes": 3,
+  "conditional_matches": 8,
+  "wall_s": 964.95
  },
  "matches": [
+  {
+   "level": "step",
+   "whole_state": true,
+   "guard": null,
+   "a_ops": 7,
+   "b_ops": 10,
+   "a": "idol idol-lib/adler32/adler32.id:narrow.loop1",
+   "b": "py idol-lib/adler32/verify.py:adler.loop1",
+   "matched": {
+    "b": "b",
+    "a": "a",
+    "i": "__i_data"
+   },
+   "proofs": {
+    "a": "nf",
+    "b": "nf",
+    "i": "nf"
+   },
+   "inputs": {
+    "a": "a",
+    "b": "b",
+    "i": "__i_data"
+   },
+   "reads": {
+    "s[i]": "data[__i_data]"
+   },
+   "domains": {
+    "a": "u32",
+    "b": "u32",
+    "r:data:badef3": "u32",
+    "__i_data": "u32"
+   },
+   "precondition": []
+  },
   {
    "level": "step",
    "whole_state": false,
@@ -122,8 +158,8 @@
    "a": "idol idol-lib/adler32/adler32.id:broad.loop1.loop2",
    "b": "idol idol-lib/flatbuf/bench.id:walk.loop1",
    "matched": {
-    "a": "sum",
-    "i": "i"
+    "i": "i",
+    "a": "sum"
    },
    "proofs": {
     "a": "nf",
@@ -137,9 +173,9 @@
     "s[i]": "nm[i]"
    },
    "domains": {
+    "i": "i64",
     "sum": "i64",
-    "r:nm:602d19": "i64",
-    "i": "i64"
+    "r:nm:602d19": "i64"
    },
    "precondition": []
   },
@@ -152,8 +188,8 @@
    "a": "idol idol-lib/adler32/adler32.id:broad.loop1.loop2",
    "b": "idol idol-lib/flatbuf/bench.id:walk.loop2",
    "matched": {
-    "a": "sum",
-    "i": "i"
+    "i": "i",
+    "a": "sum"
    },
    "proofs": {
     "a": "nf",
@@ -167,9 +203,9 @@
     "s[i]": "sc[i]"
    },
    "domains": {
+    "i": "i64",
     "sum": "i64",
-    "r:sc:cf0919": "i64",
-    "i": "i64"
+    "r:sc:cf0919": "i64"
    },
    "precondition": []
   },
@@ -182,8 +218,8 @@
    "a": "idol idol-lib/adler32/adler32.id:broad.loop1.loop2",
    "b": "idol idol-lib/flatbuf/bench.id:walk.loop3.loop1",
    "matched": {
-    "a": "sum",
-    "i": "j"
+    "i": "j",
+    "a": "sum"
    },
    "proofs": {
     "a": "nf",
@@ -197,9 +233,9 @@
     "s[i]": "lb[j]"
    },
    "domains": {
+    "j": "i64",
     "sum": "i64",
-    "r:lb:ee3dec": "i64",
-    "j": "i64"
+    "r:lb:ee3dec": "i64"
    },
    "precondition": []
   },
@@ -629,6 +665,39 @@
    "level": "step",
    "whole_state": true,
    "guard": null,
+   "a_ops": 17,
+   "b_ops": 52,
+   "a": "idol idol-lib/crc16/crc16.id:crc.loop1",
+   "b": "py idol-lib/crc16/verify.py:model.loop1",
+   "matched": {
+    "c": "c",
+    "i": "__i_data"
+   },
+   "proofs": {
+    "c": "solver",
+    "i": "nf"
+   },
+   "inputs": {
+    "c": "c",
+    "i": "__i_data"
+   },
+   "reads": {
+    "s[i]": "data[__i_data]"
+   },
+   "domains": {
+    "c": "u63",
+    "r:data:badef3": "u8",
+    "__i_data": "i64"
+   },
+   "precondition": [
+    "c < 2^63",
+    "data[__i_data] < 256 (an input byte)"
+   ]
+  },
+  {
+   "level": "step",
+   "whole_state": true,
+   "guard": null,
    "a_ops": 55,
    "b_ops": 55,
    "a": "idol idol-lib/crc32/crc32.id:narrow.loop1",
@@ -692,6 +761,39 @@
    "whole_state": true,
    "guard": null,
    "a_ops": 55,
+   "b_ops": 60,
+   "a": "idol idol-lib/crc32/crc32.id:narrow.loop1",
+   "b": "py idol-lib/crc32/verify.py:crc.loop1",
+   "matched": {
+    "c": "c",
+    "i": "__i_data"
+   },
+   "proofs": {
+    "c": "solver",
+    "i": "nf"
+   },
+   "inputs": {
+    "c": "c",
+    "i": "__i_data"
+   },
+   "reads": {
+    "s[i]": "data[__i_data]"
+   },
+   "domains": {
+    "c": "u63",
+    "r:data:badef3": "u8",
+    "__i_data": "i64"
+   },
+   "precondition": [
+    "c < 2^63",
+    "data[__i_data] < 256 (an input byte)"
+   ]
+  },
+  {
+   "level": "step",
+   "whole_state": true,
+   "guard": null,
+   "a_ops": 55,
    "b_ops": 59,
    "a": "idol idol-lib/crc32/crc32.id:broad.loop2",
    "b": "c idol-lib/crc32/realize.c:narrow.loop1",
@@ -723,13 +825,106 @@
    "level": "step",
    "whole_state": true,
    "guard": null,
+   "a_ops": 55,
+   "b_ops": 60,
+   "a": "idol idol-lib/crc32/crc32.id:broad.loop2",
+   "b": "py idol-lib/crc32/verify.py:crc.loop1",
+   "matched": {
+    "c": "c",
+    "i": "__i_data"
+   },
+   "proofs": {
+    "c": "solver",
+    "i": "nf"
+   },
+   "inputs": {
+    "c": "c",
+    "i": "__i_data"
+   },
+   "reads": {
+    "s[i]": "data[__i_data]"
+   },
+   "domains": {
+    "c": "u63",
+    "r:data:badef3": "u8",
+    "__i_data": "i64"
+   },
+   "precondition": [
+    "c < 2^63",
+    "data[__i_data] < 256 (an input byte)"
+   ]
+  },
+  {
+   "level": "step",
+   "whole_state": true,
+   "guard": null,
+   "a_ops": 3,
+   "b_ops": 5,
+   "a": "idol idol-lib/djb2/djb2.id:hash.loop1",
+   "b": "py idol-lib/djb2/verify.py:oracle_add.loop1",
+   "matched": {
+    "h": "h",
+    "i": "__i_data"
+   },
+   "proofs": {
+    "h": "nf",
+    "i": "nf"
+   },
+   "inputs": {
+    "h": "h",
+    "i": "__i_data"
+   },
+   "reads": {
+    "s[i]": "data[__i_data]"
+   },
+   "domains": {
+    "h": "i64",
+    "r:data:badef3": "i64",
+    "__i_data": "i64"
+   },
+   "precondition": []
+  },
+  {
+   "level": "step",
+   "whole_state": true,
+   "guard": null,
+   "a_ops": 3,
+   "b_ops": 5,
+   "a": "idol idol-lib/djb2/djb2.id:hashx.loop1",
+   "b": "py idol-lib/djb2/verify.py:oracle_xor.loop1",
+   "matched": {
+    "h": "h",
+    "i": "__i_data"
+   },
+   "proofs": {
+    "h": "nf",
+    "i": "nf"
+   },
+   "inputs": {
+    "h": "h",
+    "i": "__i_data"
+   },
+   "reads": {
+    "s[i]": "data[__i_data]"
+   },
+   "domains": {
+    "h": "i64",
+    "r:data:badef3": "i64",
+    "__i_data": "i64"
+   },
+   "precondition": []
+  },
+  {
+   "level": "step",
+   "whole_state": true,
+   "guard": null,
    "a_ops": 2,
    "b_ops": 2,
    "a": "idol idol-lib/flatbuf/bench.id:walk.loop1",
    "b": "idol idol-lib/flatbuf/bench.id:walk.loop2",
    "matched": {
-    "i": "i",
-    "sum": "sum"
+    "sum": "sum",
+    "i": "i"
    },
    "proofs": {
     "i": "nf",
@@ -743,9 +938,9 @@
     "nm[i]": "sc[i]"
    },
    "domains": {
-    "i": "i64",
     "r:sc:cf0919": "i64",
-    "sum": "i64"
+    "sum": "i64",
+    "i": "i64"
    },
    "precondition": []
   },
@@ -758,8 +953,8 @@
    "a": "idol idol-lib/flatbuf/bench.id:walk.loop1",
    "b": "idol idol-lib/flatbuf/bench.id:walk.loop3.loop1",
    "matched": {
-    "i": "j",
-    "sum": "sum"
+    "sum": "sum",
+    "i": "j"
    },
    "proofs": {
     "i": "nf",
@@ -773,9 +968,9 @@
     "nm[i]": "lb[j]"
    },
    "domains": {
-    "j": "i64",
     "r:lb:ee3dec": "i64",
-    "sum": "i64"
+    "sum": "i64",
+    "j": "i64"
    },
    "precondition": []
   },
@@ -814,8 +1009,8 @@
    "a": "idol idol-lib/flatbuf/bench.id:walk.loop2",
    "b": "idol idol-lib/flatbuf/bench.id:walk.loop3.loop1",
    "matched": {
-    "i": "j",
-    "sum": "sum"
+    "sum": "sum",
+    "i": "j"
    },
    "proofs": {
     "i": "nf",
@@ -829,9 +1024,9 @@
     "sc[i]": "lb[j]"
    },
    "domains": {
-    "j": "i64",
     "r:lb:ee3dec": "i64",
-    "sum": "i64"
+    "sum": "i64",
+    "j": "i64"
    },
    "precondition": []
   },
@@ -888,6 +1083,40 @@
    "precondition": []
   },
   {
+   "level": "step",
+   "whole_state": true,
+   "guard": null,
+   "a_ops": 7,
+   "b_ops": 10,
+   "a": "idol idol-lib/fletcher/fletcher.id:crc.loop1",
+   "b": "py idol-lib/fletcher/verify.py:model.loop1",
+   "matched": {
+    "b": "b",
+    "a": "a",
+    "i": "__i_data"
+   },
+   "proofs": {
+    "a": "nf",
+    "b": "nf",
+    "i": "nf"
+   },
+   "inputs": {
+    "a": "a",
+    "b": "b",
+    "i": "__i_data"
+   },
+   "reads": {
+    "s[i]": "data[__i_data]"
+   },
+   "domains": {
+    "a": "u32",
+    "b": "u32",
+    "r:data:badef3": "u32",
+    "__i_data": "u32"
+   },
+   "precondition": []
+  },
+  {
    "level": "run",
    "whole_state": true,
    "guard": "nf",
@@ -896,10 +1125,10 @@
    "a": "idol idol-lib/json/json.id:digits.loop1",
    "b": "idol idol-lib/toml/toml.id:digits.loop1",
    "matched": {
+    "before": "before",
     "i": "i",
-    "seen": "seen",
     "expv": "expv",
-    "before": "before"
+    "seen": "seen"
    },
    "proofs": {
     "before": "nf",
@@ -916,11 +1145,11 @@
    },
    "reads": {},
    "domains": {
+    "before": "i64",
     "i": "i64",
     "s": "i64",
     "seen": "i64",
-    "expv": "i64",
-    "before": "i64"
+    "expv": "i64"
    },
    "precondition": []
   },
@@ -1304,8 +1533,8 @@
    "a": "idol idol-lib/protobuf/protobuf.id:quot.loop1",
    "b": "idol idol-lib/protobuf/protobuf.id:rem.loop1",
    "matched": {
-    "i": "i",
-    "cur": "cur"
+    "cur": "cur",
+    "i": "i"
    },
    "proofs": {
     "cur": "nf",
@@ -1320,10 +1549,10 @@
     "m[i]": "m[i]"
    },
    "domains": {
-    "i": "i64",
     "cur": "i64",
     "d": "i64",
-    "r:m:04cc34": "i64"
+    "r:m:04cc34": "i64",
+    "i": "i64"
    },
    "precondition": []
   },
@@ -1357,20 +1586,81 @@
    "level": "run",
    "whole_state": true,
    "guard": "solver",
+   "a_ops": 36,
+   "b_ops": 72,
+   "a": "idol idol-lib/sha1/sha1.id:digest.loop1.loop2",
+   "b": "c idol-lib/sha1/realize.c:block.loop3",
+   "matched": {
+    "a": "a",
+    "b": "b",
+    "c": "c",
+    "d": "d",
+    "e": "e",
+    "j": "i"
+   },
+   "proofs": {
+    "a": "solver",
+    "b": "solver",
+    "c": "solver",
+    "d": "solver",
+    "e": "solver",
+    "j": "solver"
+   },
+   "inputs": {
+    "a": "a",
+    "e": "e",
+    "b": "b",
+    "c": "c",
+    "d": "d",
+    "j": "i"
+   },
+   "reads": {
+    "sched:w[j]": "w[(- (^ (& i 4294967295) 2147483648) 2147483648)]"
+   },
+   "domains": {
+    "a": "u32",
+    "b": "u32",
+    "c": "u32",
+    "d": "u32",
+    "e": "u32",
+    "i": "i32",
+    "r:w:6ee988": "u32"
+   },
+   "precondition": [
+    "(- (^ (& i 4294967295) 2147483648) 2147483648) in [0, 80]",
+    "each step taken while both guards hold"
+   ],
+   "schedule": {
+    "ring": "idol idol-lib/sha1/sha1.id:digest.loop1.loop2",
+    "fill": "c idol-lib/sha1/realize.c:block.loop2",
+    "indices": [
+     16,
+     79
+    ],
+    "window": 16,
+    "recurrence": "solver",
+    "ring_words_stay_in": "u32",
+    "entries_before": "0..15 line up as reads"
+   }
+  },
+  {
+   "level": "run",
+   "whole_state": true,
+   "guard": "solver",
    "a_ops": 89,
    "b_ops": 149,
    "a": "idol idol-lib/sha256/sha256.id:digest.loop1.loop3",
    "b": "c idol-lib/sha256/realize.c:block.loop3",
    "matched": {
     "g": "g",
-    "a": "a",
-    "b": "b",
-    "c": "c",
-    "e": "e",
     "d": "d",
+    "c": "c",
+    "b": "b",
+    "j": "i",
     "q": "hh",
     "f": "f",
-    "j": "i"
+    "e": "e",
+    "a": "a"
    },
    "proofs": {
     "a": "nf",
@@ -1400,16 +1690,16 @@
    },
    "domains": {
     "f": "u32",
-    "a": "u32",
-    "b": "u32",
     "c": "u32",
-    "e": "u32",
+    "b": "u32",
+    "a": "u32",
+    "i": "i32",
     "g": "u32",
+    "e": "u32",
+    "d": "u32",
     "hh": "u32",
     "r:K:cb50df": "u32",
-    "r:w:6ee988": "u32",
-    "d": "u32",
-    "i": "i32"
+    "r:w:6ee988": "u32"
    },
    "precondition": []
   },
@@ -1422,9 +1712,9 @@
    "a": "c idol-lib/adler32/realize.c:narrow.loop1",
    "b": "c idol-lib/tools/wasm/probe.c:adler32_bytes.loop1",
    "matched": {
+    "b": "high",
     "a": "low",
-    "i": "i",
-    "b": "high"
+    "i": "i"
    },
    "proofs": {
     "a": "nf",
@@ -1441,9 +1731,9 @@
    },
    "domains": {
     "low": "u64",
+    "high": "u64",
     "r:data:f981e8": "u8",
-    "i": "u64",
-    "high": "u64"
+    "i": "u64"
    },
    "precondition": []
   },
@@ -1508,6 +1798,38 @@
    "precondition": []
   },
   {
+   "level": "step",
+   "whole_state": true,
+   "guard": null,
+   "a_ops": 60,
+   "b_ops": 59,
+   "a": "py idol-lib/crc32/verify.py:crc.loop1",
+   "b": "c idol-lib/crc32/realize.c:narrow.loop1",
+   "matched": {
+    "c": "c",
+    "__i_data": "i"
+   },
+   "proofs": {
+    "__i_data": "nf",
+    "c": "solver"
+   },
+   "inputs": {
+    "__i_data": "i",
+    "c": "c"
+   },
+   "reads": {
+    "data[__i_data]": "s[i]"
+   },
+   "domains": {
+    "c": "u63",
+    "r:s:c2ec98": "u8",
+    "i": "u64"
+   },
+   "precondition": [
+    "c < 2^63"
+   ]
+  },
+  {
    "level": "run",
    "whole_state": true,
    "guard": "solver",
@@ -1541,13 +1863,73 @@
    "level": "step",
    "whole_state": true,
    "guard": null,
+   "a_ops": 5,
+   "b_ops": 5,
+   "a": "py idol-lib/crc32c/verify.py:model.loop1",
+   "b": "py idol-lib/crc64/verify.py:crc64.loop1",
+   "matched": {
+    "c": "crc",
+    "__i_data": "__i_data"
+   },
+   "proofs": {
+    "__i_data": "nf",
+    "c": "nf"
+   },
+   "inputs": {
+    "__i_data": "__i_data",
+    "c": "crc"
+   },
+   "reads": {
+    "TAB[(& (^ c r:data:badef3) 255)]": "TAB[(& (^ crc r:data:badef3) 255)]"
+   },
+   "domains": {
+    "crc": "i64",
+    "r:TAB:62a7b1": "i64",
+    "__i_data": "i64"
+   },
+   "precondition": []
+  },
+  {
+   "level": "step",
+   "whole_state": true,
+   "guard": null,
+   "a_ops": 36,
+   "b_ops": 36,
+   "a": "py idol-lib/port/evidence/2026-11-27-three/incumbent.py:bit.loop1",
+   "b": "py idol-lib/port/evidence/2026-11-27-three/preflight.py:crc64.loop1",
+   "matched": {
+    "c": "c",
+    "__i_data": "__i_data"
+   },
+   "proofs": {
+    "__i_data": "nf",
+    "c": "solver"
+   },
+   "inputs": {
+    "__i_data": "__i_data",
+    "c": "c"
+   },
+   "reads": {
+    "data[__i_data]": "data[__i_data]"
+   },
+   "domains": {
+    "c": "i64",
+    "r:data:badef3": "i64",
+    "__i_data": "i64"
+   },
+   "precondition": []
+  },
+  {
+   "level": "step",
+   "whole_state": true,
+   "guard": null,
    "a_ops": 8,
    "b_ops": 8,
    "a": "py software/theses/emergence-is-decidable/g2/baseline2.py:live.loop1",
    "b": "py software/theses/emergence-is-decidable/g2/engine2.py:live.loop1",
    "matched": {
-    "a": "a",
-    "out": "out"
+    "out": "out",
+    "a": "a"
    },
    "proofs": {
     "a": "nf",
@@ -1578,8 +1960,8 @@
    "a": "py software/theses/emergence-is-decidable/g2/engine3.py:live.loop1",
    "b": "py software/theses/emergence-is-decidable/rung3/view3.py:live.loop1",
    "matched": {
-    "a": "a",
-    "out": "out"
+    "out": "out",
+    "a": "a"
    },
    "proofs": {
     "a": "nf",
@@ -1610,8 +1992,8 @@
    "a": "py software/theses/emergence-is-decidable/g2/engine3.py:live.loop1",
    "b": "py software/theses/emergence-is-decidable/rung4/check4.py:live.loop1",
    "matched": {
-    "a": "a",
-    "out": "out"
+    "out": "out",
+    "a": "a"
    },
    "proofs": {
     "a": "nf",
@@ -1642,8 +2024,8 @@
    "a": "py software/theses/emergence-is-decidable/g2/engine3.py:live.loop1",
    "b": "py software/theses/emergence-is-decidable/rung4/harness4.py:live.loop1",
    "matched": {
-    "a": "a",
-    "out": "out"
+    "out": "out",
+    "a": "a"
    },
    "proofs": {
     "a": "nf",
@@ -1674,8 +2056,8 @@
    "a": "py software/theses/emergence-is-decidable/g2/engine3.py:live.loop1",
    "b": "py software/theses/emergence-is-decidable/rung5/check5.py:live.loop1",
    "matched": {
-    "a": "a",
-    "out": "out"
+    "out": "out",
+    "a": "a"
    },
    "proofs": {
     "a": "nf",
@@ -1706,8 +2088,8 @@
    "a": "py software/theses/emergence-is-decidable/g2/engine3.py:live.loop1",
    "b": "py software/theses/emergence-is-decidable/rung5/harness5.py:live.loop1",
    "matched": {
-    "a": "a",
-    "out": "out"
+    "out": "out",
+    "a": "a"
    },
    "proofs": {
     "a": "nf",
@@ -1738,8 +2120,8 @@
    "a": "py software/theses/emergence-is-decidable/rung3/view3.py:live.loop1",
    "b": "py software/theses/emergence-is-decidable/rung4/check4.py:live.loop1",
    "matched": {
-    "a": "a",
-    "out": "out"
+    "out": "out",
+    "a": "a"
    },
    "proofs": {
     "a": "nf",
@@ -1770,8 +2152,8 @@
    "a": "py software/theses/emergence-is-decidable/rung3/view3.py:live.loop1",
    "b": "py software/theses/emergence-is-decidable/rung4/harness4.py:live.loop1",
    "matched": {
-    "a": "a",
-    "out": "out"
+    "out": "out",
+    "a": "a"
    },
    "proofs": {
     "a": "nf",
@@ -1802,8 +2184,8 @@
    "a": "py software/theses/emergence-is-decidable/rung3/view3.py:live.loop1",
    "b": "py software/theses/emergence-is-decidable/rung5/check5.py:live.loop1",
    "matched": {
-    "a": "a",
-    "out": "out"
+    "out": "out",
+    "a": "a"
    },
    "proofs": {
     "a": "nf",
@@ -1834,8 +2216,8 @@
    "a": "py software/theses/emergence-is-decidable/rung3/view3.py:live.loop1",
    "b": "py software/theses/emergence-is-decidable/rung5/harness5.py:live.loop1",
    "matched": {
-    "a": "a",
-    "out": "out"
+    "out": "out",
+    "a": "a"
    },
    "proofs": {
     "a": "nf",
@@ -1866,8 +2248,8 @@
    "a": "py software/theses/emergence-is-decidable/rung4/check4.py:live.loop1",
    "b": "py software/theses/emergence-is-decidable/rung4/harness4.py:live.loop1",
    "matched": {
-    "a": "a",
-    "out": "out"
+    "out": "out",
+    "a": "a"
    },
    "proofs": {
     "a": "nf",
@@ -1898,8 +2280,8 @@
    "a": "py software/theses/emergence-is-decidable/rung4/check4.py:live.loop1",
    "b": "py software/theses/emergence-is-decidable/rung5/check5.py:live.loop1",
    "matched": {
-    "a": "a",
-    "out": "out"
+    "out": "out",
+    "a": "a"
    },
    "proofs": {
     "a": "nf",
@@ -1930,8 +2312,8 @@
    "a": "py software/theses/emergence-is-decidable/rung4/check4.py:live.loop1",
    "b": "py software/theses/emergence-is-decidable/rung5/harness5.py:live.loop1",
    "matched": {
-    "a": "a",
-    "out": "out"
+    "out": "out",
+    "a": "a"
    },
    "proofs": {
     "a": "nf",
@@ -1962,8 +2344,8 @@
    "a": "py software/theses/emergence-is-decidable/rung4/harness4.py:live.loop1",
    "b": "py software/theses/emergence-is-decidable/rung5/check5.py:live.loop1",
    "matched": {
-    "a": "a",
-    "out": "out"
+    "out": "out",
+    "a": "a"
    },
    "proofs": {
     "a": "nf",
@@ -1994,8 +2376,8 @@
    "a": "py software/theses/emergence-is-decidable/rung4/harness4.py:live.loop1",
    "b": "py software/theses/emergence-is-decidable/rung5/harness5.py:live.loop1",
    "matched": {
-    "a": "a",
-    "out": "out"
+    "out": "out",
+    "a": "a"
    },
    "proofs": {
     "a": "nf",
@@ -2026,8 +2408,8 @@
    "a": "py software/theses/emergence-is-decidable/rung5/check5.py:live.loop1",
    "b": "py software/theses/emergence-is-decidable/rung5/harness5.py:live.loop1",
    "matched": {
-    "a": "a",
-    "out": "out"
+    "out": "out",
+    "a": "a"
    },
    "proofs": {
     "a": "nf",
@@ -2745,7 +3127,7 @@
    "whole_state": false,
    "guard": null,
    "a_ops": 6,
-   "b_ops": 20,
+   "b_ops": 16,
    "a": "idol idol-lib/chacha/chacha.id:word",
    "b": "c idol-lib/qoi/dif.c:be32",
    "matched": {
@@ -2776,7 +3158,7 @@
    "whole_state": false,
    "guard": null,
    "a_ops": 6,
-   "b_ops": 20,
+   "b_ops": 16,
    "a": "idol idol-lib/chacha/chacha.id:word",
    "b": "c idol-lib/qoi/realize.c:be32",
    "matched": {
@@ -3252,7 +3634,7 @@
    "whole_state": false,
    "guard": null,
    "a_ops": 6,
-   "b_ops": 20,
+   "b_ops": 16,
    "a": "idol idol-lib/md5/md5.id:word",
    "b": "c idol-lib/qoi/dif.c:be32",
    "matched": {
@@ -3283,7 +3665,7 @@
    "whole_state": false,
    "guard": null,
    "a_ops": 6,
-   "b_ops": 20,
+   "b_ops": 16,
    "a": "idol idol-lib/md5/md5.id:word",
    "b": "c idol-lib/qoi/realize.c:be32",
    "matched": {
@@ -3755,7 +4137,7 @@
    "whole_state": false,
    "guard": null,
    "a_ops": 6,
-   "b_ops": 20,
+   "b_ops": 16,
    "a": "idol idol-lib/qoi/qoi.id:word",
    "b": "c idol-lib/qoi/dif.c:be32",
    "matched": {
@@ -3786,7 +4168,7 @@
    "whole_state": false,
    "guard": null,
    "a_ops": 6,
-   "b_ops": 20,
+   "b_ops": 16,
    "a": "idol idol-lib/qoi/qoi.id:word",
    "b": "c idol-lib/qoi/realize.c:be32",
    "matched": {
@@ -4098,7 +4480,7 @@
    "whole_state": false,
    "guard": null,
    "a_ops": 6,
-   "b_ops": 20,
+   "b_ops": 16,
    "a": "idol idol-lib/sha1/sha1.id:word",
    "b": "c idol-lib/qoi/dif.c:be32",
    "matched": {
@@ -4129,7 +4511,7 @@
    "whole_state": false,
    "guard": null,
    "a_ops": 6,
-   "b_ops": 20,
+   "b_ops": 16,
    "a": "idol idol-lib/sha1/sha1.id:word",
    "b": "c idol-lib/qoi/realize.c:be32",
    "matched": {
@@ -4248,7 +4630,7 @@
    "whole_state": false,
    "guard": null,
    "a_ops": 6,
-   "b_ops": 20,
+   "b_ops": 16,
    "a": "idol idol-lib/sha256/sha256.id:word",
    "b": "c idol-lib/qoi/dif.c:be32",
    "matched": {
@@ -4279,7 +4661,7 @@
    "whole_state": false,
    "guard": null,
    "a_ops": 6,
-   "b_ops": 20,
+   "b_ops": 16,
    "a": "idol idol-lib/sha256/sha256.id:word",
    "b": "c idol-lib/qoi/realize.c:be32",
    "matched": {
@@ -4368,7 +4750,7 @@
    "whole_state": false,
    "guard": null,
    "a_ops": 6,
-   "b_ops": 20,
+   "b_ops": 16,
    "a": "idol idol-lib/snappy/snappy.id:wordat",
    "b": "c idol-lib/qoi/dif.c:be32",
    "matched": {
@@ -4399,7 +4781,7 @@
    "whole_state": false,
    "guard": null,
    "a_ops": 6,
-   "b_ops": 20,
+   "b_ops": 16,
    "a": "idol idol-lib/snappy/snappy.id:wordat",
    "b": "c idol-lib/qoi/realize.c:be32",
    "matched": {
@@ -4422,6 +4804,39 @@
     "r:p:38c7e9": "u8",
     "r:p:0ea56b": "u8",
     "r:p:15942a": "u8"
+   },
+   "precondition": []
+  },
+  {
+   "level": "fn",
+   "whole_state": false,
+   "guard": null,
+   "a_ops": 26,
+   "b_ops": 30,
+   "a": "idol idol-lib/utf8/utf8.id:point",
+   "b": "py idol-lib/port/model-2026-11-23-three.py:point",
+   "matched": {
+    "return": "return"
+   },
+   "proofs": {
+    "return": "solver"
+   },
+   "inputs": {
+    "return": "return",
+    "w": "w"
+   },
+   "reads": {
+    "s[p]": "s[p]",
+    "s[(+ p 1)]": "s[(+ p 1)]",
+    "s[(+ p 2)]": "s[(+ p 2)]",
+    "s[(+ p 3)]": "s[(+ p 3)]"
+   },
+   "domains": {
+    "r:s:273e6f": "i64",
+    "r:s:a3ea01": "i64",
+    "r:s:c24580": "i64",
+    "r:s:e55458": "i64",
+    "w": "i64"
    },
    "precondition": []
   },
@@ -4508,7 +4923,7 @@
    "whole_state": false,
    "guard": null,
    "a_ops": 6,
-   "b_ops": 20,
+   "b_ops": 16,
    "a": "idol idol-lib/xxh32/xxh32.id:lane",
    "b": "c idol-lib/qoi/dif.c:be32",
    "matched": {
@@ -4539,7 +4954,7 @@
    "whole_state": false,
    "guard": null,
    "a_ops": 6,
-   "b_ops": 20,
+   "b_ops": 16,
    "a": "idol idol-lib/xxh32/xxh32.id:lane",
    "b": "c idol-lib/qoi/realize.c:be32",
    "matched": {
@@ -4647,8 +5062,8 @@
    "level": "fn",
    "whole_state": false,
    "guard": null,
-   "a_ops": 20,
-   "b_ops": 20,
+   "a_ops": 16,
+   "b_ops": 16,
    "a": "c idol-lib/qoi/dif.c:be32",
    "b": "c idol-lib/qoi/realize.c:be32",
    "matched": {
@@ -4905,6 +5320,32 @@
    "a_ops": 6,
    "b_ops": 6,
    "a": "py software/theses/redundancy-is-equivalence/saturation/exact/loops.py:wrapv",
+   "b": "py software/theses/redundancy-is-equivalence/saturation/exact/rules.py:i64",
+   "matched": {
+    "return": "return"
+   },
+   "proofs": {
+    "return": "nf"
+   },
+   "inputs": {
+    "return": "return",
+    "M64": "M64",
+    "v": "v"
+   },
+   "reads": {},
+   "domains": {
+    "M64": "i64",
+    "v": "i64"
+   },
+   "precondition": []
+  },
+  {
+   "level": "fn",
+   "whole_state": false,
+   "guard": null,
+   "a_ops": 6,
+   "b_ops": 6,
+   "a": "py software/theses/redundancy-is-equivalence/saturation/exact/loops.py:wrapv",
    "b": "py software/theses/redundancy-is-equivalence/saturation/exact/sem.py:wrap",
    "matched": {
     "return": "return"
@@ -4957,6 +5398,84 @@
    "a_ops": 6,
    "b_ops": 6,
    "a": "py software/theses/redundancy-is-equivalence/saturation/exact/loops.py:wrapv",
+   "b": "py software/theses/redundancy-is-equivalence/saturation/exact/tables.py:wrap",
+   "matched": {
+    "return": "return"
+   },
+   "proofs": {
+    "return": "nf"
+   },
+   "inputs": {
+    "return": "return",
+    "M64": "M64",
+    "v": "v"
+   },
+   "reads": {},
+   "domains": {
+    "M64": "i64",
+    "v": "i64"
+   },
+   "precondition": []
+  },
+  {
+   "level": "fn",
+   "whole_state": false,
+   "guard": null,
+   "a_ops": 6,
+   "b_ops": 6,
+   "a": "py software/theses/redundancy-is-equivalence/saturation/exact/rules.py:i64",
+   "b": "py software/theses/redundancy-is-equivalence/saturation/exact/sem.py:wrap",
+   "matched": {
+    "return": "return"
+   },
+   "proofs": {
+    "return": "nf"
+   },
+   "inputs": {
+    "return": "return",
+    "M64": "M64",
+    "v": "v"
+   },
+   "reads": {},
+   "domains": {
+    "M64": "i64",
+    "v": "i64"
+   },
+   "precondition": []
+  },
+  {
+   "level": "fn",
+   "whole_state": false,
+   "guard": null,
+   "a_ops": 6,
+   "b_ops": 6,
+   "a": "py software/theses/redundancy-is-equivalence/saturation/exact/rules.py:i64",
+   "b": "py software/theses/redundancy-is-equivalence/saturation/exact/synth.py:i64",
+   "matched": {
+    "return": "return"
+   },
+   "proofs": {
+    "return": "nf"
+   },
+   "inputs": {
+    "return": "return",
+    "M64": "M64",
+    "v": "v"
+   },
+   "reads": {},
+   "domains": {
+    "M64": "i64",
+    "v": "i64"
+   },
+   "precondition": []
+  },
+  {
+   "level": "fn",
+   "whole_state": false,
+   "guard": null,
+   "a_ops": 6,
+   "b_ops": 6,
+   "a": "py software/theses/redundancy-is-equivalence/saturation/exact/rules.py:i64",
    "b": "py software/theses/redundancy-is-equivalence/saturation/exact/tables.py:wrap",
    "matched": {
     "return": "return"

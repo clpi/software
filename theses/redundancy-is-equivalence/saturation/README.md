@@ -3,7 +3,106 @@
 Everything here is stated inside the finite resolved bound: a finite
 set of terms, a finite rule set, finite witness points, finite fuel.
 
-## This round: tables, unrolled loops, all of C, and code nobody wrote
+## This round: array schedules, SHA-1, Python's CRC, and the compilers as baseline
+
+**Arrays a loop rewrites, as schedules** (`exact/units.py`, `array_state`).
+A loop that stores into an array it reads is read two ways. A *fill*
+stores `A[i + o]` at the counter itself; a *ring* keeps the last `L`
+entries of a sequence in `L` slots, storing slot `i % L` under the guard
+`i >= L`. Either way the stores define one sequence `S`, and each read of
+an earlier slot is a read of `S` at a known distance back, so the loop's
+value is a recurrence over `S` and the array leaves the state. That the
+ring reads what it claims is proved once in `../proof/Arrays.lean`
+(`slotne`: two indices less than `L` apart sit in different slots;
+`ringwindow`: one store keeps the window of the last `L` entries;
+`ringread`, `ringnow`: the reads before and after the store).
+
+**SHA-1, whole loop and schedule.** Idol's round loop (`sha1.id`,
+`digest`) keeps a 16-word ring; the C realization (`realize.c`, `block`)
+fills all 80 words first. The round loops are one whole loop, guard
+included, under the counter ranges, and `check_schedules` proves that
+the ring's stored value and the fill loop's are one recurrence on every
+index 16..79, each earlier word read as a 32-bit word as C's type says,
+with Idol's words shown to stay 32-bit. The first 16 words line up as
+message reads, as SHA-256's did. A schedule with the wrong rotation
+(by 2, not 1) is refuted.
+
+**Python's CRC reference** (`verify.py`, `crc`) iterates the bytes of
+its input with no type. The loop is now read as a counter over the
+sequence, and a match where only bytes keep both sides equal is tried
+with each read below 256 and kept with that precondition stated. It
+joins Idol's table loop and C's bit loop, both state variables, given
+the CRC state below 2^63 and each input byte below 256.
+
+**The compilers as baseline** (`exact/cmp_cc.py`). For each component
+synthesis rewrote, the original and the rewritten term are emitted as C
+with the term language's exact 64-bit semantics and compiled by gcc
+13.3 and clang 18.1 at `-O2`; instructions are counted per function.
+Idol's division (remainder never negative) has no C operator, so it is
+written two ways and each function keeps its smaller count: the
+compilers get their best case. An earlier spelling cost gcc up to three
+times the instructions on `x // 10` and would have flattered the
+rewrites; it is gone. Both spellings agree with the semantics on 5,225
+edge and random pairs. A second C file runs both versions on 200 inputs
+each and requires equal results.
+
+| Compiler | Components | Fewer after rewrite | Same | More | Instructions before | After (all) | After (no-loss selection) |
+|---|---|---|---|---|---|---|---|
+| gcc 13.3 -O2 | 251 | 61 | 179 | 11 | 4,745 | 4,493 | 4,463 (6% fewer) |
+| clang 18.1 -O2 | 251 | 28 | 218 | 5 | 4,238 | 3,926 | 3,951 (7% fewer) |
+
+Random-input disagreements: 0 under both compilers.
+
+What this says, honestly:
+
+- **Most rewrites the compilers already make.** 218 of 251 components
+  compile to the same instruction count under clang either way: the
+  strength reductions and C type masks that dominate the synthesis
+  savings are found by clang on its own.
+- **Some they do not.** Under clang, 23 Idol components and 5 C ones get
+  smaller. The largest are Idol floor division and remainder by powers
+  of two (`j // 16` to `j >> 4`, `x % 2^k` to a mask), which neither
+  compiler derives from Idol's division semantics in either spelling: MD5's
+  round term (232 to 174 instructions under clang), the half-float
+  conversion and adler32's combine.
+- **Some rewrites make code worse.** 5 under clang and 11 under gcc
+  compile larger, for example where a rewrite breaks the rotate idiom the
+  compiler recognizes (SHA-256's `(e << (32 - 6))`). The no-loss
+  selection keeps a rewrite only where neither compiler counts more
+  instructions after it: 238 kept, 13 dropped, no loss left.
+- Instruction count is a proxy; cycles were not measured.
+
+**Four soundness faults fixed.** A code review of the merged PR 4 found
+four ways the front ends or the lifting could make a false match; each
+was reproduced, fixed, and is now a regression test that fails on the
+old code (`exact/test_review.py`, run first by `run_exact.sh`):
+
+1. A loop nested in another's first iteration got the same id as its
+   parent, so a call to one could be read as the other. Ids now come from
+   one counter taken before the body is read.
+2. A loop body that can stop or return part way (`break`, an early
+   return) was emitted as a complete iteration. Such a loop is now no
+   unit, and its values are opaque.
+3. A loop match proved only under a restriction (32-bit inputs, a
+   precondition, input bytes) was lifted into function matching as if it
+   held everywhere. Only unconditional matches are lifted now.
+4. C operands of different signedness were compared without the usual
+   arithmetic conversions (`-1 < 1U` read as true). Both operands are now
+   converted to the common type first.
+
+**Re-run on the whole corpus with the fixes.**
+
+| Run | Matches | Across languages | Proof per component | Concrete re-check | Time |
+|---|---|---|---|---|---|
+| loops and functions | 188 (8 whole loops, 67 step, 113 functions; 8 under a precondition) | 62 (was 52) | 205 normal form, 57 solver | 0 disagree | 965 s |
+| synthesis | 303 of 1,258 components rewritten; 18,299 to 14,319 cycles | | 1,082 candidates, 233 refuted by proof | 0 disagree | 1,576 s |
+
+New across languages: the Python CRC references of crc16 and crc32 join
+the Idol loops, and the SHA-1 round loop joins C. Fix 3 removed the
+lifting of restricted loop matches (no loop result atoms are lifted in
+this run), so a function match that rested on one is no longer claimed.
+
+## Previous round: tables, unrolled loops, all of C, and code nobody wrote
 
 Four additions, each gated, each with its proof obligation stated.
 
@@ -131,10 +230,9 @@ The normal form now refuses a term whose atom keys would explode (the
 unrolled CRC terms), leaving it to the solver instead of exhausting
 memory.
 
-Still out of reach: SHA-1's Idol round loop extends its message
-schedule in place (it writes the array it reads), and array state in a
-loop is not yet a component. Python's CRC reference iterates bytes
-without a type, so its byte reads are not known to be below 256.
+Then out of reach, closed in the round above: SHA-1's Idol round loop
+extends its message schedule in place, and Python's CRC reference
+iterates bytes without a type.
 
 ## Previous answer: whole loops and whole functions, across Idol, C and Python
 
@@ -482,7 +580,15 @@ normal form claims against the solver.
 | `condcongr` | A loop match under a precondition that each step keeps is a match on every run that starts inside it |
 | `guardcongr` | A run match needs the invariant kept, and the bodies to commute, only on steps the guard allows, with the guards agreeing on the invariant |
 
-All 35 use at most propext and Quot.sound; the thesis gate passes. The
+`../proof/Arrays.lean` adds arrays a loop rewrites:
+
+| Theorem | Statement |
+|---|---|
+| `slotne` | Two indices less than `L` apart sit in different slots mod `L` |
+| `ringwindow` | If every slot holds the entry of the last `L` indices that maps to it, storing entry `j` in slot `j % L` keeps that true one step later |
+| `ringread`, `ringnow` | Under that window, slot `(j - d) % L` holds entry `j - d` for `1 <= d <= L`, and after the store slot `j % L` holds entry `j` |
+
+All 39 use at most propext and Quot.sound; the thesis gate passes. The
 key in `boundedexact` and `decidermax` is any observer, so they hold
 for the finest-grain key (every input, every callee) as well as for
 64 points.

@@ -81,22 +81,22 @@
     "generator": null
    }
   ],
-  "idol_fn_units": 431,
-  "idol_loop_units": 441,
-  "c_fn_units": 74,
-  "c_loop_units": 78,
+  "idol_fn_units": 424,
+  "idol_loop_units": 376,
+  "c_fn_units": 72,
+  "c_loop_units": 75,
   "py_fn_units": 0,
   "py_loop_units": 0,
   "K": 3,
   "samples": 64,
-  "components": 1287,
-  "components_rewritten": 301,
-  "cycles_before": 18244,
-  "cycles_after": 14256,
-  "cycles_saved": 3988,
-  "ops_before": 4739,
-  "ops_after": 4073,
-  "ops_saved": 666,
+  "components": 1258,
+  "components_rewritten": 303,
+  "cycles_before": 18299,
+  "cycles_after": 14319,
+  "cycles_saved": 3980,
+  "ops_before": 4794,
+  "ops_after": 4136,
+  "ops_saved": 658,
   "by_language": {
    "idol": {
     "components": 154,
@@ -104,26 +104,26 @@
     "ops_saved": 23
    },
    "c": {
-    "components": 147,
-    "cycles_saved": 746,
-    "ops_saved": 645
+    "components": 149,
+    "cycles_saved": 738,
+    "ops_saved": 637
    }
   },
   "whole_proofs": {
    "nf": 149,
-   "solver": 152,
+   "solver": 154,
    "unknown": 2
   },
   "concrete_disagreements": 0,
-  "subterms": 4604,
-  "candidates": 1083,
-  "nf": 488,
-  "solver": 337,
-  "differ": 235,
-  "unknown": 23,
-  "libraries": 956,
-  "library_terms": 168376055,
-  "wall_s": 1300.78
+  "subterms": 4664,
+  "candidates": 1082,
+  "nf": 484,
+  "solver": 341,
+  "differ": 233,
+  "unknown": 24,
+  "libraries": 991,
+  "library_terms": 174125797,
+  "wall_s": 1576.12
  },
  "rewrites": [
   {
@@ -41101,8 +41101,8 @@
     18
    ],
    "whole_proof": "nf",
-   "before": "(ite (eq (% (>> h 10) 32) 31) (+ (+ (* (>> h 15) 2147483648) 2139095040) (* (% h 1024) 8192)) (ite (eq (% (>> h 10) 32) 0) (ite (eq (% h 1024) 0) (* (>> h 15) 2147483648) (+ (+ (* (>> h 15) 2147483648) (* (- 113 (call loop#idol380_1.k (% h 1024) 0)) 8388608)) (* (- (call loop#idol380_1.f (% h 1024) 0) 1024) 8192))) (+ (+ (* (>> h 15) 2147483648) (* (+ (% (>> h 10) 32) 112) 8388608)) (* (% h 1024) 8192))))",
-   "after": "(ite (eq (& 31 (>> h 10)) 31) (+ (+ (<< (>> h 15) 31) 2139095040) (<< (& h 1023) 13)) (ite (eq (& 31 (>> h 10)) 0) (ite (eq (& h 1023) 0) (<< (>> h 15) 31) (+ (+ (<< (>> h 15) 31) (<< (- 113 (call loop#idol380_1.k (& h 1023) 0)) 23)) (<< (- (call loop#idol380_1.f (& h 1023) 0) 1024) 13))) (+ (+ (<< (>> h 15) 31) (* (+ (& 31 (>> h 10)) 112) 8388608)) (<< (& h 1023) 13))))",
+   "before": "(ite (eq (% (>> h 10) 32) 31) (+ (+ (* (>> h 15) 2147483648) 2139095040) (* (% h 1024) 8192)) (ite (eq (% (>> h 10) 32) 0) (ite (eq (% h 1024) 0) (* (>> h 15) 2147483648) (+ (+ (* (>> h 15) 2147483648) (* (- 113 (call loop#idol207_1.k (% h 1024) 0)) 8388608)) (* (- (call loop#idol207_1.f (% h 1024) 0) 1024) 8192))) (+ (+ (* (>> h 15) 2147483648) (* (+ (% (>> h 10) 32) 112) 8388608)) (* (% h 1024) 8192))))",
+   "after": "(ite (eq (& 31 (>> h 10)) 31) (+ (+ (<< (>> h 15) 31) 2139095040) (<< (& h 1023) 13)) (ite (eq (& 31 (>> h 10)) 0) (ite (eq (& h 1023) 0) (<< (>> h 15) 31) (+ (+ (<< (>> h 15) 31) (<< (- 113 (call loop#idol207_1.k (& h 1023) 0)) 23)) (<< (- (call loop#idol207_1.f (& h 1023) 0) 1024) 13))) (+ (+ (<< (>> h 15) 31) (* (+ (& 31 (>> h 10)) 112) 8388608)) (<< (& h 1023) 13))))",
    "steps": [
     {
      "from": "(% (>> h 10) 32)",
@@ -41186,8 +41186,8 @@
      "proof": "nf"
     },
     {
-     "from": "(* (- 113 (call loop#idol380_1.k (& h 1023) 0)) 8388608)",
-     "to": "(<< (- 113 (call loop#idol380_1.k (& h 1023) 0)) 23)",
+     "from": "(* (- 113 (call loop#idol207_1.k (& h 1023) 0)) 8388608)",
+     "to": "(<< (- 113 (call loop#idol207_1.k (& h 1023) 0)) 23)",
      "ops": [
       5,
       3
@@ -41204,8 +41204,8 @@
      "proof": "nf"
     },
     {
-     "from": "(* (- (call loop#idol380_1.f (& h 1023) 0) 1024) 8192)",
-     "to": "(<< (- (call loop#idol380_1.f (& h 1023) 0) 1024) 13)",
+     "from": "(* (- (call loop#idol207_1.f (& h 1023) 0) 1024) 8192)",
+     "to": "(<< (- (call loop#idol207_1.f (& h 1023) 0) 1024) 13)",
      "ops": [
       5,
       3
@@ -48630,12 +48630,12 @@
     8
    ],
    "whole_proof": "nf",
-   "before": "(% (+ (^ (% (+ (call loop#idol449_1.h 0 1 s) (* (call loop#idol449_1.h 0 1 s) 8)) 4294967296) (>> (% (+ (call loop#idol449_1.h 0 1 s) (* (call loop#idol449_1.h 0 1 s) 8)) 4294967296) 11)) (* (^ (% (+ (call loop#idol449_1.h 0 1 s) (* (call loop#idol449_1.h 0 1 s) 8)) 4294967296) (>> (% (+ (call loop#idol449_1.h 0 1 s) (* (call loop#idol449_1.h 0 1 s) 8)) 4294967296) 11)) 32768)) 4294967296)",
-   "after": "(% (+ (^ (& 4294967295 (+ (call loop#idol449_1.h 0 1 s) (<< (call loop#idol449_1.h 0 1 s) 3))) (>> (& 4294967295 (+ (call loop#idol449_1.h 0 1 s) (<< (call loop#idol449_1.h 0 1 s) 3))) 11)) (* (^ (& 4294967295 (+ (call loop#idol449_1.h 0 1 s) (<< (call loop#idol449_1.h 0 1 s) 3))) (>> (& 4294967295 (+ (call loop#idol449_1.h 0 1 s) (<< (call loop#idol449_1.h 0 1 s) 3))) 11)) 32768)) 4294967296)",
+   "before": "(% (+ (^ (% (+ (call loop#idol242_1.h 0 1 s) (* (call loop#idol242_1.h 0 1 s) 8)) 4294967296) (>> (% (+ (call loop#idol242_1.h 0 1 s) (* (call loop#idol242_1.h 0 1 s) 8)) 4294967296) 11)) (* (^ (% (+ (call loop#idol242_1.h 0 1 s) (* (call loop#idol242_1.h 0 1 s) 8)) 4294967296) (>> (% (+ (call loop#idol242_1.h 0 1 s) (* (call loop#idol242_1.h 0 1 s) 8)) 4294967296) 11)) 32768)) 4294967296)",
+   "after": "(% (+ (^ (& 4294967295 (+ (call loop#idol242_1.h 0 1 s) (<< (call loop#idol242_1.h 0 1 s) 3))) (>> (& 4294967295 (+ (call loop#idol242_1.h 0 1 s) (<< (call loop#idol242_1.h 0 1 s) 3))) 11)) (* (^ (& 4294967295 (+ (call loop#idol242_1.h 0 1 s) (<< (call loop#idol242_1.h 0 1 s) 3))) (>> (& 4294967295 (+ (call loop#idol242_1.h 0 1 s) (<< (call loop#idol242_1.h 0 1 s) 3))) 11)) 32768)) 4294967296)",
    "steps": [
     {
-     "from": "(* (call loop#idol449_1.h 0 1 s) 8)",
-     "to": "(<< (call loop#idol449_1.h 0 1 s) 3)",
+     "from": "(* (call loop#idol242_1.h 0 1 s) 8)",
+     "to": "(<< (call loop#idol242_1.h 0 1 s) 3)",
      "ops": [
       3,
       1
@@ -48643,8 +48643,8 @@
      "proof": "nf"
     },
     {
-     "from": "(% (+ (call loop#idol449_1.h 0 1 s) (<< (call loop#idol449_1.h 0 1 s) 3)) 4294967296)",
-     "to": "(& 4294967295 (+ (call loop#idol449_1.h 0 1 s) (<< (call loop#idol449_1.h 0 1 s) 3)))",
+     "from": "(% (+ (call loop#idol242_1.h 0 1 s) (<< (call loop#idol242_1.h 0 1 s) 3)) 4294967296)",
+     "to": "(& 4294967295 (+ (call loop#idol242_1.h 0 1 s) (<< (call loop#idol242_1.h 0 1 s) 3)))",
      "ops": [
       22,
       3
@@ -48652,8 +48652,8 @@
      "proof": "nf"
     },
     {
-     "from": "(* (call loop#idol449_1.h 0 1 s) 8)",
-     "to": "(<< (call loop#idol449_1.h 0 1 s) 3)",
+     "from": "(* (call loop#idol242_1.h 0 1 s) 8)",
+     "to": "(<< (call loop#idol242_1.h 0 1 s) 3)",
      "ops": [
       3,
       1
@@ -48661,8 +48661,8 @@
      "proof": "nf"
     },
     {
-     "from": "(% (+ (call loop#idol449_1.h 0 1 s) (<< (call loop#idol449_1.h 0 1 s) 3)) 4294967296)",
-     "to": "(& 4294967295 (+ (call loop#idol449_1.h 0 1 s) (<< (call loop#idol449_1.h 0 1 s) 3)))",
+     "from": "(% (+ (call loop#idol242_1.h 0 1 s) (<< (call loop#idol242_1.h 0 1 s) 3)) 4294967296)",
+     "to": "(& 4294967295 (+ (call loop#idol242_1.h 0 1 s) (<< (call loop#idol242_1.h 0 1 s) 3)))",
      "ops": [
       22,
       3
@@ -48670,8 +48670,8 @@
      "proof": "nf"
     },
     {
-     "from": "(* (call loop#idol449_1.h 0 1 s) 8)",
-     "to": "(<< (call loop#idol449_1.h 0 1 s) 3)",
+     "from": "(* (call loop#idol242_1.h 0 1 s) 8)",
+     "to": "(<< (call loop#idol242_1.h 0 1 s) 3)",
      "ops": [
       3,
       1
@@ -48679,8 +48679,8 @@
      "proof": "nf"
     },
     {
-     "from": "(% (+ (call loop#idol449_1.h 0 1 s) (<< (call loop#idol449_1.h 0 1 s) 3)) 4294967296)",
-     "to": "(& 4294967295 (+ (call loop#idol449_1.h 0 1 s) (<< (call loop#idol449_1.h 0 1 s) 3)))",
+     "from": "(% (+ (call loop#idol242_1.h 0 1 s) (<< (call loop#idol242_1.h 0 1 s) 3)) 4294967296)",
+     "to": "(& 4294967295 (+ (call loop#idol242_1.h 0 1 s) (<< (call loop#idol242_1.h 0 1 s) 3)))",
      "ops": [
       22,
       3
@@ -48688,8 +48688,8 @@
      "proof": "nf"
     },
     {
-     "from": "(* (call loop#idol449_1.h 0 1 s) 8)",
-     "to": "(<< (call loop#idol449_1.h 0 1 s) 3)",
+     "from": "(* (call loop#idol242_1.h 0 1 s) 8)",
+     "to": "(<< (call loop#idol242_1.h 0 1 s) 3)",
      "ops": [
       3,
       1
@@ -48697,8 +48697,8 @@
      "proof": "nf"
     },
     {
-     "from": "(% (+ (call loop#idol449_1.h 0 1 s) (<< (call loop#idol449_1.h 0 1 s) 3)) 4294967296)",
-     "to": "(& 4294967295 (+ (call loop#idol449_1.h 0 1 s) (<< (call loop#idol449_1.h 0 1 s) 3)))",
+     "from": "(% (+ (call loop#idol242_1.h 0 1 s) (<< (call loop#idol242_1.h 0 1 s) 3)) 4294967296)",
+     "to": "(& 4294967295 (+ (call loop#idol242_1.h 0 1 s) (<< (call loop#idol242_1.h 0 1 s) 3)))",
      "ops": [
       22,
       3
@@ -49949,8 +49949,8 @@
     8
    ],
    "whole_proof": "nf",
-   "before": "(+ (call loop#idol675_1.k (+ (ite first (// delta 700) (// delta 2)) (// (ite first (// delta 700) (// delta 2)) points)) 0) (// (* 36 (call loop#idol675_1.delta (+ (ite first (// delta 700) (// delta 2)) (// (ite first (// delta 700) (// delta 2)) points)) 0)) (+ (call loop#idol675_1.delta (+ (ite first (// delta 700) (// delta 2)) (// (ite first (// delta 700) (// delta 2)) points)) 0) 38)))",
-   "after": "(+ (call loop#idol675_1.k (+ (ite first (// delta 700) (>> delta 1)) (// (ite first (// delta 700) (>> delta 1)) points)) 0) (// (* 36 (call loop#idol675_1.delta (+ (ite first (// delta 700) (>> delta 1)) (// (ite first (// delta 700) (>> delta 1)) points)) 0)) (+ (call loop#idol675_1.delta (+ (ite first (// delta 700) (>> delta 1)) (// (ite first (// delta 700) (>> delta 1)) points)) 0) 38)))",
+   "before": "(+ (call loop#idol363_1.k (+ (ite first (// delta 700) (// delta 2)) (// (ite first (// delta 700) (// delta 2)) points)) 0) (// (* 36 (call loop#idol363_1.delta (+ (ite first (// delta 700) (// delta 2)) (// (ite first (// delta 700) (// delta 2)) points)) 0)) (+ (call loop#idol363_1.delta (+ (ite first (// delta 700) (// delta 2)) (// (ite first (// delta 700) (// delta 2)) points)) 0) 38)))",
+   "after": "(+ (call loop#idol363_1.k (+ (ite first (// delta 700) (>> delta 1)) (// (ite first (// delta 700) (>> delta 1)) points)) 0) (// (* 36 (call loop#idol363_1.delta (+ (ite first (// delta 700) (>> delta 1)) (// (ite first (// delta 700) (>> delta 1)) points)) 0)) (+ (call loop#idol363_1.delta (+ (ite first (// delta 700) (>> delta 1)) (// (ite first (// delta 700) (>> delta 1)) points)) 0) 38)))",
    "steps": [
     {
      "from": "(// delta 2)",
@@ -55644,182 +55644,6 @@
    ]
   },
   {
-   "site": "c idol-lib/qoi/dif.c:be32:return",
-   "cycles": [
-    20,
-    8
-   ],
-   "ops": [
-    20,
-    8
-   ],
-   "whole_proof": "solver",
-   "before": "(& (| (& (| (& (| (& (<< (& (& r:p:0ea56b 255) 4294967295) 24) 4294967295) (& (<< (& (& r:p:15942a 255) 4294967295) 16) 4294967295)) 4294967295) (& (<< (& (& r:p:38c7e9 255) 4294967295) 8) 4294967295)) 4294967295) (& (& r:p:23f6a8 255) 4294967295)) 4294967295)",
-   "after": "(& (| (& (| (+ (<< r:p:15942a 16) (<< r:p:0ea56b 24)) (<< r:p:38c7e9 8)) 4294967295) r:p:23f6a8) 4294967295)",
-   "steps": [
-    {
-     "from": "(& (& r:p:0ea56b 255) 4294967295)",
-     "to": "r:p:0ea56b",
-     "ops": [
-      2,
-      0
-     ],
-     "proof": "nf"
-    },
-    {
-     "from": "(& (<< r:p:0ea56b 24) 4294967295)",
-     "to": "(<< r:p:0ea56b 24)",
-     "ops": [
-      2,
-      1
-     ],
-     "proof": "solver"
-    },
-    {
-     "from": "(& (& r:p:15942a 255) 4294967295)",
-     "to": "r:p:15942a",
-     "ops": [
-      2,
-      0
-     ],
-     "proof": "nf"
-    },
-    {
-     "from": "(& (<< r:p:15942a 16) 4294967295)",
-     "to": "(<< r:p:15942a 16)",
-     "ops": [
-      2,
-      1
-     ],
-     "proof": "solver"
-    },
-    {
-     "from": "(& (| (<< r:p:0ea56b 24) (<< r:p:15942a 16)) 4294967295)",
-     "to": "(+ (<< r:p:15942a 16) (<< r:p:0ea56b 24))",
-     "ops": [
-      4,
-      3
-     ],
-     "proof": "solver"
-    },
-    {
-     "from": "(& (& r:p:38c7e9 255) 4294967295)",
-     "to": "r:p:38c7e9",
-     "ops": [
-      2,
-      0
-     ],
-     "proof": "nf"
-    },
-    {
-     "from": "(& (<< r:p:38c7e9 8) 4294967295)",
-     "to": "(<< r:p:38c7e9 8)",
-     "ops": [
-      2,
-      1
-     ],
-     "proof": "solver"
-    },
-    {
-     "from": "(& (& r:p:23f6a8 255) 4294967295)",
-     "to": "r:p:23f6a8",
-     "ops": [
-      2,
-      0
-     ],
-     "proof": "nf"
-    }
-   ]
-  },
-  {
-   "site": "c idol-lib/qoi/realize.c:be32:return",
-   "cycles": [
-    20,
-    8
-   ],
-   "ops": [
-    20,
-    8
-   ],
-   "whole_proof": "solver",
-   "before": "(& (| (& (| (& (| (& (<< (& (& r:p:0ea56b 255) 4294967295) 24) 4294967295) (& (<< (& (& r:p:15942a 255) 4294967295) 16) 4294967295)) 4294967295) (& (<< (& (& r:p:38c7e9 255) 4294967295) 8) 4294967295)) 4294967295) (& (& r:p:23f6a8 255) 4294967295)) 4294967295)",
-   "after": "(& (| (& (| (+ (<< r:p:15942a 16) (<< r:p:0ea56b 24)) (<< r:p:38c7e9 8)) 4294967295) r:p:23f6a8) 4294967295)",
-   "steps": [
-    {
-     "from": "(& (& r:p:0ea56b 255) 4294967295)",
-     "to": "r:p:0ea56b",
-     "ops": [
-      2,
-      0
-     ],
-     "proof": "nf"
-    },
-    {
-     "from": "(& (<< r:p:0ea56b 24) 4294967295)",
-     "to": "(<< r:p:0ea56b 24)",
-     "ops": [
-      2,
-      1
-     ],
-     "proof": "solver"
-    },
-    {
-     "from": "(& (& r:p:15942a 255) 4294967295)",
-     "to": "r:p:15942a",
-     "ops": [
-      2,
-      0
-     ],
-     "proof": "nf"
-    },
-    {
-     "from": "(& (<< r:p:15942a 16) 4294967295)",
-     "to": "(<< r:p:15942a 16)",
-     "ops": [
-      2,
-      1
-     ],
-     "proof": "solver"
-    },
-    {
-     "from": "(& (| (<< r:p:0ea56b 24) (<< r:p:15942a 16)) 4294967295)",
-     "to": "(+ (<< r:p:15942a 16) (<< r:p:0ea56b 24))",
-     "ops": [
-      4,
-      3
-     ],
-     "proof": "solver"
-    },
-    {
-     "from": "(& (& r:p:38c7e9 255) 4294967295)",
-     "to": "r:p:38c7e9",
-     "ops": [
-      2,
-      0
-     ],
-     "proof": "nf"
-    },
-    {
-     "from": "(& (<< r:p:38c7e9 8) 4294967295)",
-     "to": "(<< r:p:38c7e9 8)",
-     "ops": [
-      2,
-      1
-     ],
-     "proof": "solver"
-    },
-    {
-     "from": "(& (& r:p:23f6a8 255) 4294967295)",
-     "to": "r:p:23f6a8",
-     "ops": [
-      2,
-      0
-     ],
-     "proof": "nf"
-    }
-   ]
-  },
-  {
    "site": "c idol-lib/sha256/realize.c:block.loop3:e",
    "cycles": [
     50,
@@ -57629,6 +57453,164 @@
     {
      "from": "(& (& b c) 4294967295)",
      "to": "(& b c)",
+     "ops": [
+      2,
+      1
+     ],
+     "proof": "solver"
+    }
+   ]
+  },
+  {
+   "site": "c idol-lib/qoi/dif.c:be32:return",
+   "cycles": [
+    16,
+    9
+   ],
+   "ops": [
+    16,
+    9
+   ],
+   "whole_proof": "solver",
+   "before": "(& (| (& (| (& (| (& (<< (& r:p:0ea56b 255) 24) 4294967295) (& (<< (& r:p:15942a 255) 16) 4294967295)) 4294967295) (& (<< (& r:p:38c7e9 255) 8) 4294967295)) 4294967295) (& r:p:23f6a8 255)) 4294967295)",
+   "after": "(& (| (& (| (+ (<< r:p:15942a 16) (<< r:p:0ea56b 24)) (<< r:p:38c7e9 8)) 4294967295) (& r:p:23f6a8 255)) 4294967295)",
+   "steps": [
+    {
+     "from": "(<< (& r:p:0ea56b 255) 24)",
+     "to": "(<< r:p:0ea56b 24)",
+     "ops": [
+      2,
+      1
+     ],
+     "proof": "nf"
+    },
+    {
+     "from": "(& (<< r:p:0ea56b 24) 4294967295)",
+     "to": "(<< r:p:0ea56b 24)",
+     "ops": [
+      2,
+      1
+     ],
+     "proof": "solver"
+    },
+    {
+     "from": "(<< (& r:p:15942a 255) 16)",
+     "to": "(<< r:p:15942a 16)",
+     "ops": [
+      2,
+      1
+     ],
+     "proof": "nf"
+    },
+    {
+     "from": "(& (<< r:p:15942a 16) 4294967295)",
+     "to": "(<< r:p:15942a 16)",
+     "ops": [
+      2,
+      1
+     ],
+     "proof": "solver"
+    },
+    {
+     "from": "(& (| (<< r:p:0ea56b 24) (<< r:p:15942a 16)) 4294967295)",
+     "to": "(+ (<< r:p:15942a 16) (<< r:p:0ea56b 24))",
+     "ops": [
+      4,
+      3
+     ],
+     "proof": "solver"
+    },
+    {
+     "from": "(<< (& r:p:38c7e9 255) 8)",
+     "to": "(<< r:p:38c7e9 8)",
+     "ops": [
+      2,
+      1
+     ],
+     "proof": "nf"
+    },
+    {
+     "from": "(& (<< r:p:38c7e9 8) 4294967295)",
+     "to": "(<< r:p:38c7e9 8)",
+     "ops": [
+      2,
+      1
+     ],
+     "proof": "solver"
+    }
+   ]
+  },
+  {
+   "site": "c idol-lib/qoi/realize.c:be32:return",
+   "cycles": [
+    16,
+    9
+   ],
+   "ops": [
+    16,
+    9
+   ],
+   "whole_proof": "solver",
+   "before": "(& (| (& (| (& (| (& (<< (& r:p:0ea56b 255) 24) 4294967295) (& (<< (& r:p:15942a 255) 16) 4294967295)) 4294967295) (& (<< (& r:p:38c7e9 255) 8) 4294967295)) 4294967295) (& r:p:23f6a8 255)) 4294967295)",
+   "after": "(& (| (& (| (+ (<< r:p:15942a 16) (<< r:p:0ea56b 24)) (<< r:p:38c7e9 8)) 4294967295) (& r:p:23f6a8 255)) 4294967295)",
+   "steps": [
+    {
+     "from": "(<< (& r:p:0ea56b 255) 24)",
+     "to": "(<< r:p:0ea56b 24)",
+     "ops": [
+      2,
+      1
+     ],
+     "proof": "nf"
+    },
+    {
+     "from": "(& (<< r:p:0ea56b 24) 4294967295)",
+     "to": "(<< r:p:0ea56b 24)",
+     "ops": [
+      2,
+      1
+     ],
+     "proof": "solver"
+    },
+    {
+     "from": "(<< (& r:p:15942a 255) 16)",
+     "to": "(<< r:p:15942a 16)",
+     "ops": [
+      2,
+      1
+     ],
+     "proof": "nf"
+    },
+    {
+     "from": "(& (<< r:p:15942a 16) 4294967295)",
+     "to": "(<< r:p:15942a 16)",
+     "ops": [
+      2,
+      1
+     ],
+     "proof": "solver"
+    },
+    {
+     "from": "(& (| (<< r:p:0ea56b 24) (<< r:p:15942a 16)) 4294967295)",
+     "to": "(+ (<< r:p:15942a 16) (<< r:p:0ea56b 24))",
+     "ops": [
+      4,
+      3
+     ],
+     "proof": "solver"
+    },
+    {
+     "from": "(<< (& r:p:38c7e9 255) 8)",
+     "to": "(<< r:p:38c7e9 8)",
+     "ops": [
+      2,
+      1
+     ],
+     "proof": "nf"
+    },
+    {
+     "from": "(& (<< r:p:38c7e9 8) 4294967295)",
+     "to": "(<< r:p:38c7e9 8)",
      "ops": [
       2,
       1
@@ -60433,8 +60415,8 @@
     4
    ],
    "whole_proof": "solver",
-   "before": "(ite (ne (eq (- (^ (& kind 4294967295) 2147483648) 2147483648) 12) 0) (call v_str@9d15c491 (+ o (+ (call b16 o) (* (call b16 (+ o 2)) 65536)))) (ite (ne (eq (- (^ (& kind 4294967295) 2147483648) 2147483648) 14) 0) (call v_ref@95398615 (+ o (+ (call b16 o) (* (call b16 (+ o 2)) 65536)))) (ite (ne (eq (- (^ (& kind 4294967295) 2147483648) 2147483648) 15) 0) (call v_ref@95398615 o) (call readscalar@64f2ab98 o (- (^ (& kind 4294967295) 2147483648) 2147483648)))))",
-   "after": "(ite (ne (eq kind 12) 0) (call v_str@9d15c491 (+ o (+ (call b16 o) (<< (call b16 (+ o 2)) 16)))) (ite (ne (eq kind 14) 0) (call v_ref@95398615 (+ o (+ (call b16 o) (<< (call b16 (+ o 2)) 16)))) (ite (ne (eq kind 15) 0) (call v_ref@95398615 o) (call readscalar@64f2ab98 o kind))))",
+   "before": "(ite (ne (eq (- (^ (& kind 4294967295) 2147483648) 2147483648) 12) 0) (call v_str@b1c03913 (+ o (+ (call b16 o) (* (call b16 (+ o 2)) 65536)))) (ite (ne (eq (- (^ (& kind 4294967295) 2147483648) 2147483648) 14) 0) (call v_ref@95398615 (+ o (+ (call b16 o) (* (call b16 (+ o 2)) 65536)))) (ite (ne (eq (- (^ (& kind 4294967295) 2147483648) 2147483648) 15) 0) (call v_ref@95398615 o) (call readscalar@64f2ab98 o (- (^ (& kind 4294967295) 2147483648) 2147483648)))))",
+   "after": "(ite (ne (eq kind 12) 0) (call v_str@b1c03913 (+ o (+ (call b16 o) (<< (call b16 (+ o 2)) 16)))) (ite (ne (eq kind 14) 0) (call v_ref@95398615 (+ o (+ (call b16 o) (<< (call b16 (+ o 2)) 16)))) (ite (ne (eq kind 15) 0) (call v_ref@95398615 o) (call readscalar@64f2ab98 o kind))))",
    "steps": [
     {
      "from": "(^ (& kind 4294967295) 2147483648)",
@@ -61231,16 +61213,16 @@
   {
    "site": "c idol-lib/murmur3/bench.c:murmur3.loop1:h",
    "cycles": [
-    45,
-    41
+    46,
+    42
    ],
    "ops": [
-    39,
-    35
+    40,
+    36
    ],
    "whole_proof": "solver",
-   "before": "(& (+ (& (* (& (& (| (& (<< (& (& (& (^ (& h 4294967295) (& (& (* (& (& (| (& (<< (& (& (& (* (& k 4294967295) (& c1 4294967295)) 4294967295) 4294967295) 4294967295) (- (^ (& 15 4294967295) 2147483648) 2147483648)) 4294967295) (>> (& (& (& (* (& k 4294967295) (& c1 4294967295)) 4294967295) 4294967295) 4294967295) (- 32 (- (^ (& 15 4294967295) 2147483648) 2147483648)))) 4294967295) 4294967295) (& c2 4294967295)) 4294967295) 4294967295)) 4294967295) 4294967295) 4294967295) (- (^ (& 13 4294967295) 2147483648) 2147483648)) 4294967295) (>> (& (& (& (^ (& h 4294967295) (& (& (* (& (& (| (& (<< (& (& (& (* (& k 4294967295) (& c1 4294967295)) 4294967295) 4294967295) 4294967295) (- (^ (& 15 4294967295) 2147483648) 2147483648)) 4294967295) (>> (& (& (& (* (& k 4294967295) (& c1 4294967295)) 4294967295) 4294967295) 4294967295) (- 32 (- (^ (& 15 4294967295) 2147483648) 2147483648)))) 4294967295) 4294967295) (& c2 4294967295)) 4294967295) 4294967295)) 4294967295) 4294967295) 4294967295) (- 32 (- (^ (& 13 4294967295) 2147483648) 2147483648)))) 4294967295) 4294967295) 5) 4294967295) 3864292196) 4294967295)",
-   "after": "(& (+ (& (* (& (& (| (& (<< (& (& (& (^ (& h 4294967295) (& (& (* (& (& (| (& 4294967295 (<< (* c1 k) 15)) (>> (& 4294967295 (* c1 k)) (- 32 (- (^ (& 15 4294967295) 2147483648) 2147483648)))) 4294967295) 4294967295) (& c2 4294967295)) 4294967295) 4294967295)) 4294967295) 4294967295) 4294967295) (- (^ (& 13 4294967295) 2147483648) 2147483648)) 4294967295) (>> (& (& (& (^ (& h 4294967295) (& (& (* (& (& (| (& 4294967295 (<< (* c1 k) 15)) (>> (& 4294967295 (* c1 k)) (- 32 (- (^ (& 15 4294967295) 2147483648) 2147483648)))) 4294967295) 4294967295) (& c2 4294967295)) 4294967295) 4294967295)) 4294967295) 4294967295) 4294967295) (- 32 (- (^ (& 13 4294967295) 2147483648) 2147483648)))) 4294967295) 4294967295) 5) 4294967295) 3864292196) 4294967295)",
+   "before": "(& (+ (& (* (& (& (| (& (<< (& (& (& (^ (& h 4294967295) (& (& (* (& (& (| (& (<< (& (& (& (* (& k 4294967295) (& c1 4294967295)) 4294967295) 4294967295) 4294967295) (- (^ (& 15 4294967295) 2147483648) 2147483648)) 4294967295) (>> (& (& (& (* (& k 4294967295) (& c1 4294967295)) 4294967295) 4294967295) 4294967295) (- 32 (- (^ (& 15 4294967295) 2147483648) 2147483648)))) 4294967295) 4294967295) (& c2 4294967295)) 4294967295) 4294967295)) 4294967295) 4294967295) 4294967295) (- (^ (& 13 4294967295) 2147483648) 2147483648)) 4294967295) (>> (& (& (& (^ (& h 4294967295) (& (& (* (& (& (| (& (<< (& (& (& (* (& k 4294967295) (& c1 4294967295)) 4294967295) 4294967295) 4294967295) (- (^ (& 15 4294967295) 2147483648) 2147483648)) 4294967295) (>> (& (& (& (* (& k 4294967295) (& c1 4294967295)) 4294967295) 4294967295) 4294967295) (- 32 (- (^ (& 15 4294967295) 2147483648) 2147483648)))) 4294967295) 4294967295) (& c2 4294967295)) 4294967295) 4294967295)) 4294967295) 4294967295) 4294967295) (- 32 (- (^ (& 13 4294967295) 2147483648) 2147483648)))) 4294967295) 4294967295) (& 5 4294967295)) 4294967295) 3864292196) 4294967295)",
+   "after": "(& (+ (& (* (& (& (| (& (<< (& (& (& (^ (& h 4294967295) (& (& (* (& (& (| (& 4294967295 (<< (* c1 k) 15)) (>> (& 4294967295 (* c1 k)) (- 32 (- (^ (& 15 4294967295) 2147483648) 2147483648)))) 4294967295) 4294967295) (& c2 4294967295)) 4294967295) 4294967295)) 4294967295) 4294967295) 4294967295) (- (^ (& 13 4294967295) 2147483648) 2147483648)) 4294967295) (>> (& (& (& (^ (& h 4294967295) (& (& (* (& (& (| (& 4294967295 (<< (* c1 k) 15)) (>> (& 4294967295 (* c1 k)) (- 32 (- (^ (& 15 4294967295) 2147483648) 2147483648)))) 4294967295) 4294967295) (& c2 4294967295)) 4294967295) 4294967295)) 4294967295) 4294967295) 4294967295) (- 32 (- (^ (& 13 4294967295) 2147483648) 2147483648)))) 4294967295) 4294967295) (& 5 4294967295)) 4294967295) 3864292196) 4294967295)",
    "steps": [
     {
      "from": "(* (& k 4294967295) (& c1 4294967295))",
@@ -63784,8 +63766,8 @@
     4
    ],
    "whole_proof": "solver",
-   "before": "(- (- (^ (& width 4294967295) 2147483648) 2147483648) (- (^ (& (call loop#c1004_1.start 0 raw width) 4294967295) 2147483648) 2147483648))",
-   "after": "(- width (- (^ (& (call loop#c1004_1.start 0 raw width) 4294967295) 2147483648) 2147483648))",
+   "before": "(- (- (^ (& width 4294967295) 2147483648) 2147483648) (- (^ (& (call loop#c532_1.start 0 raw width) 4294967295) 2147483648) 2147483648))",
+   "after": "(- width (- (^ (& (call loop#c532_1.start 0 raw width) 4294967295) 2147483648) 2147483648))",
    "steps": [
     {
      "from": "(^ (& width 4294967295) 2147483648)",
@@ -64370,8 +64352,8 @@
     4
    ],
    "whole_proof": "solver",
-   "before": "(+ (call loop#c1027_1.k (+ (ite (ne (- (^ (& first 4294967295) 2147483648) 2147483648) 0) (call cdiv delta 700) (call cdiv delta 2)) (call cdiv (ite (ne (- (^ (& first 4294967295) 2147483648) 2147483648) 0) (call cdiv delta 700) (call cdiv delta 2)) points)) 0) (call cdiv (* 36 (call loop#c1027_1.delta (+ (ite (ne (- (^ (& first 4294967295) 2147483648) 2147483648) 0) (call cdiv delta 700) (call cdiv delta 2)) (call cdiv (ite (ne (- (^ (& first 4294967295) 2147483648) 2147483648) 0) (call cdiv delta 700) (call cdiv delta 2)) points)) 0)) (+ (call loop#c1027_1.delta (+ (ite (ne (- (^ (& first 4294967295) 2147483648) 2147483648) 0) (call cdiv delta 700) (call cdiv delta 2)) (call cdiv (ite (ne (- (^ (& first 4294967295) 2147483648) 2147483648) 0) (call cdiv delta 700) (call cdiv delta 2)) points)) 0) 38)))",
-   "after": "(+ (call loop#c1027_1.k (+ (ite (ne first 0) (call cdiv delta 700) (call cdiv delta 2)) (call cdiv (ite (ne first 0) (call cdiv delta 700) (call cdiv delta 2)) points)) 0) (call cdiv (* 36 (call loop#c1027_1.delta (+ (ite (ne first 0) (call cdiv delta 700) (call cdiv delta 2)) (call cdiv (ite (ne first 0) (call cdiv delta 700) (call cdiv delta 2)) points)) 0)) (+ (call loop#c1027_1.delta (+ (ite (ne first 0) (call cdiv delta 700) (call cdiv delta 2)) (call cdiv (ite (ne first 0) (call cdiv delta 700) (call cdiv delta 2)) points)) 0) 38)))",
+   "before": "(+ (call loop#c548_1.k (+ (ite (ne (- (^ (& first 4294967295) 2147483648) 2147483648) 0) (call cdiv delta 700) (call cdiv delta 2)) (call cdiv (ite (ne (- (^ (& first 4294967295) 2147483648) 2147483648) 0) (call cdiv delta 700) (call cdiv delta 2)) points)) 0) (call cdiv (* 36 (call loop#c548_1.delta (+ (ite (ne (- (^ (& first 4294967295) 2147483648) 2147483648) 0) (call cdiv delta 700) (call cdiv delta 2)) (call cdiv (ite (ne (- (^ (& first 4294967295) 2147483648) 2147483648) 0) (call cdiv delta 700) (call cdiv delta 2)) points)) 0)) (+ (call loop#c548_1.delta (+ (ite (ne (- (^ (& first 4294967295) 2147483648) 2147483648) 0) (call cdiv delta 700) (call cdiv delta 2)) (call cdiv (ite (ne (- (^ (& first 4294967295) 2147483648) 2147483648) 0) (call cdiv delta 700) (call cdiv delta 2)) points)) 0) 38)))",
+   "after": "(+ (call loop#c548_1.k (+ (ite (ne first 0) (call cdiv delta 700) (call cdiv delta 2)) (call cdiv (ite (ne first 0) (call cdiv delta 700) (call cdiv delta 2)) points)) 0) (call cdiv (* 36 (call loop#c548_1.delta (+ (ite (ne first 0) (call cdiv delta 700) (call cdiv delta 2)) (call cdiv (ite (ne first 0) (call cdiv delta 700) (call cdiv delta 2)) points)) 0)) (+ (call loop#c548_1.delta (+ (ite (ne first 0) (call cdiv delta 700) (call cdiv delta 2)) (call cdiv (ite (ne first 0) (call cdiv delta 700) (call cdiv delta 2)) points)) 0) 38)))",
    "steps": [
     {
      "from": "(^ (& first 4294967295) 2147483648)",
@@ -66245,12 +66227,12 @@
     2
    ],
    "whole_proof": "nf",
-   "before": "(+ (* (call loop#idol2_1.b a b 1 r:s:bb0a85 s) 65536) (call loop#idol2_1.a a b 1 r:s:bb0a85 s))",
-   "after": "(+ (<< (call loop#idol2_1.b a b 1 r:s:bb0a85 s) 16) (call loop#idol2_1.a a b 1 r:s:bb0a85 s))",
+   "before": "(+ (* (call loop#idol1_1.b a b 1 r:s:bb0a85 s) 65536) (call loop#idol1_1.a a b 1 r:s:bb0a85 s))",
+   "after": "(+ (<< (call loop#idol1_1.b a b 1 r:s:bb0a85 s) 16) (call loop#idol1_1.a a b 1 r:s:bb0a85 s))",
    "steps": [
     {
-     "from": "(* (call loop#idol2_1.b a b 1 r:s:bb0a85 s) 65536)",
-     "to": "(<< (call loop#idol2_1.b a b 1 r:s:bb0a85 s) 16)",
+     "from": "(* (call loop#idol1_1.b a b 1 r:s:bb0a85 s) 65536)",
+     "to": "(<< (call loop#idol1_1.b a b 1 r:s:bb0a85 s) 16)",
      "ops": [
       3,
       1
@@ -66597,12 +66579,12 @@
     6
    ],
    "whole_proof": "nf",
-   "before": "(ite (ite (ne (eq (call :len a) 0) 0) (ne (eq (call :len b) 0) 0) 0) 10000 (ite (ite (ne (lt (call :len a) 2) 0) 1 (ne (lt (call :len b) 2) 0)) (ite (eq a b) 10000 0) (// (* (* 2 (call loop#idol313_1.m 1 0 (call zeros (- (call :len b) 1)) a b (call :len a) (call :len b))) 10000) (- (+ (call :len a) (call :len b)) 2))))",
-   "after": "(ite (ite (ne (eq (call :len a) 0) 0) (ne (eq (call :len b) 0) 0) 0) 10000 (ite (ite (ne (lt (call :len a) 2) 0) 1 (ne (lt (call :len b) 2) 0)) (ite (eq a b) 10000 0) (// (* (<< (call loop#idol313_1.m 1 0 (call zeros (- (call :len b) 1)) a b (call :len a) (call :len b)) 1) 10000) (- (+ (call :len a) (call :len b)) 2))))",
+   "before": "(ite (ite (ne (eq (call :len a) 0) 0) (ne (eq (call :len b) 0) 0) 0) 10000 (ite (ite (ne (lt (call :len a) 2) 0) 1 (ne (lt (call :len b) 2) 0)) (ite (eq a b) 10000 0) (// (* (* 2 (call loop#idol178_1.m 1 0 (call zeros (- (call :len b) 1)) a b (call :len a) (call :len b))) 10000) (- (+ (call :len a) (call :len b)) 2))))",
+   "after": "(ite (ite (ne (eq (call :len a) 0) 0) (ne (eq (call :len b) 0) 0) 0) 10000 (ite (ite (ne (lt (call :len a) 2) 0) 1 (ne (lt (call :len b) 2) 0)) (ite (eq a b) 10000 0) (// (* (<< (call loop#idol178_1.m 1 0 (call zeros (- (call :len b) 1)) a b (call :len a) (call :len b)) 1) 10000) (- (+ (call :len a) (call :len b)) 2))))",
    "steps": [
     {
-     "from": "(* 2 (call loop#idol313_1.m 1 0 (call zeros (- (call :len b) 1)) a b (call :len a) (call :len b)))",
-     "to": "(<< (call loop#idol313_1.m 1 0 (call zeros (- (call :len b) 1)) a b (call :len a) (call :len b)) 1)",
+     "from": "(* 2 (call loop#idol178_1.m 1 0 (call zeros (- (call :len b) 1)) a b (call :len a) (call :len b)))",
+     "to": "(<< (call loop#idol178_1.m 1 0 (call zeros (- (call :len b) 1)) a b (call :len a) (call :len b)) 1)",
      "ops": [
       4,
       2
@@ -66647,12 +66629,12 @@
     2
    ],
    "whole_proof": "nf",
-   "before": "(+ (* (call loop#idol351_1.b 0 0 1 s) 256) (call loop#idol351_1.a 0 0 1 s))",
-   "after": "(+ (<< (call loop#idol351_1.b 0 0 1 s) 8) (call loop#idol351_1.a 0 0 1 s))",
+   "before": "(+ (* (call loop#idol194_1.b 0 0 1 s) 256) (call loop#idol194_1.a 0 0 1 s))",
+   "after": "(+ (<< (call loop#idol194_1.b 0 0 1 s) 8) (call loop#idol194_1.a 0 0 1 s))",
    "steps": [
     {
-     "from": "(* (call loop#idol351_1.b 0 0 1 s) 256)",
-     "to": "(<< (call loop#idol351_1.b 0 0 1 s) 8)",
+     "from": "(* (call loop#idol194_1.b 0 0 1 s) 256)",
+     "to": "(<< (call loop#idol194_1.b 0 0 1 s) 8)",
      "ops": [
       3,
       1
@@ -66747,12 +66729,12 @@
     2
    ],
    "whole_proof": "nf",
-   "before": "(+ (* (call loop#idol357_1.b 0 0 1 s) 65536) (call loop#idol357_1.a 0 0 1 s))",
-   "after": "(+ (<< (call loop#idol357_1.b 0 0 1 s) 16) (call loop#idol357_1.a 0 0 1 s))",
+   "before": "(+ (* (call loop#idol196_1.b 0 0 1 s) 65536) (call loop#idol196_1.a 0 0 1 s))",
+   "after": "(+ (<< (call loop#idol196_1.b 0 0 1 s) 16) (call loop#idol196_1.a 0 0 1 s))",
    "steps": [
     {
-     "from": "(* (call loop#idol357_1.b 0 0 1 s) 65536)",
-     "to": "(<< (call loop#idol357_1.b 0 0 1 s) 16)",
+     "from": "(* (call loop#idol196_1.b 0 0 1 s) 65536)",
+     "to": "(<< (call loop#idol196_1.b 0 0 1 s) 16)",
      "ops": [
       3,
       1
@@ -67097,12 +67079,12 @@
     2
    ],
    "whole_proof": "nf",
-   "before": "(+ (* (call loop#c927_1.b a b 0 n s) 65536) (call loop#c927_1.a a b 0 n s))",
-   "after": "(+ (<< (call loop#c927_1.b a b 0 n s) 16) (call loop#c927_1.a a b 0 n s))",
+   "before": "(+ (* (call loop#c492_1.b a b 0 n s) 65536) (call loop#c492_1.a a b 0 n s))",
+   "after": "(+ (<< (call loop#c492_1.b a b 0 n s) 16) (call loop#c492_1.a a b 0 n s))",
    "steps": [
     {
-     "from": "(* (call loop#c927_1.b a b 0 n s) 65536)",
-     "to": "(<< (call loop#c927_1.b a b 0 n s) 16)",
+     "from": "(* (call loop#c492_1.b a b 0 n s) 65536)",
+     "to": "(<< (call loop#c492_1.b a b 0 n s) 16)",
      "ops": [
       3,
       1
@@ -71243,6 +71225,74 @@
      "ops": [
       3,
       2
+     ],
+     "proof": "solver"
+    }
+   ]
+  },
+  {
+   "site": "c idol-lib/sha256/realize.c:block.loop2:s0",
+   "cycles": [
+    18,
+    17
+   ],
+   "ops": [
+    18,
+    17
+   ],
+   "whole_proof": "solver",
+   "before": "(& (^ (& (^ (& (| (>> (& r:sched:w:4e7456 4294967295) 7) (& (<< (& r:sched:w:4e7456 4294967295) (- 32 7)) 4294967295)) 4294967295) (& (| (>> (& r:sched:w:4e7456 4294967295) 18) (& (<< (& r:sched:w:4e7456 4294967295) (- 32 18)) 4294967295)) 4294967295)) 4294967295) (>> (& r:sched:w:4e7456 4294967295) 3)) 4294967295)",
+   "after": "(& (^ (& (^ (& (| (>> (& r:sched:w:4e7456 4294967295) 7) (& 4294967295 (>> (<< r:sched:w:4e7456 32) 7))) 4294967295) (& (| (>> (& r:sched:w:4e7456 4294967295) 18) (& 4294967295 (>> (<< r:sched:w:4e7456 32) 18))) 4294967295)) 4294967295) (>> (& r:sched:w:4e7456 4294967295) 3)) 4294967295)",
+   "steps": [
+    {
+     "from": "(& (<< (& r:sched:w:4e7456 4294967295) (- 32 7)) 4294967295)",
+     "to": "(& 4294967295 (>> (<< r:sched:w:4e7456 32) 7))",
+     "ops": [
+      4,
+      3
+     ],
+     "proof": "solver"
+    },
+    {
+     "from": "(& (<< (& r:sched:w:4e7456 4294967295) (- 32 18)) 4294967295)",
+     "to": "(& 4294967295 (>> (<< r:sched:w:4e7456 32) 18))",
+     "ops": [
+      4,
+      3
+     ],
+     "proof": "solver"
+    }
+   ]
+  },
+  {
+   "site": "c idol-lib/sha256/realize.c:block.loop2:s1",
+   "cycles": [
+    18,
+    17
+   ],
+   "ops": [
+    18,
+    17
+   ],
+   "whole_proof": "solver",
+   "before": "(& (^ (& (^ (& (| (>> (& r:sched:w:3b8304 4294967295) 17) (& (<< (& r:sched:w:3b8304 4294967295) (- 32 17)) 4294967295)) 4294967295) (& (| (>> (& r:sched:w:3b8304 4294967295) 19) (& (<< (& r:sched:w:3b8304 4294967295) (- 32 19)) 4294967295)) 4294967295)) 4294967295) (>> (& r:sched:w:3b8304 4294967295) 10)) 4294967295)",
+   "after": "(& (^ (& (^ (& (| (>> (& r:sched:w:3b8304 4294967295) 17) (& 4294967295 (>> (<< r:sched:w:3b8304 32) 17))) 4294967295) (& (| (>> (& r:sched:w:3b8304 4294967295) 19) (& 4294967295 (>> (<< r:sched:w:3b8304 32) 19))) 4294967295)) 4294967295) (>> (& r:sched:w:3b8304 4294967295) 10)) 4294967295)",
+   "steps": [
+    {
+     "from": "(& (<< (& r:sched:w:3b8304 4294967295) (- 32 17)) 4294967295)",
+     "to": "(& 4294967295 (>> (<< r:sched:w:3b8304 32) 17))",
+     "ops": [
+      4,
+      3
+     ],
+     "proof": "solver"
+    },
+    {
+     "from": "(& (<< (& r:sched:w:3b8304 4294967295) (- 32 19)) 4294967295)",
+     "to": "(& 4294967295 (>> (<< r:sched:w:3b8304 32) 19))",
+     "ops": [
+      4,
+      3
      ],
      "proof": "solver"
     }
