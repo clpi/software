@@ -914,7 +914,7 @@
    "components": 688,
    "cycles_before": 13286,
    "enumeration_alone": {
-    "seconds": 875.7,
+    "seconds": 813.5,
     "cycles_after": 11110,
     "whole_checks": {
      "checked": 153,
@@ -925,13 +925,13 @@
     "library_terms": 84621112
    },
    "rules_then_enumeration": {
-    "seconds": 711.4,
-    "rules_seconds": 1.38,
+    "seconds": 670.2,
+    "rules_seconds": 1.82,
     "whole_checks": {
      "checked": 169,
-     "rejected": 4
+     "rejected": 5
     },
-    "cycles_after": 5846,
+    "cycles_after": 5884,
     "subterms_searched": 2742,
     "libraries": 434,
     "library_terms": 57915263
@@ -1352,17 +1352,42 @@
   {
    "gate": "learned rules on the sealed half: every rewrite proved whole and agrees on random points",
    "pass": true,
-   "detail": "15 rules from the learning half; sealed 85 of 688 components, 13286 -> 5928 cycles (enumeration 11110); forcing verdicts {'no match': 63084, 'forced': 13148, 'UNKNOWN': 2889, 'refused': 662}"
+   "detail": "20 rules from the learning half; sealed 85 of 688 components, 13286 -> 5928 cycles (enumeration 11110); forcing verdicts {'no match': 130755, 'forced': 13148, 'refused': 1916, 'UNKNOWN': 2890}"
   },
   {
    "gate": "rules then enumeration vs enumeration alone: every counted output checked whole against its original",
    "pass": true,
-   "detail": "enumeration alone 11110 cycles in 875.7 s (checked {'checked': 153, 'rejected': 2}); rules then enumeration 5846 in 711.4 s (checked {'checked': 169, 'rejected': 4})"
+   "detail": "enumeration alone 11110 cycles in 813.5 s (checked {'checked': 153, 'rejected': 2}); rules then enumeration 5884 in 670.2 s (checked {'checked': 169, 'rejected': 5})"
   },
   {
    "gate": "learned-rule rewrites compiled with gcc and clang -O2: of this run's rewrites, agree on random inputs, none kept larger",
    "pass": true,
    "detail": "gcc: 1747 -> 1517 instructions; clang: 1587 -> 1350 instructions (63 of 64 kept)"
+  },
+  {
+   "gate": "rule store results present",
+   "pass": true,
+   "detail": "store_run.json and cc_store.json"
+  },
+  {
+   "gate": "rule store: grown to a fixpoint (the last round adds no rule), every sealed rewrite proved by its replayed derivation and agreeing on random inputs",
+   "pass": true,
+   "detail": "2 rounds, families {'term': 23, 'pc': 12, 'unit': 188}; sealed 88 components, 8777 replayed steps, 13286 -> 4985 cycles; rules then enumeration 4654"
+  },
+  {
+   "gate": "rule store: every saved derivation certificate replays from the files alone",
+   "pass": true,
+   "detail": "{\"components\": 88, \"steps\": 8777, \"replayed\": 88, \"failed\": []}"
+  },
+  {
+   "gate": "rule store: no sealed component reaches normal forms of different cost under different orders",
+   "pass": true,
+   "detail": "0 of 688"
+  },
+  {
+   "gate": "rule store rewrites compiled with gcc and clang -O2: of this run's rewrites, agree on random inputs, none kept larger",
+   "pass": true,
+   "detail": "gcc: 1799 -> 1561; clang: 1627 -> 1382"
   },
   {
    "gate": "rewrites: every cheaper form comes from a proven class",

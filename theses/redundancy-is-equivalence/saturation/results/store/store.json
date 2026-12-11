@@ -1,0 +1,4833 @@
+{
+ "entries": [
+  {
+   "family": "term",
+   "id": "t_c9a4e71c4e1f",
+   "text": "(% ?0 $0) -> (& ?0 (#t dec $0)) if [('pow2', '$0')]",
+   "premises": [
+    [
+     "pow2",
+     "$0"
+    ]
+   ],
+   "instances": 463,
+   "rule": {
+    "lhs": [
+     "%",
+     "?0",
+     "$0"
+    ],
+    "rhs": [
+     "&",
+     "?0",
+     [
+      "#lit",
+      33554431
+     ]
+    ],
+    "choice": [
+     [
+      "dec",
+      "$0"
+     ]
+    ],
+    "premises": [
+     [
+      "pow2",
+      "$0"
+     ]
+    ]
+   },
+   "proof": {
+    "kind": "bv64",
+    "scope": "every value meeting the premises"
+   },
+   "origin": "enumeration steps",
+   "round": 0
+  },
+  {
+   "family": "term",
+   "id": "t_5f3267118884",
+   "text": "(* ?0 $0) -> (<< ?0 (#t log2 $0)) if [('pow2', '$0')]",
+   "premises": [
+    [
+     "pow2",
+     "$0"
+    ]
+   ],
+   "instances": 105,
+   "rule": {
+    "lhs": [
+     "*",
+     "?0",
+     "$0"
+    ],
+    "rhs": [
+     "<<",
+     "?0",
+     [
+      "#lit",
+      5
+     ]
+    ],
+    "choice": [
+     [
+      "log2",
+      "$0"
+     ]
+    ],
+    "premises": [
+     [
+      "pow2",
+      "$0"
+     ]
+    ]
+   },
+   "proof": {
+    "kind": "bv64",
+    "scope": "every value meeting the premises"
+   },
+   "origin": "enumeration steps",
+   "round": 0
+  },
+  {
+   "family": "term",
+   "id": "t_c1264186fefe",
+   "text": "(// ?0 $0) -> (>> ?0 (#t log2 $0)) if [('pow2', '$0')]",
+   "premises": [
+    [
+     "pow2",
+     "$0"
+    ]
+   ],
+   "instances": 104,
+   "rule": {
+    "lhs": [
+     "//",
+     "?0",
+     "$0"
+    ],
+    "rhs": [
+     ">>",
+     "?0",
+     [
+      "#lit",
+      25
+     ]
+    ],
+    "choice": [
+     [
+      "log2",
+      "$0"
+     ]
+    ],
+    "premises": [
+     [
+      "pow2",
+      "$0"
+     ]
+    ]
+   },
+   "proof": {
+    "kind": "bv64",
+    "scope": "every value meeting the premises"
+   },
+   "origin": "enumeration steps",
+   "round": 0
+  },
+  {
+   "family": "term",
+   "id": "t_b05d56fc60bc",
+   "text": "(% ?0 $0) -> (& (#t dec $0) ?0) if [('pow2', '$0')]",
+   "premises": [
+    [
+     "pow2",
+     "$0"
+    ]
+   ],
+   "instances": 35,
+   "rule": {
+    "lhs": [
+     "%",
+     "?0",
+     "$0"
+    ],
+    "rhs": [
+     "&",
+     [
+      "#lit",
+      1
+     ],
+     "?0"
+    ],
+    "choice": [
+     [
+      "dec",
+      "$0"
+     ]
+    ],
+    "premises": [
+     [
+      "pow2",
+      "$0"
+     ]
+    ]
+   },
+   "proof": {
+    "kind": "bv64",
+    "scope": "every value meeting the premises"
+   },
+   "origin": "enumeration steps",
+   "round": 0
+  },
+  {
+   "family": "term",
+   "id": "t_946681bfe98a",
+   "text": "(// (- ?0 (& ?0 $0)) $1) -> (>> ?0 (#t log2 $1)) if [('pow2', '$1'), ('lowmask', '$0'), ('andzero', '$0', '$1')]",
+   "premises": [
+    [
+     "pow2",
+     "$1"
+    ],
+    [
+     "lowmask",
+     "$0"
+    ],
+    [
+     "andzero",
+     "$0",
+     "$1"
+    ]
+   ],
+   "instances": 3,
+   "rule": {
+    "lhs": [
+     "//",
+     [
+      "-",
+      "?0",
+      [
+       "&",
+       "?0",
+       "$0"
+      ]
+     ],
+     "$1"
+    ],
+    "rhs": [
+     ">>",
+     "?0",
+     [
+      "#lit",
+      7
+     ]
+    ],
+    "choice": [
+     [
+      "log2",
+      "$1"
+     ]
+    ],
+    "premises": [
+     [
+      "pow2",
+      "$1"
+     ],
+     [
+      "lowmask",
+      "$0"
+     ],
+     [
+      "andzero",
+      "$0",
+      "$1"
+     ]
+    ]
+   },
+   "proof": {
+    "kind": "bv64",
+    "scope": "every value meeting the premises"
+   },
+   "origin": "enumeration steps",
+   "round": 0
+  },
+  {
+   "family": "term",
+   "id": "t_b42996da0cd6",
+   "text": "(- (+ ?0 $0) $1) -> ?0 if [('eqp', '$0', '$1')]",
+   "premises": [
+    [
+     "eqp",
+     "$0",
+     "$1"
+    ]
+   ],
+   "instances": 165,
+   "rule": {
+    "lhs": [
+     "-",
+     [
+      "+",
+      "?0",
+      "$0"
+     ],
+     "$1"
+    ],
+    "rhs": "?0",
+    "choice": [],
+    "premises": [
+     [
+      "eqp",
+      "$0",
+      "$1"
+     ]
+    ]
+   },
+   "proof": {
+    "kind": "bv64",
+    "scope": "every value meeting the premises"
+   },
+   "origin": "enumeration steps",
+   "round": 0
+  },
+  {
+   "family": "term",
+   "id": "t_d13511f7d126",
+   "text": "(* (+ ?0 ?1) $0) -> (<< (+ ?1 ?0) (#t log2 $0)) if [('pow2', '$0')]",
+   "premises": [
+    [
+     "pow2",
+     "$0"
+    ]
+   ],
+   "instances": 2,
+   "rule": {
+    "lhs": [
+     "*",
+     [
+      "+",
+      "?0",
+      "?1"
+     ],
+     "$0"
+    ],
+    "rhs": [
+     "<<",
+     [
+      "+",
+      "?1",
+      "?0"
+     ],
+     [
+      "#lit",
+      8
+     ]
+    ],
+    "choice": [
+     [
+      "log2",
+      "$0"
+     ]
+    ],
+    "premises": [
+     [
+      "pow2",
+      "$0"
+     ]
+    ]
+   },
+   "proof": {
+    "kind": "bv64",
+    "scope": "every value meeting the premises"
+   },
+   "origin": "enumeration steps",
+   "round": 0
+  },
+  {
+   "family": "term",
+   "id": "t_c8ab4ecb8cb6",
+   "text": "(+ ?0 (- (^ (& $0 $1) $2) $3)) -> ?0 if [('eqp', '$2', '$3'), ('andzero', '$0', '$1')]",
+   "premises": [
+    [
+     "eqp",
+     "$2",
+     "$3"
+    ],
+    [
+     "andzero",
+     "$0",
+     "$1"
+    ]
+   ],
+   "instances": 2,
+   "rule": {
+    "lhs": [
+     "+",
+     "?0",
+     [
+      "-",
+      [
+       "^",
+       [
+        "&",
+        "$0",
+        "$1"
+       ],
+       "$2"
+      ],
+      "$3"
+     ]
+    ],
+    "rhs": "?0",
+    "choice": [],
+    "premises": [
+     [
+      "eqp",
+      "$2",
+      "$3"
+     ],
+     [
+      "andzero",
+      "$0",
+      "$1"
+     ]
+    ]
+   },
+   "proof": {
+    "kind": "bv64",
+    "scope": "every value meeting the premises"
+   },
+   "origin": "enumeration steps",
+   "round": 0
+  },
+  {
+   "family": "term",
+   "id": "t_0b3e401d44a7",
+   "text": "(- (+ (// (+ (* $0 ?0) $1) $2) $3) $4) -> (// (+ (#t id $1) (* ?0 (#t id $0))) (#t id $2)) if [('eqp', '$3', '$4')]",
+   "premises": [
+    [
+     "eqp",
+     "$3",
+     "$4"
+    ]
+   ],
+   "instances": 1,
+   "rule": {
+    "lhs": [
+     "-",
+     [
+      "+",
+      [
+       "//",
+       [
+        "+",
+        [
+         "*",
+         "$0",
+         "?0"
+        ],
+        "$1"
+       ],
+       "$2"
+      ],
+      "$3"
+     ],
+     "$4"
+    ],
+    "rhs": [
+     "//",
+     [
+      "+",
+      [
+       "#lit",
+       2
+      ],
+      [
+       "*",
+       "?0",
+       [
+        "#lit",
+        153
+       ]
+      ]
+     ],
+     [
+      "#lit",
+      5
+     ]
+    ],
+    "choice": [
+     [
+      "id",
+      "$1"
+     ],
+     [
+      "id",
+      "$0"
+     ],
+     [
+      "id",
+      "$2"
+     ]
+    ],
+    "premises": [
+     [
+      "eqp",
+      "$3",
+      "$4"
+     ]
+    ]
+   },
+   "proof": {
+    "kind": "bv64",
+    "scope": "every value meeting the premises"
+   },
+   "origin": "enumeration steps",
+   "round": 0
+  },
+  {
+   "family": "term",
+   "id": "t_182692c3e5c4",
+   "text": "(* (& $0 (~ ?0)) ?1) -> (& ?1 (+ (#t neg $0) (& ?0 (#t id $0)))) if [('pow2', '$0'), ('lowmask', '$0')]",
+   "premises": [
+    [
+     "pow2",
+     "$0"
+    ],
+    [
+     "lowmask",
+     "$0"
+    ]
+   ],
+   "instances": 1,
+   "rule": {
+    "lhs": [
+     "*",
+     [
+      "&",
+      "$0",
+      [
+       "~",
+       "?0"
+      ]
+     ],
+     "?1"
+    ],
+    "rhs": [
+     "&",
+     "?1",
+     [
+      "+",
+      [
+       "#lit",
+       -1
+      ],
+      [
+       "&",
+       "?0",
+       [
+        "#lit",
+        1
+       ]
+      ]
+     ]
+    ],
+    "choice": [
+     [
+      "neg",
+      "$0"
+     ],
+     [
+      "id",
+      "$0"
+     ]
+    ],
+    "premises": [
+     [
+      "pow2",
+      "$0"
+     ],
+     [
+      "lowmask",
+      "$0"
+     ]
+    ]
+   },
+   "proof": {
+    "kind": "bv64",
+    "scope": "every value meeting the premises"
+   },
+   "origin": "enumeration steps",
+   "round": 0
+  },
+  {
+   "family": "term",
+   "id": "t_faefd1956b49",
+   "text": "(% (+ ?0 $0) $1) -> (& ?0 (#t dec $0)) if [('eqp', '$0', '$1'), ('pow2', '$0')]",
+   "premises": [
+    [
+     "eqp",
+     "$0",
+     "$1"
+    ],
+    [
+     "pow2",
+     "$0"
+    ]
+   ],
+   "instances": 1,
+   "rule": {
+    "lhs": [
+     "%",
+     [
+      "+",
+      "?0",
+      "$0"
+     ],
+     "$1"
+    ],
+    "rhs": [
+     "&",
+     "?0",
+     [
+      "#lit",
+      255
+     ]
+    ],
+    "choice": [
+     [
+      "dec",
+      "$0"
+     ]
+    ],
+    "premises": [
+     [
+      "eqp",
+      "$0",
+      "$1"
+     ],
+     [
+      "pow2",
+      "$0"
+     ]
+    ]
+   },
+   "proof": {
+    "kind": "bv64",
+    "scope": "every value meeting the premises"
+   },
+   "origin": "enumeration steps",
+   "round": 0
+  },
+  {
+   "family": "term",
+   "id": "t_2a1be63342bb",
+   "text": "(% (+ ?0 ?1) $0) -> (& (#t dec $0) (+ ?1 ?0)) if [('pow2', '$0')]",
+   "premises": [
+    [
+     "pow2",
+     "$0"
+    ]
+   ],
+   "instances": 1,
+   "rule": {
+    "lhs": [
+     "%",
+     [
+      "+",
+      "?0",
+      "?1"
+     ],
+     "$0"
+    ],
+    "rhs": [
+     "&",
+     [
+      "#lit",
+      4294967295
+     ],
+     [
+      "+",
+      "?1",
+      "?0"
+     ]
+    ],
+    "choice": [
+     [
+      "dec",
+      "$0"
+     ]
+    ],
+    "premises": [
+     [
+      "pow2",
+      "$0"
+     ]
+    ]
+   },
+   "proof": {
+    "kind": "bv64",
+    "scope": "every value meeting the premises"
+   },
+   "origin": "enumeration steps",
+   "round": 0
+  },
+  {
+   "family": "term",
+   "id": "t_ce76ca22d280",
+   "text": "(% (^ ?0 ?1) $0) -> (& (#t dec $0) (^ ?1 ?0)) if [('pow2', '$0')]",
+   "premises": [
+    [
+     "pow2",
+     "$0"
+    ]
+   ],
+   "instances": 10,
+   "rule": {
+    "lhs": [
+     "%",
+     [
+      "^",
+      "?0",
+      "?1"
+     ],
+     "$0"
+    ],
+    "rhs": [
+     "&",
+     [
+      "#lit",
+      255
+     ],
+     [
+      "^",
+      "?1",
+      "?0"
+     ]
+    ],
+    "choice": [
+     [
+      "dec",
+      "$0"
+     ]
+    ],
+    "premises": [
+     [
+      "pow2",
+      "$0"
+     ]
+    ]
+   },
+   "proof": {
+    "kind": "bv64",
+    "scope": "every value meeting the premises"
+   },
+   "origin": "enumeration steps",
+   "round": 0
+  },
+  {
+   "family": "term",
+   "id": "t_5da0206bf3a8",
+   "text": "(% (* ?0 $0) $1) -> (& (#t dec $1) (* (#t id $0) ?0)) if [('pow2', '$1')]",
+   "premises": [
+    [
+     "pow2",
+     "$1"
+    ]
+   ],
+   "instances": 1,
+   "rule": {
+    "lhs": [
+     "%",
+     [
+      "*",
+      "?0",
+      "$0"
+     ],
+     "$1"
+    ],
+    "rhs": [
+     "&",
+     [
+      "#lit",
+      4294967295
+     ],
+     [
+      "*",
+      [
+       "#lit",
+       16777619
+      ],
+      "?0"
+     ]
+    ],
+    "choice": [
+     [
+      "dec",
+      "$1"
+     ],
+     [
+      "id",
+      "$0"
+     ]
+    ],
+    "premises": [
+     [
+      "pow2",
+      "$1"
+     ]
+    ]
+   },
+   "proof": {
+    "kind": "bv64",
+    "scope": "every value meeting the premises"
+   },
+   "origin": "enumeration steps",
+   "round": 0
+  },
+  {
+   "family": "term",
+   "id": "t_6ac21bc876da",
+   "text": "(// (+ (* ?0 ?1) ?2) $0) -> (>> (+ ?2 (* ?1 ?0)) (#t log2 $0)) if [('pow2', '$0')]",
+   "premises": [
+    [
+     "pow2",
+     "$0"
+    ]
+   ],
+   "instances": 1,
+   "rule": {
+    "lhs": [
+     "//",
+     [
+      "+",
+      [
+       "*",
+       "?0",
+       "?1"
+      ],
+      "?2"
+     ],
+     "$0"
+    ],
+    "rhs": [
+     ">>",
+     [
+      "+",
+      "?2",
+      [
+       "*",
+       "?1",
+       "?0"
+      ]
+     ],
+     [
+      "#lit",
+      8
+     ]
+    ],
+    "choice": [
+     [
+      "log2",
+      "$0"
+     ]
+    ],
+    "premises": [
+     [
+      "pow2",
+      "$0"
+     ]
+    ]
+   },
+   "proof": {
+    "kind": "bv64",
+    "scope": "every value meeting the premises"
+   },
+   "origin": "enumeration steps",
+   "round": 0
+  },
+  {
+   "family": "term",
+   "id": "t_5e8bc492c748",
+   "text": "(| (& ?0 ?1) (& ?2 (~ ?0))) -> (^ ?2 (& ?0 (^ ?1 ?2)))",
+   "premises": [],
+   "instances": 3,
+   "rule": {
+    "lhs": [
+     "|",
+     [
+      "&",
+      "?0",
+      "?1"
+     ],
+     [
+      "&",
+      "?2",
+      [
+       "~",
+       "?0"
+      ]
+     ]
+    ],
+    "rhs": [
+     "^",
+     "?2",
+     [
+      "&",
+      "?0",
+      [
+       "^",
+       "?1",
+       "?2"
+      ]
+     ]
+    ],
+    "choice": [],
+    "premises": []
+   },
+   "proof": {
+    "kind": "bv64",
+    "scope": "every value meeting the premises"
+   },
+   "origin": "enumeration steps",
+   "round": 0
+  },
+  {
+   "family": "term",
+   "id": "t_e4bf89165c93",
+   "text": "(| (& ?0 ?1) (& ?0 ?2)) -> (& ?0 (| ?1 ?2))",
+   "premises": [],
+   "instances": 3,
+   "rule": {
+    "lhs": [
+     "|",
+     [
+      "&",
+      "?0",
+      "?1"
+     ],
+     [
+      "&",
+      "?0",
+      "?2"
+     ]
+    ],
+    "rhs": [
+     "&",
+     "?0",
+     [
+      "|",
+      "?1",
+      "?2"
+     ]
+    ],
+    "choice": [],
+    "premises": []
+   },
+   "proof": {
+    "kind": "bv64",
+    "scope": "every value meeting the premises"
+   },
+   "origin": "enumeration steps",
+   "round": 0
+  },
+  {
+   "family": "term",
+   "id": "t_3425459dca09",
+   "text": "(& (<< (& ?0 $0) $1) $2) -> (& (#t id $0) (<< ?0 (#t id $1))) if [('eqp', '$0', '$2'), ('lowmask', '$0')]",
+   "premises": [
+    [
+     "eqp",
+     "$0",
+     "$2"
+    ],
+    [
+     "lowmask",
+     "$0"
+    ]
+   ],
+   "instances": 3,
+   "rule": {
+    "lhs": [
+     "&",
+     [
+      "<<",
+      [
+       "&",
+       "?0",
+       "$0"
+      ],
+      "$1"
+     ],
+     "$2"
+    ],
+    "rhs": [
+     "&",
+     [
+      "#lit",
+      4294967295
+     ],
+     [
+      "<<",
+      "?0",
+      [
+       "#lit",
+       24
+      ]
+     ]
+    ],
+    "choice": [
+     [
+      "id",
+      "$0"
+     ],
+     [
+      "id",
+      "$1"
+     ]
+    ],
+    "premises": [
+     [
+      "eqp",
+      "$0",
+      "$2"
+     ],
+     [
+      "lowmask",
+      "$0"
+     ]
+    ]
+   },
+   "proof": {
+    "kind": "bv64",
+    "scope": "every value meeting the premises"
+   },
+   "origin": "enumeration steps",
+   "round": 0
+  },
+  {
+   "family": "term",
+   "id": "t_628e551d73e3",
+   "text": "(* ?0 $0) -> ?0 if [('pow2', '$0'), ('lowmask', '$0')]",
+   "premises": [
+    [
+     "pow2",
+     "$0"
+    ],
+    [
+     "lowmask",
+     "$0"
+    ]
+   ],
+   "instances": 1,
+   "rule": {
+    "lhs": [
+     "*",
+     "?0",
+     "$0"
+    ],
+    "rhs": "?0",
+    "choice": [],
+    "premises": [
+     [
+      "pow2",
+      "$0"
+     ],
+     [
+      "lowmask",
+      "$0"
+     ]
+    ]
+   },
+   "proof": {
+    "kind": "bv64",
+    "scope": "every value meeting the premises"
+   },
+   "origin": "enumeration steps",
+   "round": 0
+  },
+  {
+   "family": "term",
+   "id": "t_3335cf4182bb",
+   "text": "(^ (& ?0 ?1) (& ?0 ?2)) -> (& ?0 (^ ?1 ?2))",
+   "premises": [],
+   "instances": 2,
+   "rule": {
+    "lhs": [
+     "^",
+     [
+      "&",
+      "?0",
+      "?1"
+     ],
+     [
+      "&",
+      "?0",
+      "?2"
+     ]
+    ],
+    "rhs": [
+     "&",
+     "?0",
+     [
+      "^",
+      "?1",
+      "?2"
+     ]
+    ],
+    "choice": [],
+    "premises": []
+   },
+   "proof": {
+    "kind": "bv64",
+    "scope": "every value meeting the premises"
+   },
+   "origin": "enumeration steps",
+   "round": 0
+  },
+  {
+   "family": "term",
+   "id": "t_aa2825fdf448",
+   "text": "(& (+ ?0 $0) $1) -> (& ?0 (#t id $1)) if [('lowmask', '$1'), ('andzero', '$0', '$1')]",
+   "premises": [
+    [
+     "lowmask",
+     "$1"
+    ],
+    [
+     "andzero",
+     "$0",
+     "$1"
+    ]
+   ],
+   "instances": 4,
+   "rule": {
+    "lhs": [
+     "&",
+     [
+      "+",
+      "?0",
+      "$0"
+     ],
+     "$1"
+    ],
+    "rhs": [
+     "&",
+     "?0",
+     [
+      "#lit",
+      127
+     ]
+    ],
+    "choice": [
+     [
+      "id",
+      "$1"
+     ]
+    ],
+    "premises": [
+     [
+      "lowmask",
+      "$1"
+     ],
+     [
+      "andzero",
+      "$0",
+      "$1"
+     ]
+    ]
+   },
+   "proof": {
+    "kind": "bv64",
+    "scope": "every value meeting the premises"
+   },
+   "origin": "divergence",
+   "round": 1
+  },
+  {
+   "family": "term",
+   "id": "t_15c7cd0d4421",
+   "text": "(& (+ $0 ?0) $1) -> (& (#t id $1) ?0) if [('lowmask', '$1'), ('andzero', '$0', '$1')]",
+   "premises": [
+    [
+     "lowmask",
+     "$1"
+    ],
+    [
+     "andzero",
+     "$0",
+     "$1"
+    ]
+   ],
+   "instances": 1,
+   "rule": {
+    "lhs": [
+     "&",
+     [
+      "+",
+      "$0",
+      "?0"
+     ],
+     "$1"
+    ],
+    "rhs": [
+     "&",
+     [
+      "#lit",
+      255
+     ],
+     "?0"
+    ],
+    "choice": [
+     [
+      "id",
+      "$1"
+     ]
+    ],
+    "premises": [
+     [
+      "lowmask",
+      "$1"
+     ],
+     [
+      "andzero",
+      "$0",
+      "$1"
+     ]
+    ]
+   },
+   "proof": {
+    "kind": "bv64",
+    "scope": "every value meeting the premises"
+   },
+   "origin": "divergence",
+   "round": 1
+  },
+  {
+   "family": "term",
+   "id": "t_8e3dc4017732",
+   "text": "(* (& (- ?0 $0) $1) ?1) -> (& ?1 (+ (#t neg $0) (& ?0 (#t id $0)))) if [('pow2', '$0'), ('pos', '$0'), ('shift', '$0'), ('pow2', '$1'), ('pos', '$1'), ('shift', '$1'), ('lowmask', '$0'), ('lowmask', '$1'), ('eqp', '$0', '$1')]",
+   "premises": [
+    [
+     "pow2",
+     "$0"
+    ],
+    [
+     "pos",
+     "$0"
+    ],
+    [
+     "shift",
+     "$0"
+    ],
+    [
+     "pow2",
+     "$1"
+    ],
+    [
+     "pos",
+     "$1"
+    ],
+    [
+     "shift",
+     "$1"
+    ],
+    [
+     "lowmask",
+     "$0"
+    ],
+    [
+     "lowmask",
+     "$1"
+    ],
+    [
+     "eqp",
+     "$0",
+     "$1"
+    ]
+   ],
+   "instances": 1,
+   "rule": {
+    "lhs": [
+     "*",
+     [
+      "&",
+      [
+       "-",
+       "?0",
+       "$0"
+      ],
+      "$1"
+     ],
+     "?1"
+    ],
+    "rhs": [
+     "&",
+     "?1",
+     [
+      "+",
+      [
+       "#lit",
+       -1
+      ],
+      [
+       "&",
+       "?0",
+       [
+        "#lit",
+        1
+       ]
+      ]
+     ]
+    ],
+    "choice": [
+     [
+      "neg",
+      "$0"
+     ],
+     [
+      "id",
+      "$0"
+     ]
+    ],
+    "premises": [
+     [
+      "pow2",
+      "$0"
+     ],
+     [
+      "pos",
+      "$0"
+     ],
+     [
+      "shift",
+      "$0"
+     ],
+     [
+      "pow2",
+      "$1"
+     ],
+     [
+      "pos",
+      "$1"
+     ],
+     [
+      "shift",
+      "$1"
+     ],
+     [
+      "lowmask",
+      "$0"
+     ],
+     [
+      "lowmask",
+      "$1"
+     ],
+     [
+      "eqp",
+      "$0",
+      "$1"
+     ]
+    ]
+   },
+   "proof": {
+    "kind": "bv64",
+    "scope": "every value meeting the premises"
+   },
+   "origin": "residual search",
+   "round": 1
+  },
+  {
+   "family": "pc",
+   "id": "learned_0_general",
+   "new": "write",
+   "old_path": [
+    "write"
+   ],
+   "instances": 380,
+   "proof": {
+    "kind": "lean",
+    "theorem": "learned_0_general",
+    "file": "composition/results/Learned.lean",
+    "sha256": "340598145b6a2b5ce9dad477b65b18e705f3d5916a4dcc7bd990d77148601f8c"
+   },
+   "origin": "composition/learn.py",
+   "round": 0
+  },
+  {
+   "family": "pc",
+   "id": "learned_1_general",
+   "new": "branch",
+   "old_path": [
+    "branch"
+   ],
+   "instances": 152,
+   "proof": {
+    "kind": "lean",
+    "theorem": "learned_1_general",
+    "file": "composition/results/Learned.lean",
+    "sha256": "340598145b6a2b5ce9dad477b65b18e705f3d5916a4dcc7bd990d77148601f8c"
+   },
+   "origin": "composition/learn.py",
+   "round": 0
+  },
+  {
+   "family": "pc",
+   "id": "learned_2_general",
+   "new": "jump",
+   "old_path": [
+    "jump"
+   ],
+   "instances": 138,
+   "proof": {
+    "kind": "lean",
+    "theorem": "learned_2_general",
+    "file": "composition/results/Learned.lean",
+    "sha256": "340598145b6a2b5ce9dad477b65b18e705f3d5916a4dcc7bd990d77148601f8c"
+   },
+   "origin": "composition/learn.py",
+   "round": 0
+  },
+  {
+   "family": "pc",
+   "id": "learned_3_general",
+   "new": "atw",
+   "old_path": [
+    "branch",
+    "write"
+   ],
+   "instances": 65,
+   "proof": {
+    "kind": "lean",
+    "theorem": "learned_3_general",
+    "file": "composition/results/Learned.lean",
+    "sha256": "340598145b6a2b5ce9dad477b65b18e705f3d5916a4dcc7bd990d77148601f8c"
+   },
+   "origin": "composition/learn.py",
+   "round": 0
+  },
+  {
+   "family": "pc",
+   "id": "learned_4_general",
+   "new": "halt",
+   "old_path": [],
+   "instances": 53,
+   "proof": {
+    "kind": "lean",
+    "theorem": "learned_4_general",
+    "file": "composition/results/Learned.lean",
+    "sha256": "340598145b6a2b5ce9dad477b65b18e705f3d5916a4dcc7bd990d77148601f8c"
+   },
+   "origin": "composition/learn.py",
+   "round": 0
+  },
+  {
+   "family": "pc",
+   "id": "learned_5_general",
+   "new": "jump",
+   "old_path": [],
+   "instances": 39,
+   "proof": {
+    "kind": "lean",
+    "theorem": "learned_5_general",
+    "file": "composition/results/Learned.lean",
+    "sha256": "340598145b6a2b5ce9dad477b65b18e705f3d5916a4dcc7bd990d77148601f8c"
+   },
+   "origin": "composition/learn.py",
+   "round": 0
+  },
+  {
+   "family": "pc",
+   "id": "learned_6_general",
+   "new": "branch",
+   "old_path": [
+    "branch"
+   ],
+   "instances": 32,
+   "proof": {
+    "kind": "lean",
+    "theorem": "learned_6_general",
+    "file": "composition/results/Learned.lean",
+    "sha256": "340598145b6a2b5ce9dad477b65b18e705f3d5916a4dcc7bd990d77148601f8c"
+   },
+   "origin": "composition/learn.py",
+   "round": 0
+  },
+  {
+   "family": "pc",
+   "id": "learned_7_general",
+   "new": "branch",
+   "old_path": [
+    "branch"
+   ],
+   "instances": 25,
+   "proof": {
+    "kind": "lean",
+    "theorem": "learned_7_general",
+    "file": "composition/results/Learned.lean",
+    "sha256": "340598145b6a2b5ce9dad477b65b18e705f3d5916a4dcc7bd990d77148601f8c"
+   },
+   "origin": "composition/learn.py",
+   "round": 0
+  },
+  {
+   "family": "pc",
+   "id": "learned_12_general",
+   "new": "atw",
+   "old_path": [
+    "branch",
+    "write"
+   ],
+   "instances": 14,
+   "proof": {
+    "kind": "lean",
+    "theorem": "learned_12_general",
+    "file": "composition/results/Learned.lean",
+    "sha256": "340598145b6a2b5ce9dad477b65b18e705f3d5916a4dcc7bd990d77148601f8c"
+   },
+   "origin": "composition/learn.py",
+   "round": 0
+  },
+  {
+   "family": "pc",
+   "id": "learned_14_general",
+   "new": "jump",
+   "old_path": [
+    "jump",
+    "jump"
+   ],
+   "instances": 10,
+   "proof": {
+    "kind": "lean",
+    "theorem": "learned_14_general",
+    "file": "composition/results/Learned.lean",
+    "sha256": "340598145b6a2b5ce9dad477b65b18e705f3d5916a4dcc7bd990d77148601f8c"
+   },
+   "origin": "composition/learn.py",
+   "round": 0
+  },
+  {
+   "family": "pc",
+   "id": "learned_15_general",
+   "new": "branch",
+   "old_path": [],
+   "instances": 9,
+   "proof": {
+    "kind": "lean",
+    "theorem": "learned_15_general",
+    "file": "composition/results/Learned.lean",
+    "sha256": "340598145b6a2b5ce9dad477b65b18e705f3d5916a4dcc7bd990d77148601f8c"
+   },
+   "origin": "composition/learn.py",
+   "round": 0
+  },
+  {
+   "family": "pc",
+   "id": "learned_22_guards",
+   "new": "jump",
+   "old_path": [
+    "branch"
+   ],
+   "instances": 1,
+   "proof": {
+    "kind": "lean",
+    "theorem": "learned_22_guards",
+    "file": "composition/results/Learned.lean",
+    "sha256": "340598145b6a2b5ce9dad477b65b18e705f3d5916a4dcc7bd990d77148601f8c"
+   },
+   "origin": "composition/learn.py",
+   "round": 0
+  },
+  {
+   "family": "unit",
+   "id": "u0",
+   "a": "idol idol-lib/adler32/adler32.id:narrow.loop1",
+   "b": "py idol-lib/adler32/verify.py:adler.loop1",
+   "level": "step",
+   "whole_state": true,
+   "proof": {
+    "kind": "per component",
+    "components": {
+     "a": "nf",
+     "b": "nf",
+     "i": "nf"
+    }
+   },
+   "precondition": [],
+   "origin": "loops.py",
+   "round": 0
+  },
+  {
+   "family": "unit",
+   "id": "u1",
+   "a": "idol idol-lib/adler32/adler32.id:broad.loop1.loop2",
+   "b": "idol idol-lib/flatbuf/bench.id:walk.loop1",
+   "level": "step",
+   "whole_state": false,
+   "proof": {
+    "kind": "per component",
+    "components": {
+     "a": "nf",
+     "i": "nf"
+    }
+   },
+   "precondition": [],
+   "origin": "loops.py",
+   "round": 0
+  },
+  {
+   "family": "unit",
+   "id": "u2",
+   "a": "idol idol-lib/adler32/adler32.id:broad.loop1.loop2",
+   "b": "idol idol-lib/flatbuf/bench.id:walk.loop2",
+   "level": "step",
+   "whole_state": false,
+   "proof": {
+    "kind": "per component",
+    "components": {
+     "a": "nf",
+     "i": "nf"
+    }
+   },
+   "precondition": [],
+   "origin": "loops.py",
+   "round": 0
+  },
+  {
+   "family": "unit",
+   "id": "u3",
+   "a": "idol idol-lib/adler32/adler32.id:broad.loop1.loop2",
+   "b": "idol idol-lib/flatbuf/bench.id:walk.loop3.loop1",
+   "level": "step",
+   "whole_state": false,
+   "proof": {
+    "kind": "per component",
+    "components": {
+     "a": "nf",
+     "i": "nf"
+    }
+   },
+   "precondition": [],
+   "origin": "loops.py",
+   "round": 0
+  },
+  {
+   "family": "unit",
+   "id": "u4",
+   "a": "idol idol-lib/adler32/adler32.id:broad.loop1.loop2",
+   "b": "idol idol-lib/shake/shake.id:sponge.loop1",
+   "level": "step",
+   "whole_state": false,
+   "proof": {
+    "kind": "per component",
+    "components": {
+     "a": "nf"
+    }
+   },
+   "precondition": [],
+   "origin": "loops.py",
+   "round": 0
+  },
+  {
+   "family": "unit",
+   "id": "u5",
+   "a": "idol idol-lib/cbor/cbor.id:num.loop1",
+   "b": "idol idol-lib/cbor/cbor.id:asnum.loop1",
+   "level": "step",
+   "whole_state": true,
+   "proof": {
+    "kind": "per component",
+    "components": {
+     "i": "nf",
+     "v": "nf"
+    }
+   },
+   "precondition": [],
+   "origin": "loops.py",
+   "round": 0
+  },
+  {
+   "family": "unit",
+   "id": "u6",
+   "a": "idol idol-lib/cbor/cbor.id:num.loop1",
+   "b": "idol idol-lib/msgpack/msgpack.id:num.loop1",
+   "level": "step",
+   "whole_state": true,
+   "proof": {
+    "kind": "per component",
+    "components": {
+     "i": "nf",
+     "v": "nf"
+    }
+   },
+   "precondition": [],
+   "origin": "loops.py",
+   "round": 0
+  },
+  {
+   "family": "unit",
+   "id": "u7",
+   "a": "idol idol-lib/cbor/cbor.id:num.loop1",
+   "b": "idol idol-lib/msgpack/msgpack.id:fval.loop1",
+   "level": "step",
+   "whole_state": true,
+   "proof": {
+    "kind": "per component",
+    "components": {
+     "i": "nf",
+     "v": "nf"
+    }
+   },
+   "precondition": [],
+   "origin": "loops.py",
+   "round": 0
+  },
+  {
+   "family": "unit",
+   "id": "u8",
+   "a": "idol idol-lib/cbor/cbor.id:num.loop1",
+   "b": "idol idol-lib/protobuf/protobuf.id:num.loop1",
+   "level": "step",
+   "whole_state": true,
+   "proof": {
+    "kind": "per component",
+    "components": {
+     "i": "nf",
+     "v": "nf"
+    }
+   },
+   "precondition": [],
+   "origin": "loops.py",
+   "round": 0
+  },
+  {
+   "family": "unit",
+   "id": "u9",
+   "a": "idol idol-lib/cbor/cbor.id:num.loop1",
+   "b": "c idol-lib/blake2b/realize.c:load64.loop1",
+   "level": "step",
+   "whole_state": false,
+   "proof": {
+    "kind": "per component",
+    "components": {
+     "v": "nf"
+    }
+   },
+   "precondition": [],
+   "origin": "loops.py",
+   "round": 0
+  },
+  {
+   "family": "unit",
+   "id": "u10",
+   "a": "idol idol-lib/cbor/cbor.id:num.loop1",
+   "b": "c idol-lib/xxhash/realize.c:lane.loop1",
+   "level": "step",
+   "whole_state": false,
+   "proof": {
+    "kind": "per component",
+    "components": {
+     "v": "nf"
+    }
+   },
+   "precondition": [],
+   "origin": "loops.py",
+   "round": 0
+  },
+  {
+   "family": "unit",
+   "id": "u11",
+   "a": "idol idol-lib/cbor/cbor.id:num.loop1",
+   "b": "c idol-lib/xxhash/realize.c:quad.loop1",
+   "level": "step",
+   "whole_state": false,
+   "proof": {
+    "kind": "per component",
+    "components": {
+     "v": "nf"
+    }
+   },
+   "precondition": [],
+   "origin": "loops.py",
+   "round": 0
+  },
+  {
+   "family": "unit",
+   "id": "u12",
+   "a": "idol idol-lib/cbor/cbor.id:asnum.loop1",
+   "b": "idol idol-lib/msgpack/msgpack.id:num.loop1",
+   "level": "step",
+   "whole_state": true,
+   "proof": {
+    "kind": "per component",
+    "components": {
+     "frac": "nf",
+     "i": "nf"
+    }
+   },
+   "precondition": [],
+   "origin": "loops.py",
+   "round": 0
+  },
+  {
+   "family": "unit",
+   "id": "u13",
+   "a": "idol idol-lib/cbor/cbor.id:asnum.loop1",
+   "b": "idol idol-lib/msgpack/msgpack.id:fval.loop1",
+   "level": "run",
+   "whole_state": true,
+   "proof": {
+    "kind": "per component",
+    "components": {
+     "frac": "nf",
+     "i": "nf"
+    }
+   },
+   "precondition": [],
+   "origin": "loops.py",
+   "round": 0
+  },
+  {
+   "family": "unit",
+   "id": "u14",
+   "a": "idol idol-lib/cbor/cbor.id:asnum.loop1",
+   "b": "idol idol-lib/protobuf/protobuf.id:num.loop1",
+   "level": "step",
+   "whole_state": true,
+   "proof": {
+    "kind": "per component",
+    "components": {
+     "frac": "nf",
+     "i": "nf"
+    }
+   },
+   "precondition": [],
+   "origin": "loops.py",
+   "round": 0
+  },
+  {
+   "family": "unit",
+   "id": "u15",
+   "a": "idol idol-lib/cbor/cbor.id:asnum.loop1",
+   "b": "c idol-lib/blake2b/realize.c:load64.loop1",
+   "level": "step",
+   "whole_state": false,
+   "proof": {
+    "kind": "per component",
+    "components": {
+     "frac": "nf"
+    }
+   },
+   "precondition": [],
+   "origin": "loops.py",
+   "round": 0
+  },
+  {
+   "family": "unit",
+   "id": "u16",
+   "a": "idol idol-lib/cbor/cbor.id:asnum.loop1",
+   "b": "c idol-lib/xxhash/realize.c:lane.loop1",
+   "level": "step",
+   "whole_state": false,
+   "proof": {
+    "kind": "per component",
+    "components": {
+     "frac": "nf"
+    }
+   },
+   "precondition": [],
+   "origin": "loops.py",
+   "round": 0
+  },
+  {
+   "family": "unit",
+   "id": "u17",
+   "a": "idol idol-lib/cbor/cbor.id:asnum.loop1",
+   "b": "c idol-lib/xxhash/realize.c:quad.loop1",
+   "level": "step",
+   "whole_state": false,
+   "proof": {
+    "kind": "per component",
+    "components": {
+     "frac": "nf"
+    }
+   },
+   "precondition": [],
+   "origin": "loops.py",
+   "round": 0
+  },
+  {
+   "family": "unit",
+   "id": "u18",
+   "a": "idol idol-lib/cbor/cbor.id:inc.loop1",
+   "b": "c idol-lib/cbor/realize.c:inc_mag.loop1",
+   "level": "step",
+   "whole_state": true,
+   "proof": {
+    "kind": "per component",
+    "components": {
+     "carry": "solver",
+     "i": "nf"
+    }
+   },
+   "precondition": [],
+   "origin": "loops.py",
+   "round": 0
+  },
+  {
+   "family": "unit",
+   "id": "u19",
+   "a": "idol idol-lib/crc16/crc16.id:crc.loop1",
+   "b": "py idol-lib/crc16/verify.py:model.loop1",
+   "level": "step",
+   "whole_state": true,
+   "proof": {
+    "kind": "per component",
+    "components": {
+     "c": "solver",
+     "i": "nf"
+    }
+   },
+   "precondition": [
+    "c < 2^63",
+    "data[#i24_data] < 256 (an input byte)"
+   ],
+   "origin": "loops.py",
+   "round": 0
+  },
+  {
+   "family": "unit",
+   "id": "u20",
+   "a": "idol idol-lib/crc32/crc32.id:narrow.loop1",
+   "b": "idol idol-lib/crc32/crc32.id:broad.loop2",
+   "level": "step",
+   "whole_state": true,
+   "proof": {
+    "kind": "per component",
+    "components": {
+     "c": "solver",
+     "i": "nf"
+    }
+   },
+   "precondition": [],
+   "origin": "loops.py",
+   "round": 0
+  },
+  {
+   "family": "unit",
+   "id": "u21",
+   "a": "idol idol-lib/crc32/crc32.id:narrow.loop1",
+   "b": "c idol-lib/crc32/realize.c:narrow.loop1",
+   "level": "step",
+   "whole_state": true,
+   "proof": {
+    "kind": "per component",
+    "components": {
+     "c": "solver",
+     "i": "nf"
+    }
+   },
+   "precondition": [
+    "c < 2^63"
+   ],
+   "origin": "loops.py",
+   "round": 0
+  },
+  {
+   "family": "unit",
+   "id": "u22",
+   "a": "idol idol-lib/crc32/crc32.id:narrow.loop1",
+   "b": "py idol-lib/crc32/verify.py:crc.loop1",
+   "level": "step",
+   "whole_state": true,
+   "proof": {
+    "kind": "per component",
+    "components": {
+     "c": "solver",
+     "i": "nf"
+    }
+   },
+   "precondition": [
+    "c < 2^63",
+    "data[#i27_data] < 256 (an input byte)"
+   ],
+   "origin": "loops.py",
+   "round": 0
+  },
+  {
+   "family": "unit",
+   "id": "u23",
+   "a": "idol idol-lib/crc32/crc32.id:broad.loop2",
+   "b": "c idol-lib/crc32/realize.c:narrow.loop1",
+   "level": "step",
+   "whole_state": true,
+   "proof": {
+    "kind": "per component",
+    "components": {
+     "c": "solver",
+     "i": "nf"
+    }
+   },
+   "precondition": [
+    "c < 2^63"
+   ],
+   "origin": "loops.py",
+   "round": 0
+  },
+  {
+   "family": "unit",
+   "id": "u24",
+   "a": "idol idol-lib/crc32/crc32.id:broad.loop2",
+   "b": "py idol-lib/crc32/verify.py:crc.loop1",
+   "level": "step",
+   "whole_state": true,
+   "proof": {
+    "kind": "per component",
+    "components": {
+     "c": "solver",
+     "i": "nf"
+    }
+   },
+   "precondition": [
+    "c < 2^63",
+    "data[#i27_data] < 256 (an input byte)"
+   ],
+   "origin": "loops.py",
+   "round": 0
+  },
+  {
+   "family": "unit",
+   "id": "u25",
+   "a": "idol idol-lib/djb2/djb2.id:hash.loop1",
+   "b": "py idol-lib/djb2/verify.py:oracle_add.loop1",
+   "level": "step",
+   "whole_state": true,
+   "proof": {
+    "kind": "per component",
+    "components": {
+     "h": "nf",
+     "i": "nf"
+    }
+   },
+   "precondition": [],
+   "origin": "loops.py",
+   "round": 0
+  },
+  {
+   "family": "unit",
+   "id": "u26",
+   "a": "idol idol-lib/djb2/djb2.id:hashx.loop1",
+   "b": "py idol-lib/djb2/verify.py:oracle_xor.loop1",
+   "level": "step",
+   "whole_state": true,
+   "proof": {
+    "kind": "per component",
+    "components": {
+     "h": "nf",
+     "i": "nf"
+    }
+   },
+   "precondition": [],
+   "origin": "loops.py",
+   "round": 0
+  },
+  {
+   "family": "unit",
+   "id": "u27",
+   "a": "idol idol-lib/flatbuf/bench.id:walk.loop1",
+   "b": "idol idol-lib/flatbuf/bench.id:walk.loop2",
+   "level": "step",
+   "whole_state": true,
+   "proof": {
+    "kind": "per component",
+    "components": {
+     "i": "nf",
+     "sum": "nf"
+    }
+   },
+   "precondition": [],
+   "origin": "loops.py",
+   "round": 0
+  },
+  {
+   "family": "unit",
+   "id": "u28",
+   "a": "idol idol-lib/flatbuf/bench.id:walk.loop1",
+   "b": "idol idol-lib/flatbuf/bench.id:walk.loop3.loop1",
+   "level": "step",
+   "whole_state": true,
+   "proof": {
+    "kind": "per component",
+    "components": {
+     "i": "nf",
+     "sum": "nf"
+    }
+   },
+   "precondition": [],
+   "origin": "loops.py",
+   "round": 0
+  },
+  {
+   "family": "unit",
+   "id": "u29",
+   "a": "idol idol-lib/flatbuf/bench.id:walk.loop1",
+   "b": "idol idol-lib/shake/shake.id:sponge.loop1",
+   "level": "step",
+   "whole_state": false,
+   "proof": {
+    "kind": "per component",
+    "components": {
+     "sum": "nf"
+    }
+   },
+   "precondition": [],
+   "origin": "loops.py",
+   "round": 0
+  },
+  {
+   "family": "unit",
+   "id": "u30",
+   "a": "idol idol-lib/flatbuf/bench.id:walk.loop2",
+   "b": "idol idol-lib/flatbuf/bench.id:walk.loop3.loop1",
+   "level": "step",
+   "whole_state": true,
+   "proof": {
+    "kind": "per component",
+    "components": {
+     "i": "nf",
+     "sum": "nf"
+    }
+   },
+   "precondition": [],
+   "origin": "loops.py",
+   "round": 0
+  },
+  {
+   "family": "unit",
+   "id": "u31",
+   "a": "idol idol-lib/flatbuf/bench.id:walk.loop2",
+   "b": "idol idol-lib/shake/shake.id:sponge.loop1",
+   "level": "step",
+   "whole_state": false,
+   "proof": {
+    "kind": "per component",
+    "components": {
+     "sum": "nf"
+    }
+   },
+   "precondition": [],
+   "origin": "loops.py",
+   "round": 0
+  },
+  {
+   "family": "unit",
+   "id": "u32",
+   "a": "idol idol-lib/flatbuf/bench.id:walk.loop3.loop1",
+   "b": "idol idol-lib/shake/shake.id:sponge.loop1",
+   "level": "step",
+   "whole_state": false,
+   "proof": {
+    "kind": "per component",
+    "components": {
+     "sum": "nf"
+    }
+   },
+   "precondition": [],
+   "origin": "loops.py",
+   "round": 0
+  },
+  {
+   "family": "unit",
+   "id": "u33",
+   "a": "idol idol-lib/fletcher/fletcher.id:crc.loop1",
+   "b": "py idol-lib/fletcher/verify.py:model.loop1",
+   "level": "step",
+   "whole_state": true,
+   "proof": {
+    "kind": "per component",
+    "components": {
+     "a": "nf",
+     "b": "nf",
+     "i": "nf"
+    }
+   },
+   "precondition": [],
+   "origin": "loops.py",
+   "round": 0
+  },
+  {
+   "family": "unit",
+   "id": "u34",
+   "a": "idol idol-lib/json/json.id:digits.loop1",
+   "b": "idol idol-lib/toml/toml.id:digits.loop1",
+   "level": "run",
+   "whole_state": true,
+   "proof": {
+    "kind": "per component",
+    "components": {
+     "before": "nf",
+     "expv": "nf",
+     "i": "nf",
+     "seen": "nf"
+    }
+   },
+   "precondition": [],
+   "origin": "loops.py",
+   "round": 0
+  },
+  {
+   "family": "unit",
+   "id": "u35",
+   "a": "idol idol-lib/md5/md5.id:digest.loop1.loop2",
+   "b": "c idol-lib/md5/realize.c:block.loop2",
+   "level": "run",
+   "whole_state": true,
+   "proof": {
+    "kind": "per component",
+    "components": {
+     "a": "solver",
+     "b": "solver",
+     "c": "solver",
+     "d": "solver",
+     "j": "solver"
+    }
+   },
+   "precondition": [
+    "(- (^ (& j 4294967295) 2147483648) 2147483648) in [0, 64]",
+    "each step taken while both guards hold"
+   ],
+   "origin": "loops.py",
+   "round": 0
+  },
+  {
+   "family": "unit",
+   "id": "u36",
+   "a": "idol idol-lib/msgpack/msgpack.id:num.loop1",
+   "b": "idol idol-lib/msgpack/msgpack.id:fval.loop1",
+   "level": "step",
+   "whole_state": true,
+   "proof": {
+    "kind": "per component",
+    "components": {
+     "i": "nf",
+     "v": "nf"
+    }
+   },
+   "precondition": [],
+   "origin": "loops.py",
+   "round": 0
+  },
+  {
+   "family": "unit",
+   "id": "u37",
+   "a": "idol idol-lib/msgpack/msgpack.id:num.loop1",
+   "b": "idol idol-lib/protobuf/protobuf.id:num.loop1",
+   "level": "step",
+   "whole_state": true,
+   "proof": {
+    "kind": "per component",
+    "components": {
+     "i": "nf",
+     "v": "nf"
+    }
+   },
+   "precondition": [],
+   "origin": "loops.py",
+   "round": 0
+  },
+  {
+   "family": "unit",
+   "id": "u38",
+   "a": "idol idol-lib/msgpack/msgpack.id:num.loop1",
+   "b": "c idol-lib/blake2b/realize.c:load64.loop1",
+   "level": "step",
+   "whole_state": false,
+   "proof": {
+    "kind": "per component",
+    "components": {
+     "v": "nf"
+    }
+   },
+   "precondition": [],
+   "origin": "loops.py",
+   "round": 0
+  },
+  {
+   "family": "unit",
+   "id": "u39",
+   "a": "idol idol-lib/msgpack/msgpack.id:num.loop1",
+   "b": "c idol-lib/xxhash/realize.c:lane.loop1",
+   "level": "step",
+   "whole_state": false,
+   "proof": {
+    "kind": "per component",
+    "components": {
+     "v": "nf"
+    }
+   },
+   "precondition": [],
+   "origin": "loops.py",
+   "round": 0
+  },
+  {
+   "family": "unit",
+   "id": "u40",
+   "a": "idol idol-lib/msgpack/msgpack.id:num.loop1",
+   "b": "c idol-lib/xxhash/realize.c:quad.loop1",
+   "level": "step",
+   "whole_state": false,
+   "proof": {
+    "kind": "per component",
+    "components": {
+     "v": "nf"
+    }
+   },
+   "precondition": [],
+   "origin": "loops.py",
+   "round": 0
+  },
+  {
+   "family": "unit",
+   "id": "u41",
+   "a": "idol idol-lib/msgpack/msgpack.id:fval.loop1",
+   "b": "idol idol-lib/protobuf/protobuf.id:num.loop1",
+   "level": "step",
+   "whole_state": true,
+   "proof": {
+    "kind": "per component",
+    "components": {
+     "frac": "nf",
+     "i": "nf"
+    }
+   },
+   "precondition": [],
+   "origin": "loops.py",
+   "round": 0
+  },
+  {
+   "family": "unit",
+   "id": "u42",
+   "a": "idol idol-lib/msgpack/msgpack.id:fval.loop1",
+   "b": "c idol-lib/blake2b/realize.c:load64.loop1",
+   "level": "step",
+   "whole_state": false,
+   "proof": {
+    "kind": "per component",
+    "components": {
+     "frac": "nf"
+    }
+   },
+   "precondition": [],
+   "origin": "loops.py",
+   "round": 0
+  },
+  {
+   "family": "unit",
+   "id": "u43",
+   "a": "idol idol-lib/msgpack/msgpack.id:fval.loop1",
+   "b": "c idol-lib/xxhash/realize.c:lane.loop1",
+   "level": "step",
+   "whole_state": false,
+   "proof": {
+    "kind": "per component",
+    "components": {
+     "frac": "nf"
+    }
+   },
+   "precondition": [],
+   "origin": "loops.py",
+   "round": 0
+  },
+  {
+   "family": "unit",
+   "id": "u44",
+   "a": "idol idol-lib/msgpack/msgpack.id:fval.loop1",
+   "b": "c idol-lib/xxhash/realize.c:quad.loop1",
+   "level": "step",
+   "whole_state": false,
+   "proof": {
+    "kind": "per component",
+    "components": {
+     "frac": "nf"
+    }
+   },
+   "precondition": [],
+   "origin": "loops.py",
+   "round": 0
+  },
+  {
+   "family": "unit",
+   "id": "u45",
+   "a": "idol idol-lib/protobuf/protobuf.id:num.loop1",
+   "b": "c idol-lib/blake2b/realize.c:load64.loop1",
+   "level": "step",
+   "whole_state": false,
+   "proof": {
+    "kind": "per component",
+    "components": {
+     "v": "nf"
+    }
+   },
+   "precondition": [],
+   "origin": "loops.py",
+   "round": 0
+  },
+  {
+   "family": "unit",
+   "id": "u46",
+   "a": "idol idol-lib/protobuf/protobuf.id:num.loop1",
+   "b": "c idol-lib/xxhash/realize.c:lane.loop1",
+   "level": "step",
+   "whole_state": false,
+   "proof": {
+    "kind": "per component",
+    "components": {
+     "v": "nf"
+    }
+   },
+   "precondition": [],
+   "origin": "loops.py",
+   "round": 0
+  },
+  {
+   "family": "unit",
+   "id": "u47",
+   "a": "idol idol-lib/protobuf/protobuf.id:num.loop1",
+   "b": "c idol-lib/xxhash/realize.c:quad.loop1",
+   "level": "step",
+   "whole_state": false,
+   "proof": {
+    "kind": "per component",
+    "components": {
+     "v": "nf"
+    }
+   },
+   "precondition": [],
+   "origin": "loops.py",
+   "round": 0
+  },
+  {
+   "family": "unit",
+   "id": "u48",
+   "a": "idol idol-lib/protobuf/protobuf.id:quot.loop1",
+   "b": "idol idol-lib/protobuf/protobuf.id:rem.loop1",
+   "level": "step",
+   "whole_state": true,
+   "proof": {
+    "kind": "per component",
+    "components": {
+     "cur": "nf",
+     "i": "nf"
+    }
+   },
+   "precondition": [],
+   "origin": "loops.py",
+   "round": 0
+  },
+  {
+   "family": "unit",
+   "id": "u49",
+   "a": "idol idol-lib/punycode/punycode.id:enc.loop1",
+   "b": "idol idol-lib/punycode/punycode.id:dec.loop2",
+   "level": "step",
+   "whole_state": false,
+   "proof": {
+    "kind": "per component",
+    "components": {
+     "b": "solver"
+    }
+   },
+   "precondition": [],
+   "origin": "loops.py",
+   "round": 0
+  },
+  {
+   "family": "unit",
+   "id": "u50",
+   "a": "idol idol-lib/sha1/sha1.id:digest.loop1.loop2",
+   "b": "c idol-lib/sha1/realize.c:block.loop3",
+   "level": "run",
+   "whole_state": true,
+   "proof": {
+    "kind": "per component",
+    "components": {
+     "a": "solver",
+     "b": "solver",
+     "c": "solver",
+     "d": "solver",
+     "e": "solver",
+     "j": "solver"
+    }
+   },
+   "precondition": [
+    "(- (^ (& i 4294967295) 2147483648) 2147483648) in [0, 80]",
+    "each step taken while both guards hold"
+   ],
+   "origin": "loops.py",
+   "round": 0
+  },
+  {
+   "family": "unit",
+   "id": "u51",
+   "a": "idol idol-lib/sha256/sha256.id:digest.loop1.loop3",
+   "b": "c idol-lib/sha256/realize.c:block.loop3",
+   "level": "run",
+   "whole_state": true,
+   "proof": {
+    "kind": "per component",
+    "components": {
+     "a": "nf",
+     "b": "nf",
+     "c": "nf",
+     "d": "nf",
+     "e": "nf",
+     "f": "nf",
+     "g": "nf",
+     "j": "nf",
+     "q": "nf"
+    }
+   },
+   "precondition": [],
+   "origin": "loops.py",
+   "round": 0
+  },
+  {
+   "family": "unit",
+   "id": "u52",
+   "a": "c idol-lib/adler32/realize.c:narrow.loop1",
+   "b": "c idol-lib/tools/wasm/probe.c:adler32_bytes.loop1",
+   "level": "step",
+   "whole_state": true,
+   "proof": {
+    "kind": "per component",
+    "components": {
+     "a": "nf",
+     "b": "nf",
+     "i": "nf"
+    }
+   },
+   "precondition": [],
+   "origin": "loops.py",
+   "round": 0
+  },
+  {
+   "family": "unit",
+   "id": "u53",
+   "a": "c idol-lib/blake2b/realize.c:load64.loop1",
+   "b": "c idol-lib/xxhash/realize.c:lane.loop1",
+   "level": "run",
+   "whole_state": true,
+   "proof": {
+    "kind": "per component",
+    "components": {
+     "i": "solver",
+     "w": "nf"
+    }
+   },
+   "precondition": [],
+   "origin": "loops.py",
+   "round": 0
+  },
+  {
+   "family": "unit",
+   "id": "u54",
+   "a": "c idol-lib/blake2b/realize.c:load64.loop1",
+   "b": "c idol-lib/xxhash/realize.c:quad.loop1",
+   "level": "run",
+   "whole_state": true,
+   "proof": {
+    "kind": "per component",
+    "components": {
+     "i": "solver",
+     "w": "nf"
+    }
+   },
+   "precondition": [],
+   "origin": "loops.py",
+   "round": 0
+  },
+  {
+   "family": "unit",
+   "id": "u55",
+   "a": "py idol-lib/crc32/verify.py:crc.loop1",
+   "b": "c idol-lib/crc32/realize.c:narrow.loop1",
+   "level": "step",
+   "whole_state": true,
+   "proof": {
+    "kind": "per component",
+    "components": {
+     "#i27_data": "nf",
+     "c": "solver"
+    }
+   },
+   "precondition": [
+    "c < 2^63"
+   ],
+   "origin": "loops.py",
+   "round": 0
+  },
+  {
+   "family": "unit",
+   "id": "u56",
+   "a": "c idol-lib/xxhash/realize.c:lane.loop1",
+   "b": "c idol-lib/xxhash/realize.c:quad.loop1",
+   "level": "run",
+   "whole_state": true,
+   "proof": {
+    "kind": "per component",
+    "components": {
+     "i": "solver",
+     "w": "nf"
+    }
+   },
+   "precondition": [],
+   "origin": "loops.py",
+   "round": 0
+  },
+  {
+   "family": "unit",
+   "id": "u57",
+   "a": "py idol-lib/crc32c/verify.py:model.loop1",
+   "b": "py idol-lib/crc64/verify.py:crc64.loop1",
+   "level": "step",
+   "whole_state": true,
+   "proof": {
+    "kind": "per component",
+    "components": {
+     "#i31_data": "nf",
+     "c": "nf"
+    }
+   },
+   "precondition": [],
+   "origin": "loops.py",
+   "round": 0
+  },
+  {
+   "family": "unit",
+   "id": "u58",
+   "a": "py idol-lib/port/evidence/2026-11-27-three/incumbent.py:bit.loop1",
+   "b": "py idol-lib/port/evidence/2026-11-27-three/preflight.py:crc64.loop1",
+   "level": "step",
+   "whole_state": true,
+   "proof": {
+    "kind": "per component",
+    "components": {
+     "#i117_data": "nf",
+     "c": "solver"
+    }
+   },
+   "precondition": [],
+   "origin": "loops.py",
+   "round": 0
+  },
+  {
+   "family": "unit",
+   "id": "u59",
+   "a": "py software/theses/emergence-is-decidable/g2/baseline2.py:live.loop1",
+   "b": "py software/theses/emergence-is-decidable/g2/engine2.py:live.loop1",
+   "level": "step",
+   "whole_state": true,
+   "proof": {
+    "kind": "per component",
+    "components": {
+     "a": "nf",
+     "out": "nf"
+    }
+   },
+   "precondition": [],
+   "origin": "loops.py",
+   "round": 0
+  },
+  {
+   "family": "unit",
+   "id": "u60",
+   "a": "py software/theses/emergence-is-decidable/g2/engine3.py:live.loop1",
+   "b": "py software/theses/emergence-is-decidable/rung3/view3.py:live.loop1",
+   "level": "step",
+   "whole_state": true,
+   "proof": {
+    "kind": "per component",
+    "components": {
+     "a": "nf",
+     "out": "nf"
+    }
+   },
+   "precondition": [],
+   "origin": "loops.py",
+   "round": 0
+  },
+  {
+   "family": "unit",
+   "id": "u61",
+   "a": "py software/theses/emergence-is-decidable/g2/engine3.py:live.loop1",
+   "b": "py software/theses/emergence-is-decidable/rung4/check4.py:live.loop1",
+   "level": "step",
+   "whole_state": true,
+   "proof": {
+    "kind": "per component",
+    "components": {
+     "a": "nf",
+     "out": "nf"
+    }
+   },
+   "precondition": [],
+   "origin": "loops.py",
+   "round": 0
+  },
+  {
+   "family": "unit",
+   "id": "u62",
+   "a": "py software/theses/emergence-is-decidable/g2/engine3.py:live.loop1",
+   "b": "py software/theses/emergence-is-decidable/rung4/harness4.py:live.loop1",
+   "level": "step",
+   "whole_state": true,
+   "proof": {
+    "kind": "per component",
+    "components": {
+     "a": "nf",
+     "out": "nf"
+    }
+   },
+   "precondition": [],
+   "origin": "loops.py",
+   "round": 0
+  },
+  {
+   "family": "unit",
+   "id": "u63",
+   "a": "py software/theses/emergence-is-decidable/g2/engine3.py:live.loop1",
+   "b": "py software/theses/emergence-is-decidable/rung5/check5.py:live.loop1",
+   "level": "step",
+   "whole_state": true,
+   "proof": {
+    "kind": "per component",
+    "components": {
+     "a": "nf",
+     "out": "nf"
+    }
+   },
+   "precondition": [],
+   "origin": "loops.py",
+   "round": 0
+  },
+  {
+   "family": "unit",
+   "id": "u64",
+   "a": "py software/theses/emergence-is-decidable/g2/engine3.py:live.loop1",
+   "b": "py software/theses/emergence-is-decidable/rung5/harness5.py:live.loop1",
+   "level": "step",
+   "whole_state": true,
+   "proof": {
+    "kind": "per component",
+    "components": {
+     "a": "nf",
+     "out": "nf"
+    }
+   },
+   "precondition": [],
+   "origin": "loops.py",
+   "round": 0
+  },
+  {
+   "family": "unit",
+   "id": "u65",
+   "a": "py software/theses/emergence-is-decidable/rung3/view3.py:live.loop1",
+   "b": "py software/theses/emergence-is-decidable/rung4/check4.py:live.loop1",
+   "level": "step",
+   "whole_state": true,
+   "proof": {
+    "kind": "per component",
+    "components": {
+     "a": "nf",
+     "out": "nf"
+    }
+   },
+   "precondition": [],
+   "origin": "loops.py",
+   "round": 0
+  },
+  {
+   "family": "unit",
+   "id": "u66",
+   "a": "py software/theses/emergence-is-decidable/rung3/view3.py:live.loop1",
+   "b": "py software/theses/emergence-is-decidable/rung4/harness4.py:live.loop1",
+   "level": "step",
+   "whole_state": true,
+   "proof": {
+    "kind": "per component",
+    "components": {
+     "a": "nf",
+     "out": "nf"
+    }
+   },
+   "precondition": [],
+   "origin": "loops.py",
+   "round": 0
+  },
+  {
+   "family": "unit",
+   "id": "u67",
+   "a": "py software/theses/emergence-is-decidable/rung3/view3.py:live.loop1",
+   "b": "py software/theses/emergence-is-decidable/rung5/check5.py:live.loop1",
+   "level": "step",
+   "whole_state": true,
+   "proof": {
+    "kind": "per component",
+    "components": {
+     "a": "nf",
+     "out": "nf"
+    }
+   },
+   "precondition": [],
+   "origin": "loops.py",
+   "round": 0
+  },
+  {
+   "family": "unit",
+   "id": "u68",
+   "a": "py software/theses/emergence-is-decidable/rung3/view3.py:live.loop1",
+   "b": "py software/theses/emergence-is-decidable/rung5/harness5.py:live.loop1",
+   "level": "step",
+   "whole_state": true,
+   "proof": {
+    "kind": "per component",
+    "components": {
+     "a": "nf",
+     "out": "nf"
+    }
+   },
+   "precondition": [],
+   "origin": "loops.py",
+   "round": 0
+  },
+  {
+   "family": "unit",
+   "id": "u69",
+   "a": "py software/theses/emergence-is-decidable/rung4/check4.py:live.loop1",
+   "b": "py software/theses/emergence-is-decidable/rung4/harness4.py:live.loop1",
+   "level": "step",
+   "whole_state": true,
+   "proof": {
+    "kind": "per component",
+    "components": {
+     "a": "nf",
+     "out": "nf"
+    }
+   },
+   "precondition": [],
+   "origin": "loops.py",
+   "round": 0
+  },
+  {
+   "family": "unit",
+   "id": "u70",
+   "a": "py software/theses/emergence-is-decidable/rung4/check4.py:live.loop1",
+   "b": "py software/theses/emergence-is-decidable/rung5/check5.py:live.loop1",
+   "level": "step",
+   "whole_state": true,
+   "proof": {
+    "kind": "per component",
+    "components": {
+     "a": "nf",
+     "out": "nf"
+    }
+   },
+   "precondition": [],
+   "origin": "loops.py",
+   "round": 0
+  },
+  {
+   "family": "unit",
+   "id": "u71",
+   "a": "py software/theses/emergence-is-decidable/rung4/check4.py:live.loop1",
+   "b": "py software/theses/emergence-is-decidable/rung5/harness5.py:live.loop1",
+   "level": "step",
+   "whole_state": true,
+   "proof": {
+    "kind": "per component",
+    "components": {
+     "a": "nf",
+     "out": "nf"
+    }
+   },
+   "precondition": [],
+   "origin": "loops.py",
+   "round": 0
+  },
+  {
+   "family": "unit",
+   "id": "u72",
+   "a": "py software/theses/emergence-is-decidable/rung4/harness4.py:live.loop1",
+   "b": "py software/theses/emergence-is-decidable/rung5/check5.py:live.loop1",
+   "level": "step",
+   "whole_state": true,
+   "proof": {
+    "kind": "per component",
+    "components": {
+     "a": "nf",
+     "out": "nf"
+    }
+   },
+   "precondition": [],
+   "origin": "loops.py",
+   "round": 0
+  },
+  {
+   "family": "unit",
+   "id": "u73",
+   "a": "py software/theses/emergence-is-decidable/rung4/harness4.py:live.loop1",
+   "b": "py software/theses/emergence-is-decidable/rung5/harness5.py:live.loop1",
+   "level": "step",
+   "whole_state": true,
+   "proof": {
+    "kind": "per component",
+    "components": {
+     "a": "nf",
+     "out": "nf"
+    }
+   },
+   "precondition": [],
+   "origin": "loops.py",
+   "round": 0
+  },
+  {
+   "family": "unit",
+   "id": "u74",
+   "a": "py software/theses/emergence-is-decidable/rung5/check5.py:live.loop1",
+   "b": "py software/theses/emergence-is-decidable/rung5/harness5.py:live.loop1",
+   "level": "step",
+   "whole_state": true,
+   "proof": {
+    "kind": "per component",
+    "components": {
+     "a": "nf",
+     "out": "nf"
+    }
+   },
+   "precondition": [],
+   "origin": "loops.py",
+   "round": 0
+  },
+  {
+   "family": "unit",
+   "id": "u75",
+   "a": "idol idol-lib/adler32/adler32.id:combine",
+   "b": "idol idol-lib/redundant/atlas/adler/baseline.id:combine",
+   "level": "fn",
+   "whole_state": false,
+   "proof": {
+    "kind": "per component",
+    "components": {
+     "return": "nf"
+    }
+   },
+   "precondition": [],
+   "origin": "loops.py",
+   "round": 0
+  },
+  {
+   "family": "unit",
+   "id": "u76",
+   "a": "idol idol-lib/adler32/adler32.id:combine",
+   "b": "idol idol-lib/redundant/atlas/adler/keyed.id:combine",
+   "level": "fn",
+   "whole_state": false,
+   "proof": {
+    "kind": "per component",
+    "components": {
+     "return": "nf"
+    }
+   },
+   "precondition": [],
+   "origin": "loops.py",
+   "round": 0
+  },
+  {
+   "family": "unit",
+   "id": "u77",
+   "a": "idol idol-lib/adler32/adler32.id:combine",
+   "b": "py idol-lib/adler32/verify.py:combine",
+   "level": "fn",
+   "whole_state": false,
+   "proof": {
+    "kind": "per component",
+    "components": {
+     "return": "nf"
+    }
+   },
+   "precondition": [],
+   "origin": "loops.py",
+   "round": 0
+  },
+  {
+   "family": "unit",
+   "id": "u78",
+   "a": "idol idol-lib/base32/base32.id:enc",
+   "b": "idol idol-lib/base32/base32.id:encx",
+   "level": "fn",
+   "whole_state": false,
+   "proof": {
+    "kind": "per component",
+    "components": {
+     "return": "nf"
+    }
+   },
+   "precondition": [],
+   "origin": "loops.py",
+   "round": 0
+  },
+  {
+   "family": "unit",
+   "id": "u79",
+   "a": "idol idol-lib/base32/base32.id:dec",
+   "b": "idol idol-lib/base32/base32.id:decx",
+   "level": "fn",
+   "whole_state": false,
+   "proof": {
+    "kind": "per component",
+    "components": {
+     "return": "nf"
+    }
+   },
+   "precondition": [],
+   "origin": "loops.py",
+   "round": 0
+  },
+  {
+   "family": "unit",
+   "id": "u80",
+   "a": "idol idol-lib/blake3/blake3.id:turn",
+   "b": "idol idol-lib/hmac/hmac.id:rotr",
+   "level": "fn",
+   "whole_state": false,
+   "proof": {
+    "kind": "per component",
+    "components": {
+     "return": "nf"
+    }
+   },
+   "precondition": [],
+   "origin": "loops.py",
+   "round": 0
+  },
+  {
+   "family": "unit",
+   "id": "u81",
+   "a": "idol idol-lib/blake3/blake3.id:turn",
+   "b": "idol idol-lib/sha256/sha256.id:turn",
+   "level": "fn",
+   "whole_state": false,
+   "proof": {
+    "kind": "per component",
+    "components": {
+     "return": "nf"
+    }
+   },
+   "precondition": [],
+   "origin": "loops.py",
+   "round": 0
+  },
+  {
+   "family": "unit",
+   "id": "u82",
+   "a": "idol idol-lib/cbor/cbor.id:samemag",
+   "b": "idol idol-lib/json/json.id:identical",
+   "level": "fn",
+   "whole_state": false,
+   "proof": {
+    "kind": "per component",
+    "components": {
+     "return": "nf"
+    }
+   },
+   "precondition": [],
+   "origin": "loops.py",
+   "round": 0
+  },
+  {
+   "family": "unit",
+   "id": "u83",
+   "a": "idol idol-lib/cbor/cbor.id:samemag",
+   "b": "idol idol-lib/msgpack/msgpack.id:samemag",
+   "level": "fn",
+   "whole_state": false,
+   "proof": {
+    "kind": "per component",
+    "components": {
+     "return": "nf"
+    }
+   },
+   "precondition": [],
+   "origin": "loops.py",
+   "round": 0
+  },
+  {
+   "family": "unit",
+   "id": "u84",
+   "a": "idol idol-lib/cbor/cbor.id:samemag",
+   "b": "idol idol-lib/protobuf/protobuf.id:same",
+   "level": "fn",
+   "whole_state": false,
+   "proof": {
+    "kind": "per component",
+    "components": {
+     "return": "nf"
+    }
+   },
+   "precondition": [],
+   "origin": "loops.py",
+   "round": 0
+  },
+  {
+   "family": "unit",
+   "id": "u85",
+   "a": "idol idol-lib/cbor/cbor.id:samemag",
+   "b": "idol idol-lib/snappy/battery.id:same",
+   "level": "fn",
+   "whole_state": false,
+   "proof": {
+    "kind": "per component",
+    "components": {
+     "return": "nf"
+    }
+   },
+   "precondition": [],
+   "origin": "loops.py",
+   "round": 0
+  },
+  {
+   "family": "unit",
+   "id": "u86",
+   "a": "idol idol-lib/cbor/cbor.id:samemag",
+   "b": "idol idol-lib/toml/toml.id:identical",
+   "level": "fn",
+   "whole_state": false,
+   "proof": {
+    "kind": "per component",
+    "components": {
+     "return": "nf"
+    }
+   },
+   "precondition": [],
+   "origin": "loops.py",
+   "round": 0
+  },
+  {
+   "family": "unit",
+   "id": "u87",
+   "a": "idol idol-lib/chacha/chacha.id:turn",
+   "b": "idol idol-lib/md5/md5.id:turn",
+   "level": "fn",
+   "whole_state": false,
+   "proof": {
+    "kind": "per component",
+    "components": {
+     "return": "nf"
+    }
+   },
+   "precondition": [],
+   "origin": "loops.py",
+   "round": 0
+  },
+  {
+   "family": "unit",
+   "id": "u88",
+   "a": "idol idol-lib/chacha/chacha.id:turn",
+   "b": "idol idol-lib/murmur3/murmur3.id:turn",
+   "level": "fn",
+   "whole_state": false,
+   "proof": {
+    "kind": "per component",
+    "components": {
+     "return": "nf"
+    }
+   },
+   "precondition": [],
+   "origin": "loops.py",
+   "round": 0
+  },
+  {
+   "family": "unit",
+   "id": "u89",
+   "a": "idol idol-lib/chacha/chacha.id:turn",
+   "b": "idol idol-lib/sha1/sha1.id:turn",
+   "level": "fn",
+   "whole_state": false,
+   "proof": {
+    "kind": "per component",
+    "components": {
+     "return": "nf"
+    }
+   },
+   "precondition": [],
+   "origin": "loops.py",
+   "round": 0
+  },
+  {
+   "family": "unit",
+   "id": "u90",
+   "a": "idol idol-lib/chacha/chacha.id:turn",
+   "b": "idol idol-lib/xxh32/xxh32.id:rotl",
+   "level": "fn",
+   "whole_state": false,
+   "proof": {
+    "kind": "per component",
+    "components": {
+     "return": "nf"
+    }
+   },
+   "precondition": [],
+   "origin": "loops.py",
+   "round": 0
+  },
+  {
+   "family": "unit",
+   "id": "u91",
+   "a": "idol idol-lib/chacha/chacha.id:turn",
+   "b": "c idol-lib/md5/realize.c:turn",
+   "level": "fn",
+   "whole_state": false,
+   "proof": {
+    "kind": "per component",
+    "components": {
+     "return": "solver"
+    }
+   },
+   "precondition": [],
+   "origin": "loops.py",
+   "round": 0
+  },
+  {
+   "family": "unit",
+   "id": "u92",
+   "a": "idol idol-lib/chacha/chacha.id:turn",
+   "b": "c idol-lib/murmur3/bench.c:rotl32",
+   "level": "fn",
+   "whole_state": false,
+   "proof": {
+    "kind": "per component",
+    "components": {
+     "return": "solver"
+    }
+   },
+   "precondition": [],
+   "origin": "loops.py",
+   "round": 0
+  },
+  {
+   "family": "unit",
+   "id": "u93",
+   "a": "idol idol-lib/chacha/chacha.id:turn",
+   "b": "c idol-lib/xxh32/bench.c:rotl",
+   "level": "fn",
+   "whole_state": false,
+   "proof": {
+    "kind": "per component",
+    "components": {
+     "return": "solver"
+    }
+   },
+   "precondition": [],
+   "origin": "loops.py",
+   "round": 0
+  },
+  {
+   "family": "unit",
+   "id": "u94",
+   "a": "idol idol-lib/chacha/chacha.id:word",
+   "b": "idol idol-lib/md5/md5.id:word",
+   "level": "fn",
+   "whole_state": false,
+   "proof": {
+    "kind": "per component",
+    "components": {
+     "return": "nf"
+    }
+   },
+   "precondition": [],
+   "origin": "loops.py",
+   "round": 0
+  },
+  {
+   "family": "unit",
+   "id": "u95",
+   "a": "idol idol-lib/chacha/chacha.id:word",
+   "b": "idol idol-lib/qoi/qoi.id:word",
+   "level": "fn",
+   "whole_state": false,
+   "proof": {
+    "kind": "per component",
+    "components": {
+     "return": "nf"
+    }
+   },
+   "precondition": [],
+   "origin": "loops.py",
+   "round": 0
+  },
+  {
+   "family": "unit",
+   "id": "u96",
+   "a": "idol idol-lib/chacha/chacha.id:word",
+   "b": "idol idol-lib/sha1/sha1.id:word",
+   "level": "fn",
+   "whole_state": false,
+   "proof": {
+    "kind": "per component",
+    "components": {
+     "return": "nf"
+    }
+   },
+   "precondition": [],
+   "origin": "loops.py",
+   "round": 0
+  },
+  {
+   "family": "unit",
+   "id": "u97",
+   "a": "idol idol-lib/chacha/chacha.id:word",
+   "b": "idol idol-lib/sha256/sha256.id:word",
+   "level": "fn",
+   "whole_state": false,
+   "proof": {
+    "kind": "per component",
+    "components": {
+     "return": "nf"
+    }
+   },
+   "precondition": [],
+   "origin": "loops.py",
+   "round": 0
+  },
+  {
+   "family": "unit",
+   "id": "u98",
+   "a": "idol idol-lib/chacha/chacha.id:word",
+   "b": "idol idol-lib/snappy/snappy.id:wordat",
+   "level": "fn",
+   "whole_state": false,
+   "proof": {
+    "kind": "per component",
+    "components": {
+     "return": "nf"
+    }
+   },
+   "precondition": [],
+   "origin": "loops.py",
+   "round": 0
+  },
+  {
+   "family": "unit",
+   "id": "u99",
+   "a": "idol idol-lib/chacha/chacha.id:word",
+   "b": "idol idol-lib/xxh32/xxh32.id:lane",
+   "level": "fn",
+   "whole_state": false,
+   "proof": {
+    "kind": "per component",
+    "components": {
+     "return": "nf"
+    }
+   },
+   "precondition": [],
+   "origin": "loops.py",
+   "round": 0
+  },
+  {
+   "family": "unit",
+   "id": "u100",
+   "a": "idol idol-lib/chacha/chacha.id:word",
+   "b": "c idol-lib/qoi/dif.c:be32",
+   "level": "fn",
+   "whole_state": false,
+   "proof": {
+    "kind": "per component",
+    "components": {
+     "return": "solver"
+    }
+   },
+   "precondition": [],
+   "origin": "loops.py",
+   "round": 0
+  },
+  {
+   "family": "unit",
+   "id": "u101",
+   "a": "idol idol-lib/chacha/chacha.id:word",
+   "b": "c idol-lib/qoi/realize.c:be32",
+   "level": "fn",
+   "whole_state": false,
+   "proof": {
+    "kind": "per component",
+    "components": {
+     "return": "solver"
+    }
+   },
+   "precondition": [],
+   "origin": "loops.py",
+   "round": 0
+  },
+  {
+   "family": "unit",
+   "id": "u102",
+   "a": "idol idol-lib/hmac/hmac.id:rotr",
+   "b": "idol idol-lib/sha256/sha256.id:turn",
+   "level": "fn",
+   "whole_state": false,
+   "proof": {
+    "kind": "per component",
+    "components": {
+     "return": "nf"
+    }
+   },
+   "precondition": [],
+   "origin": "loops.py",
+   "round": 0
+  },
+  {
+   "family": "unit",
+   "id": "u103",
+   "a": "idol idol-lib/json/json.id:identical",
+   "b": "idol idol-lib/msgpack/msgpack.id:samemag",
+   "level": "fn",
+   "whole_state": false,
+   "proof": {
+    "kind": "per component",
+    "components": {
+     "return": "nf"
+    }
+   },
+   "precondition": [],
+   "origin": "loops.py",
+   "round": 0
+  },
+  {
+   "family": "unit",
+   "id": "u104",
+   "a": "idol idol-lib/json/json.id:identical",
+   "b": "idol idol-lib/protobuf/protobuf.id:same",
+   "level": "fn",
+   "whole_state": false,
+   "proof": {
+    "kind": "per component",
+    "components": {
+     "return": "nf"
+    }
+   },
+   "precondition": [],
+   "origin": "loops.py",
+   "round": 0
+  },
+  {
+   "family": "unit",
+   "id": "u105",
+   "a": "idol idol-lib/json/json.id:identical",
+   "b": "idol idol-lib/snappy/battery.id:same",
+   "level": "fn",
+   "whole_state": false,
+   "proof": {
+    "kind": "per component",
+    "components": {
+     "return": "nf"
+    }
+   },
+   "precondition": [],
+   "origin": "loops.py",
+   "round": 0
+  },
+  {
+   "family": "unit",
+   "id": "u106",
+   "a": "idol idol-lib/json/json.id:identical",
+   "b": "idol idol-lib/toml/toml.id:identical",
+   "level": "fn",
+   "whole_state": false,
+   "proof": {
+    "kind": "per component",
+    "components": {
+     "return": "nf"
+    }
+   },
+   "precondition": [],
+   "origin": "loops.py",
+   "round": 0
+  },
+  {
+   "family": "unit",
+   "id": "u107",
+   "a": "idol idol-lib/md5/md5.id:turn",
+   "b": "idol idol-lib/murmur3/murmur3.id:turn",
+   "level": "fn",
+   "whole_state": false,
+   "proof": {
+    "kind": "per component",
+    "components": {
+     "return": "nf"
+    }
+   },
+   "precondition": [],
+   "origin": "loops.py",
+   "round": 0
+  },
+  {
+   "family": "unit",
+   "id": "u108",
+   "a": "idol idol-lib/md5/md5.id:turn",
+   "b": "idol idol-lib/sha1/sha1.id:turn",
+   "level": "fn",
+   "whole_state": false,
+   "proof": {
+    "kind": "per component",
+    "components": {
+     "return": "nf"
+    }
+   },
+   "precondition": [],
+   "origin": "loops.py",
+   "round": 0
+  },
+  {
+   "family": "unit",
+   "id": "u109",
+   "a": "idol idol-lib/md5/md5.id:turn",
+   "b": "idol idol-lib/xxh32/xxh32.id:rotl",
+   "level": "fn",
+   "whole_state": false,
+   "proof": {
+    "kind": "per component",
+    "components": {
+     "return": "nf"
+    }
+   },
+   "precondition": [],
+   "origin": "loops.py",
+   "round": 0
+  },
+  {
+   "family": "unit",
+   "id": "u110",
+   "a": "idol idol-lib/md5/md5.id:turn",
+   "b": "c idol-lib/md5/realize.c:turn",
+   "level": "fn",
+   "whole_state": false,
+   "proof": {
+    "kind": "per component",
+    "components": {
+     "return": "solver"
+    }
+   },
+   "precondition": [],
+   "origin": "loops.py",
+   "round": 0
+  },
+  {
+   "family": "unit",
+   "id": "u111",
+   "a": "idol idol-lib/md5/md5.id:turn",
+   "b": "c idol-lib/murmur3/bench.c:rotl32",
+   "level": "fn",
+   "whole_state": false,
+   "proof": {
+    "kind": "per component",
+    "components": {
+     "return": "solver"
+    }
+   },
+   "precondition": [],
+   "origin": "loops.py",
+   "round": 0
+  },
+  {
+   "family": "unit",
+   "id": "u112",
+   "a": "idol idol-lib/md5/md5.id:turn",
+   "b": "c idol-lib/xxh32/bench.c:rotl",
+   "level": "fn",
+   "whole_state": false,
+   "proof": {
+    "kind": "per component",
+    "components": {
+     "return": "solver"
+    }
+   },
+   "precondition": [],
+   "origin": "loops.py",
+   "round": 0
+  },
+  {
+   "family": "unit",
+   "id": "u113",
+   "a": "idol idol-lib/md5/md5.id:word",
+   "b": "idol idol-lib/qoi/qoi.id:word",
+   "level": "fn",
+   "whole_state": false,
+   "proof": {
+    "kind": "per component",
+    "components": {
+     "return": "nf"
+    }
+   },
+   "precondition": [],
+   "origin": "loops.py",
+   "round": 0
+  },
+  {
+   "family": "unit",
+   "id": "u114",
+   "a": "idol idol-lib/md5/md5.id:word",
+   "b": "idol idol-lib/sha1/sha1.id:word",
+   "level": "fn",
+   "whole_state": false,
+   "proof": {
+    "kind": "per component",
+    "components": {
+     "return": "nf"
+    }
+   },
+   "precondition": [],
+   "origin": "loops.py",
+   "round": 0
+  },
+  {
+   "family": "unit",
+   "id": "u115",
+   "a": "idol idol-lib/md5/md5.id:word",
+   "b": "idol idol-lib/sha256/sha256.id:word",
+   "level": "fn",
+   "whole_state": false,
+   "proof": {
+    "kind": "per component",
+    "components": {
+     "return": "nf"
+    }
+   },
+   "precondition": [],
+   "origin": "loops.py",
+   "round": 0
+  },
+  {
+   "family": "unit",
+   "id": "u116",
+   "a": "idol idol-lib/md5/md5.id:word",
+   "b": "idol idol-lib/snappy/snappy.id:wordat",
+   "level": "fn",
+   "whole_state": false,
+   "proof": {
+    "kind": "per component",
+    "components": {
+     "return": "nf"
+    }
+   },
+   "precondition": [],
+   "origin": "loops.py",
+   "round": 0
+  },
+  {
+   "family": "unit",
+   "id": "u117",
+   "a": "idol idol-lib/md5/md5.id:word",
+   "b": "idol idol-lib/xxh32/xxh32.id:lane",
+   "level": "fn",
+   "whole_state": false,
+   "proof": {
+    "kind": "per component",
+    "components": {
+     "return": "nf"
+    }
+   },
+   "precondition": [],
+   "origin": "loops.py",
+   "round": 0
+  },
+  {
+   "family": "unit",
+   "id": "u118",
+   "a": "idol idol-lib/md5/md5.id:word",
+   "b": "c idol-lib/qoi/dif.c:be32",
+   "level": "fn",
+   "whole_state": false,
+   "proof": {
+    "kind": "per component",
+    "components": {
+     "return": "solver"
+    }
+   },
+   "precondition": [],
+   "origin": "loops.py",
+   "round": 0
+  },
+  {
+   "family": "unit",
+   "id": "u119",
+   "a": "idol idol-lib/md5/md5.id:word",
+   "b": "c idol-lib/qoi/realize.c:be32",
+   "level": "fn",
+   "whole_state": false,
+   "proof": {
+    "kind": "per component",
+    "components": {
+     "return": "solver"
+    }
+   },
+   "precondition": [],
+   "origin": "loops.py",
+   "round": 0
+  },
+  {
+   "family": "unit",
+   "id": "u120",
+   "a": "idol idol-lib/msgpack/msgpack.id:samemag",
+   "b": "idol idol-lib/protobuf/protobuf.id:same",
+   "level": "fn",
+   "whole_state": false,
+   "proof": {
+    "kind": "per component",
+    "components": {
+     "return": "nf"
+    }
+   },
+   "precondition": [],
+   "origin": "loops.py",
+   "round": 0
+  },
+  {
+   "family": "unit",
+   "id": "u121",
+   "a": "idol idol-lib/msgpack/msgpack.id:samemag",
+   "b": "idol idol-lib/snappy/battery.id:same",
+   "level": "fn",
+   "whole_state": false,
+   "proof": {
+    "kind": "per component",
+    "components": {
+     "return": "nf"
+    }
+   },
+   "precondition": [],
+   "origin": "loops.py",
+   "round": 0
+  },
+  {
+   "family": "unit",
+   "id": "u122",
+   "a": "idol idol-lib/msgpack/msgpack.id:samemag",
+   "b": "idol idol-lib/toml/toml.id:identical",
+   "level": "fn",
+   "whole_state": false,
+   "proof": {
+    "kind": "per component",
+    "components": {
+     "return": "nf"
+    }
+   },
+   "precondition": [],
+   "origin": "loops.py",
+   "round": 0
+  },
+  {
+   "family": "unit",
+   "id": "u123",
+   "a": "idol idol-lib/murmur3/murmur3.id:turn",
+   "b": "idol idol-lib/sha1/sha1.id:turn",
+   "level": "fn",
+   "whole_state": false,
+   "proof": {
+    "kind": "per component",
+    "components": {
+     "return": "nf"
+    }
+   },
+   "precondition": [],
+   "origin": "loops.py",
+   "round": 0
+  },
+  {
+   "family": "unit",
+   "id": "u124",
+   "a": "idol idol-lib/murmur3/murmur3.id:turn",
+   "b": "idol idol-lib/xxh32/xxh32.id:rotl",
+   "level": "fn",
+   "whole_state": false,
+   "proof": {
+    "kind": "per component",
+    "components": {
+     "return": "nf"
+    }
+   },
+   "precondition": [],
+   "origin": "loops.py",
+   "round": 0
+  },
+  {
+   "family": "unit",
+   "id": "u125",
+   "a": "idol idol-lib/murmur3/murmur3.id:turn",
+   "b": "c idol-lib/md5/realize.c:turn",
+   "level": "fn",
+   "whole_state": false,
+   "proof": {
+    "kind": "per component",
+    "components": {
+     "return": "solver"
+    }
+   },
+   "precondition": [],
+   "origin": "loops.py",
+   "round": 0
+  },
+  {
+   "family": "unit",
+   "id": "u126",
+   "a": "idol idol-lib/murmur3/murmur3.id:turn",
+   "b": "c idol-lib/murmur3/bench.c:rotl32",
+   "level": "fn",
+   "whole_state": false,
+   "proof": {
+    "kind": "per component",
+    "components": {
+     "return": "solver"
+    }
+   },
+   "precondition": [],
+   "origin": "loops.py",
+   "round": 0
+  },
+  {
+   "family": "unit",
+   "id": "u127",
+   "a": "idol idol-lib/murmur3/murmur3.id:turn",
+   "b": "c idol-lib/xxh32/bench.c:rotl",
+   "level": "fn",
+   "whole_state": false,
+   "proof": {
+    "kind": "per component",
+    "components": {
+     "return": "solver"
+    }
+   },
+   "precondition": [],
+   "origin": "loops.py",
+   "round": 0
+  },
+  {
+   "family": "unit",
+   "id": "u128",
+   "a": "idol idol-lib/protobuf/protobuf.id:same",
+   "b": "idol idol-lib/snappy/battery.id:same",
+   "level": "fn",
+   "whole_state": false,
+   "proof": {
+    "kind": "per component",
+    "components": {
+     "return": "nf"
+    }
+   },
+   "precondition": [],
+   "origin": "loops.py",
+   "round": 0
+  },
+  {
+   "family": "unit",
+   "id": "u129",
+   "a": "idol idol-lib/protobuf/protobuf.id:same",
+   "b": "idol idol-lib/toml/toml.id:identical",
+   "level": "fn",
+   "whole_state": false,
+   "proof": {
+    "kind": "per component",
+    "components": {
+     "return": "nf"
+    }
+   },
+   "precondition": [],
+   "origin": "loops.py",
+   "round": 0
+  },
+  {
+   "family": "unit",
+   "id": "u130",
+   "a": "idol idol-lib/qoi/qoi.id:emit",
+   "b": "idol idol-lib/sha1/sha1.id:emit",
+   "level": "fn",
+   "whole_state": false,
+   "proof": {
+    "kind": "per component",
+    "components": {
+     "return": "nf"
+    }
+   },
+   "precondition": [],
+   "origin": "loops.py",
+   "round": 0
+  },
+  {
+   "family": "unit",
+   "id": "u131",
+   "a": "idol idol-lib/qoi/qoi.id:emit",
+   "b": "idol idol-lib/sha256/sha256.id:emit",
+   "level": "fn",
+   "whole_state": false,
+   "proof": {
+    "kind": "per component",
+    "components": {
+     "return": "nf"
+    }
+   },
+   "precondition": [],
+   "origin": "loops.py",
+   "round": 0
+  },
+  {
+   "family": "unit",
+   "id": "u132",
+   "a": "idol idol-lib/qoi/qoi.id:word",
+   "b": "idol idol-lib/sha1/sha1.id:word",
+   "level": "fn",
+   "whole_state": false,
+   "proof": {
+    "kind": "per component",
+    "components": {
+     "return": "nf"
+    }
+   },
+   "precondition": [],
+   "origin": "loops.py",
+   "round": 0
+  },
+  {
+   "family": "unit",
+   "id": "u133",
+   "a": "idol idol-lib/qoi/qoi.id:word",
+   "b": "idol idol-lib/sha256/sha256.id:word",
+   "level": "fn",
+   "whole_state": false,
+   "proof": {
+    "kind": "per component",
+    "components": {
+     "return": "nf"
+    }
+   },
+   "precondition": [],
+   "origin": "loops.py",
+   "round": 0
+  },
+  {
+   "family": "unit",
+   "id": "u134",
+   "a": "idol idol-lib/qoi/qoi.id:word",
+   "b": "idol idol-lib/snappy/snappy.id:wordat",
+   "level": "fn",
+   "whole_state": false,
+   "proof": {
+    "kind": "per component",
+    "components": {
+     "return": "nf"
+    }
+   },
+   "precondition": [],
+   "origin": "loops.py",
+   "round": 0
+  },
+  {
+   "family": "unit",
+   "id": "u135",
+   "a": "idol idol-lib/qoi/qoi.id:word",
+   "b": "idol idol-lib/xxh32/xxh32.id:lane",
+   "level": "fn",
+   "whole_state": false,
+   "proof": {
+    "kind": "per component",
+    "components": {
+     "return": "nf"
+    }
+   },
+   "precondition": [],
+   "origin": "loops.py",
+   "round": 0
+  },
+  {
+   "family": "unit",
+   "id": "u136",
+   "a": "idol idol-lib/qoi/qoi.id:word",
+   "b": "c idol-lib/qoi/dif.c:be32",
+   "level": "fn",
+   "whole_state": false,
+   "proof": {
+    "kind": "per component",
+    "components": {
+     "return": "solver"
+    }
+   },
+   "precondition": [],
+   "origin": "loops.py",
+   "round": 0
+  },
+  {
+   "family": "unit",
+   "id": "u137",
+   "a": "idol idol-lib/qoi/qoi.id:word",
+   "b": "c idol-lib/qoi/realize.c:be32",
+   "level": "fn",
+   "whole_state": false,
+   "proof": {
+    "kind": "per component",
+    "components": {
+     "return": "solver"
+    }
+   },
+   "precondition": [],
+   "origin": "loops.py",
+   "round": 0
+  },
+  {
+   "family": "unit",
+   "id": "u138",
+   "a": "idol idol-lib/redundant/atlas/adler/baseline.id:combine",
+   "b": "idol idol-lib/redundant/atlas/adler/keyed.id:combine",
+   "level": "fn",
+   "whole_state": false,
+   "proof": {
+    "kind": "per component",
+    "components": {
+     "return": "nf"
+    }
+   },
+   "precondition": [],
+   "origin": "loops.py",
+   "round": 0
+  },
+  {
+   "family": "unit",
+   "id": "u139",
+   "a": "idol idol-lib/redundant/atlas/adler/baseline.id:combine",
+   "b": "py idol-lib/adler32/verify.py:combine",
+   "level": "fn",
+   "whole_state": false,
+   "proof": {
+    "kind": "per component",
+    "components": {
+     "return": "nf"
+    }
+   },
+   "precondition": [],
+   "origin": "loops.py",
+   "round": 0
+  },
+  {
+   "family": "unit",
+   "id": "u140",
+   "a": "idol idol-lib/redundant/atlas/adler/keyed.id:combine",
+   "b": "py idol-lib/adler32/verify.py:combine",
+   "level": "fn",
+   "whole_state": false,
+   "proof": {
+    "kind": "per component",
+    "components": {
+     "return": "nf"
+    }
+   },
+   "precondition": [],
+   "origin": "loops.py",
+   "round": 0
+  },
+  {
+   "family": "unit",
+   "id": "u141",
+   "a": "idol idol-lib/sha1/sha1.id:turn",
+   "b": "idol idol-lib/xxh32/xxh32.id:rotl",
+   "level": "fn",
+   "whole_state": false,
+   "proof": {
+    "kind": "per component",
+    "components": {
+     "return": "nf"
+    }
+   },
+   "precondition": [],
+   "origin": "loops.py",
+   "round": 0
+  },
+  {
+   "family": "unit",
+   "id": "u142",
+   "a": "idol idol-lib/sha1/sha1.id:turn",
+   "b": "c idol-lib/md5/realize.c:turn",
+   "level": "fn",
+   "whole_state": false,
+   "proof": {
+    "kind": "per component",
+    "components": {
+     "return": "solver"
+    }
+   },
+   "precondition": [],
+   "origin": "loops.py",
+   "round": 0
+  },
+  {
+   "family": "unit",
+   "id": "u143",
+   "a": "idol idol-lib/sha1/sha1.id:turn",
+   "b": "c idol-lib/murmur3/bench.c:rotl32",
+   "level": "fn",
+   "whole_state": false,
+   "proof": {
+    "kind": "per component",
+    "components": {
+     "return": "solver"
+    }
+   },
+   "precondition": [],
+   "origin": "loops.py",
+   "round": 0
+  },
+  {
+   "family": "unit",
+   "id": "u144",
+   "a": "idol idol-lib/sha1/sha1.id:turn",
+   "b": "c idol-lib/xxh32/bench.c:rotl",
+   "level": "fn",
+   "whole_state": false,
+   "proof": {
+    "kind": "per component",
+    "components": {
+     "return": "solver"
+    }
+   },
+   "precondition": [],
+   "origin": "loops.py",
+   "round": 0
+  },
+  {
+   "family": "unit",
+   "id": "u145",
+   "a": "idol idol-lib/sha1/sha1.id:word",
+   "b": "idol idol-lib/sha256/sha256.id:word",
+   "level": "fn",
+   "whole_state": false,
+   "proof": {
+    "kind": "per component",
+    "components": {
+     "return": "nf"
+    }
+   },
+   "precondition": [],
+   "origin": "loops.py",
+   "round": 0
+  },
+  {
+   "family": "unit",
+   "id": "u146",
+   "a": "idol idol-lib/sha1/sha1.id:word",
+   "b": "idol idol-lib/snappy/snappy.id:wordat",
+   "level": "fn",
+   "whole_state": false,
+   "proof": {
+    "kind": "per component",
+    "components": {
+     "return": "nf"
+    }
+   },
+   "precondition": [],
+   "origin": "loops.py",
+   "round": 0
+  },
+  {
+   "family": "unit",
+   "id": "u147",
+   "a": "idol idol-lib/sha1/sha1.id:word",
+   "b": "idol idol-lib/xxh32/xxh32.id:lane",
+   "level": "fn",
+   "whole_state": false,
+   "proof": {
+    "kind": "per component",
+    "components": {
+     "return": "nf"
+    }
+   },
+   "precondition": [],
+   "origin": "loops.py",
+   "round": 0
+  },
+  {
+   "family": "unit",
+   "id": "u148",
+   "a": "idol idol-lib/sha1/sha1.id:word",
+   "b": "c idol-lib/qoi/dif.c:be32",
+   "level": "fn",
+   "whole_state": false,
+   "proof": {
+    "kind": "per component",
+    "components": {
+     "return": "solver"
+    }
+   },
+   "precondition": [],
+   "origin": "loops.py",
+   "round": 0
+  },
+  {
+   "family": "unit",
+   "id": "u149",
+   "a": "idol idol-lib/sha1/sha1.id:word",
+   "b": "c idol-lib/qoi/realize.c:be32",
+   "level": "fn",
+   "whole_state": false,
+   "proof": {
+    "kind": "per component",
+    "components": {
+     "return": "solver"
+    }
+   },
+   "precondition": [],
+   "origin": "loops.py",
+   "round": 0
+  },
+  {
+   "family": "unit",
+   "id": "u150",
+   "a": "idol idol-lib/sha1/sha1.id:emit",
+   "b": "idol idol-lib/sha256/sha256.id:emit",
+   "level": "fn",
+   "whole_state": false,
+   "proof": {
+    "kind": "per component",
+    "components": {
+     "return": "nf"
+    }
+   },
+   "precondition": [],
+   "origin": "loops.py",
+   "round": 0
+  },
+  {
+   "family": "unit",
+   "id": "u151",
+   "a": "idol idol-lib/sha256/sha256.id:word",
+   "b": "idol idol-lib/snappy/snappy.id:wordat",
+   "level": "fn",
+   "whole_state": false,
+   "proof": {
+    "kind": "per component",
+    "components": {
+     "return": "nf"
+    }
+   },
+   "precondition": [],
+   "origin": "loops.py",
+   "round": 0
+  },
+  {
+   "family": "unit",
+   "id": "u152",
+   "a": "idol idol-lib/sha256/sha256.id:word",
+   "b": "idol idol-lib/xxh32/xxh32.id:lane",
+   "level": "fn",
+   "whole_state": false,
+   "proof": {
+    "kind": "per component",
+    "components": {
+     "return": "nf"
+    }
+   },
+   "precondition": [],
+   "origin": "loops.py",
+   "round": 0
+  },
+  {
+   "family": "unit",
+   "id": "u153",
+   "a": "idol idol-lib/sha256/sha256.id:word",
+   "b": "c idol-lib/qoi/dif.c:be32",
+   "level": "fn",
+   "whole_state": false,
+   "proof": {
+    "kind": "per component",
+    "components": {
+     "return": "solver"
+    }
+   },
+   "precondition": [],
+   "origin": "loops.py",
+   "round": 0
+  },
+  {
+   "family": "unit",
+   "id": "u154",
+   "a": "idol idol-lib/sha256/sha256.id:word",
+   "b": "c idol-lib/qoi/realize.c:be32",
+   "level": "fn",
+   "whole_state": false,
+   "proof": {
+    "kind": "per component",
+    "components": {
+     "return": "solver"
+    }
+   },
+   "precondition": [],
+   "origin": "loops.py",
+   "round": 0
+  },
+  {
+   "family": "unit",
+   "id": "u155",
+   "a": "idol idol-lib/snappy/battery.id:same",
+   "b": "idol idol-lib/toml/toml.id:identical",
+   "level": "fn",
+   "whole_state": false,
+   "proof": {
+    "kind": "per component",
+    "components": {
+     "return": "nf"
+    }
+   },
+   "precondition": [],
+   "origin": "loops.py",
+   "round": 0
+  },
+  {
+   "family": "unit",
+   "id": "u156",
+   "a": "idol idol-lib/snappy/snappy.id:wordat",
+   "b": "idol idol-lib/xxh32/xxh32.id:lane",
+   "level": "fn",
+   "whole_state": false,
+   "proof": {
+    "kind": "per component",
+    "components": {
+     "return": "nf"
+    }
+   },
+   "precondition": [],
+   "origin": "loops.py",
+   "round": 0
+  },
+  {
+   "family": "unit",
+   "id": "u157",
+   "a": "idol idol-lib/snappy/snappy.id:wordat",
+   "b": "c idol-lib/qoi/dif.c:be32",
+   "level": "fn",
+   "whole_state": false,
+   "proof": {
+    "kind": "per component",
+    "components": {
+     "return": "solver"
+    }
+   },
+   "precondition": [],
+   "origin": "loops.py",
+   "round": 0
+  },
+  {
+   "family": "unit",
+   "id": "u158",
+   "a": "idol idol-lib/snappy/snappy.id:wordat",
+   "b": "c idol-lib/qoi/realize.c:be32",
+   "level": "fn",
+   "whole_state": false,
+   "proof": {
+    "kind": "per component",
+    "components": {
+     "return": "solver"
+    }
+   },
+   "precondition": [],
+   "origin": "loops.py",
+   "round": 0
+  },
+  {
+   "family": "unit",
+   "id": "u159",
+   "a": "idol idol-lib/utf8/utf8.id:point",
+   "b": "py idol-lib/port/model-2026-11-23-three.py:point",
+   "level": "fn",
+   "whole_state": false,
+   "proof": {
+    "kind": "per component",
+    "components": {
+     "return": "solver"
+    }
+   },
+   "precondition": [],
+   "origin": "loops.py",
+   "round": 0
+  },
+  {
+   "family": "unit",
+   "id": "u160",
+   "a": "idol idol-lib/xxh32/xxh32.id:rotl",
+   "b": "c idol-lib/md5/realize.c:turn",
+   "level": "fn",
+   "whole_state": false,
+   "proof": {
+    "kind": "per component",
+    "components": {
+     "return": "solver"
+    }
+   },
+   "precondition": [],
+   "origin": "loops.py",
+   "round": 0
+  },
+  {
+   "family": "unit",
+   "id": "u161",
+   "a": "idol idol-lib/xxh32/xxh32.id:rotl",
+   "b": "c idol-lib/murmur3/bench.c:rotl32",
+   "level": "fn",
+   "whole_state": false,
+   "proof": {
+    "kind": "per component",
+    "components": {
+     "return": "solver"
+    }
+   },
+   "precondition": [],
+   "origin": "loops.py",
+   "round": 0
+  },
+  {
+   "family": "unit",
+   "id": "u162",
+   "a": "idol idol-lib/xxh32/xxh32.id:rotl",
+   "b": "c idol-lib/xxh32/bench.c:rotl",
+   "level": "fn",
+   "whole_state": false,
+   "proof": {
+    "kind": "per component",
+    "components": {
+     "return": "solver"
+    }
+   },
+   "precondition": [],
+   "origin": "loops.py",
+   "round": 0
+  },
+  {
+   "family": "unit",
+   "id": "u163",
+   "a": "idol idol-lib/xxh32/xxh32.id:lane",
+   "b": "c idol-lib/qoi/dif.c:be32",
+   "level": "fn",
+   "whole_state": false,
+   "proof": {
+    "kind": "per component",
+    "components": {
+     "return": "solver"
+    }
+   },
+   "precondition": [],
+   "origin": "loops.py",
+   "round": 0
+  },
+  {
+   "family": "unit",
+   "id": "u164",
+   "a": "idol idol-lib/xxh32/xxh32.id:lane",
+   "b": "c idol-lib/qoi/realize.c:be32",
+   "level": "fn",
+   "whole_state": false,
+   "proof": {
+    "kind": "per component",
+    "components": {
+     "return": "solver"
+    }
+   },
+   "precondition": [],
+   "origin": "loops.py",
+   "round": 0
+  },
+  {
+   "family": "unit",
+   "id": "u165",
+   "a": "c idol-lib/md5/realize.c:turn",
+   "b": "c idol-lib/murmur3/bench.c:rotl32",
+   "level": "fn",
+   "whole_state": false,
+   "proof": {
+    "kind": "per component",
+    "components": {
+     "return": "solver"
+    }
+   },
+   "precondition": [],
+   "origin": "loops.py",
+   "round": 0
+  },
+  {
+   "family": "unit",
+   "id": "u166",
+   "a": "c idol-lib/md5/realize.c:turn",
+   "b": "c idol-lib/xxh32/bench.c:rotl",
+   "level": "fn",
+   "whole_state": false,
+   "proof": {
+    "kind": "per component",
+    "components": {
+     "return": "solver"
+    }
+   },
+   "precondition": [],
+   "origin": "loops.py",
+   "round": 0
+  },
+  {
+   "family": "unit",
+   "id": "u167",
+   "a": "c idol-lib/murmur3/bench.c:rotl32",
+   "b": "c idol-lib/xxh32/bench.c:rotl",
+   "level": "fn",
+   "whole_state": false,
+   "proof": {
+    "kind": "per component",
+    "components": {
+     "return": "solver"
+    }
+   },
+   "precondition": [],
+   "origin": "loops.py",
+   "round": 0
+  },
+  {
+   "family": "unit",
+   "id": "u168",
+   "a": "c idol-lib/qoi/dif.c:be32",
+   "b": "c idol-lib/qoi/realize.c:be32",
+   "level": "fn",
+   "whole_state": false,
+   "proof": {
+    "kind": "per component",
+    "components": {
+     "return": "nf"
+    }
+   },
+   "precondition": [],
+   "origin": "loops.py",
+   "round": 0
+  },
+  {
+   "family": "unit",
+   "id": "u169",
+   "a": "py idol-lib/chacha/verify.py:rotl",
+   "b": "py idol-lib/murmur3/verify.py:rotl",
+   "level": "fn",
+   "whole_state": false,
+   "proof": {
+    "kind": "per component",
+    "components": {
+     "return": "nf"
+    }
+   },
+   "precondition": [],
+   "origin": "loops.py",
+   "round": 0
+  },
+  {
+   "family": "unit",
+   "id": "u170",
+   "a": "py idol-lib/chacha/verify.py:rotl",
+   "b": "py idol-lib/port/model-2026-11-22-three.py:rol",
+   "level": "fn",
+   "whole_state": false,
+   "proof": {
+    "kind": "per component",
+    "components": {
+     "return": "nf"
+    }
+   },
+   "precondition": [],
+   "origin": "loops.py",
+   "round": 0
+  },
+  {
+   "family": "unit",
+   "id": "u171",
+   "a": "py idol-lib/chacha/verify.py:rotl",
+   "b": "py idol-lib/xxh32/verify.py:rotl",
+   "level": "fn",
+   "whole_state": false,
+   "proof": {
+    "kind": "per component",
+    "components": {
+     "return": "nf"
+    }
+   },
+   "precondition": [],
+   "origin": "loops.py",
+   "round": 0
+  },
+  {
+   "family": "unit",
+   "id": "u172",
+   "a": "py idol-lib/date/gen.py:serial",
+   "b": "py idol-lib/date/verify.py:serial",
+   "level": "fn",
+   "whole_state": false,
+   "proof": {
+    "kind": "per component",
+    "components": {
+     "return": "nf"
+    }
+   },
+   "precondition": [],
+   "origin": "loops.py",
+   "round": 0
+  },
+  {
+   "family": "unit",
+   "id": "u173",
+   "a": "py idol-lib/murmur3/verify.py:rotl",
+   "b": "py idol-lib/port/model-2026-11-22-three.py:rol",
+   "level": "fn",
+   "whole_state": false,
+   "proof": {
+    "kind": "per component",
+    "components": {
+     "return": "nf"
+    }
+   },
+   "precondition": [],
+   "origin": "loops.py",
+   "round": 0
+  },
+  {
+   "family": "unit",
+   "id": "u174",
+   "a": "py idol-lib/murmur3/verify.py:rotl",
+   "b": "py idol-lib/xxh32/verify.py:rotl",
+   "level": "fn",
+   "whole_state": false,
+   "proof": {
+    "kind": "per component",
+    "components": {
+     "return": "nf"
+    }
+   },
+   "precondition": [],
+   "origin": "loops.py",
+   "round": 0
+  },
+  {
+   "family": "unit",
+   "id": "u175",
+   "a": "py idol-lib/port/model-2026-11-22-three.py:rol",
+   "b": "py idol-lib/xxh32/verify.py:rotl",
+   "level": "fn",
+   "whole_state": false,
+   "proof": {
+    "kind": "per component",
+    "components": {
+     "return": "nf"
+    }
+   },
+   "precondition": [],
+   "origin": "loops.py",
+   "round": 0
+  },
+  {
+   "family": "unit",
+   "id": "u176",
+   "a": "py idol-lib/port/model-2026-11-22-three.py:ror",
+   "b": "py idol-lib/port/model-2026-11-23-three.py:ror",
+   "level": "fn",
+   "whole_state": false,
+   "proof": {
+    "kind": "per component",
+    "components": {
+     "return": "nf"
+    }
+   },
+   "precondition": [],
+   "origin": "loops.py",
+   "round": 0
+  },
+  {
+   "family": "unit",
+   "id": "u177",
+   "a": "py software/theses/redundancy-is-equivalence/saturation/exact/loops.py:wrapv",
+   "b": "py software/theses/redundancy-is-equivalence/saturation/exact/rules.py:i64",
+   "level": "fn",
+   "whole_state": false,
+   "proof": {
+    "kind": "per component",
+    "components": {
+     "return": "nf"
+    }
+   },
+   "precondition": [],
+   "origin": "loops.py",
+   "round": 0
+  },
+  {
+   "family": "unit",
+   "id": "u178",
+   "a": "py software/theses/redundancy-is-equivalence/saturation/exact/loops.py:wrapv",
+   "b": "py software/theses/redundancy-is-equivalence/saturation/exact/sem.py:wrap",
+   "level": "fn",
+   "whole_state": false,
+   "proof": {
+    "kind": "per component",
+    "components": {
+     "return": "nf"
+    }
+   },
+   "precondition": [],
+   "origin": "loops.py",
+   "round": 0
+  },
+  {
+   "family": "unit",
+   "id": "u179",
+   "a": "py software/theses/redundancy-is-equivalence/saturation/exact/loops.py:wrapv",
+   "b": "py software/theses/redundancy-is-equivalence/saturation/exact/synth.py:i64",
+   "level": "fn",
+   "whole_state": false,
+   "proof": {
+    "kind": "per component",
+    "components": {
+     "return": "nf"
+    }
+   },
+   "precondition": [],
+   "origin": "loops.py",
+   "round": 0
+  },
+  {
+   "family": "unit",
+   "id": "u180",
+   "a": "py software/theses/redundancy-is-equivalence/saturation/exact/loops.py:wrapv",
+   "b": "py software/theses/redundancy-is-equivalence/saturation/exact/tables.py:wrap",
+   "level": "fn",
+   "whole_state": false,
+   "proof": {
+    "kind": "per component",
+    "components": {
+     "return": "nf"
+    }
+   },
+   "precondition": [],
+   "origin": "loops.py",
+   "round": 0
+  },
+  {
+   "family": "unit",
+   "id": "u181",
+   "a": "py software/theses/redundancy-is-equivalence/saturation/exact/rules.py:i64",
+   "b": "py software/theses/redundancy-is-equivalence/saturation/exact/sem.py:wrap",
+   "level": "fn",
+   "whole_state": false,
+   "proof": {
+    "kind": "per component",
+    "components": {
+     "return": "nf"
+    }
+   },
+   "precondition": [],
+   "origin": "loops.py",
+   "round": 0
+  },
+  {
+   "family": "unit",
+   "id": "u182",
+   "a": "py software/theses/redundancy-is-equivalence/saturation/exact/rules.py:i64",
+   "b": "py software/theses/redundancy-is-equivalence/saturation/exact/synth.py:i64",
+   "level": "fn",
+   "whole_state": false,
+   "proof": {
+    "kind": "per component",
+    "components": {
+     "return": "nf"
+    }
+   },
+   "precondition": [],
+   "origin": "loops.py",
+   "round": 0
+  },
+  {
+   "family": "unit",
+   "id": "u183",
+   "a": "py software/theses/redundancy-is-equivalence/saturation/exact/rules.py:i64",
+   "b": "py software/theses/redundancy-is-equivalence/saturation/exact/tables.py:wrap",
+   "level": "fn",
+   "whole_state": false,
+   "proof": {
+    "kind": "per component",
+    "components": {
+     "return": "nf"
+    }
+   },
+   "precondition": [],
+   "origin": "loops.py",
+   "round": 0
+  },
+  {
+   "family": "unit",
+   "id": "u184",
+   "a": "py software/theses/redundancy-is-equivalence/saturation/exact/sem.py:wrap",
+   "b": "py software/theses/redundancy-is-equivalence/saturation/exact/synth.py:i64",
+   "level": "fn",
+   "whole_state": false,
+   "proof": {
+    "kind": "per component",
+    "components": {
+     "return": "nf"
+    }
+   },
+   "precondition": [],
+   "origin": "loops.py",
+   "round": 0
+  },
+  {
+   "family": "unit",
+   "id": "u185",
+   "a": "py software/theses/redundancy-is-equivalence/saturation/exact/sem.py:wrap",
+   "b": "py software/theses/redundancy-is-equivalence/saturation/exact/tables.py:wrap",
+   "level": "fn",
+   "whole_state": false,
+   "proof": {
+    "kind": "per component",
+    "components": {
+     "return": "nf"
+    }
+   },
+   "precondition": [],
+   "origin": "loops.py",
+   "round": 0
+  },
+  {
+   "family": "unit",
+   "id": "u186",
+   "a": "py software/theses/redundancy-is-equivalence/saturation/exact/synth.py:i64",
+   "b": "py software/theses/redundancy-is-equivalence/saturation/exact/tables.py:wrap",
+   "level": "fn",
+   "whole_state": false,
+   "proof": {
+    "kind": "per component",
+    "components": {
+     "return": "nf"
+    }
+   },
+   "precondition": [],
+   "origin": "loops.py",
+   "round": 0
+  },
+  {
+   "family": "unit",
+   "id": "u187",
+   "a": "py software/theses/redundant-compute-expands/examples/admission/replay_space.py:add",
+   "b": "py software-redundant-compute-expands/examples/admission/replay_space.py:add",
+   "level": "fn",
+   "whole_state": false,
+   "proof": {
+    "kind": "per component",
+    "components": {
+     "return": "nf"
+    }
+   },
+   "precondition": [],
+   "origin": "loops.py",
+   "round": 0
+  }
+ ]
+}

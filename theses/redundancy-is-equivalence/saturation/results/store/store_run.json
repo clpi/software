@@ -1,0 +1,90 @@
+{
+ "rounds": [
+  {
+   "round": 0,
+   "source": "enumeration steps",
+   "steps": 1212,
+   "groups": 50,
+   "rules_added": 20,
+   "rules_total": 20,
+   "seconds": 249.5
+  },
+  {
+   "round": 1,
+   "order_dependent_learning_components": 6,
+   "divergence_steps": 6,
+   "residual_steps": 480,
+   "rules_added": 3,
+   "rules_total": 23,
+   "added_from": {
+    "divergence": 2,
+    "residual search": 1
+   },
+   "seconds": 522.6
+  },
+  {
+   "round": 2,
+   "order_dependent_learning_components": 1,
+   "divergence_steps": 1,
+   "residual_steps": 479,
+   "rules_added": 0,
+   "rules_total": 23,
+   "added_from": {
+    "divergence": 0,
+    "residual search": 0
+   },
+   "seconds": 512.6
+  }
+ ],
+ "families": {
+  "term": 23,
+  "pc": 12,
+  "unit": 188
+ },
+ "sealed_store_round0": {
+  "components": 688,
+  "cycles_before": 13286,
+  "cycles_bu_best": 4985,
+  "order_dependent_components": 0
+ },
+ "sealed_store_final": {
+  "components": 688,
+  "cycles_before": 13286,
+  "cycles_bu_best": 4985,
+  "order_dependent_components": 0
+ },
+ "sealed_final_checked": {
+  "rewritten": 88,
+  "derivation_replayed": 88,
+  "derivation_steps": 8777,
+  "whole_nf": 73,
+  "whole_solver": 12,
+  "whole_undecided": 3,
+  "whole_differ": 0,
+  "random_disagree": 0,
+  "rejected": 0
+ },
+ "sealed_final_cycles_checked": 4985,
+ "sealed_rules_then_enumeration": {
+  "cycles_after": 4654,
+  "seconds": 570.0,
+  "whole_checks": {
+   "checked": 169,
+   "rejected": 0
+  }
+ },
+ "loop_matching_feedback": {
+  "pairs": 334,
+  "proved_after_store": 1,
+  "differ_after_store": 17,
+  "still_unknown": 316,
+  "examples": [
+   {
+    "a": "(% (+ (+ (+ (+ (% (| (<< (& a 4294967295) 5) (>> (& a 4294967295) (- 32 5))) 4294967296) (ite (lt (- (^ (& i 4294967295) 2147483648) 2147483648) 20) (^ (& (& b 4294967295) (& c 4294967295)) (& (& (~ (",
+    "b": "(& (& (+ (& (+ (& (+ (& (+ (& (| (& (<< (& a 4294967295) 5) 4294967295) (>> (& a 4294967295) (- 32 5))) 4294967295) (& (ite (ne (lt (- (^ (& i 4294967295) 2147483648) 2147483648) 20) 0) (& (| (& (& (&",
+    "proof": "solver"
+   }
+  ]
+ },
+ "wall_s": 2040.0
+}

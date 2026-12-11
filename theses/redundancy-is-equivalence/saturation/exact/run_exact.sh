@@ -80,4 +80,10 @@ RULES_ENUM=1 python3 exact/rules.py results/synth/synth.json results/rules/rules
 python3 -c "import json,sys;d=json.load(open(sys.argv[1]));json.dump({'rewrites':[{'site':r['site'],'before':r['before'],'after':r['after']} for r in d['sealed_rewrites']]},open(sys.argv[2],'w'))" results/rules/rules.json results/rules/as_synth.json
 python3 exact/cmp_cc.py results/rules/as_synth.json results/rules/cc_rules.json "$IDOL_LIB" $C_ROOTS > /dev/null
 rm results/rules/as_synth.json
+# one store: grown from its own proved results to a fixpoint, then the
+# sealed half rewritten by replayed derivations and compiled
+mkdir -p results/store
+rm -f results/store/cc_store.json
+python3 exact/store.py results/synth/synth.json results/store "$IDOL_LIB" $C_ROOTS > results/store/run.log
+python3 exact/cmp_cc.py results/store/store_sealed.json results/store/cc_store.json "$IDOL_LIB" $C_ROOTS > /dev/null
 python3 exact/gate_exact.py results

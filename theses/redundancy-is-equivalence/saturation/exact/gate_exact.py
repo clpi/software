@@ -269,6 +269,38 @@ def main(d):
                          for c in ("gcc", "clang")),
                  "; ".join(f"{c}: {K['selected'][c]['before']} -> {K['selected'][c]['after']} instructions"
                            for c in ("gcc", "clang")) + f" ({K['selected']['kept']} of {K['components']} kept)")
+    st = os.path.join(d, "store", "store_run.json")
+    if os.path.exists(rp):
+        gate("rule store results present", os.path.exists(st) and os.path.exists(os.path.join(d, "store", "cc_store.json")),
+             "store_run.json and cc_store.json")
+    if os.path.exists(st):
+        T = json.load(open(st))
+        ck, last = T["sealed_final_checked"], T["rounds"][-1]
+        gate("rule store: grown to a fixpoint (the last round adds no rule), every sealed rewrite proved by "
+             "its replayed derivation and agreeing on random inputs",
+             last["rules_added"] == 0 and ck["rewritten"] > 0 and ck["rejected"] == 0 and ck["random_disagree"] == 0
+             and ck["derivation_replayed"] == ck["rewritten"],
+             f"{len(T['rounds']) - 1} rounds, families {T['families']}; sealed {ck['rewritten']} components, "
+             f"{ck['derivation_steps']} replayed steps, {T['sealed_store_round0']['cycles_before']} -> "
+             f"{T['sealed_final_cycles_checked']} cycles; rules then enumeration "
+             f"{T['sealed_rules_then_enumeration']['cycles_after']}")
+        import subprocess
+        rp_ = subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), "replay.py"), d],
+                             capture_output=True, text=True)
+        gate("rule store: every saved derivation certificate replays from the files alone",
+             rp_.returncode == 0, rp_.stdout.strip()[:300] or rp_.stderr.strip()[-300:])
+        gate("rule store: no sealed component reaches normal forms of different cost under different orders",
+             T["sealed_store_final"]["order_dependent_components"] == 0,
+             f"{T['sealed_store_final']['order_dependent_components']} of {T['sealed_store_final']['components']}")
+        K = json.load(open(os.path.join(d, "store", "cc_store.json")))
+        mine = {r["site"] for r in json.load(open(os.path.join(d, "store", "store_sealed.json")))["rewrites"]}
+        gate("rule store rewrites compiled with gcc and clang -O2: of this run's rewrites, agree on random inputs, "
+             "none kept larger",
+             K["stats"]["components"] > 0 and all(r["site"] in mine for r in K["rows"])
+             and all(K["stats"][c]["random_input_disagreements"] == 0 and K["stats"]["selected"][c]["more"] == 0
+                     for c in ("gcc", "clang")),
+             "; ".join(f"{c}: {K['stats']['selected'][c]['before']} -> {K['stats']['selected'][c]['after']}"
+                       for c in ("gcc", "clang")))
     rw = os.path.join(d, "rewrite.json")
     if os.path.exists(rw):
         R = json.load(open(rw))

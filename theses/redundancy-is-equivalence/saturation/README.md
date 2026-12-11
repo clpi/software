@@ -3,6 +3,78 @@
 Everything here is stated inside the finite resolved bound: a finite
 set of terms, a finite rule set, finite witness points, finite fuel.
 
+## This round: one rule store, grown from its own proofs to a fixpoint
+
+`exact/store.py` puts every kind of equality the thesis proves in one
+store (`results/store/store.json`): 23 term rules (proved in 64-bit
+bit-vectors for every value meeting their premises), the 12 instruction
+rules the composition engine learned (each a named Lean theorem, with the
+file's hash) and the 188 unit equalities of loop and function matching.
+Every entry records its proof and where it came from. Term and
+instruction rules are used through the same forcing contract.
+
+**Grown from its own results.** Starting from the rules learned from
+enumeration (20, with a wider premise language than before: a constant
+that is a low mask, two constants with no bit in common), each round
+does two things on the learning half only:
+
+1. *Completion.* Every component is normalized under nine strategies
+   (bottom-up and top-down, the first applicable rule in four orders, and
+   the cheapest applicable rule). Where normal forms differ in cost, the
+   smallest subterm where they start to differ gives a step, costlier
+   form to cheapest, which is generalized and proved like any other. Two
+   rules came from this, for example `(x + c) & m -> x & m` when `m` is a
+   low mask and `c & m = 0`, which neither enumeration step showed alone.
+2. *Residual search.* Enumeration runs only on what the store leaves,
+   and what it proves is learned again (one more rule).
+
+The second round adds nothing: the store is at its fixpoint, with 23
+term rules. On the sealed half no component reaches normal forms of
+different cost under any of the nine strategies (0 of 688).
+
+**Proved by derivation, not by search.** Each rewritten sealed component
+carries its derivation, every step a path, the subterm, the result and
+the rule. A replayer checks each step with nothing but that rule's
+schema (the premises hold for that exact instance, the forced value is
+the step's result) and that the steps lead to the claimed term; since
+each rule is proved for every value meeting its premises, a replayed
+derivation is a proof. 88 components, 8,777 steps, all replayed, none
+disagreeing on random inputs. The certificates are saved as a path and a
+rule id per step (`results/store/store_sealed.json`), and
+`exact/replay.py` replays all of them from the saved files alone, with
+no solver and nothing from the run that wrote them; a gate runs it. Three of them the solver could not decide
+as whole terms in 20 s; their derivations prove them, which is why the
+sealed totals are higher than in the last round.
+
+| Sealed half, 688 components (13,286 cycles) | Cycles after | Time |
+|---|---|---|
+| Enumeration alone (same code) | 11,110 | 813.5 s |
+| Store alone, every rewrite proved by its derivation | **4,985** | seconds |
+| Store, then enumeration on what it leaves | **4,654** | 505.5 s |
+
+The search's part of the last row is proved against the store's output
+(169 checked, 0 rejected) and the store's part by its derivation. (The
+last round withdrew an unchecked 4,654 from 15 rules; the same total now
+comes from 23 rules with every output proved.)
+
+**Compiled** (`results/store/cc_store.json`): 65 of the 88 compile as C;
+after the no-loss selection (64 kept) gcc -O2 goes 1,799 to 1,561
+instructions and clang -O2 1,627 to 1,382, none larger, 0 random-input
+disagreements.
+
+**Fed back into loop matching.** Of 334 component pairs that loop and
+function matching could not decide (solver timeout), the store's
+normal forms decide 21: one now proves equal, 20 are now refuted. 313
+stay undecided.
+
+What did not move: growing the store did not lower the sealed cycles
+(4,985 with the round-0 rules and with the final ones); the rules it
+added close order dependences and specific shapes that occur on the
+learning half. The term rules are still mostly power-of-two strength
+reductions and masks, and the instruction rules do not compose with the
+term rules (different semantics; they share the store and the contract,
+not a rewrite). Compiled results count instructions, not time.
+
 ## This round: proved rules replace search, on code they never saw
 
 Enumeration (`exact/synth.py`) searches every subterm of every component
@@ -15,13 +87,14 @@ in `exact/forcing.py`).
    synthesis run is anti-unified with the others of its shape; a group
    becomes a rule only if the general rule, with its premises (`pow2`,
    an equality between constants), is proved by the normal form or the
-   solver. 1,212 steps gave 50 groups and 15 rules: 10 strength
-   reductions, 3 bitwise and 2 arithmetic identities.
+   solver. 1,212 steps gave 50 groups and 20 rules: 12 strength
+   reductions, 5 bitwise and 3 arithmetic identities (15 before the
+   premise language gained low masks and disjoint constants).
 2. **Use.** Each rule is a schema; its certificate pins every hole once,
    so a use is extraction plus a check of its premises in that term's own
    context, never a search. An ambiguous match answers UNKNOWN and is
-   left alone. On the sealed half: 13,148 uses forced, 662 refused by a
-   premise, 2,889 UNKNOWN, and 63,084 tries where the pattern did not
+   left alone. On the sealed half: 13,148 uses forced, 1,916 refused by
+   a premise, 2,890 UNKNOWN, and 130,755 tries where the pattern did not
    fit at all.
 3. **Check.** Every rewritten component is proved equal to its original
    as a whole (73 by normal form, 12 by solver; 3 the prover could not
@@ -29,22 +102,23 @@ in `exact/forcing.py`).
 
 | Sealed half, 688 components (13,286 cycles) | Cycles after | Time |
 |---|---|---|
-| Enumeration alone | 11,110 | 875.7 s |
+| Enumeration alone | 11,110 | 813.5 s |
 | Learned rules alone | 5,928 (85 components) | 1.4 s |
-| Rules, then enumeration on what they leave | **5,846** | 711.4 s |
+| Rules, then enumeration on what they leave | **5,884** | 670.2 s |
 
 Every output counted in either row is proved equal to its original
 component as a whole and agrees on random inputs; an output that is not
 is replaced by the original, and that checking is inside both times
 (enumeration alone: 153 checked, 2 rejected; rules then enumeration: 169
-checked, 4 rejected). An earlier count of 4,654 skipped this check and
+checked, 5 rejected). The rejected outputs are ones the solver cannot
+decide as whole terms; the store below proves them by their derivations. An earlier count of 4,654 skipped this check and
 is withdrawn: the rejected outputs were where most of its extra saving
 came from.
 
 Per component, rules alone beat enumeration on 45 and lose on 85; 16
 components only rules rewrite, 82 only enumeration rewrites. Rules then
 enumeration has fewer cycles and takes less time than enumeration
-alone, but adds little over rules alone (5,846 against 5,928): on these
+alone, but adds little over rules alone (5,884 against 5,928): on these
 components the proved rules carry nearly all of the saving.
 
 **Compiled** (`results/rules/cc_rules.json`): 64 of the 85 rewritten
