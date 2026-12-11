@@ -39,7 +39,10 @@ schema (the premises hold for that exact instance, the forced value is
 the step's result) and that the steps lead to the claimed term; since
 each rule is proved for every value meeting its premises, a replayed
 derivation is a proof. 88 components, 8,777 steps, all replayed, none
-disagreeing on random inputs. Three of them the solver could not decide
+disagreeing on random inputs. The certificates are saved as a path and a
+rule id per step (`results/store/store_sealed.json`), and
+`exact/replay.py` replays all of them from the saved files alone, with
+no solver and nothing from the run that wrote them; a gate runs it. Three of them the solver could not decide
 as whole terms in 20 s; their derivations prove them, which is why the
 sealed totals are higher than in the last round.
 

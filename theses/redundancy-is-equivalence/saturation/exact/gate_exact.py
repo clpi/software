@@ -284,6 +284,11 @@ def main(d):
              f"{ck['derivation_steps']} replayed steps, {T['sealed_store_round0']['cycles_before']} -> "
              f"{T['sealed_final_cycles_checked']} cycles; rules then enumeration "
              f"{T['sealed_rules_then_enumeration']['cycles_after']}")
+        import subprocess
+        rp_ = subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), "replay.py"), d],
+                             capture_output=True, text=True)
+        gate("rule store: every saved derivation certificate replays from the files alone",
+             rp_.returncode == 0, rp_.stdout.strip()[:300] or rp_.stderr.strip()[-300:])
         gate("rule store: no sealed component reaches normal forms of different cost under different orders",
              T["sealed_store_final"]["order_dependent_components"] == 0,
              f"{T['sealed_store_final']['order_dependent_components']} of {T['sealed_store_final']['components']}")

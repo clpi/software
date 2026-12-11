@@ -2,7 +2,7 @@
  "entries": [
   {
    "family": "term",
-   "id": "t0_c9a4e71c",
+   "id": "t_c9a4e71c4e1f",
    "text": "(% ?0 $0) -> (& ?0 (#t dec $0)) if [('pow2', '$0')]",
    "premises": [
     [
@@ -11,6 +11,33 @@
     ]
    ],
    "instances": 463,
+   "rule": {
+    "lhs": [
+     "%",
+     "?0",
+     "$0"
+    ],
+    "rhs": [
+     "&",
+     "?0",
+     [
+      "#lit",
+      33554431
+     ]
+    ],
+    "choice": [
+     [
+      "dec",
+      "$0"
+     ]
+    ],
+    "premises": [
+     [
+      "pow2",
+      "$0"
+     ]
+    ]
+   },
    "proof": {
     "kind": "bv64",
     "scope": "every value meeting the premises"
@@ -20,7 +47,7 @@
   },
   {
    "family": "term",
-   "id": "t0_5f326711",
+   "id": "t_5f3267118884",
    "text": "(* ?0 $0) -> (<< ?0 (#t log2 $0)) if [('pow2', '$0')]",
    "premises": [
     [
@@ -29,6 +56,33 @@
     ]
    ],
    "instances": 105,
+   "rule": {
+    "lhs": [
+     "*",
+     "?0",
+     "$0"
+    ],
+    "rhs": [
+     "<<",
+     "?0",
+     [
+      "#lit",
+      5
+     ]
+    ],
+    "choice": [
+     [
+      "log2",
+      "$0"
+     ]
+    ],
+    "premises": [
+     [
+      "pow2",
+      "$0"
+     ]
+    ]
+   },
    "proof": {
     "kind": "bv64",
     "scope": "every value meeting the premises"
@@ -38,7 +92,7 @@
   },
   {
    "family": "term",
-   "id": "t0_c1264186",
+   "id": "t_c1264186fefe",
    "text": "(// ?0 $0) -> (>> ?0 (#t log2 $0)) if [('pow2', '$0')]",
    "premises": [
     [
@@ -47,6 +101,33 @@
     ]
    ],
    "instances": 104,
+   "rule": {
+    "lhs": [
+     "//",
+     "?0",
+     "$0"
+    ],
+    "rhs": [
+     ">>",
+     "?0",
+     [
+      "#lit",
+      25
+     ]
+    ],
+    "choice": [
+     [
+      "log2",
+      "$0"
+     ]
+    ],
+    "premises": [
+     [
+      "pow2",
+      "$0"
+     ]
+    ]
+   },
    "proof": {
     "kind": "bv64",
     "scope": "every value meeting the premises"
@@ -56,7 +137,7 @@
   },
   {
    "family": "term",
-   "id": "t0_b05d56fc",
+   "id": "t_b05d56fc60bc",
    "text": "(% ?0 $0) -> (& (#t dec $0) ?0) if [('pow2', '$0')]",
    "premises": [
     [
@@ -65,6 +146,33 @@
     ]
    ],
    "instances": 35,
+   "rule": {
+    "lhs": [
+     "%",
+     "?0",
+     "$0"
+    ],
+    "rhs": [
+     "&",
+     [
+      "#lit",
+      1
+     ],
+     "?0"
+    ],
+    "choice": [
+     [
+      "dec",
+      "$0"
+     ]
+    ],
+    "premises": [
+     [
+      "pow2",
+      "$0"
+     ]
+    ]
+   },
    "proof": {
     "kind": "bv64",
     "scope": "every value meeting the premises"
@@ -74,7 +182,7 @@
   },
   {
    "family": "term",
-   "id": "t0_946681bf",
+   "id": "t_946681bfe98a",
    "text": "(// (- ?0 (& ?0 $0)) $1) -> (>> ?0 (#t log2 $1)) if [('pow2', '$1'), ('lowmask', '$0'), ('andzero', '$0', '$1')]",
    "premises": [
     [
@@ -92,6 +200,50 @@
     ]
    ],
    "instances": 3,
+   "rule": {
+    "lhs": [
+     "//",
+     [
+      "-",
+      "?0",
+      [
+       "&",
+       "?0",
+       "$0"
+      ]
+     ],
+     "$1"
+    ],
+    "rhs": [
+     ">>",
+     "?0",
+     [
+      "#lit",
+      7
+     ]
+    ],
+    "choice": [
+     [
+      "log2",
+      "$1"
+     ]
+    ],
+    "premises": [
+     [
+      "pow2",
+      "$1"
+     ],
+     [
+      "lowmask",
+      "$0"
+     ],
+     [
+      "andzero",
+      "$0",
+      "$1"
+     ]
+    ]
+   },
    "proof": {
     "kind": "bv64",
     "scope": "every value meeting the premises"
@@ -101,7 +253,7 @@
   },
   {
    "family": "term",
-   "id": "t0_b42996da",
+   "id": "t_b42996da0cd6",
    "text": "(- (+ ?0 $0) $1) -> ?0 if [('eqp', '$0', '$1')]",
    "premises": [
     [
@@ -111,6 +263,26 @@
     ]
    ],
    "instances": 165,
+   "rule": {
+    "lhs": [
+     "-",
+     [
+      "+",
+      "?0",
+      "$0"
+     ],
+     "$1"
+    ],
+    "rhs": "?0",
+    "choice": [],
+    "premises": [
+     [
+      "eqp",
+      "$0",
+      "$1"
+     ]
+    ]
+   },
    "proof": {
     "kind": "bv64",
     "scope": "every value meeting the premises"
@@ -120,7 +292,7 @@
   },
   {
    "family": "term",
-   "id": "t0_d13511f7",
+   "id": "t_d13511f7d126",
    "text": "(* (+ ?0 ?1) $0) -> (<< (+ ?1 ?0) (#t log2 $0)) if [('pow2', '$0')]",
    "premises": [
     [
@@ -129,6 +301,41 @@
     ]
    ],
    "instances": 2,
+   "rule": {
+    "lhs": [
+     "*",
+     [
+      "+",
+      "?0",
+      "?1"
+     ],
+     "$0"
+    ],
+    "rhs": [
+     "<<",
+     [
+      "+",
+      "?1",
+      "?0"
+     ],
+     [
+      "#lit",
+      8
+     ]
+    ],
+    "choice": [
+     [
+      "log2",
+      "$0"
+     ]
+    ],
+    "premises": [
+     [
+      "pow2",
+      "$0"
+     ]
+    ]
+   },
    "proof": {
     "kind": "bv64",
     "scope": "every value meeting the premises"
@@ -138,7 +345,7 @@
   },
   {
    "family": "term",
-   "id": "t0_c8ab4ecb",
+   "id": "t_c8ab4ecb8cb6",
    "text": "(+ ?0 (- (^ (& $0 $1) $2) $3)) -> ?0 if [('eqp', '$2', '$3'), ('andzero', '$0', '$1')]",
    "premises": [
     [
@@ -153,6 +360,39 @@
     ]
    ],
    "instances": 2,
+   "rule": {
+    "lhs": [
+     "+",
+     "?0",
+     [
+      "-",
+      [
+       "^",
+       [
+        "&",
+        "$0",
+        "$1"
+       ],
+       "$2"
+      ],
+      "$3"
+     ]
+    ],
+    "rhs": "?0",
+    "choice": [],
+    "premises": [
+     [
+      "eqp",
+      "$2",
+      "$3"
+     ],
+     [
+      "andzero",
+      "$0",
+      "$1"
+     ]
+    ]
+   },
    "proof": {
     "kind": "bv64",
     "scope": "every value meeting the premises"
@@ -162,7 +402,7 @@
   },
   {
    "family": "term",
-   "id": "t0_0b3e401d",
+   "id": "t_0b3e401d44a7",
    "text": "(- (+ (// (+ (* $0 ?0) $1) $2) $3) $4) -> (// (+ (#t id $1) (* ?0 (#t id $0))) (#t id $2)) if [('eqp', '$3', '$4')]",
    "premises": [
     [
@@ -172,6 +412,72 @@
     ]
    ],
    "instances": 1,
+   "rule": {
+    "lhs": [
+     "-",
+     [
+      "+",
+      [
+       "//",
+       [
+        "+",
+        [
+         "*",
+         "$0",
+         "?0"
+        ],
+        "$1"
+       ],
+       "$2"
+      ],
+      "$3"
+     ],
+     "$4"
+    ],
+    "rhs": [
+     "//",
+     [
+      "+",
+      [
+       "#lit",
+       2
+      ],
+      [
+       "*",
+       "?0",
+       [
+        "#lit",
+        153
+       ]
+      ]
+     ],
+     [
+      "#lit",
+      5
+     ]
+    ],
+    "choice": [
+     [
+      "id",
+      "$1"
+     ],
+     [
+      "id",
+      "$0"
+     ],
+     [
+      "id",
+      "$2"
+     ]
+    ],
+    "premises": [
+     [
+      "eqp",
+      "$3",
+      "$4"
+     ]
+    ]
+   },
    "proof": {
     "kind": "bv64",
     "scope": "every value meeting the premises"
@@ -181,7 +487,7 @@
   },
   {
    "family": "term",
-   "id": "t0_182692c3",
+   "id": "t_182692c3e5c4",
    "text": "(* (& $0 (~ ?0)) ?1) -> (& ?1 (+ (#t neg $0) (& ?0 (#t id $0)))) if [('pow2', '$0'), ('lowmask', '$0')]",
    "premises": [
     [
@@ -194,6 +500,59 @@
     ]
    ],
    "instances": 1,
+   "rule": {
+    "lhs": [
+     "*",
+     [
+      "&",
+      "$0",
+      [
+       "~",
+       "?0"
+      ]
+     ],
+     "?1"
+    ],
+    "rhs": [
+     "&",
+     "?1",
+     [
+      "+",
+      [
+       "#lit",
+       -1
+      ],
+      [
+       "&",
+       "?0",
+       [
+        "#lit",
+        1
+       ]
+      ]
+     ]
+    ],
+    "choice": [
+     [
+      "neg",
+      "$0"
+     ],
+     [
+      "id",
+      "$0"
+     ]
+    ],
+    "premises": [
+     [
+      "pow2",
+      "$0"
+     ],
+     [
+      "lowmask",
+      "$0"
+     ]
+    ]
+   },
    "proof": {
     "kind": "bv64",
     "scope": "every value meeting the premises"
@@ -203,7 +562,7 @@
   },
   {
    "family": "term",
-   "id": "t0_faefd195",
+   "id": "t_faefd1956b49",
    "text": "(% (+ ?0 $0) $1) -> (& ?0 (#t dec $0)) if [('eqp', '$0', '$1'), ('pow2', '$0')]",
    "premises": [
     [
@@ -217,6 +576,42 @@
     ]
    ],
    "instances": 1,
+   "rule": {
+    "lhs": [
+     "%",
+     [
+      "+",
+      "?0",
+      "$0"
+     ],
+     "$1"
+    ],
+    "rhs": [
+     "&",
+     "?0",
+     [
+      "#lit",
+      255
+     ]
+    ],
+    "choice": [
+     [
+      "dec",
+      "$0"
+     ]
+    ],
+    "premises": [
+     [
+      "eqp",
+      "$0",
+      "$1"
+     ],
+     [
+      "pow2",
+      "$0"
+     ]
+    ]
+   },
    "proof": {
     "kind": "bv64",
     "scope": "every value meeting the premises"
@@ -226,7 +621,7 @@
   },
   {
    "family": "term",
-   "id": "t0_2a1be633",
+   "id": "t_2a1be63342bb",
    "text": "(% (+ ?0 ?1) $0) -> (& (#t dec $0) (+ ?1 ?0)) if [('pow2', '$0')]",
    "premises": [
     [
@@ -235,6 +630,41 @@
     ]
    ],
    "instances": 1,
+   "rule": {
+    "lhs": [
+     "%",
+     [
+      "+",
+      "?0",
+      "?1"
+     ],
+     "$0"
+    ],
+    "rhs": [
+     "&",
+     [
+      "#lit",
+      4294967295
+     ],
+     [
+      "+",
+      "?1",
+      "?0"
+     ]
+    ],
+    "choice": [
+     [
+      "dec",
+      "$0"
+     ]
+    ],
+    "premises": [
+     [
+      "pow2",
+      "$0"
+     ]
+    ]
+   },
    "proof": {
     "kind": "bv64",
     "scope": "every value meeting the premises"
@@ -244,7 +674,7 @@
   },
   {
    "family": "term",
-   "id": "t0_ce76ca22",
+   "id": "t_ce76ca22d280",
    "text": "(% (^ ?0 ?1) $0) -> (& (#t dec $0) (^ ?1 ?0)) if [('pow2', '$0')]",
    "premises": [
     [
@@ -253,6 +683,41 @@
     ]
    ],
    "instances": 10,
+   "rule": {
+    "lhs": [
+     "%",
+     [
+      "^",
+      "?0",
+      "?1"
+     ],
+     "$0"
+    ],
+    "rhs": [
+     "&",
+     [
+      "#lit",
+      255
+     ],
+     [
+      "^",
+      "?1",
+      "?0"
+     ]
+    ],
+    "choice": [
+     [
+      "dec",
+      "$0"
+     ]
+    ],
+    "premises": [
+     [
+      "pow2",
+      "$0"
+     ]
+    ]
+   },
    "proof": {
     "kind": "bv64",
     "scope": "every value meeting the premises"
@@ -262,7 +727,7 @@
   },
   {
    "family": "term",
-   "id": "t0_5da0206b",
+   "id": "t_5da0206bf3a8",
    "text": "(% (* ?0 $0) $1) -> (& (#t dec $1) (* (#t id $0) ?0)) if [('pow2', '$1')]",
    "premises": [
     [
@@ -271,6 +736,48 @@
     ]
    ],
    "instances": 1,
+   "rule": {
+    "lhs": [
+     "%",
+     [
+      "*",
+      "?0",
+      "$0"
+     ],
+     "$1"
+    ],
+    "rhs": [
+     "&",
+     [
+      "#lit",
+      4294967295
+     ],
+     [
+      "*",
+      [
+       "#lit",
+       16777619
+      ],
+      "?0"
+     ]
+    ],
+    "choice": [
+     [
+      "dec",
+      "$1"
+     ],
+     [
+      "id",
+      "$0"
+     ]
+    ],
+    "premises": [
+     [
+      "pow2",
+      "$1"
+     ]
+    ]
+   },
    "proof": {
     "kind": "bv64",
     "scope": "every value meeting the premises"
@@ -280,7 +787,7 @@
   },
   {
    "family": "term",
-   "id": "t0_6ac21bc8",
+   "id": "t_6ac21bc876da",
    "text": "(// (+ (* ?0 ?1) ?2) $0) -> (>> (+ ?2 (* ?1 ?0)) (#t log2 $0)) if [('pow2', '$0')]",
    "premises": [
     [
@@ -289,6 +796,49 @@
     ]
    ],
    "instances": 1,
+   "rule": {
+    "lhs": [
+     "//",
+     [
+      "+",
+      [
+       "*",
+       "?0",
+       "?1"
+      ],
+      "?2"
+     ],
+     "$0"
+    ],
+    "rhs": [
+     ">>",
+     [
+      "+",
+      "?2",
+      [
+       "*",
+       "?1",
+       "?0"
+      ]
+     ],
+     [
+      "#lit",
+      8
+     ]
+    ],
+    "choice": [
+     [
+      "log2",
+      "$0"
+     ]
+    ],
+    "premises": [
+     [
+      "pow2",
+      "$0"
+     ]
+    ]
+   },
    "proof": {
     "kind": "bv64",
     "scope": "every value meeting the premises"
@@ -298,10 +848,43 @@
   },
   {
    "family": "term",
-   "id": "t0_5e8bc492",
+   "id": "t_5e8bc492c748",
    "text": "(| (& ?0 ?1) (& ?2 (~ ?0))) -> (^ ?2 (& ?0 (^ ?1 ?2)))",
    "premises": [],
    "instances": 3,
+   "rule": {
+    "lhs": [
+     "|",
+     [
+      "&",
+      "?0",
+      "?1"
+     ],
+     [
+      "&",
+      "?2",
+      [
+       "~",
+       "?0"
+      ]
+     ]
+    ],
+    "rhs": [
+     "^",
+     "?2",
+     [
+      "&",
+      "?0",
+      [
+       "^",
+       "?1",
+       "?2"
+      ]
+     ]
+    ],
+    "choice": [],
+    "premises": []
+   },
    "proof": {
     "kind": "bv64",
     "scope": "every value meeting the premises"
@@ -311,10 +894,36 @@
   },
   {
    "family": "term",
-   "id": "t0_e4bf8916",
+   "id": "t_e4bf89165c93",
    "text": "(| (& ?0 ?1) (& ?0 ?2)) -> (& ?0 (| ?1 ?2))",
    "premises": [],
    "instances": 3,
+   "rule": {
+    "lhs": [
+     "|",
+     [
+      "&",
+      "?0",
+      "?1"
+     ],
+     [
+      "&",
+      "?0",
+      "?2"
+     ]
+    ],
+    "rhs": [
+     "&",
+     "?0",
+     [
+      "|",
+      "?1",
+      "?2"
+     ]
+    ],
+    "choice": [],
+    "premises": []
+   },
    "proof": {
     "kind": "bv64",
     "scope": "every value meeting the premises"
@@ -324,7 +933,7 @@
   },
   {
    "family": "term",
-   "id": "t0_3425459d",
+   "id": "t_3425459dca09",
    "text": "(& (<< (& ?0 $0) $1) $2) -> (& (#t id $0) (<< ?0 (#t id $1))) if [('eqp', '$0', '$2'), ('lowmask', '$0')]",
    "premises": [
     [
@@ -338,6 +947,57 @@
     ]
    ],
    "instances": 3,
+   "rule": {
+    "lhs": [
+     "&",
+     [
+      "<<",
+      [
+       "&",
+       "?0",
+       "$0"
+      ],
+      "$1"
+     ],
+     "$2"
+    ],
+    "rhs": [
+     "&",
+     [
+      "#lit",
+      4294967295
+     ],
+     [
+      "<<",
+      "?0",
+      [
+       "#lit",
+       24
+      ]
+     ]
+    ],
+    "choice": [
+     [
+      "id",
+      "$0"
+     ],
+     [
+      "id",
+      "$1"
+     ]
+    ],
+    "premises": [
+     [
+      "eqp",
+      "$0",
+      "$2"
+     ],
+     [
+      "lowmask",
+      "$0"
+     ]
+    ]
+   },
    "proof": {
     "kind": "bv64",
     "scope": "every value meeting the premises"
@@ -347,7 +1007,7 @@
   },
   {
    "family": "term",
-   "id": "t0_628e551d",
+   "id": "t_628e551d73e3",
    "text": "(* ?0 $0) -> ?0 if [('pow2', '$0'), ('lowmask', '$0')]",
    "premises": [
     [
@@ -360,6 +1020,25 @@
     ]
    ],
    "instances": 1,
+   "rule": {
+    "lhs": [
+     "*",
+     "?0",
+     "$0"
+    ],
+    "rhs": "?0",
+    "choice": [],
+    "premises": [
+     [
+      "pow2",
+      "$0"
+     ],
+     [
+      "lowmask",
+      "$0"
+     ]
+    ]
+   },
    "proof": {
     "kind": "bv64",
     "scope": "every value meeting the premises"
@@ -369,10 +1048,36 @@
   },
   {
    "family": "term",
-   "id": "t0_3335cf41",
+   "id": "t_3335cf4182bb",
    "text": "(^ (& ?0 ?1) (& ?0 ?2)) -> (& ?0 (^ ?1 ?2))",
    "premises": [],
    "instances": 2,
+   "rule": {
+    "lhs": [
+     "^",
+     [
+      "&",
+      "?0",
+      "?1"
+     ],
+     [
+      "&",
+      "?0",
+      "?2"
+     ]
+    ],
+    "rhs": [
+     "&",
+     "?0",
+     [
+      "^",
+      "?1",
+      "?2"
+     ]
+    ],
+    "choice": [],
+    "premises": []
+   },
    "proof": {
     "kind": "bv64",
     "scope": "every value meeting the premises"
@@ -382,7 +1087,7 @@
   },
   {
    "family": "term",
-   "id": "t1_aa2825fd",
+   "id": "t_aa2825fdf448",
    "text": "(& (+ ?0 $0) $1) -> (& ?0 (#t id $1)) if [('lowmask', '$1'), ('andzero', '$0', '$1')]",
    "premises": [
     [
@@ -396,6 +1101,42 @@
     ]
    ],
    "instances": 4,
+   "rule": {
+    "lhs": [
+     "&",
+     [
+      "+",
+      "?0",
+      "$0"
+     ],
+     "$1"
+    ],
+    "rhs": [
+     "&",
+     "?0",
+     [
+      "#lit",
+      127
+     ]
+    ],
+    "choice": [
+     [
+      "id",
+      "$1"
+     ]
+    ],
+    "premises": [
+     [
+      "lowmask",
+      "$1"
+     ],
+     [
+      "andzero",
+      "$0",
+      "$1"
+     ]
+    ]
+   },
    "proof": {
     "kind": "bv64",
     "scope": "every value meeting the premises"
@@ -405,7 +1146,7 @@
   },
   {
    "family": "term",
-   "id": "t1_15c7cd0d",
+   "id": "t_15c7cd0d4421",
    "text": "(& (+ $0 ?0) $1) -> (& (#t id $1) ?0) if [('lowmask', '$1'), ('andzero', '$0', '$1')]",
    "premises": [
     [
@@ -419,6 +1160,42 @@
     ]
    ],
    "instances": 1,
+   "rule": {
+    "lhs": [
+     "&",
+     [
+      "+",
+      "$0",
+      "?0"
+     ],
+     "$1"
+    ],
+    "rhs": [
+     "&",
+     [
+      "#lit",
+      255
+     ],
+     "?0"
+    ],
+    "choice": [
+     [
+      "id",
+      "$1"
+     ]
+    ],
+    "premises": [
+     [
+      "lowmask",
+      "$1"
+     ],
+     [
+      "andzero",
+      "$0",
+      "$1"
+     ]
+    ]
+   },
    "proof": {
     "kind": "bv64",
     "scope": "every value meeting the premises"
@@ -428,7 +1205,7 @@
   },
   {
    "family": "term",
-   "id": "t1_8e3dc401",
+   "id": "t_8e3dc4017732",
    "text": "(* (& (- ?0 $0) $1) ?1) -> (& ?1 (+ (#t neg $0) (& ?0 (#t id $0)))) if [('pow2', '$0'), ('pos', '$0'), ('shift', '$0'), ('pow2', '$1'), ('pos', '$1'), ('shift', '$1'), ('lowmask', '$0'), ('lowmask', '$1'), ('eqp', '$0', '$1')]",
    "premises": [
     [
@@ -470,6 +1247,89 @@
     ]
    ],
    "instances": 1,
+   "rule": {
+    "lhs": [
+     "*",
+     [
+      "&",
+      [
+       "-",
+       "?0",
+       "$0"
+      ],
+      "$1"
+     ],
+     "?1"
+    ],
+    "rhs": [
+     "&",
+     "?1",
+     [
+      "+",
+      [
+       "#lit",
+       -1
+      ],
+      [
+       "&",
+       "?0",
+       [
+        "#lit",
+        1
+       ]
+      ]
+     ]
+    ],
+    "choice": [
+     [
+      "neg",
+      "$0"
+     ],
+     [
+      "id",
+      "$0"
+     ]
+    ],
+    "premises": [
+     [
+      "pow2",
+      "$0"
+     ],
+     [
+      "pos",
+      "$0"
+     ],
+     [
+      "shift",
+      "$0"
+     ],
+     [
+      "pow2",
+      "$1"
+     ],
+     [
+      "pos",
+      "$1"
+     ],
+     [
+      "shift",
+      "$1"
+     ],
+     [
+      "lowmask",
+      "$0"
+     ],
+     [
+      "lowmask",
+      "$1"
+     ],
+     [
+      "eqp",
+      "$0",
+      "$1"
+     ]
+    ]
+   },
    "proof": {
     "kind": "bv64",
     "scope": "every value meeting the premises"

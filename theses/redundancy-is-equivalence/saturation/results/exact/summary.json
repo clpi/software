@@ -1375,6 +1375,11 @@
    "detail": "2 rounds, families {'term': 23, 'pc': 12, 'unit': 188}; sealed 88 components, 8777 replayed steps, 13286 -> 4985 cycles; rules then enumeration 4654"
   },
   {
+   "gate": "rule store: every saved derivation certificate replays from the files alone",
+   "pass": true,
+   "detail": "{\"components\": 88, \"steps\": 8777, \"replayed\": 88, \"failed\": []}"
+  },
+  {
    "gate": "rule store: no sealed component reaches normal forms of different cost under different orders",
    "pass": true,
    "detail": "0 of 688"

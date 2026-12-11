@@ -1,5 +1,5 @@
-{"round": 1, "order_dependent_learning_components": 6, "divergence_steps": 6, "residual_steps": 480, "rules_added": 3, "rules_total": 23, "added_from": {"divergence": 2, "residual search": 1}, "seconds": 470.9}
-{"round": 2, "order_dependent_learning_components": 1, "divergence_steps": 1, "residual_steps": 479, "rules_added": 0, "rules_total": 23, "added_from": {"divergence": 0, "residual search": 0}, "seconds": 477.3}
+{"round": 1, "order_dependent_learning_components": 6, "divergence_steps": 6, "residual_steps": 480, "rules_added": 3, "rules_total": 23, "added_from": {"divergence": 2, "residual search": 1}, "seconds": 522.6}
+{"round": 2, "order_dependent_learning_components": 1, "divergence_steps": 1, "residual_steps": 479, "rules_added": 0, "rules_total": 23, "added_from": {"divergence": 0, "residual search": 0}, "seconds": 512.6}
 {
  "rounds": [
   {
@@ -9,7 +9,7 @@
    "groups": 50,
    "rules_added": 20,
    "rules_total": 20,
-   "seconds": 264.3
+   "seconds": 249.5
   },
   {
    "round": 1,
@@ -22,7 +22,7 @@
     "divergence": 2,
     "residual search": 1
    },
-   "seconds": 470.9
+   "seconds": 522.6
   },
   {
    "round": 2,
@@ -35,7 +35,7 @@
     "divergence": 0,
     "residual search": 0
    },
-   "seconds": 477.3
+   "seconds": 512.6
   }
  ],
  "families": {
@@ -62,13 +62,14 @@
   "whole_nf": 73,
   "whole_solver": 12,
   "whole_undecided": 3,
+  "whole_differ": 0,
   "random_disagree": 0,
   "rejected": 0
  },
  "sealed_final_cycles_checked": 4985,
  "sealed_rules_then_enumeration": {
   "cycles_after": 4654,
-  "seconds": 505.5,
+  "seconds": 570.0,
   "whole_checks": {
    "checked": 169,
    "rejected": 0
@@ -77,8 +78,8 @@
  "loop_matching_feedback": {
   "pairs": 334,
   "proved_after_store": 1,
-  "differ_after_store": 20,
-  "still_unknown": 313,
+  "differ_after_store": 17,
+  "still_unknown": 316,
   "examples": [
    {
     "a": "(% (+ (+ (+ (+ (% (| (<< (& a 4294967295) 5) (>> (& a 4294967295) (- 32 5))) 4294967296) (ite (lt (- (^ (& i 4294967295) 2147483648) 2147483648) 20) (^ (& (& b 4294967295) (& c 4294967295)) (& (& (~ (",
@@ -87,6 +88,5 @@
    }
   ]
  },
- "wall_s": 1897.4
+ "wall_s": 2040.0
 }
-exit 0

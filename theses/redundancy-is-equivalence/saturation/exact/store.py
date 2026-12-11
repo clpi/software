@@ -233,9 +233,14 @@ def rule_key(r):
     return r["text"]
 
 
+def rule_id(r):
+    return "t_" + hashlib.sha256(r["text"].encode()).hexdigest()[:12]
+
+
 def term_entry(r, rnd, origin):
-    return {"family": "term", "id": f"t{rnd}_{hashlib.sha256(r['text'].encode()).hexdigest()[:8]}",
+    return {"family": "term", "id": rule_id(r),
             "text": r["text"], "premises": r["premises"], "instances": r["instances"],
+            "rule": {"lhs": r["lhs"], "rhs": r["rhs"], "choice": r["choice"], "premises": r["premises"]},
             "proof": {"kind": "bv64", "scope": "every value meeting the premises"},
             "origin": origin, "round": rnd}
 
@@ -425,9 +430,10 @@ def main():
                 checked["derivation_replayed"] += 1
                 checked["derivation_steps"] += len(log)
                 c_after += cost(x)
+                # the certificate: each step is a path and a rule id; a
+                # replayer recomputes the subterm and the rule's forced value
                 rows.append({"site": site, "cycles": [cost(t), cost(x)], "before": sexpr(t), "after": sexpr(x),
-                             "derivation": [[list(p), sexpr(b)[:300], sexpr(a)[:300], final[i]["text"]]
-                                            for p, b, a, i in log],
+                             "domains": d, "derivation": [[list(p), rule_id(final[i])] for p, b, a, i in log],
                              "whole_proof": how})
                 continue
             checked["rejected"] += 1
