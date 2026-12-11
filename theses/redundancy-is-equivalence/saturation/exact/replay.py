@@ -9,7 +9,7 @@ value in place. The certificate holds if every step is forced, every step
 lowers cost, and the last term is the one recorded. No solver, no search,
 nothing from the run that wrote the files.
 
-    python3 replay.py [RESULTS_DIR]    # default results/store; prints a JSON summary; exit 1 on any failure
+    python3 replay.py [RESULTS_DIR]    # default ../results; prints a JSON summary; exit 1 on any failure
 """
 
 import json
@@ -61,4 +61,4 @@ def main(d):
 
 if __name__ == "__main__":
     sys.exit(main(sys.argv[1] if len(sys.argv) > 1 else
-                  os.path.join(HERE, "..", "results", "store")))
+                  os.path.join(HERE, "..", "results")))
