@@ -1,12 +1,12 @@
 {
  "learning_steps": 1212,
  "groups": 50,
- "rules": 15,
- "not_rules": 35,
+ "rules": 20,
+ "not_rules": 30,
  "families": {
-  "strength reduction": 10,
-  "arithmetic algebra": 2,
-  "bitwise algebra": 3
+  "strength reduction": 12,
+  "arithmetic algebra": 3,
+  "bitwise algebra": 5
  },
  "sealed": {
   "components": 688,
@@ -32,23 +32,23 @@
  },
  "learning": {
   "components": 570,
-  "rewritten": 101
+  "rewritten": 102
  },
- "collect_s": 3.2,
- "learn_s": 69.4,
- "apply_s": 83.1,
- "rules_sealed_s": 1.47,
+ "collect_s": 3.3,
+ "learn_s": 265.1,
+ "apply_s": 83.3,
+ "rules_sealed_s": 1.86,
  "forcing_verdicts_sealed": {
-  "no match": 63084,
+  "no match": 130755,
   "forced": 13148,
-  "UNKNOWN": 2889,
-  "refused": 662
+  "refused": 1916,
+  "UNKNOWN": 2890
  },
  "search_vs_rules": {
   "components": 688,
   "cycles_before": 13286,
   "enumeration_alone": {
-   "seconds": 875.7,
+   "seconds": 813.5,
    "cycles_after": 11110,
    "whole_checks": {
     "checked": 153,
@@ -59,13 +59,13 @@
    "library_terms": 84621112
   },
   "rules_then_enumeration": {
-   "seconds": 711.4,
-   "rules_seconds": 1.38,
+   "seconds": 670.2,
+   "rules_seconds": 1.82,
    "whole_checks": {
     "checked": 169,
-    "rejected": 4
+    "rejected": 5
    },
-   "cycles_after": 5846,
+   "cycles_after": 5884,
    "subterms_searched": 2742,
    "libraries": 434,
    "library_terms": 57915263

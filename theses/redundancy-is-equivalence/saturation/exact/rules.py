@@ -219,10 +219,16 @@ def premise_pool(insts):
         if all(0 <= v < 63 for v in vs):
             pool.append(("shift", p))
     ks = sorted(p0)
+    for p in ks:
+        vs = [g["params"][p] for g in insts]
+        if all(v >= 0 and v & (v + 1) == 0 for v in vs):
+            pool.append(("lowmask", p))
     for i, p in enumerate(ks):
         for q in ks[i + 1:]:
             if all(g["params"][p] == g["params"][q] for g in insts):
                 pool.append(("eqp", p, q))
+            elif all(g["params"][p] & g["params"][q] == 0 for g in insts):
+                pool.append(("andzero", p, q))
     for h in insts[0]["holes"]:
         rs = [g["ranges"].get(h) for g in insts]
         if all(r is not None and r[0] >= 0 for r in rs):
@@ -245,6 +251,11 @@ def holds(prem, params, ranges):
         return 0 <= params[prem[1]] < 63
     if k == "eqp":
         return params[prem[1]] == params[prem[2]]
+    if k == "andzero":
+        return params[prem[1]] & params[prem[2]] == 0
+    if k == "lowmask":
+        v = params[prem[1]]
+        return v >= 0 and v & (v + 1) == 0
     if k == "range":
         r = ranges.get(prem[1])
         return r is not None and prem[2] <= r[0] and r[1] <= prem[3]
@@ -306,7 +317,7 @@ def prove_one(lhs, rhs_sym, choice, prems, fixed, timeout):
             v = sem.var(p.replace("$", "p_"))
             s.add(v >= 0, v <= 62)
     for pr in prems:
-        if pr[0] in ("pow2", "pos", "shift") and pr[1] in fixed:
+        if pr[0] in ("pow2", "pos", "shift", "lowmask") and pr[1] in fixed:
             continue
         if pr[0] == "pow2":
             v = sem.var(pr[1].replace("$", "p_"))
@@ -319,6 +330,14 @@ def prove_one(lhs, rhs_sym, choice, prems, fixed, timeout):
         elif pr[0] == "range":
             v = sem.var(pr[1].replace("?", "h_"))
             s.add(v >= pr[2], v <= pr[3])
+        elif pr[0] in ("andzero", "lowmask"):
+            zs = []
+            for x in pr[1:]:
+                zs.append(z3.BitVecVal(fixed[x] & M64, W) if x in fixed else sem.var(x.replace("$", "p_")))
+            if pr[0] == "andzero":
+                s.add(zs[0] & zs[1] == 0)
+            else:
+                s.add(zs[0] >= 0, zs[0] & (zs[0] + 1) == 0)
         elif pr[0] == "eqp":
             x, y = pr[1], pr[2]
             zx = z3.BitVecVal(fixed[x] & M64, W) if x in fixed else sem.var(x.replace("$", "p_"))
@@ -352,6 +371,8 @@ def prove(lhs, rhs_sym, choice, prems, timeout=8000):
     for pr in prems:
         if pr[0] == "pow2":
             dom[pr[1]] = [1 << k for k in range(63)]
+        elif pr[0] == "lowmask" and pr[1] not in dom:
+            dom[pr[1]] = [(1 << k) - 1 for k in range(64)]
         elif pr[0] == "shift" and pr[1] not in dom:
             dom[pr[1]] = list(range(63))
     fin = [p for p in ps if p in dom]
@@ -401,8 +422,9 @@ def learn(steps):
         pool = [p for p in premise_pool(insts) if (p[0], p[1]) not in req]
         eqs = [p for p in pool if p[0] == "eqp"]
         rest = [p for p in pool if p[0] != "eqp"]
+        pairs = [[p, q] for i, p in enumerate(rest) for q in rest[i + 1:]][:40]
         tries = [[]] + [[p] for p in pool] + ([eqs] if len(eqs) > 1 else []) + \
-            [eqs + [p] for p in rest if eqs] + ([pool] if len(pool) > 1 else [])
+            [eqs + [p] for p in rest if eqs] + pairs + ([pool] if len(pool) > 1 else [])
         got = None
         for extra in tries:
             prems = sorted(req) + extra
