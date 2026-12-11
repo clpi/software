@@ -104,13 +104,18 @@ STOP = re.compile(r"\n(/--|/-!|lemma |theorem |private |protected |instance |non
                   r"section |namespace |open |variable |abbrev |attribute |omit |set_option |irreducible_def |"
                   r"example |nonrec |structure |class |inductive |include |#)")
 
+_TEXT = {}
+def _read(f):
+    if f not in _TEXT: _TEXT[f] = open(f).read()
+    return _TEXT[f]
+
 def locate(cfg, G, name):
     """(file, text, offset of the declaration keyword) or None."""
     m = G.mod.get(name)
     if not m or not editable(cfg, m): return None
     f = module_file(cfg, m)
     if not f: return None
-    s = open(f).read()
+    s = _read(f)
     ln = G.line.get(name)
     if ln:
         idx = 0
@@ -202,24 +207,50 @@ def entries_of(cfg, G, pred, x):
 
 def cmd_rank(a):
     cfg = load_cfg(a.config); G = Graph(a.graph)
-    base = G.closure()
+    names = list(G.g); idx = {n: i for i, n in enumerate(names)}
+    adj = [[idx[b] for b in G.g[n] if b in idx] for n in names]
+    ed = [editable(cfg, G.mod.get(n, '?')) for n in names]
+    roots = [idx[r] for r in G.roots]
+    def reach(cut_target=None):
+        seen = bytearray(len(names)); st = list(roots); k = 0
+        while st:
+            v = st.pop()
+            if seen[v]: continue
+            seen[v] = 1; k += 1
+            for w in adj[v]:
+                if w == cut_target and ed[v]: continue
+                if not seen[w]: st.append(w)
+        return k
+    base = reach()
     pred = collections.defaultdict(set)
-    for n in base:
-        for b in G.g.get(n, ()): pred[b].add(n)
-    rows = []
+    for v, ws in enumerate(adj):
+        for w in ws: pred[w].add(v)
     kinds = set(a.kinds.split(','))
-    for x in base:
+    located = {}
+    def loc_ok(e):
+        if e not in located: located[e] = locate(cfg, G, e) is not None
+        return located[e]
+    rows = []; cands = []
+    for x in names:
         t = G.tags.get(x, '')
         kind = 'instance' if 'I' in t else 'simp' if 'S' in t else None
-        if kind not in kinds: continue
-        ent = entries_of(cfg, G, pred, x)
-        if not ent or len(ent) > a.max_entries: continue
-        locs = {e for e in ent if locate(cfg, G, e)}
-        if len(locs) < len(ent): continue
-        # strict bound: remove every edge from an editable constant into x
-        cut = lambda n, b: b == x and editable(cfg, G.mod.get(n, '?'))
-        gain = len(base) - len(G.closure(cut=cut))
+        if kind in kinds: cands.append((x, kind))
+    print(f"{len(cands)} tagged constants in the closure", flush=True)
+    for k, (x, kind) in enumerate(cands):
+        xi = idx[x]; seen = {xi}; st = [xi]; ent = set(); over = False
+        while st and not over:
+            v = st.pop()
+            for p in pred.get(v, ()):
+                if p in seen: continue
+                seen.add(p)
+                if ed[p]:
+                    ent.add(parent(names[p]))
+                    if len(ent) > a.max_entries: over = True; break
+                else: st.append(p)
+        if over or not ent or not all(loc_ok(e) for e in ent): continue
+        gain = base - reach(xi)
         if gain >= a.min_gain: rows.append((gain, kind, x, sorted(ent)))
+        if k % 2000 == 0: print(f"  {k}/{len(cands)} kept {len(rows)}", flush=True)
     rows.sort(key=lambda r: -r[0])
     with open(a.out, 'w') as f:
         for gain, kind, x, ent in rows: f.write(f"{gain}\t{kind}\t{x}\t{' '.join(ent)}\n")
@@ -243,8 +274,15 @@ def trial(cfg, graph_path, work, kind, x, entries, tag):
         open(out, 'w').write(body + DIRECT.format(out=lean_quote(dump)))
         try: ok, _, errs = run_lean(cfg, out, timeout=900)
         except subprocess.TimeoutExpired: ok, errs = False, ['timeout']
-        if not ok: return {'X': x, 'kind': kind, 'status': 'fail', 'err': ' | '.join(errs[:2])[:300]}
+        if not ok:
+            for q in (out, dump):
+                try: os.remove(q)
+                except OSError: pass
+            return {'X': x, 'kind': kind, 'status': 'fail', 'err': ' | '.join(errs[:2])[:300]}
         read_splice(dump, G, splice)
+        for q in (out, dump):            # a full-reach dump can be 100 MB; keep disk bounded
+            try: os.remove(q)
+            except OSError: pass
     c = G.closure(override=splice)
     return {'X': x, 'kind': kind, 'status': 'ok', 'delta': len(c) - len(base),
             'removed': len(base - c), 'added': len(c - base), 'entries': sorted(entries)}
