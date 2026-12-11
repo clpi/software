@@ -408,7 +408,7 @@ def main():
     # first by its own derivation, replayed rule by rule; then, as a second
     # and independent check, by the normal form or the solver on the whole
     checked = {"rewritten": 0, "derivation_replayed": 0, "derivation_steps": 0, "whole_nf": 0,
-               "whole_solver": 0, "whole_undecided": 0, "random_disagree": 0, "rejected": 0}
+               "whole_solver": 0, "whole_undecided": 0, "whole_differ": 0, "random_disagree": 0, "rejected": 0}
     c_after = 0
     rows = []
     for site, (t, d) in held:
@@ -418,7 +418,7 @@ def main():
             dd = {v: d.get(v, "i64") for v in free(t)}
             agree = concrete(masked_inputs(t, dd), masked_inputs(x, dd), dd)
             how = exact(masked_inputs(t, dd), masked_inputs(x, dd), 20000)
-            checked["whole_" + {"nf": "nf", "solver": "solver"}.get(how, "undecided")] += how != "differ"
+            checked["whole_" + {"nf": "nf", "solver": "solver", "differ": "differ"}.get(how, "undecided")] += 1
             checked["random_disagree"] += not agree
             if okd and agree and how != "differ":
                 checked["rewritten"] += 1
