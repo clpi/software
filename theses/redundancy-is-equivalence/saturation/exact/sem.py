@@ -81,8 +81,8 @@ def ev(t, env, cnt):
         x, y = a
         if y == 0:
             return 0
-        r = x % abs(y)
-        return r if h == "%" else wrap((x - r) // y)
+        # Idol floors (docs/rulings.md): r has the sign of y
+        return x % y if h == "%" else wrap(x // y)
     if h == "&":
         return wrap(a[0] & a[1])
     if h == "|":

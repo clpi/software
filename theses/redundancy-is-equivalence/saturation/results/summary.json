@@ -2,96 +2,96 @@
  "real_table": [
   {
    "engine": "decide",
-   "joins": 12,
+   "joins": 11,
    "alloc": 0,
    "match": 0,
-   "evals": 24585,
-   "ops": 24585,
-   "wall_s": 0.0416,
-   "vmhwm_kb": 2924
+   "evals": 27068,
+   "ops": 27068,
+   "wall_s": 0.0601,
+   "vmhwm_kb": 2952
   },
   {
    "engine": "witness",
    "joins": 11,
-   "alloc": 103,
-   "match": 3064,
-   "evals": 52828,
-   "ops": 55995,
-   "wall_s": 0.0664,
-   "vmhwm_kb": 3248
+   "alloc": 97,
+   "match": 266,
+   "evals": 48994,
+   "ops": 49357,
+   "wall_s": 0.1108,
+   "vmhwm_kb": 3176
   },
   {
    "engine": "greedy",
    "joins": 3,
-   "alloc": 8570,
-   "match": 2811280,
+   "alloc": 9853,
+   "match": 3398831,
    "evals": 0,
-   "ops": 2819850,
-   "wall_s": 5.6723,
-   "vmhwm_kb": 3712
+   "ops": 3408684,
+   "wall_s": 9.3006,
+   "vmhwm_kb": 3692
   },
   {
    "engine": "saturate",
    "joins": 11,
-   "alloc": 162455,
-   "match": 3005760,
+   "alloc": 182657,
+   "match": 3589388,
    "evals": 0,
-   "ops": 3168215,
-   "wall_s": 2.7974,
-   "vmhwm_kb": 10220
+   "ops": 3772045,
+   "wall_s": 4.2358,
+   "vmhwm_kb": 10460
   },
   {
    "engine": "saturate_beh",
    "joins": 11,
-   "alloc": 327,
-   "match": 956,
-   "evals": 42606,
-   "ops": 43889,
-   "wall_s": 0.0463,
-   "vmhwm_kb": 3408
+   "alloc": 321,
+   "match": 907,
+   "evals": 46772,
+   "ops": 48000,
+   "wall_s": 0.0682,
+   "vmhwm_kb": 3396
   },
   {
    "engine": "sat_bound",
    "joins": 11,
-   "alloc": 3097262,
-   "match": 317029203,
+   "alloc": 3216684,
+   "match": 700355589,
    "evals": 0,
-   "ops": 320126465,
-   "wall_s": 128.2212,
-   "vmhwm_kb": 2597636
+   "ops": 703572273,
+   "wall_s": 194.4411,
+   "vmhwm_kb": 2598616
   },
   {
    "engine": "eval",
-   "joins": 12,
+   "joins": 11,
    "alloc": 0,
    "match": 0,
-   "evals": 42606,
-   "ops": 42606,
-   "wall_s": 0.0415,
-   "vmhwm_kb": 2968
+   "evals": 46772,
+   "ops": 46772,
+   "wall_s": 0.049,
+   "vmhwm_kb": 3012
   }
  ],
- "real_rows": 1415,
- "real_agree": 12,
+ "real_rows": 1780,
+ "real_agree": 11,
  "decider": [
   {
    "suite": "real",
    "engine": "witness",
    "joins": [
-    12,
+    11,
     11
    ],
    "ops": [
-    24585,
-    55995
+    27068,
+    49357
    ],
    "wall_s": [
-    0.0416,
-    0.0664
+    0.0601,
+    0.1108
    ],
    "vmhwm_kb": [
-    2924,
-    3248
+    2952,
+    3176
    ],
    "covers": true,
    "beats_all_axes": true
@@ -100,20 +100,20 @@
    "suite": "real",
    "engine": "greedy",
    "joins": [
-    12,
+    11,
     3
    ],
    "ops": [
-    24585,
-    2819850
+    27068,
+    3408684
    ],
    "wall_s": [
-    0.0416,
-    5.6723
+    0.0601,
+    9.3006
    ],
    "vmhwm_kb": [
-    2924,
-    3712
+    2952,
+    3692
    ],
    "covers": true,
    "beats_all_axes": true
@@ -122,20 +122,20 @@
    "suite": "real",
    "engine": "saturate",
    "joins": [
-    12,
+    11,
     11
    ],
    "ops": [
-    24585,
-    3168215
+    27068,
+    3772045
    ],
    "wall_s": [
-    0.0416,
-    2.7974
+    0.0601,
+    4.2358
    ],
    "vmhwm_kb": [
-    2924,
-    10220
+    2952,
+    10460
    ],
    "covers": true,
    "beats_all_axes": true
@@ -144,20 +144,20 @@
    "suite": "real",
    "engine": "saturate_beh",
    "joins": [
-    12,
+    11,
     11
    ],
    "ops": [
-    24585,
-    43889
+    27068,
+    48000
    ],
    "wall_s": [
-    0.0416,
-    0.0463
+    0.0601,
+    0.0682
    ],
    "vmhwm_kb": [
-    2924,
-    3408
+    2952,
+    3396
    ],
    "covers": true,
    "beats_all_axes": true
@@ -166,20 +166,20 @@
    "suite": "real",
    "engine": "sat_bound",
    "joins": [
-    12,
+    11,
     11
    ],
    "ops": [
-    24585,
-    320126465
+    27068,
+    703572273
    ],
    "wall_s": [
-    0.0416,
-    128.2212
+    0.0601,
+    194.4411
    ],
    "vmhwm_kb": [
-    2924,
-    2597636
+    2952,
+    2598616
    ],
    "covers": true,
    "beats_all_axes": true
@@ -188,20 +188,20 @@
    "suite": "real",
    "engine": "w_nobeh",
    "joins": [
-    12,
+    11,
     0
    ],
    "ops": [
-    24585,
-    3449385
+    27068,
+    4218985
    ],
    "wall_s": [
-    0.0416,
-    15.7489
+    0.0601,
+    21.1967
    ],
    "vmhwm_kb": [
-    2924,
-    3772
+    2952,
+    3724
    ],
    "covers": true,
    "beats_all_axes": true
@@ -210,20 +210,20 @@
    "suite": "real",
    "engine": "w_noau",
    "joins": [
-    12,
+    11,
     11
    ],
    "ops": [
-    24585,
-    47496
+    27068,
+    48858
    ],
    "wall_s": [
-    0.0416,
-    0.0763
+    0.0601,
+    0.0812
    ],
    "vmhwm_kb": [
-    2924,
-    3428
+    2952,
+    3424
    ],
    "covers": true,
    "beats_all_axes": true
@@ -232,20 +232,20 @@
    "suite": "real",
    "engine": "w_nobag",
    "joins": [
-    12,
+    11,
     10
    ],
    "ops": [
-    24585,
-    108583
+    27068,
+    101945
    ],
    "wall_s": [
-    0.0416,
-    0.0964
+    0.0601,
+    0.1213
    ],
    "vmhwm_kb": [
-    2924,
-    3384
+    2952,
+    3340
    ],
    "covers": true,
    "beats_all_axes": true
@@ -254,20 +254,20 @@
    "suite": "real",
    "engine": "w_nolin",
    "joins": [
-    12,
+    11,
     10
    ],
    "ops": [
-    24585,
-    76184
+    27068,
+    69570
    ],
    "wall_s": [
-    0.0416,
-    0.1048
+    0.0601,
+    0.1271
    ],
    "vmhwm_kb": [
-    2924,
-    3488
+    2952,
+    3440
    ],
    "covers": true,
    "beats_all_axes": true
@@ -276,20 +276,20 @@
    "suite": "real",
    "engine": "w_noent",
    "joins": [
-    12,
+    11,
     11
    ],
    "ops": [
-    24585,
-    55995
+    27068,
+    49357
    ],
    "wall_s": [
-    0.0416,
-    0.0683
+    0.0601,
+    0.0703
    ],
    "vmhwm_kb": [
-    2924,
-    3232
+    2952,
+    3172
    ],
    "covers": true,
    "beats_all_axes": true
@@ -298,20 +298,20 @@
    "suite": "real",
    "engine": "w_uni",
    "joins": [
-    12,
+    11,
     3
    ],
    "ops": [
-    24585,
-    526322
+    27068,
+    530478
    ],
    "wall_s": [
-    0.0416,
-    0.1754
+    0.0601,
+    0.2382
    ],
    "vmhwm_kb": [
-    2924,
-    3312
+    2952,
+    3284
    ],
    "covers": true,
    "beats_all_axes": true
@@ -320,20 +320,20 @@
    "suite": "real",
    "engine": "w_nobridge",
    "joins": [
-    12,
+    11,
     11
    ],
    "ops": [
-    24585,
-    56203
+    27068,
+    49565
    ],
    "wall_s": [
-    0.0416,
-    0.0669
+    0.0601,
+    0.0824
    ],
    "vmhwm_kb": [
-    2924,
-    3240
+    2952,
+    3164
    ],
    "covers": true,
    "beats_all_axes": true
@@ -342,20 +342,20 @@
    "suite": "real",
    "engine": "w_nocredit",
    "joins": [
-    12,
+    11,
     11
    ],
    "ops": [
-    24585,
-    55995
+    27068,
+    49357
    ],
    "wall_s": [
-    0.0416,
-    0.0667
+    0.0601,
+    0.0792
    ],
    "vmhwm_kb": [
-    2924,
-    3216
+    2952,
+    3176
    ],
    "covers": true,
    "beats_all_axes": true
@@ -364,20 +364,20 @@
    "suite": "real",
    "engine": "w_nodiv",
    "joins": [
-    12,
+    11,
     11
    ],
    "ops": [
-    24585,
-    55995
+    27068,
+    49357
    ],
    "wall_s": [
-    0.0416,
-    0.0685
+    0.0601,
+    0.0729
    ],
    "vmhwm_kb": [
-    2924,
-    3236
+    2952,
+    3176
    ],
    "covers": true,
    "beats_all_axes": true
@@ -386,20 +386,20 @@
    "suite": "real",
    "engine": "w_nodepth",
    "joins": [
-    12,
+    11,
     11
    ],
    "ops": [
-    24585,
-    55995
+    27068,
+    49357
    ],
    "wall_s": [
-    0.0416,
-    0.0744
+    0.0601,
+    0.0738
    ],
    "vmhwm_kb": [
-    2924,
-    3232
+    2952,
+    3236
    ],
    "covers": true,
    "beats_all_axes": true
@@ -412,16 +412,16 @@
     30
    ],
    "ops": [
-    43108,
-    102128
+    43364,
+    102384
    ],
    "wall_s": [
-    0.0054,
-    0.2073
+    0.0057,
+    0.2303
    ],
    "vmhwm_kb": [
-    2892,
-    3400
+    2816,
+    3304
    ],
    "covers": true,
    "beats_all_axes": true
@@ -434,16 +434,16 @@
     19
    ],
    "ops": [
-    43108,
+    43364,
     99754
    ],
    "wall_s": [
-    0.0054,
-    0.2441
+    0.0057,
+    0.3239
    ],
    "vmhwm_kb": [
-    2892,
-    3548
+    2816,
+    3620
    ],
    "covers": true,
    "beats_all_axes": true
@@ -456,16 +456,16 @@
     31
    ],
    "ops": [
-    43108,
+    43364,
     170206
    ],
    "wall_s": [
-    0.0054,
-    0.0626
+    0.0057,
+    0.0711
    ],
    "vmhwm_kb": [
-    2892,
-    7908
+    2816,
+    7808
    ],
    "covers": true,
    "beats_all_axes": true
@@ -478,16 +478,16 @@
     33
    ],
    "ops": [
-    43108,
+    43364,
     201154
    ],
    "wall_s": [
-    0.0054,
-    0.0544
+    0.0057,
+    0.0725
    ],
    "vmhwm_kb": [
-    2892,
-    8772
+    2816,
+    8820
    ],
    "covers": true,
    "beats_all_axes": true
@@ -500,16 +500,16 @@
     13
    ],
    "ops": [
-    43108,
-    91359
+    43364,
+    91360
    ],
    "wall_s": [
-    0.0054,
-    0.321
+    0.0057,
+    0.449
    ],
    "vmhwm_kb": [
-    2892,
-    3304
+    2816,
+    3256
    ],
    "covers": true,
    "beats_all_axes": true
@@ -522,16 +522,16 @@
     24
    ],
    "ops": [
-    43108,
-    113283
+    43364,
+    113542
    ],
    "wall_s": [
-    0.0054,
-    0.3359
+    0.0057,
+    0.4405
    ],
    "vmhwm_kb": [
-    2892,
-    3840
+    2816,
+    3800
    ],
    "covers": true,
    "beats_all_axes": true
@@ -544,16 +544,16 @@
     23
    ],
    "ops": [
-    43108,
-    176588
+    43364,
+    176844
    ],
    "wall_s": [
-    0.0054,
-    0.3817
+    0.0057,
+    0.4603
    ],
    "vmhwm_kb": [
-    2892,
-    3592
+    2816,
+    3532
    ],
    "covers": true,
    "beats_all_axes": true
@@ -566,16 +566,16 @@
     29
    ],
    "ops": [
-    43108,
-    106942
+    43364,
+    107198
    ],
    "wall_s": [
-    0.0054,
-    0.1364
+    0.0057,
+    0.1675
    ],
    "vmhwm_kb": [
-    2892,
-    3260
+    2816,
+    3232
    ],
    "covers": true,
    "beats_all_axes": true
@@ -588,16 +588,16 @@
     31
    ],
    "ops": [
-    43108,
-    97799
+    43364,
+    98055
    ],
    "wall_s": [
-    0.0054,
-    0.1855
+    0.0057,
+    0.2002
    ],
    "vmhwm_kb": [
-    2892,
-    3360
+    2816,
+    3300
    ],
    "covers": true,
    "beats_all_axes": true
@@ -610,16 +610,16 @@
     26
    ],
    "ops": [
-    43108,
-    208894
+    43364,
+    209153
    ],
    "wall_s": [
-    0.0054,
-    0.3932
+    0.0057,
+    0.4355
    ],
    "vmhwm_kb": [
-    2892,
-    3692
+    2816,
+    3672
    ],
    "covers": true,
    "beats_all_axes": true
@@ -632,16 +632,16 @@
     20
    ],
    "ops": [
-    43108,
-    268237
+    43364,
+    268493
    ],
    "wall_s": [
-    0.0054,
-    0.5279
+    0.0057,
+    0.622
    ],
    "vmhwm_kb": [
-    2892,
-    3492
+    2816,
+    3512
    ],
    "covers": true,
    "beats_all_axes": true
@@ -654,16 +654,16 @@
     29
    ],
    "ops": [
-    43108,
-    101537
+    43364,
+    101793
    ],
    "wall_s": [
-    0.0054,
-    0.2211
+    0.0057,
+    0.2757
    ],
    "vmhwm_kb": [
-    2892,
-    3388
+    2816,
+    3300
    ],
    "covers": true,
    "beats_all_axes": true
@@ -676,16 +676,16 @@
     30
    ],
    "ops": [
-    43108,
-    101886
+    43364,
+    102142
    ],
    "wall_s": [
-    0.0054,
-    0.1842
+    0.0057,
+    0.2261
    ],
    "vmhwm_kb": [
-    2892,
-    3372
+    2816,
+    3308
    ],
    "covers": true,
    "beats_all_axes": true
@@ -698,16 +698,16 @@
     30
    ],
    "ops": [
-    43108,
-    102128
+    43364,
+    102384
    ],
    "wall_s": [
-    0.0054,
-    0.19
+    0.0057,
+    0.2235
    ],
    "vmhwm_kb": [
-    2892,
-    3348
+    2816,
+    3372
    ],
    "covers": true,
    "beats_all_axes": true
@@ -724,12 +724,12 @@
     29775
    ],
    "wall_s": [
-    0.0032,
+    0.0037,
     0.0615
    ],
    "vmhwm_kb": [
-    2812,
-    3188
+    2820,
+    3140
    ],
    "covers": true,
    "beats_all_axes": true
@@ -746,12 +746,12 @@
     7571
    ],
    "wall_s": [
-    0.0032,
-    0.0131
+    0.0037,
+    0.0107
    ],
    "vmhwm_kb": [
-    2812,
-    2920
+    2820,
+    2984
    ],
    "covers": true,
    "beats_all_axes": true
@@ -768,12 +768,12 @@
     58627
    ],
    "wall_s": [
-    0.0032,
-    0.0149
+    0.0037,
+    0.0193
    ],
    "vmhwm_kb": [
-    2812,
-    4068
+    2820,
+    4036
    ],
    "covers": true,
    "beats_all_axes": true
@@ -790,12 +790,12 @@
     26305
    ],
    "wall_s": [
-    0.0032,
-    1.2414
+    0.0037,
+    1.5184
    ],
    "vmhwm_kb": [
-    2812,
-    158308
+    2820,
+    158140
    ],
    "covers": true,
    "beats_all_axes": true
@@ -812,12 +812,12 @@
     29843
    ],
    "wall_s": [
-    0.0032,
-    0.0518
+    0.0037,
+    0.0659
    ],
    "vmhwm_kb": [
-    2812,
-    3192
+    2820,
+    3180
    ],
    "covers": true,
    "beats_all_axes": true
@@ -834,12 +834,12 @@
     2278514
    ],
    "wall_s": [
-    0.0033,
-    1.8583
+    0.0037,
+    3.021
    ],
    "vmhwm_kb": [
-    2884,
-    500272
+    2828,
+    500364
    ],
    "covers": true,
    "beats_all_axes": true
@@ -856,12 +856,12 @@
     25603
    ],
    "wall_s": [
-    0.0033,
-    0.0086
+    0.0037,
+    0.015
    ],
    "vmhwm_kb": [
-    2884,
-    3212
+    2828,
+    3268
    ],
    "covers": true,
    "beats_all_axes": true
@@ -878,12 +878,12 @@
     94460
    ],
    "wall_s": [
-    0.0033,
-    0.1466
+    0.0037,
+    0.249
    ],
    "vmhwm_kb": [
-    2884,
-    3476
+    2828,
+    3424
    ],
    "covers": true,
    "beats_all_axes": true
@@ -895,8 +895,8 @@
    "suite": "real",
    "joins_on": 11,
    "joins_off": 0,
-   "fuel_on": 3167,
-   "fuel_off": 3449385,
+   "fuel_on": 363,
+   "fuel_off": 4218985,
    "verdict": "helps"
   },
   {
@@ -904,8 +904,8 @@
    "suite": "real",
    "joins_on": 11,
    "joins_off": 11,
-   "fuel_on": 3167,
-   "fuel_off": 4890,
+   "fuel_on": 363,
+   "fuel_off": 2086,
    "verdict": "helps"
   },
   {
@@ -922,8 +922,8 @@
    "suite": "real",
    "joins_on": 11,
    "joins_off": 10,
-   "fuel_on": 3167,
-   "fuel_off": 8679,
+   "fuel_on": 363,
+   "fuel_off": 5899,
    "verdict": "helps"
   },
   {
@@ -931,7 +931,7 @@
    "suite": "real",
    "joins_on": 11,
    "joins_off": 3,
-   "fuel_on": 3167,
+   "fuel_on": 363,
    "fuel_off": 10493,
    "verdict": "helps"
   },
@@ -993,8 +993,8 @@
  },
  "prov_bytes_max": 1976,
  "overhead": {
-  "prov_engine_us_median": 29038,
-  "noprov_engine_us_median": 30786
+  "prov_engine_us_median": 15209,
+  "noprov_engine_us_median": 14861
  },
  "gates": [
   {
@@ -1010,7 +1010,7 @@
   {
    "gate": "real: decider holds every join any engine found",
    "pass": true,
-   "detail": "decider 12 joins"
+   "detail": "decider 11 joins"
   },
   {
    "gate": "real: every decider join also holds on 64 fresh points",
@@ -1060,12 +1060,12 @@
   {
    "gate": "component: hard behavioral falsification",
    "pass": true,
-   "detail": "on 11 joins / 3167 fuel, off 0 / 3449385"
+   "detail": "on 11 joins / 363 fuel, off 0 / 4218985"
   },
   {
    "gate": "component: anti-unification focus",
    "pass": true,
-   "detail": "on 11 joins / 3167 fuel, off 11 / 4890"
+   "detail": "on 11 joins / 363 fuel, off 11 / 2086"
   },
   {
    "gate": "component: AC multiset recognition",
@@ -1075,12 +1075,12 @@
   {
    "gate": "component: linear-form recognition (added)",
    "pass": true,
-   "detail": "on 11 joins / 3167 fuel, off 10 / 8679"
+   "detail": "on 11 joins / 363 fuel, off 10 / 5899"
   },
   {
    "gate": "component: bidirectional cones",
    "pass": true,
-   "detail": "on 11 joins / 3167 fuel, off 3 / 10493"
+   "detail": "on 11 joins / 363 fuel, off 3 / 10493"
   },
   {
    "gate": "component: bridge quota (80/20 beam)",

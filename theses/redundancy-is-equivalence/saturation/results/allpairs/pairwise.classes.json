@@ -27,22 +27,22 @@
  },
  {
   "terms": [
-   "(% (+ (% v 128) 128) 128)",
-   "(% v 128)"
-  ],
-  "sites": [
-   "leb128/leb128.id:senc.b1:r",
-   "leb128/leb128.id:uenc.b1:b"
-  ]
- },
- {
-  "terms": [
    "(% (// h 1024) 32)",
    "(% (>> h 10) 32)"
   ],
   "sites": [
    "cbor/cbor.id:half.b0:exp",
    "half/half.id:h2f.b0:exp"
+  ]
+ },
+ {
+  "terms": [
+   "(% v 128)",
+   "(& v 127)"
+  ],
+  "sites": [
+   "leb128/leb128.id:uenc.b1:b",
+   "leb128/leb128.id:senc.b1:r"
   ]
  },
  {
@@ -100,6 +100,7 @@
    "adler32/adler32.id:narrow.l0x4:i",
    "adler32/adler32.id:broad.l1x4:i",
    "base64/battery.id:hex.l0x4:i",
+   "bloom/bloom.id:sdbm.l0x4:i",
    "cbor/cbor.id:num.l0x4:i",
    "cbor/cbor.id:asnum.l0x4:i",
    "crc16/crc16.id:crc.l0x4:i",
@@ -110,6 +111,9 @@
    "flatbuf/bench.id:walk.l0x4:i",
    "flatbuf/bench.id:walk.l1x4:i",
    "fletcher/fletcher.id:crc.l0x4:i",
+   "ini/ini.id:value.l1x4:i",
+   "ini/ini.id:count.l1x4:i",
+   "ini/ini.id:seccount.l1x4:i",
    "msgpack/msgpack.id:num.l0x4:i",
    "msgpack/msgpack.id:tally.l0x4:i",
    "msgpack/msgpack.id:span.l0x4:i",
@@ -126,6 +130,19 @@
    "adler32/adler32.id:broad.l0x1:i",
    "crc32/crc32.id:broad.b0:i",
    "crc32/crc32.id:broad.l0x1:i"
+  ]
+ },
+ {
+  "terms": [
+   "(+ (+ (+ (+ pos 1) 1) 1) 1)",
+   "(+ pos 4)"
+  ],
+  "sites": [
+   "ini/ini.id:value.l0x4:pos",
+   "ini/ini.id:count.l0x4:pos",
+   "ini/ini.id:seccount.l0x4:pos",
+   "base85/base85.id:dec.b1:pos",
+   "snappy/snappy.id:pull.b9:pos"
   ]
  },
  {
@@ -148,6 +165,7 @@
    "adler32/adler32.id:narrow.l0x2:i",
    "adler32/adler32.id:broad.l1x2:i",
    "base64/battery.id:hex.l0x2:i",
+   "bloom/bloom.id:sdbm.l0x2:i",
    "cbor/cbor.id:num.l0x2:i",
    "cbor/cbor.id:asnum.l0x2:i",
    "crc16/crc16.id:crc.l0x2:i",
@@ -158,6 +176,9 @@
    "flatbuf/bench.id:walk.l0x2:i",
    "flatbuf/bench.id:walk.l1x2:i",
    "fletcher/fletcher.id:crc.l0x2:i",
+   "ini/ini.id:value.l1x2:i",
+   "ini/ini.id:count.l1x2:i",
+   "ini/ini.id:seccount.l1x2:i",
    "msgpack/msgpack.id:num.l0x2:i",
    "msgpack/msgpack.id:tally.l0x2:i",
    "msgpack/msgpack.id:span.l0x2:i",
@@ -177,6 +198,18 @@
  },
  {
   "terms": [
+   "(+ (+ pos 1) 1)",
+   "(+ pos 2)"
+  ],
+  "sites": [
+   "ini/ini.id:value.l0x2:pos",
+   "ini/ini.id:count.l0x2:pos",
+   "ini/ini.id:seccount.l0x2:pos",
+   "snappy/snappy.id:pull.b8:pos"
+  ]
+ },
+ {
+  "terms": [
    "(+ (// tag 4) 1)",
    "(+ 1 (// tag 4))"
   ],
@@ -184,16 +217,6 @@
    "snappy/snappy.id:pull.b4:len",
    "snappy/snappy.id:pull.b8:len",
    "snappy/snappy.id:pull.b9:len"
-  ]
- },
- {
-  "terms": [
-   "(// (- v (% (+ (% v 128) 128) 128)) 128)",
-   "(// v 128)"
-  ],
-  "sites": [
-   "leb128/leb128.id:senc.b1:v",
-   "leb128/leb128.id:uenc.b1:v"
   ]
  },
  {

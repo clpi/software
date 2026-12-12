@@ -37,8 +37,8 @@ RANGE = {"u8": (0, 255), "u16": (0, 65535), "u32": (0, 2**32 - 1), "u64": (0, 2*
          "i8": (-128, 127), "i16": (-32768, 32767), "i32": (-2**31, 2**31 - 1), "i64": (-2**63, 2**63 - 1)}
 
 PRE = r"""#include <stdint.h>
-/* Idol's division: the remainder is never negative (0 <= r < |y|), the
-   quotient is (x - r) / y, and both are 0 when y is 0. Written as C's
+/* Idol's division: floored (docs/rulings.md), so the remainder takes the
+   divisor's sign, and both are 0 when y is 0. Written as C's
    truncating / and % with a fix-up, the spelling compilers optimize best
    of those tried (an earlier spelling through unsigned magnitudes cost
    gcc up to three times the instructions and would have flattered the
@@ -46,14 +46,14 @@ PRE = r"""#include <stdint.h>
 static inline int64_t RM(int64_t x, int64_t y) {
     if (y == 0 || y == -1) return 0;
     int64_t r = x % y;
-    if (r < 0) r = (int64_t)((uint64_t)r + (y < 0 ? (uint64_t)0 - (uint64_t)y : (uint64_t)y));
+    if (r != 0 && ((r < 0) != (y < 0))) r += y;
     return r;
 }
 static inline int64_t QT(int64_t x, int64_t y) {
     if (y == 0) return 0;
     if (y == -1) return (int64_t)((uint64_t)0 - (uint64_t)x);
     int64_t q = x / y, r = x % y;
-    if (r < 0) q = y > 0 ? q - 1 : q + 1;
+    if (r != 0 && ((r < 0) != (y < 0))) q -= 1;
     return q;
 }
 """

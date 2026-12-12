@@ -1,92 +1,189 @@
-{"round": 1, "order_dependent_learning_components": 6, "divergence_steps": 6, "residual_steps": 480, "rules_added": 3, "rules_total": 23, "added_from": {"divergence": 2, "residual search": 1}, "seconds": 522.6}
-{"round": 2, "order_dependent_learning_components": 1, "divergence_steps": 1, "residual_steps": 479, "rules_added": 0, "rules_total": 23, "added_from": {"divergence": 0, "residual search": 0}, "seconds": 512.6}
+{"round": 1, "order_dependent_learning_components": 7, "divergence_steps": 7, "residual_steps": 3437, "rules_added": 14, "rules_total": 134, "added_from": {"divergence": 3, "residual search": 11}, "seconds": 1839.0}
+{"round": 2, "order_dependent_learning_components": 1, "divergence_steps": 1, "residual_steps": 2252, "rules_added": 1, "rules_total": 135, "added_from": {"divergence": 1, "residual search": 0}, "seconds": 1842.1}
+{"round": 3, "order_dependent_learning_components": 0, "divergence_steps": 0, "residual_steps": 2252, "rules_added": 0, "rules_total": 135, "added_from": {"divergence": 0, "residual search": 0}, "seconds": 1785.3}
+{"completion": {"rules_before": 135, "rule_overlaps": 2953, "overlap_probes": 1569, "diverging_before": 1205, "overlap_steps": 1309, "rules_added": 288, "rules_after": 423, "diverging_after": 777, "seconds": 865.6}}
 {
  "rounds": [
   {
    "round": 0,
    "source": "enumeration steps",
-   "steps": 1212,
-   "groups": 50,
-   "rules_added": 20,
-   "rules_total": 20,
-   "seconds": 249.5
+   "steps": 8638,
+   "groups": 115,
+   "rules_added": 34,
+   "rules_total": 34,
+   "seconds": 688.7
+  },
+  {
+   "round": 0,
+   "source": "compiler-miss discovery",
+   "steps": 585,
+   "groups": 273,
+   "rules_added": 86,
+   "rules_total": 120,
+   "seconds": 221.8,
+   "discovery": {
+    "K": 3,
+    "vars": [
+     "a",
+     "b"
+    ],
+    "constants": [
+     0,
+     1,
+     2,
+     3,
+     -1,
+     63
+    ],
+    "shift_amounts": [
+     1,
+     2,
+     63
+    ],
+    "behaviours": 88663,
+    "candidates": 43475,
+    "proved": 43232,
+    "refuted": 155,
+    "unknown": 88,
+    "fewer_instructions_both": 1492,
+    "compiler_misses_both": 585,
+    "missed_by_one_compiler": 2078,
+    "generating_set": 491,
+    "seconds": {
+     "enumerate": 2.0,
+     "prove": 525.4,
+     "total": 854.9
+    },
+    "compilers": {
+     "gcc": "gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+     "clang": "Ubuntu clang version 18.1.3 (1ubuntu1)"
+    },
+    "flags": "-O2, default target (x86-64 baseline)"
+   }
   },
   {
    "round": 1,
-   "order_dependent_learning_components": 6,
-   "divergence_steps": 6,
-   "residual_steps": 480,
-   "rules_added": 3,
-   "rules_total": 23,
+   "order_dependent_learning_components": 7,
+   "divergence_steps": 7,
+   "residual_steps": 3437,
+   "rules_added": 14,
+   "rules_total": 134,
    "added_from": {
-    "divergence": 2,
-    "residual search": 1
+    "divergence": 3,
+    "residual search": 11
    },
-   "seconds": 522.6
+   "seconds": 1839.0
   },
   {
    "round": 2,
    "order_dependent_learning_components": 1,
    "divergence_steps": 1,
-   "residual_steps": 479,
+   "residual_steps": 2252,
+   "rules_added": 1,
+   "rules_total": 135,
+   "added_from": {
+    "divergence": 1,
+    "residual search": 0
+   },
+   "seconds": 1842.1
+  },
+  {
+   "round": 3,
+   "order_dependent_learning_components": 0,
+   "divergence_steps": 0,
+   "residual_steps": 2252,
    "rules_added": 0,
-   "rules_total": 23,
+   "rules_total": 135,
    "added_from": {
     "divergence": 0,
     "residual search": 0
    },
-   "seconds": 512.6
+   "seconds": 1785.3
   }
  ],
+ "completion": {
+  "rules_before": 135,
+  "rule_overlaps": 2953,
+  "overlap_probes": 1569,
+  "diverging_before": 1205,
+  "overlap_steps": 1309,
+  "rules_added": 288,
+  "rules_after": 423,
+  "diverging_after": 777,
+  "seconds": 865.6
+ },
  "families": {
-  "term": 23,
+  "term": 423,
   "pc": 12,
-  "unit": 188
+  "unit": 372
  },
  "sealed_store_round0": {
-  "components": 688,
-  "cycles_before": 13286,
-  "cycles_bu_best": 4985,
+  "components": 796,
+  "cycles_before": 6529,
+  "cycles_bu_best": 4475,
   "order_dependent_components": 0
  },
  "sealed_store_final": {
-  "components": 688,
-  "cycles_before": 13286,
-  "cycles_bu_best": 4985,
+  "components": 796,
+  "cycles_before": 6529,
+  "cycles_bu_best": 4471,
   "order_dependent_components": 0
  },
  "sealed_final_checked": {
-  "rewritten": 88,
-  "derivation_replayed": 88,
-  "derivation_steps": 8777,
-  "whole_nf": 73,
-  "whole_solver": 12,
-  "whole_undecided": 3,
+  "rewritten": 73,
+  "derivation_replayed": 73,
+  "derivation_steps": 1357,
+  "orientation_steps": 594,
+  "whole_nf": 64,
+  "whole_solver": 5,
+  "whole_undecided": 4,
   "whole_differ": 0,
   "random_disagree": 0,
   "rejected": 0
  },
- "sealed_final_cycles_checked": 4985,
+ "sealed_final_cycles_checked": 4471,
  "sealed_rules_then_enumeration": {
-  "cycles_after": 4654,
-  "seconds": 570.0,
+  "cycles_after": 3611,
+  "seconds": 1254.2,
   "whole_checks": {
-   "checked": 169,
+   "checked": 268,
    "rejected": 0
   }
  },
  "loop_matching_feedback": {
-  "pairs": 334,
-  "proved_after_store": 1,
+  "pairs": 609,
+  "proved_after_store": 4,
   "differ_after_store": 17,
-  "still_unknown": 316,
+  "still_unknown": 588,
   "examples": [
    {
-    "a": "(% (+ (+ (+ (+ (% (| (<< (& a 4294967295) 5) (>> (& a 4294967295) (- 32 5))) 4294967296) (ite (lt (- (^ (& i 4294967295) 2147483648) 2147483648) 20) (^ (& (& b 4294967295) (& c 4294967295)) (& (& (~ (",
-    "b": "(& (& (+ (& (+ (& (+ (& (+ (& (| (& (<< (& a 4294967295) 5) 4294967295) (>> (& a 4294967295) (- 32 5))) 4294967295) (& (ite (ne (lt (- (^ (& i 4294967295) 2147483648) 2147483648) 20) 0) (& (| (& (& (&",
+    "a": "(% (+ (& d 4294967295) (% (+ (+ (+ (+ (% (^ (^ (% (| (>> (& e 4294967295) 6) (<< (& e 4294967295) (- 32 6))) 4294967296) (% (| (>> (& e 4294967295) 11) (<< (& e 4294967295) (- 32 11))) 4294967296)) (%",
+    "b": "(& (+ (& d 4294967295) (& (& (+ (& (+ (& (+ (& (+ (& hh 4294967295) (& (& (^ (& (^ (& (| (>> (& (& e 4294967295) 4294967295) (- (^ (& 6 4294967295) 2147483648) 2147483648)) (& (<< (& (& e 4294967295) ",
+    "proof": "solver"
+   },
+   {
+    "a": "(ite (ne (ite (ne (ite (ne (ne (ite (ne (ne (ite (ne (ne (le 0 (- (^ (& i 4294967295) 2147483648) 2147483648)) 0) 0) (ne (le (- (^ (& i 4294967295) 2147483648) 2147483648) 64) 0) 0) 0) 0) (ne (ite (ne",
+    "b": "(ite (ne (ite (ne (ite (ne (ne (ite (ne (ne (ite (ne (ne (le 0 (- (^ (& i 4294967295) 2147483648) 2147483648)) 0) 0) (ne (le (- (^ (& i 4294967295) 2147483648) 2147483648) 64) 0) 0) 0) 0) (ne (ite (ne",
+    "proof": "solver"
+   },
+   {
+    "a": "(% (+ (& d 4294967295) (% (+ (+ (+ (+ (% (^ (^ (% (| (>> (& e 4294967295) 6) (<< (& e 4294967295) (- 32 6))) 4294967296) (% (| (>> (& e 4294967295) 11) (<< (& e 4294967295) (- 32 11))) 4294967296)) (%",
+    "b": "(& (+ (& d 4294967295) (& (& (+ (& (+ (& (+ (& (+ (& hh 4294967295) (& (& (^ (& (^ (& (| (>> (& (& e 4294967295) 4294967295) (- (^ (& 6 4294967295) 2147483648) 2147483648)) (& (<< (& (& e 4294967295) ",
+    "proof": "solver"
+   },
+   {
+    "a": "(ite (ne (ite (ne (ite (ne (ne (ite (ne (ne (ite (ne (ne (le 0 (- (^ (& i 4294967295) 2147483648) 2147483648)) 0) 0) (ne (le (- (^ (& i 4294967295) 2147483648) 2147483648) 64) 0) 0) 0) 0) (ne (ite (ne",
+    "b": "(ite (ne (ite (ne (ite (ne (ne (ite (ne (ne (ite (ne (ne (le 0 (- (^ (& i 4294967295) 2147483648) 2147483648)) 0) 0) (ne (le (- (^ (& i 4294967295) 2147483648) 2147483648) 64) 0) 0) 0) 0) (ne (ite (ne",
     "proof": "solver"
    }
   ]
  },
- "wall_s": 2040.0
+ "discovered_rules_on_sealed": {
+  "rules": 86,
+  "rewrites_using_one": 6,
+  "steps": 86,
+  "rules_that_fired": 4
+ },
+ "wall_s": 9042.1,
+ "resumed_after_stage": null
 }

@@ -292,6 +292,38 @@ def main(d):
         gate("rule store: no sealed component reaches normal forms of different cost under different orders",
              T["sealed_store_final"]["order_dependent_components"] == 0,
              f"{T['sealed_store_final']['order_dependent_components']} of {T['sealed_store_final']['components']}")
+        cpl = T.get("completion")
+        if cpl:
+            gate("rule store: completion over the rules' own critical overlaps leaves fewer of them blocking",
+                 cpl["diverging_after"] < cpl["diverging_before"] or cpl["diverging_before"] == 0,
+                 f"{cpl['rule_overlaps']} overlaps, {cpl['overlap_probes']} instances; diverging "
+                 f"{cpl['diverging_before']} -> {cpl['diverging_after']} after {cpl['rules_added']} proved rules "
+                 f"({cpl['rules_before']} -> {cpl['rules_after']})")
+        fb = T.get("loop_matching_feedback")
+        lj = os.path.join(d, "loops", "loops.json")
+        und = json.load(open(lj))["stats"].get("undecided_pairs") if os.path.exists(lj) else None
+        gate("rule store fed back into loop matching: it read every pair loop matching left undecided, "
+             "each counted once",
+             fb is not None and und is not None and fb["pairs"] == und
+             and fb["pairs"] == fb["proved_after_store"] + fb["differ_after_store"] + fb["still_unknown"],
+             "no feedback in this run" if fb is None else
+             f"{fb['pairs']} pairs (loops: {und}): {fb['proved_after_store']} proved, "
+             f"{fb['differ_after_store']} refuted, {fb['still_unknown']} undecided")
+        dj = os.path.join(d, "discover", "discover.json")
+        if os.path.exists(dj):
+            from bv import decide
+            Dd = json.load(open(dj))
+            mm = Dd["misses"]
+            worse = all(r[c + "_ins"][0] > r[c + "_ins"][1] and r[c + "_mca"][0] > r[c + "_mca"][1]
+                        for r in mm for c in ("gcc", "clang"))
+            reproved = sum(1 for r in mm if decide(r["lhs"], r["rhs"], 20000)[0] == "equal")
+            dr = T.get("discovered_rules_on_sealed") or {}
+            gate("discovery: every rule gcc and clang both miss is proved again here at 64 bits, both compilers "
+                 "give its left side more instructions and a slower llvm-mca score, and the store took them",
+                 len(mm) > 0 and worse and reproved == len(mm) and dr.get("rules", 0) > 0,
+                 f"{Dd['stats']['proved']} proved of {Dd['stats']['candidates']} candidates; {len(mm)} misses "
+                 f"({reproved} re-proved), {Dd['stats']['generating_set']} not derived by the others; store: "
+                 f"{dr.get('rules')} generalized rules, fired in {dr.get('rewrites_using_one')} sealed rewrites")
         K = json.load(open(os.path.join(d, "store", "cc_store.json")))
         mine = {r["site"] for r in json.load(open(os.path.join(d, "store", "store_sealed.json")))["rewrites"]}
         gate("rule store rewrites compiled with gcc and clang -O2: of this run's rewrites, agree on random inputs, "

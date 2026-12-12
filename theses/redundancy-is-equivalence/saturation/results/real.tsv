@@ -162,6 +162,21 @@ base32/base32.id:decwith.l0x2~decwith.l0x4:i	real:base32	(- (- i 1) 1)	(- (- (- 
 base32/base32.id:decwith.l0x2~decwith.l0x4:pad	real:base32	(+ (+ pad 1) 1)	(+ (+ (+ (+ pad 1) 1) 1) 1)
 base32/base32.id:decwith.l0x2~bytesof.b0:i	real:base32	(- (- i 1) 1)	1
 base32/base32.id:decwith.l0x4~bytesof.b0:i	real:base32	(- (- (- (- i 1) 1) 1) 1)	1
+base58/base58.id:enc.b0~dec.b0:i	real:base58	(+ zeros 1)	(+ ones 1)
+base58/base58.id:enc.b1~enc.b2:carry	real:base58	(idx s i)	(// carry 58)
+base58/base58.id:enc.b1~enc.b2:j	real:base58	1	(+ j 1)
+base58/base58.id:enc.b1~dec.b1:carry	real:base58	(idx s i)	d
+base58/base58.id:enc.b1~dec.b2:carry	real:base58	(idx s i)	(// carry 256)
+base58/base58.id:enc.b2~dec.b1:carry	real:base58	(// carry 58)	d
+base58/base58.id:enc.b2~dec.b1:j	real:base58	(+ j 1)	1
+base58/base58.id:enc.b2~dec.b2:carry	real:base58	(// carry 58)	(// carry 256)
+base58/base58.id:enc.l0x1~enc.l0x2:zeros	real:base58	(+ zeros 1)	(+ (+ zeros 1) 1)
+base58/base58.id:enc.l0x1~enc.l0x4:zeros	real:base58	(+ zeros 1)	(+ (+ (+ (+ zeros 1) 1) 1) 1)
+base58/base58.id:enc.l0x2~enc.l0x4:zeros	real:base58	(+ (+ zeros 1) 1)	(+ (+ (+ (+ zeros 1) 1) 1) 1)
+base58/base58.id:dec.b1~dec.b2:carry	real:base58	d	(// carry 256)
+base58/base58.id:dec.l0x1~dec.l0x2:ones	real:base58	(+ ones 1)	(+ (+ ones 1) 1)
+base58/base58.id:dec.l0x1~dec.l0x4:ones	real:base58	(+ ones 1)	(+ (+ (+ (+ ones 1) 1) 1) 1)
+base58/base58.id:dec.l0x2~dec.l0x4:ones	real:base58	(+ (+ ones 1) 1)	(+ (+ (+ (+ ones 1) 1) 1) 1)
 base64/battery.id:hx.b0~hexn.b0:out	real:base64	(call stream)	s
 base64/battery.id:hx.b0~hex.b0:i	real:base64	1	(+ i 1)
 base64/battery.id:hx.b0~hex.b0:out	real:base64	(call stream)	(call hexn out (idx s i) 2)
@@ -178,6 +193,24 @@ base64/battery.id:hex.b0~hex.l0x4:i	real:base64	(+ i 1)	(+ (+ (+ (+ i 1) 1) 1) 1
 base64/battery.id:hex.b0~hex.l0x4:out	real:base64	(call hexn out (idx s i) 2)	(call hexn (call hexn (call hexn (call hexn out (idx s i) 2) (idx s (+ i 1)) 2) (idx s (+ (+ i 1) 1)) 2) (idx s (+ (+ (+ i 1) 1) 1)) 2)
 base64/battery.id:hex.l0x2~hex.l0x4:i	real:base64	(+ (+ i 1) 1)	(+ (+ (+ (+ i 1) 1) 1) 1)
 base64/battery.id:hex.l0x2~hex.l0x4:out	real:base64	(call hexn (call hexn out (idx s i) 2) (idx s (+ i 1)) 2)	(call hexn (call hexn (call hexn (call hexn out (idx s i) 2) (idx s (+ i 1)) 2) (idx s (+ (+ i 1) 1)) 2) (idx s (+ (+ (+ i 1) 1) 1)) 2)
+base85/base85.id:enc.b0~dec.b1:i	real:base85	1	(+ i 1)
+base85/base85.id:enc.b0~dec.b1:pos	real:base85	0	(+ pos 4)
+base85/base85.id:enc.b0~dec.b5:i	real:base85	1	(+ i take)
+base85/base85.id:enc.b0~dec.b5:pos	real:base85	0	(- (+ pos take) 1)
+base85/base85.id:enc.b1~enc.b2:v	real:base85	0	(// (// (// (// v 85) 85) 85) 85)
+base85/base85.id:enc.b1~dec.b3:j	real:base85	0	(+ j 1)
+base85/base85.id:enc.b1~dec.b3:v	real:base85	0	(+ (* v 85) d)
+base85/base85.id:enc.b1~dec.b4:v	real:base85	0	(// (// (// v 256) 256) 256)
+base85/base85.id:enc.b2~dec.b2:v	real:base85	(// (// (// (// v 85) 85) 85) 85)	0
+base85/base85.id:enc.b2~dec.b3:v	real:base85	(// (// (// (// v 85) 85) 85) 85)	(+ (* v 85) d)
+base85/base85.id:enc.b2~dec.b4:v	real:base85	(// (// (// (// v 85) 85) 85) 85)	(// (// (// v 256) 256) 256)
+base85/base85.id:dec.b1~dec.b5:i	real:base85	(+ i 1)	(+ i take)
+base85/base85.id:dec.b1~dec.b5:pos	real:base85	(+ pos 4)	(- (+ pos take) 1)
+base85/base85.id:dec.b3~dec.b4:v	real:base85	(+ (* v 85) d)	(// (// (// v 256) 256) 256)
+bech32/bech32.id:polymod.b0~dec.b4:i	real:bech32	1	(+ sep 1)
+bech32/bech32.id:checksum.b0~checksum.b1:d	real:bech32	33554432	(// d 32)
+bech32/bech32.id:checksum.b0~checksum.b1:k	real:bech32	0	(+ k 1)
+bech32/bech32.id:dec.b4~dec.b5:i	real:bech32	(+ sep 1)	1
 blake2b/blake2b.id:turn.b0~turn.b1:hi	real:blake2b	(idx w 2)	(idx w 1)
 blake2b/blake2b.id:turn.b0~turn.b1:lo	real:blake2b	(idx w 1)	(idx w 2)
 blake2b/blake2b.id:turn.b0~load.b0:hi	real:blake2b	(idx w 2)	(+ (+ (+ (idx s (+ at 4)) (* (idx s (+ at 5)) 256)) (* (idx s (+ at 6)) 65536)) (* (idx s (+ at 7)) 16777216))
@@ -202,6 +235,53 @@ blake3/blake3.id:chunkout.b1~bytesof.b0:out	real:blake3	nil	(call stream)
 blake3/blake3.id:chunkout.b2~outbytes.b0:i	real:blake3	(+ i 1)	0
 blake3/blake3.id:chunkout.b2~digest.b1:i	real:blake3	(+ i 1)	1
 blake3/blake3.id:chunkout.b2~bytesof.b0:out	real:blake3	(call compress cv (call blockwords s (+ base (* i 64)) (+ base rem)) idx blen flags)	(call stream)
+bloom/bloom.id:fnv.b0~sdbm.b0:h	real:bloom	2166136261	0
+bloom/bloom.id:fnv.b0~sdbm.b1:h	real:bloom	2166136261	(& (+ (idx s i) (* h 65599)) 4294967295)
+bloom/bloom.id:fnv.b0~sdbm.b1:i	real:bloom	1	(+ i 1)
+bloom/bloom.id:fnv.b0~sdbm.l0x2:h	real:bloom	2166136261	(& (+ (idx s (+ i 1)) (* (& (+ (idx s i) (* h 65599)) 4294967295) 65599)) 4294967295)
+bloom/bloom.id:fnv.b0~sdbm.l0x2:i	real:bloom	1	(+ (+ i 1) 1)
+bloom/bloom.id:fnv.b0~sdbm.l0x4:h	real:bloom	2166136261	(& (+ (idx s (+ (+ (+ i 1) 1) 1)) (* (& (+ (idx s (+ (+ i 1) 1)) (* (& (+ (idx s (+ i 1)) (* (& (+ (idx s i) (* h 65599)) 4294967295) 65599)) 4294967295) 65599)) 4294967295) 65599)) 4294967295)
+bloom/bloom.id:fnv.b0~sdbm.l0x4:i	real:bloom	1	(+ (+ (+ (+ i 1) 1) 1) 1)
+bloom/bloom.id:sdbm.b0~sdbm.b1:h	real:bloom	0	(& (+ (idx s i) (* h 65599)) 4294967295)
+bloom/bloom.id:sdbm.b0~sdbm.l0x2:h	real:bloom	0	(& (+ (idx s (+ i 1)) (* (& (+ (idx s i) (* h 65599)) 4294967295) 65599)) 4294967295)
+bloom/bloom.id:sdbm.b0~sdbm.l0x4:h	real:bloom	0	(& (+ (idx s (+ (+ (+ i 1) 1) 1)) (* (& (+ (idx s (+ (+ i 1) 1)) (* (& (+ (idx s (+ i 1)) (* (& (+ (idx s i) (* h 65599)) 4294967295) 65599)) 4294967295) 65599)) 4294967295) 65599)) 4294967295)
+bloom/bloom.id:sdbm.b1~sdbm.l0x2:h	real:bloom	(& (+ (idx s i) (* h 65599)) 4294967295)	(& (+ (idx s (+ i 1)) (* (& (+ (idx s i) (* h 65599)) 4294967295) 65599)) 4294967295)
+bloom/bloom.id:sdbm.b1~sdbm.l0x2:i	real:bloom	(+ i 1)	(+ (+ i 1) 1)
+bloom/bloom.id:sdbm.b1~sdbm.l0x4:h	real:bloom	(& (+ (idx s i) (* h 65599)) 4294967295)	(& (+ (idx s (+ (+ (+ i 1) 1) 1)) (* (& (+ (idx s (+ (+ i 1) 1)) (* (& (+ (idx s (+ i 1)) (* (& (+ (idx s i) (* h 65599)) 4294967295) 65599)) 4294967295) 65599)) 4294967295) 65599)) 4294967295)
+bloom/bloom.id:sdbm.b1~sdbm.l0x4:i	real:bloom	(+ i 1)	(+ (+ (+ (+ i 1) 1) 1) 1)
+bloom/bloom.id:sdbm.b1~bits.b0:i	real:bloom	(+ i 1)	1
+bloom/bloom.id:sdbm.l0x2~sdbm.l0x4:h	real:bloom	(& (+ (idx s (+ i 1)) (* (& (+ (idx s i) (* h 65599)) 4294967295) 65599)) 4294967295)	(& (+ (idx s (+ (+ (+ i 1) 1) 1)) (* (& (+ (idx s (+ (+ i 1) 1)) (* (& (+ (idx s (+ i 1)) (* (& (+ (idx s i) (* h 65599)) 4294967295) 65599)) 4294967295) 65599)) 4294967295) 65599)) 4294967295)
+bloom/bloom.id:sdbm.l0x2~sdbm.l0x4:i	real:bloom	(+ (+ i 1) 1)	(+ (+ (+ (+ i 1) 1) 1) 1)
+bloom/bloom.id:sdbm.l0x2~bits.b0:i	real:bloom	(+ (+ i 1) 1)	1
+bloom/bloom.id:sdbm.l0x4~bits.b0:i	real:bloom	(+ (+ (+ (+ i 1) 1) 1) 1)	1
+bloom/bloom.id:pow2.b0~pow2.b1:d	real:bloom	1	(* d 2)
+bloom/bloom.id:pow2.b0~pow2.b1:j	real:bloom	0	(+ j 1)
+bloom/bloom.id:pow2.b0~pow2.l0x2:d	real:bloom	1	(* (* d 2) 2)
+bloom/bloom.id:pow2.b0~pow2.l0x2:j	real:bloom	0	(+ (+ j 1) 1)
+bloom/bloom.id:pow2.b0~pow2.l0x4:d	real:bloom	1	(* (* (* (* d 2) 2) 2) 2)
+bloom/bloom.id:pow2.b0~pow2.l0x4:j	real:bloom	0	(+ (+ (+ (+ j 1) 1) 1) 1)
+bloom/bloom.id:pow2.b0~add.b1:d	real:bloom	1	(call pow2 (% (% (+ h1 (* k h2)) mbits) 32))
+bloom/bloom.id:pow2.b1~pow2.l0x2:d	real:bloom	(* d 2)	(* (* d 2) 2)
+bloom/bloom.id:pow2.b1~pow2.l0x2:j	real:bloom	(+ j 1)	(+ (+ j 1) 1)
+bloom/bloom.id:pow2.b1~pow2.l0x4:d	real:bloom	(* d 2)	(* (* (* (* d 2) 2) 2) 2)
+bloom/bloom.id:pow2.b1~pow2.l0x4:j	real:bloom	(+ j 1)	(+ (+ (+ (+ j 1) 1) 1) 1)
+bloom/bloom.id:pow2.b1~add.b1:d	real:bloom	(* d 2)	(call pow2 (% (% (+ h1 (* k h2)) mbits) 32))
+bloom/bloom.id:pow2.l0x2~pow2.l0x4:d	real:bloom	(* (* d 2) 2)	(* (* (* (* d 2) 2) 2) 2)
+bloom/bloom.id:pow2.l0x2~pow2.l0x4:j	real:bloom	(+ (+ j 1) 1)	(+ (+ (+ (+ j 1) 1) 1) 1)
+bloom/bloom.id:pow2.l0x2~add.b1:d	real:bloom	(* (* d 2) 2)	(call pow2 (% (% (+ h1 (* k h2)) mbits) 32))
+bloom/bloom.id:pow2.l0x4~add.b1:d	real:bloom	(* (* (* (* d 2) 2) 2) 2)	(call pow2 (% (% (+ h1 (* k h2)) mbits) 32))
+bloom/bloom.id:add.b1~bits.b1:w	real:bloom	(+ (// (% (+ h1 (* k h2)) mbits) 32) 1)	(// w 2)
+bloom/bloom.id:add.b1~bits.l0x2:w	real:bloom	(+ (// (% (+ h1 (* k h2)) mbits) 32) 1)	(// (// w 2) 2)
+bloom/bloom.id:add.b1~bits.l0x4:w	real:bloom	(+ (// (% (+ h1 (* k h2)) mbits) 32) 1)	(// (// (// (// w 2) 2) 2) 2)
+bloom/bloom.id:bits.b0~bits.b1:total	real:bloom	0	(+ total (% w 2))
+bloom/bloom.id:bits.b0~bits.l0x2:total	real:bloom	0	(+ (+ total (% w 2)) (% (// w 2) 2))
+bloom/bloom.id:bits.b0~bits.l0x4:total	real:bloom	0	(+ (+ (+ (+ total (% w 2)) (% (// w 2) 2)) (% (// (// w 2) 2) 2)) (% (// (// (// w 2) 2) 2) 2))
+bloom/bloom.id:bits.b1~bits.l0x2:total	real:bloom	(+ total (% w 2))	(+ (+ total (% w 2)) (% (// w 2) 2))
+bloom/bloom.id:bits.b1~bits.l0x2:w	real:bloom	(// w 2)	(// (// w 2) 2)
+bloom/bloom.id:bits.b1~bits.l0x4:total	real:bloom	(+ total (% w 2))	(+ (+ (+ (+ total (% w 2)) (% (// w 2) 2)) (% (// (// w 2) 2) 2)) (% (// (// (// w 2) 2) 2) 2))
+bloom/bloom.id:bits.b1~bits.l0x4:w	real:bloom	(// w 2)	(// (// (// (// w 2) 2) 2) 2)
+bloom/bloom.id:bits.l0x2~bits.l0x4:total	real:bloom	(+ (+ total (% w 2)) (% (// w 2) 2))	(+ (+ (+ (+ total (% w 2)) (% (// w 2) 2)) (% (// (// w 2) 2) 2)) (% (// (// (// w 2) 2) 2) 2))
+bloom/bloom.id:bits.l0x2~bits.l0x4:w	real:bloom	(// (// w 2) 2)	(// (// (// (// w 2) 2) 2) 2)
 cbor/bench.id:lit.b0~corpus.b0:i	real:cbor	1	0
 cbor/cbor.id:num.b0~num.b1:i	real:cbor	1	(+ i 1)
 cbor/cbor.id:num.b0~num.b1:v	real:cbor	0	(+ (* v 256) (idx mag i))
@@ -331,6 +411,18 @@ cbor/cbor.id:dec.b1~dec.b2:rem	real:cbor	0	(% (+ (* rem 256) (idx work i)) 10)
 chacha/battery.id:hx.b0~zeros.b0:i	real:chacha	1	0
 chacha/chacha.id:block.b0~apply.b0:i	real:chacha	1	0
 chacha/chacha.id:apply.b0~bytesof.b0:i	real:chacha	0	1
+crc16/crc16.id:crc.b0~crc.b1:c	real:crc16	0	(call step c (idx s i))
+crc16/crc16.id:crc.b0~crc.b1:i	real:crc16	1	(+ i 1)
+crc16/crc16.id:crc.b0~crc.l0x2:c	real:crc16	0	(call step (call step c (idx s i)) (idx s (+ i 1)))
+crc16/crc16.id:crc.b0~crc.l0x2:i	real:crc16	1	(+ (+ i 1) 1)
+crc16/crc16.id:crc.b0~crc.l0x4:c	real:crc16	0	(call step (call step (call step (call step c (idx s i)) (idx s (+ i 1))) (idx s (+ (+ i 1) 1))) (idx s (+ (+ (+ i 1) 1) 1)))
+crc16/crc16.id:crc.b0~crc.l0x4:i	real:crc16	1	(+ (+ (+ (+ i 1) 1) 1) 1)
+crc16/crc16.id:crc.b1~crc.l0x2:c	real:crc16	(call step c (idx s i))	(call step (call step c (idx s i)) (idx s (+ i 1)))
+crc16/crc16.id:crc.b1~crc.l0x2:i	real:crc16	(+ i 1)	(+ (+ i 1) 1)
+crc16/crc16.id:crc.b1~crc.l0x4:c	real:crc16	(call step c (idx s i))	(call step (call step (call step (call step c (idx s i)) (idx s (+ i 1))) (idx s (+ (+ i 1) 1))) (idx s (+ (+ (+ i 1) 1) 1)))
+crc16/crc16.id:crc.b1~crc.l0x4:i	real:crc16	(+ i 1)	(+ (+ (+ (+ i 1) 1) 1) 1)
+crc16/crc16.id:crc.l0x2~crc.l0x4:c	real:crc16	(call step (call step c (idx s i)) (idx s (+ i 1)))	(call step (call step (call step (call step c (idx s i)) (idx s (+ i 1))) (idx s (+ (+ i 1) 1))) (idx s (+ (+ (+ i 1) 1) 1)))
+crc16/crc16.id:crc.l0x2~crc.l0x4:i	real:crc16	(+ (+ i 1) 1)	(+ (+ (+ (+ i 1) 1) 1) 1)
 crc32/battery.id:hx.b0~part.b0:i	real:crc32	1	lo
 crc32/battery.id:hx.b0~hexn.b0:out	real:crc32	(call stream)	s
 crc32/battery.id:part.b0~join.b0:i	real:crc32	lo	1
@@ -424,9 +516,32 @@ crc32c/crc32c.id:feed.l0x2~feed.l0x4:c	real:crc32c	(call tick (call tick c (idx 
 crc32c/crc32c.id:feed.l0x2~feed.l0x4:i	real:crc32c	(+ (+ i 1) 1)	(+ (+ (+ (+ i 1) 1) 1) 1)
 crc32c/crc32c.id:feed.l0x2~bytesof.b0:i	real:crc32c	(+ (+ i 1) 1)	1
 crc32c/crc32c.id:feed.l0x4~bytesof.b0:i	real:crc32c	(+ (+ (+ (+ i 1) 1) 1) 1)	1
+damm/damm.id:run.b0~run.b1:i	real:damm	1	(+ i 1)
+damm/damm.id:run.b0~run.b1:t	real:damm	0	(call val qtab (+ (- (+ (* t 10) (idx s i)) 48) 1))
 date/date.id:serial.b0~civil.b0:era	real:date	(call fdiv yy 400)	(call fdiv (+ z 719468) 146097)
 date/date.id:serial.b0~civil.b0:yoe	real:date	(- yy (* (call fdiv yy 400) 400))	(// (- (+ (- (- (+ z 719468) (* (call fdiv (+ z 719468) 146097) 146097)) (// (- (+ z 719468) (* (call fdiv (+ z 719468) 146097) 146097)) 1460)) (// (- (+ z 719468) (* (call fdiv (+ z 719468) 146097) 146097)) 36524)) (// (- (+ z 719468) (* (call fdiv (+ z 719468) 146097) 146097)) 146096)) 365)
 date/date.id:serial.b1~civil.b0:doe	real:date	(+ (- (+ (* yoe 365) (// yoe 4)) (// yoe 100)) (- (+ (// (+ (* 153 mp) 2) 5) d) 1))	(- (+ z 719468) (* (call fdiv (+ z 719468) 146097) 146097))
+dice/dice.id:score.b0~score.b2:m	real:dice	0	(+ m 1)
+dice/dice.id:score.b0~score.b2:used	real:dice	(call zeros (- lb 1))	(call mark used j)
+dice/dice.id:score.b1~score.b2:hit	real:dice	0	1
+djb2/djb2.id:hash.b0~hash.b1:h	real:djb2	5381	(+ (* h 33) (idx s i))
+djb2/djb2.id:hash.b0~hash.b1:i	real:djb2	1	(+ i 1)
+djb2/djb2.id:hash.b0~hash.l0x2:h	real:djb2	5381	(+ (* (+ (* h 33) (idx s i)) 33) (idx s (+ i 1)))
+djb2/djb2.id:hash.b0~hash.l0x2:i	real:djb2	1	(+ (+ i 1) 1)
+djb2/djb2.id:hash.b0~hash.l0x4:h	real:djb2	5381	(+ (* (+ (* (+ (* (+ (* h 33) (idx s i)) 33) (idx s (+ i 1))) 33) (idx s (+ (+ i 1) 1))) 33) (idx s (+ (+ (+ i 1) 1) 1)))
+djb2/djb2.id:hash.b0~hash.l0x4:i	real:djb2	1	(+ (+ (+ (+ i 1) 1) 1) 1)
+djb2/djb2.id:hash.b1~hash.l0x2:h	real:djb2	(+ (* h 33) (idx s i))	(+ (* (+ (* h 33) (idx s i)) 33) (idx s (+ i 1)))
+djb2/djb2.id:hash.b1~hash.l0x2:i	real:djb2	(+ i 1)	(+ (+ i 1) 1)
+djb2/djb2.id:hash.b1~hash.l0x4:h	real:djb2	(+ (* h 33) (idx s i))	(+ (* (+ (* (+ (* (+ (* h 33) (idx s i)) 33) (idx s (+ i 1))) 33) (idx s (+ (+ i 1) 1))) 33) (idx s (+ (+ (+ i 1) 1) 1)))
+djb2/djb2.id:hash.b1~hash.l0x4:i	real:djb2	(+ i 1)	(+ (+ (+ (+ i 1) 1) 1) 1)
+djb2/djb2.id:hash.b1~hashx.b0:h	real:djb2	(+ (* h 33) (idx s i))	5381
+djb2/djb2.id:hash.b1~hashx.b0:i	real:djb2	(+ i 1)	1
+djb2/djb2.id:hash.l0x2~hash.l0x4:h	real:djb2	(+ (* (+ (* h 33) (idx s i)) 33) (idx s (+ i 1)))	(+ (* (+ (* (+ (* (+ (* h 33) (idx s i)) 33) (idx s (+ i 1))) 33) (idx s (+ (+ i 1) 1))) 33) (idx s (+ (+ (+ i 1) 1) 1)))
+djb2/djb2.id:hash.l0x2~hash.l0x4:i	real:djb2	(+ (+ i 1) 1)	(+ (+ (+ (+ i 1) 1) 1) 1)
+djb2/djb2.id:hash.l0x2~hashx.b0:h	real:djb2	(+ (* (+ (* h 33) (idx s i)) 33) (idx s (+ i 1)))	5381
+djb2/djb2.id:hash.l0x2~hashx.b0:i	real:djb2	(+ (+ i 1) 1)	1
+djb2/djb2.id:hash.l0x4~hashx.b0:h	real:djb2	(+ (* (+ (* (+ (* (+ (* h 33) (idx s i)) 33) (idx s (+ i 1))) 33) (idx s (+ (+ i 1) 1))) 33) (idx s (+ (+ (+ i 1) 1) 1)))	5381
+djb2/djb2.id:hash.l0x4~hashx.b0:i	real:djb2	(+ (+ (+ (+ i 1) 1) 1) 1)	1
 flatbuf/bench.id:build.b0~walk.b0:i	real:flatbuf	0	1
 flatbuf/bench.id:build.b0~walk.b1:i	real:flatbuf	0	(+ i 1)
 flatbuf/bench.id:build.b0~walk.l0x2:i	real:flatbuf	0	(+ (+ i 1) 1)
@@ -530,19 +645,160 @@ flatbuf/flatbuf.id:sread.b0~sread.l0x4:v8	real:flatbuf	(+ (* v8 256) (idx buf (+
 flatbuf/flatbuf.id:sread.l0x2~sread.l0x4:v8	real:flatbuf	(+ (* (+ (* v8 256) (idx buf (+ (+ o 1) k))) 256) (idx buf (+ (+ o 1) (- k 1))))	(+ (* (+ (* (+ (* (+ (* v8 256) (idx buf (+ (+ o 1) k))) 256) (idx buf (+ (+ o 1) (- k 1)))) 256) (idx buf (+ (+ o 1) (- (- k 1) 1)))) 256) (idx buf (+ (+ o 1) (- (- (- k 1) 1) 1))))
 flatbuf/flatbuf.id:structsize.b0~readstring.b0:i	real:flatbuf	1	0
 flatbuf/flatbuf.id:get.b1~verify.b0:pos	real:flatbuf	(neg 1)	(call slot w t fid)
+fletcher/fletcher.id:crc.b0~crc.b1:a	real:fletcher	0	(% (+ a (idx s i)) 255)
+fletcher/fletcher.id:crc.b0~crc.b1:b	real:fletcher	0	(% (+ b (% (+ a (idx s i)) 255)) 255)
+fletcher/fletcher.id:crc.b0~crc.b1:i	real:fletcher	1	(+ i 1)
+fletcher/fletcher.id:crc.b0~crc.l0x2:a	real:fletcher	0	(% (+ (% (+ a (idx s i)) 255) (idx s (+ i 1))) 255)
+fletcher/fletcher.id:crc.b0~crc.l0x2:b	real:fletcher	0	(% (+ (% (+ b (% (+ a (idx s i)) 255)) 255) (% (+ (% (+ a (idx s i)) 255) (idx s (+ i 1))) 255)) 255)
+fletcher/fletcher.id:crc.b0~crc.l0x2:i	real:fletcher	1	(+ (+ i 1) 1)
+fletcher/fletcher.id:crc.b0~crc.l0x4:a	real:fletcher	0	(% (+ (% (+ (% (+ (% (+ a (idx s i)) 255) (idx s (+ i 1))) 255) (idx s (+ (+ i 1) 1))) 255) (idx s (+ (+ (+ i 1) 1) 1))) 255)
+fletcher/fletcher.id:crc.b0~crc.l0x4:b	real:fletcher	0	(% (+ (% (+ (% (+ (% (+ b (% (+ a (idx s i)) 255)) 255) (% (+ (% (+ a (idx s i)) 255) (idx s (+ i 1))) 255)) 255) (% (+ (% (+ (% (+ a (idx s i)) 255) (idx s (+ i 1))) 255) (idx s (+ (+ i 1) 1))) 255)) 255) (% (+ (% (+ (% (+ (% (+ a (idx s i)) 255) (idx s (+ i 1))) 255) (idx s (+ (+ i 1) 1))) 255) (idx s (+ (+ (+ i 1) 1) 1))) 255)) 255)
+fletcher/fletcher.id:crc.b0~crc.l0x4:i	real:fletcher	1	(+ (+ (+ (+ i 1) 1) 1) 1)
+fletcher/fletcher.id:crc.b1~crc.l0x2:a	real:fletcher	(% (+ a (idx s i)) 255)	(% (+ (% (+ a (idx s i)) 255) (idx s (+ i 1))) 255)
+fletcher/fletcher.id:crc.b1~crc.l0x2:b	real:fletcher	(% (+ b (% (+ a (idx s i)) 255)) 255)	(% (+ (% (+ b (% (+ a (idx s i)) 255)) 255) (% (+ (% (+ a (idx s i)) 255) (idx s (+ i 1))) 255)) 255)
+fletcher/fletcher.id:crc.b1~crc.l0x2:i	real:fletcher	(+ i 1)	(+ (+ i 1) 1)
+fletcher/fletcher.id:crc.b1~crc.l0x4:a	real:fletcher	(% (+ a (idx s i)) 255)	(% (+ (% (+ (% (+ (% (+ a (idx s i)) 255) (idx s (+ i 1))) 255) (idx s (+ (+ i 1) 1))) 255) (idx s (+ (+ (+ i 1) 1) 1))) 255)
+fletcher/fletcher.id:crc.b1~crc.l0x4:b	real:fletcher	(% (+ b (% (+ a (idx s i)) 255)) 255)	(% (+ (% (+ (% (+ (% (+ b (% (+ a (idx s i)) 255)) 255) (% (+ (% (+ a (idx s i)) 255) (idx s (+ i 1))) 255)) 255) (% (+ (% (+ (% (+ a (idx s i)) 255) (idx s (+ i 1))) 255) (idx s (+ (+ i 1) 1))) 255)) 255) (% (+ (% (+ (% (+ (% (+ a (idx s i)) 255) (idx s (+ i 1))) 255) (idx s (+ (+ i 1) 1))) 255) (idx s (+ (+ (+ i 1) 1) 1))) 255)) 255)
+fletcher/fletcher.id:crc.b1~crc.l0x4:i	real:fletcher	(+ i 1)	(+ (+ (+ (+ i 1) 1) 1) 1)
+fletcher/fletcher.id:crc.l0x2~crc.l0x4:a	real:fletcher	(% (+ (% (+ a (idx s i)) 255) (idx s (+ i 1))) 255)	(% (+ (% (+ (% (+ (% (+ a (idx s i)) 255) (idx s (+ i 1))) 255) (idx s (+ (+ i 1) 1))) 255) (idx s (+ (+ (+ i 1) 1) 1))) 255)
+fletcher/fletcher.id:crc.l0x2~crc.l0x4:b	real:fletcher	(% (+ (% (+ b (% (+ a (idx s i)) 255)) 255) (% (+ (% (+ a (idx s i)) 255) (idx s (+ i 1))) 255)) 255)	(% (+ (% (+ (% (+ (% (+ b (% (+ a (idx s i)) 255)) 255) (% (+ (% (+ a (idx s i)) 255) (idx s (+ i 1))) 255)) 255) (% (+ (% (+ (% (+ a (idx s i)) 255) (idx s (+ i 1))) 255) (idx s (+ (+ i 1) 1))) 255)) 255) (% (+ (% (+ (% (+ (% (+ a (idx s i)) 255) (idx s (+ i 1))) 255) (idx s (+ (+ i 1) 1))) 255) (idx s (+ (+ (+ i 1) 1) 1))) 255)) 255)
+fletcher/fletcher.id:crc.l0x2~crc.l0x4:i	real:fletcher	(+ (+ i 1) 1)	(+ (+ (+ (+ i 1) 1) 1) 1)
+fletcher32/fletcher32.id:sum.b0~sum.b1:a	real:fletcher32	0	(% (+ a w) 65535)
+fletcher32/fletcher32.id:sum.b0~sum.b1:b	real:fletcher32	0	(% (+ b (% (+ a w) 65535)) 65535)
+fletcher32/fletcher32.id:sum.b0~sum.b1:i	real:fletcher32	1	(+ i 2)
+gtin/gtin.id:check.b0~check.b1:i	real:gtin	(idx s 0)	(- i 1)
+gtin/gtin.id:check.b0~check.b1:total	real:gtin	0	(+ total (* (- (idx s i) 48) w))
+gtin/gtin.id:check.b0~check.b1:w	real:gtin	1	(- 4 w)
+gtin/gtin.id:check.b0~digit.b0:w	real:gtin	1	3
+gtin/gtin.id:check.b1~digit.b0:i	real:gtin	(- i 1)	(idx s 0)
+gtin/gtin.id:check.b1~digit.b0:total	real:gtin	(+ total (* (- (idx s i) 48) w))	0
+gtin/gtin.id:check.b1~digit.b0:w	real:gtin	(- 4 w)	3
+gtin/gtin.id:digit.b0~digit.b1:w	real:gtin	3	(- 4 w)
+half/half.id:f2h.b0~h2f.b0:exp	real:half	(% (>> bits 23) 256)	(% (>> h 10) 32)
+half/half.id:f2h.b0~h2f.b0:frac	real:half	(% bits 8388608)	(% h 1024)
+half/half.id:f2h.b0~h2f.b0:sign	real:half	(>> bits 31)	(>> h 15)
+half/half.id:h2f.b1~h2f.b2:f	real:half	frac	(* f 2)
+half/half.id:h2f.b1~h2f.b2:k	real:half	0	(+ k 1)
+half/half.id:h2f.b1~h2f.l0x2:f	real:half	frac	(* (* f 2) 2)
+half/half.id:h2f.b1~h2f.l0x2:k	real:half	0	(+ (+ k 1) 1)
+half/half.id:h2f.b1~h2f.l0x4:f	real:half	frac	(* (* (* (* f 2) 2) 2) 2)
+half/half.id:h2f.b1~h2f.l0x4:k	real:half	0	(+ (+ (+ (+ k 1) 1) 1) 1)
+half/half.id:h2f.b2~h2f.l0x2:f	real:half	(* f 2)	(* (* f 2) 2)
+half/half.id:h2f.b2~h2f.l0x2:k	real:half	(+ k 1)	(+ (+ k 1) 1)
+half/half.id:h2f.b2~h2f.l0x4:f	real:half	(* f 2)	(* (* (* (* f 2) 2) 2) 2)
+half/half.id:h2f.b2~h2f.l0x4:k	real:half	(+ k 1)	(+ (+ (+ (+ k 1) 1) 1) 1)
+half/half.id:h2f.l0x2~h2f.l0x4:f	real:half	(* (* f 2) 2)	(* (* (* (* f 2) 2) 2) 2)
+half/half.id:h2f.l0x2~h2f.l0x4:k	real:half	(+ (+ k 1) 1)	(+ (+ (+ (+ k 1) 1) 1) 1)
+hamming/hamming.id:bit.b0~bit.b1:d	real:hamming	1	(* d 2)
+hamming/hamming.id:bit.b0~bit.b1:k	real:hamming	1	(+ k 1)
+hamming/hamming.id:bit.b0~bit.l0x2:d	real:hamming	1	(* (* d 2) 2)
+hamming/hamming.id:bit.b0~bit.l0x2:k	real:hamming	1	(+ (+ k 1) 1)
+hamming/hamming.id:bit.b0~bit.l0x4:d	real:hamming	1	(* (* (* (* d 2) 2) 2) 2)
+hamming/hamming.id:bit.b0~bit.l0x4:k	real:hamming	1	(+ (+ (+ (+ k 1) 1) 1) 1)
+hamming/hamming.id:bit.b1~bit.l0x2:d	real:hamming	(* d 2)	(* (* d 2) 2)
+hamming/hamming.id:bit.b1~bit.l0x2:k	real:hamming	(+ k 1)	(+ (+ k 1) 1)
+hamming/hamming.id:bit.b1~bit.l0x4:d	real:hamming	(* d 2)	(* (* (* (* d 2) 2) 2) 2)
+hamming/hamming.id:bit.b1~bit.l0x4:k	real:hamming	(+ k 1)	(+ (+ (+ (+ k 1) 1) 1) 1)
+hamming/hamming.id:bit.b1~dec.b2:d	real:hamming	(* d 2)	1
+hamming/hamming.id:bit.b1~dec.b2:k	real:hamming	(+ k 1)	1
+hamming/hamming.id:bit.l0x2~bit.l0x4:d	real:hamming	(* (* d 2) 2)	(* (* (* (* d 2) 2) 2) 2)
+hamming/hamming.id:bit.l0x2~bit.l0x4:k	real:hamming	(+ (+ k 1) 1)	(+ (+ (+ (+ k 1) 1) 1) 1)
+hamming/hamming.id:bit.l0x2~dec.b2:d	real:hamming	(* (* d 2) 2)	1
+hamming/hamming.id:bit.l0x2~dec.b2:k	real:hamming	(+ (+ k 1) 1)	1
+hamming/hamming.id:bit.l0x2~dec.b3:d	real:hamming	(* (* d 2) 2)	(* d 2)
+hamming/hamming.id:bit.l0x2~dec.b3:k	real:hamming	(+ (+ k 1) 1)	(+ k 1)
+hamming/hamming.id:bit.l0x4~dec.b2:d	real:hamming	(* (* (* (* d 2) 2) 2) 2)	1
+hamming/hamming.id:bit.l0x4~dec.b2:k	real:hamming	(+ (+ (+ (+ k 1) 1) 1) 1)	1
+hamming/hamming.id:bit.l0x4~dec.b3:d	real:hamming	(* (* (* (* d 2) 2) 2) 2)	(* d 2)
+hamming/hamming.id:bit.l0x4~dec.b3:k	real:hamming	(+ (+ (+ (+ k 1) 1) 1) 1)	(+ k 1)
+hamming/hamming.id:bit.l0x4~dec.l0x2:d	real:hamming	(* (* (* (* d 2) 2) 2) 2)	(* (* d 2) 2)
+hamming/hamming.id:bit.l0x4~dec.l0x2:k	real:hamming	(+ (+ (+ (+ k 1) 1) 1) 1)	(+ (+ k 1) 1)
 hmac/hmac.id:words.b0~block.b0:i	real:hmac	1	0
-hmac/hmac.id:words.b0~block.b3:i	real:hmac	1	(+ i 1)
-hmac/hmac.id:block.b0~block.b2:i	real:hmac	0	1
-hmac/hmac.id:block.b0~block.b3:i	real:hmac	0	(+ i 1)
-hmac/hmac.id:block.b2~block.b3:a	real:hmac	(idx h 1)	(% (+ t1 (% (+ s0 mj) 4294967296)) 4294967296)
-hmac/hmac.id:block.b2~block.b3:b	real:hmac	(idx h 2)	a
-hmac/hmac.id:block.b2~block.b3:c	real:hmac	(idx h 3)	b
-hmac/hmac.id:block.b2~block.b3:d	real:hmac	(idx h 4)	c
-hmac/hmac.id:block.b2~block.b3:e	real:hmac	(idx h 5)	(% (+ d t1) 4294967296)
-hmac/hmac.id:block.b2~block.b3:f	real:hmac	(idx h 6)	e
-hmac/hmac.id:block.b2~block.b3:g	real:hmac	(idx h 7)	f
-hmac/hmac.id:block.b2~block.b3:hh	real:hmac	(idx h 8)	g
-hmac/hmac.id:block.b3~sha.b0:i	real:hmac	(+ i 1)	1
+hmac/hmac.id:words.b0~block.b2:i	real:hmac	1	(+ i 1)
+hmac/hmac.id:words.b0~sha.b1:i	real:hmac	1	(+ at 1)
+hmac/hmac.id:block.b0~block.b1:i	real:hmac	0	1
+hmac/hmac.id:block.b0~block.b2:i	real:hmac	0	(+ i 1)
+hmac/hmac.id:block.b0~sha.b1:i	real:hmac	0	(+ at 1)
+hmac/hmac.id:block.b1~block.b2:a	real:hmac	(idx h 1)	(% (+ t1 (% (+ s0 (| (& a b) (& c (| a b)))) 4294967296)) 4294967296)
+hmac/hmac.id:block.b1~block.b2:b	real:hmac	(idx h 2)	a
+hmac/hmac.id:block.b1~block.b2:c	real:hmac	(idx h 3)	b
+hmac/hmac.id:block.b1~block.b2:d	real:hmac	(idx h 4)	c
+hmac/hmac.id:block.b1~block.b2:e	real:hmac	(idx h 5)	(% (+ d t1) 4294967296)
+hmac/hmac.id:block.b1~block.b2:f	real:hmac	(idx h 6)	e
+hmac/hmac.id:block.b1~block.b2:g	real:hmac	(idx h 7)	f
+hmac/hmac.id:block.b1~block.b2:hh	real:hmac	(idx h 8)	g
+hmac/hmac.id:block.b2~sha.b1:i	real:hmac	(+ i 1)	(+ at 1)
+hmac/hmac.id:block.b2~wordbytes.b0:i	real:hmac	(+ i 1)	1
+hmac/hmac.id:sha.b1~wordbytes.b0:i	real:hmac	(+ at 1)	1
+ini/ini.id:value.b0~value.b1:pos	real:ini	1	(+ pos 1)
+ini/ini.id:value.b0~value.b2:cshi	real:ini	0	(- j 1)
+ini/ini.id:value.b0~value.b2:cslo	real:ini	1	(+ i 1)
+ini/ini.id:value.b0~value.l0x2:pos	real:ini	1	(+ (+ pos 1) 1)
+ini/ini.id:value.b0~value.l0x4:pos	real:ini	1	(+ (+ (+ (+ pos 1) 1) 1) 1)
+ini/ini.id:value.b0~value.l3x1:cslo	real:ini	1	(+ cslo 1)
+ini/ini.id:value.b0~value.l3x2:cslo	real:ini	1	(+ (+ cslo 1) 1)
+ini/ini.id:value.b0~value.l3x4:cslo	real:ini	1	(+ (+ (+ (+ cslo 1) 1) 1) 1)
+ini/ini.id:value.b0~value.l4x1:cshi	real:ini	0	(- cshi 1)
+ini/ini.id:value.b0~value.l4x2:cshi	real:ini	0	(- (- cshi 1) 1)
+ini/ini.id:value.b0~value.l4x4:cshi	real:ini	0	(- (- (- (- cshi 1) 1) 1) 1)
+ini/ini.id:value.b1~value.l0x2:pos	real:ini	(+ pos 1)	(+ (+ pos 1) 1)
+ini/ini.id:value.b1~value.l0x4:pos	real:ini	(+ pos 1)	(+ (+ (+ (+ pos 1) 1) 1) 1)
+ini/ini.id:value.b1~count.b0:pos	real:ini	(+ pos 1)	1
+ini/ini.id:value.b2~value.l3x1:cslo	real:ini	(+ i 1)	(+ cslo 1)
+ini/ini.id:value.b2~value.l3x2:cslo	real:ini	(+ i 1)	(+ (+ cslo 1) 1)
+ini/ini.id:value.b2~value.l3x4:cslo	real:ini	(+ i 1)	(+ (+ (+ (+ cslo 1) 1) 1) 1)
+ini/ini.id:value.b2~value.l4x1:cshi	real:ini	(- j 1)	(- cshi 1)
+ini/ini.id:value.b2~value.l4x2:cshi	real:ini	(- j 1)	(- (- cshi 1) 1)
+ini/ini.id:value.b2~value.l4x4:cshi	real:ini	(- j 1)	(- (- (- (- cshi 1) 1) 1) 1)
+ini/ini.id:value.b3~value.l7x1:vlo	real:ini	(+ j 1)	(+ vlo 1)
+ini/ini.id:value.b3~value.l7x2:vlo	real:ini	(+ j 1)	(+ (+ vlo 1) 1)
+ini/ini.id:value.b3~value.l7x4:vlo	real:ini	(+ j 1)	(+ (+ (+ (+ vlo 1) 1) 1) 1)
+ini/ini.id:value.b3~value.l8x1:vhi	real:ini	last	(- vhi 1)
+ini/ini.id:value.b3~value.l8x2:vhi	real:ini	last	(- (- vhi 1) 1)
+ini/ini.id:value.b3~value.l8x4:vhi	real:ini	last	(- (- (- (- vhi 1) 1) 1) 1)
+ini/ini.id:value.l0x2~value.l0x4:pos	real:ini	(+ (+ pos 1) 1)	(+ (+ (+ (+ pos 1) 1) 1) 1)
+ini/ini.id:value.l0x2~count.b0:pos	real:ini	(+ (+ pos 1) 1)	1
+ini/ini.id:value.l0x2~count.b1:pos	real:ini	(+ (+ pos 1) 1)	(+ pos 1)
+ini/ini.id:value.l0x4~count.b0:pos	real:ini	(+ (+ (+ (+ pos 1) 1) 1) 1)	1
+ini/ini.id:value.l0x4~count.b1:pos	real:ini	(+ (+ (+ (+ pos 1) 1) 1) 1)	(+ pos 1)
+ini/ini.id:value.l0x4~count.l0x2:pos	real:ini	(+ (+ (+ (+ pos 1) 1) 1) 1)	(+ (+ pos 1) 1)
+ini/ini.id:value.l1x1~value.l1x2:i	real:ini	(+ i 1)	(+ (+ i 1) 1)
+ini/ini.id:value.l1x1~value.l1x4:i	real:ini	(+ i 1)	(+ (+ (+ (+ i 1) 1) 1) 1)
+ini/ini.id:value.l1x2~value.l1x4:i	real:ini	(+ (+ i 1) 1)	(+ (+ (+ (+ i 1) 1) 1) 1)
+ini/ini.id:value.l1x2~count.l1x1:i	real:ini	(+ (+ i 1) 1)	(+ i 1)
+ini/ini.id:value.l1x4~count.l1x1:i	real:ini	(+ (+ (+ (+ i 1) 1) 1) 1)	(+ i 1)
+ini/ini.id:value.l1x4~count.l1x2:i	real:ini	(+ (+ (+ (+ i 1) 1) 1) 1)	(+ (+ i 1) 1)
+ini/ini.id:value.l2x1~value.l2x2:j	real:ini	(+ j 1)	(+ (+ j 1) 1)
+ini/ini.id:value.l2x1~value.l2x4:j	real:ini	(+ j 1)	(+ (+ (+ (+ j 1) 1) 1) 1)
+ini/ini.id:value.l2x2~value.l2x4:j	real:ini	(+ (+ j 1) 1)	(+ (+ (+ (+ j 1) 1) 1) 1)
+ini/ini.id:value.l2x2~value.l5x1:j	real:ini	(+ (+ j 1) 1)	(+ j 1)
+ini/ini.id:value.l2x4~value.l5x1:j	real:ini	(+ (+ (+ (+ j 1) 1) 1) 1)	(+ j 1)
+ini/ini.id:value.l2x4~value.l5x2:j	real:ini	(+ (+ (+ (+ j 1) 1) 1) 1)	(+ (+ j 1) 1)
+ini/ini.id:value.l3x1~value.l3x2:cslo	real:ini	(+ cslo 1)	(+ (+ cslo 1) 1)
+ini/ini.id:value.l3x1~value.l3x4:cslo	real:ini	(+ cslo 1)	(+ (+ (+ (+ cslo 1) 1) 1) 1)
+ini/ini.id:value.l3x2~value.l3x4:cslo	real:ini	(+ (+ cslo 1) 1)	(+ (+ (+ (+ cslo 1) 1) 1) 1)
+ini/ini.id:value.l4x1~value.l4x2:cshi	real:ini	(- cshi 1)	(- (- cshi 1) 1)
+ini/ini.id:value.l4x1~value.l4x4:cshi	real:ini	(- cshi 1)	(- (- (- (- cshi 1) 1) 1) 1)
+ini/ini.id:value.l4x2~value.l4x4:cshi	real:ini	(- (- cshi 1) 1)	(- (- (- (- cshi 1) 1) 1) 1)
+ini/ini.id:value.l6x1~value.l6x2:nhi	real:ini	(- nhi 1)	(- (- nhi 1) 1)
+ini/ini.id:value.l6x1~value.l6x4:nhi	real:ini	(- nhi 1)	(- (- (- (- nhi 1) 1) 1) 1)
+ini/ini.id:value.l6x2~value.l6x4:nhi	real:ini	(- (- nhi 1) 1)	(- (- (- (- nhi 1) 1) 1) 1)
+ini/ini.id:value.l7x1~value.l7x2:vlo	real:ini	(+ vlo 1)	(+ (+ vlo 1) 1)
+ini/ini.id:value.l7x1~value.l7x4:vlo	real:ini	(+ vlo 1)	(+ (+ (+ (+ vlo 1) 1) 1) 1)
+ini/ini.id:value.l7x2~value.l7x4:vlo	real:ini	(+ (+ vlo 1) 1)	(+ (+ (+ (+ vlo 1) 1) 1) 1)
+ini/ini.id:value.l8x1~value.l8x2:vhi	real:ini	(- vhi 1)	(- (- vhi 1) 1)
+ini/ini.id:value.l8x1~value.l8x4:vhi	real:ini	(- vhi 1)	(- (- (- (- vhi 1) 1) 1) 1)
+ini/ini.id:value.l8x2~value.l8x4:vhi	real:ini	(- (- vhi 1) 1)	(- (- (- (- vhi 1) 1) 1) 1)
+isbn/isbn.id:digit13.b0~digit10.b1:i	real:isbn	1	(+ i 1)
+isbn/isbn.id:digit13.b0~digit10.b1:total	real:isbn	0	(+ total (* (- (+ (idx s 0) 2) i) (- (idx s i) 48)))
+isbn/isbn.id:digit13.b0~check10.b1:total	real:isbn	0	(+ total (* (- (+ (idx s 0) 1) i) d))
+isbn/isbn.id:digit10.b1~check10.b0:i	real:isbn	(+ i 1)	1
+isbn/isbn.id:digit10.b1~check10.b0:total	real:isbn	(+ total (* (- (+ (idx s 0) 2) i) (- (idx s i) 48)))	0
+isbn/isbn.id:digit10.b1~check10.b1:total	real:isbn	(+ total (* (- (+ (idx s 0) 2) i) (- (idx s i) 48)))	(+ total (* (- (+ (idx s 0) 1) i) d))
+jaro/jaro.id:score.b0~score.b2:fa	real:jaro	(call zeros la)	(call mark fa i)
+jaro/jaro.id:score.b0~score.b2:fb	real:jaro	(call zeros lb)	(call mark fb j)
+jaro/jaro.id:score.b0~score.b2:m	real:jaro	0	(+ m 1)
+jaro/jaro.id:score.b1~score.b2:hit	real:jaro	0	1
 joaat/joaat.id:once.b0~once.b1:h	real:joaat	0	(% (+ (% (+ h (idx s i)) 4294967296) (* (% (+ h (idx s i)) 4294967296) 1024)) 4294967296)
 json/json.id:raw.b0~hexfour.b0:i	real:json	1	0
 json/json.id:raw.b0~hexfour.b1:i	real:json	1	(+ i 1)
@@ -568,16 +824,8 @@ json/json.id:digits.l0x1~digits.l0x2:first	real:json	(+ first 1)	(+ (+ first 1) 
 json/json.id:digits.l0x1~digits.l0x4:first	real:json	(+ first 1)	(+ (+ (+ (+ first 1) 1) 1) 1)
 json/json.id:digits.l0x2~digits.l0x4:first	real:json	(+ (+ first 1) 1)	(+ (+ (+ (+ first 1) 1) 1) 1)
 leb128/leb128.id:uenc.b1~udec.b0:v	real:leb128	(// v 128)	0
-leb128/leb128.id:uenc.b1~senc.b1:v	real:leb128	(// v 128)	(// (- v (% (+ (% v 128) 128) 128)) 128)
-leb128/leb128.id:uenc.b1~sdec.b1:b	real:leb128	(% v 128)	(idx s i)
-leb128/leb128.id:uenc.b1~sdec.b1:v	real:leb128	(// v 128)	(+ v (* (% (idx s i) 128) m))
-leb128/leb128.id:udec.b0~senc.b1:v	real:leb128	0	(// (- v (% (+ (% v 128) 128) 128)) 128)
-leb128/leb128.id:udec.b0~sdec.b1:i	real:leb128	1	(+ i 1)
-leb128/leb128.id:udec.b0~sdec.b1:m	real:leb128	1	(* m 128)
-leb128/leb128.id:udec.b0~sdec.b1:v	real:leb128	0	(+ v (* (% (idx s i) 128) m))
-leb128/leb128.id:senc.b1~sdec.b0:v	real:leb128	(// (- v (% (+ (% v 128) 128) 128)) 128)	0
-leb128/leb128.id:senc.b1~sdec.b1:v	real:leb128	(// (- v (% (+ (% v 128) 128) 128)) 128)	(+ v (* (% (idx s i) 128) m))
-leb128/leb128.id:sdec.b1~bytesof.b0:i	real:leb128	(+ i 1)	1
+leb128/leb128.id:udec.b0~senc.b1:v	real:leb128	0	(// v 128)
+luhn/luhn.id:check.b0~digit.b0:dbl	real:luhn	false	true
 lz4/battery.id:tobytes.b0~lcg.b0:i	real:lz4	1	0
 lz4/lz4.id:press.b1~press.b4:anchor	real:lz4	1	(+ p len)
 lz4/lz4.id:press.b3~press.b5:hi	real:lz4	(- p anchor)	(+ (- n anchor) 1)
@@ -621,6 +869,8 @@ md5/md5.id:digest.b3~digest.l0x4:j	real:md5	(+ j 1)	(+ (+ (+ (+ j 1) 1) 1) 1)
 md5/md5.id:digest.l0x2~digest.l0x4:a	real:md5	c	(% (+ b (call turn (% (+ (+ (+ a (call band j b c d)) (idx ks (+ j 1))) (idx w (+ (call slot j) 1))) 4294967296) (call shift j))) 4294967296)
 md5/md5.id:digest.l0x2~digest.l0x4:d	real:md5	b	(% (+ (% (+ b (call turn (% (+ (+ (+ a (call band j b c d)) (idx ks (+ j 1))) (idx w (+ (call slot j) 1))) 4294967296) (call shift j))) 4294967296) (call turn (% (+ (+ (+ d (call band (+ j 1) (% (+ b (call turn (% (+ (+ (+ a (call band j b c d)) (idx ks (+ j 1))) (idx w (+ (call slot j) 1))) 4294967296) (call shift j))) 4294967296) b c)) (idx ks (+ (+ j 1) 1))) (idx w (+ (call slot (+ j 1)) 1))) 4294967296) (call shift (+ j 1)))) 4294967296)
 md5/md5.id:digest.l0x2~digest.l0x4:j	real:md5	(+ (+ j 1) 1)	(+ (+ (+ (+ j 1) 1) 1) 1)
+morton/morton.id:spread2.b0~spread3.b0:n	real:morton	(& (| (& (| (& (| (& n 65535) (<< (& n 65535) 8)) 16711935) (<< (& (| (& n 65535) (<< (& n 65535) 8)) 16711935) 4)) 252645135) (<< (& (| (& (| (& n 65535) (<< (& n 65535) 8)) 16711935) (<< (& (| (& n 65535) (<< (& n 65535) 8)) 16711935) 4)) 252645135) 2)) 858993459)	(& (| (& (| (& (| (& n 1023) (<< (& n 1023) 16)) 50331903) (<< (& (| (& n 1023) (<< (& n 1023) 16)) 50331903) 8)) 50393103) (<< (& (| (& (| (& n 1023) (<< (& n 1023) 16)) 50331903) (<< (& (| (& n 1023) (<< (& n 1023) 16)) 50331903) 8)) 50393103) 4)) 51130563)
+morton/morton.id:compact2.b0~compact3.b0:c	real:morton	(& (| (& (| (& (| (& (>> c sh) 1431655765) (>> (& (>> c sh) 1431655765) 1)) 858993459) (>> (& (| (& (>> c sh) 1431655765) (>> (& (>> c sh) 1431655765) 1)) 858993459) 2)) 252645135) (>> (& (| (& (| (& (>> c sh) 1431655765) (>> (& (>> c sh) 1431655765) 1)) 858993459) (>> (& (| (& (>> c sh) 1431655765) (>> (& (>> c sh) 1431655765) 1)) 858993459) 2)) 252645135) 4)) 16711935)	(& (| (& (| (& (| (& (>> c sh) 153391689) (>> (& (>> c sh) 153391689) 2)) 51130563) (>> (& (| (& (>> c sh) 153391689) (>> (& (>> c sh) 153391689) 2)) 51130563) 4)) 50393103) (>> (& (| (& (| (& (>> c sh) 153391689) (>> (& (>> c sh) 153391689) 2)) 51130563) (>> (& (| (& (>> c sh) 153391689) (>> (& (>> c sh) 153391689) 2)) 51130563) 4)) 50393103) 8)) 50331903)
 msgpack/bench.id:lit.b0~corpus.b0:i	real:msgpack	1	0
 msgpack/msgpack.id:num.b0~num.b1:i	real:msgpack	1	(+ i 1)
 msgpack/msgpack.id:num.b0~num.b1:v	real:msgpack	0	(+ (* v 256) (idx mag i))
@@ -757,6 +1007,40 @@ murmur3/murmur3.id:hash.b1~hash.b3:k	real:murmur3	(call mul (call turn (call mul
 murmur3/murmur3.id:hash.b1~hash.b4:k	real:murmur3	(call mul (call turn (call mul (+ (+ (+ (idx s (+ (* i 4) 1)) (* (idx s (+ (* i 4) 2)) 256)) (* (idx s (+ (* i 4) 3)) 65536)) (* (idx s (+ (* i 4) 4)) 16777216)) 3432918353) 15) 461845907)	(call mul (call turn (call mul k 3432918353) 15) 461845907)
 murmur3/murmur3.id:hash.b2~bytesof.b0:i	real:murmur3	(+ i 1)	1
 murmur3/murmur3.id:hash.b3~hash.b4:k	real:murmur3	(idx s (+ (* nb 4) 1))	(call mul (call turn (call mul k 3432918353) 15) 461845907)
+poly1305/poly1305.id:tag.b0~tag.b4:off	real:poly1305	0	(+ off 16)
+poly1305/poly1305.id:tag.b0~tag.b5:h0	real:poly1305	0	(& (+ h0 (* (>> (+ h4 (>> (+ h3 (>> (+ h2 (>> h1 26)) 26)) 26)) 26) 5)) 67108863)
+poly1305/poly1305.id:tag.b0~tag.b5:h1	real:poly1305	0	(+ (& h1 67108863) (>> (+ h0 (* (>> (+ h4 (>> (+ h3 (>> (+ h2 (>> h1 26)) 26)) 26)) 26) 5)) 26))
+poly1305/poly1305.id:tag.b0~tag.b5:h2	real:poly1305	0	(& (+ h2 (>> h1 26)) 67108863)
+poly1305/poly1305.id:tag.b0~tag.b5:h3	real:poly1305	0	(& (+ h3 (>> (+ h2 (>> h1 26)) 26)) 67108863)
+poly1305/poly1305.id:tag.b0~tag.b5:h4	real:poly1305	0	(& (+ h4 (>> (+ h3 (>> (+ h2 (>> h1 26)) 26)) 26)) 67108863)
+poly1305/poly1305.id:tag.b0~tag.b6:h0	real:poly1305	0	g0
+poly1305/poly1305.id:tag.b0~tag.b6:h1	real:poly1305	0	g1
+poly1305/poly1305.id:tag.b0~tag.b6:h2	real:poly1305	0	g2
+poly1305/poly1305.id:tag.b0~tag.b6:h3	real:poly1305	0	g3
+poly1305/poly1305.id:tag.b0~tag.b6:h4	real:poly1305	0	g4
+poly1305/poly1305.id:tag.b1~tag.b3:b4	real:poly1305	(+ (& (>> (call w32 msg (+ off 12)) 8) 67108863) 16777216)	(& (>> (call w32 blk 12) 8) 67108863)
+poly1305/poly1305.id:tag.b1~tag.b3:u0	real:poly1305	(call w32 msg off)	(call w32 blk 0)
+poly1305/poly1305.id:tag.b1~tag.b3:u1	real:poly1305	(call w32 msg (+ off 4))	(call w32 blk 4)
+poly1305/poly1305.id:tag.b1~tag.b3:u2	real:poly1305	(call w32 msg (+ off 8))	(call w32 blk 8)
+poly1305/poly1305.id:tag.b1~tag.b3:u3	real:poly1305	(call w32 msg (+ off 12))	(call w32 blk 12)
+poly1305/poly1305.id:tag.b5~tag.b6:h0	real:poly1305	(& (+ h0 (* (>> (+ h4 (>> (+ h3 (>> (+ h2 (>> h1 26)) 26)) 26)) 26) 5)) 67108863)	g0
+poly1305/poly1305.id:tag.b5~tag.b6:h1	real:poly1305	(+ (& h1 67108863) (>> (+ h0 (* (>> (+ h4 (>> (+ h3 (>> (+ h2 (>> h1 26)) 26)) 26)) 26) 5)) 26))	g1
+poly1305/poly1305.id:tag.b5~tag.b6:h2	real:poly1305	(& (+ h2 (>> h1 26)) 67108863)	g2
+poly1305/poly1305.id:tag.b5~tag.b6:h3	real:poly1305	(& (+ h3 (>> (+ h2 (>> h1 26)) 26)) 67108863)	g3
+poly1305/poly1305.id:tag.b5~tag.b6:h4	real:poly1305	(& (+ h4 (>> (+ h3 (>> (+ h2 (>> h1 26)) 26)) 26)) 67108863)	g4
+poly1305/poly1305.id:tag.b7~tag.b8:carry	real:poly1305	0	(// f 4294967296)
+poly1305/poly1305.id:tag.b7~tag.b8:f	real:poly1305	(+ (+ (& (| h0 (<< h1 26)) 4294967295) (call w32 key 16)) 0)	(+ (+ (& (| (>> h1 6) (<< h2 20)) 4294967295) (call w32 key 20)) (// f 4294967296))
+poly1305/poly1305.id:tag.b7~tag.b8:w	real:poly1305	(& (| h0 (<< h1 26)) 4294967295)	(& (| (>> h1 6) (<< h2 20)) 4294967295)
+poly1305/poly1305.id:tag.b7~tag.b9:f	real:poly1305	(+ (+ (& (| h0 (<< h1 26)) 4294967295) (call w32 key 16)) 0)	(+ (+ (& (| (>> h2 12) (<< h3 14)) 4294967295) (call w32 key 24)) (// f 4294967296))
+poly1305/poly1305.id:tag.b7~tag.b9:w	real:poly1305	(& (| h0 (<< h1 26)) 4294967295)	(& (| (>> h2 12) (<< h3 14)) 4294967295)
+poly1305/poly1305.id:tag.b7~tag.b10:f	real:poly1305	(+ (+ (& (| h0 (<< h1 26)) 4294967295) (call w32 key 16)) 0)	(+ (+ (& (| (>> h3 18) (<< h4 8)) 4294967295) (call w32 key 28)) (// f 4294967296))
+poly1305/poly1305.id:tag.b7~tag.b10:w	real:poly1305	(& (| h0 (<< h1 26)) 4294967295)	(& (| (>> h3 18) (<< h4 8)) 4294967295)
+poly1305/poly1305.id:tag.b8~tag.b9:f	real:poly1305	(+ (+ (& (| (>> h1 6) (<< h2 20)) 4294967295) (call w32 key 20)) (// f 4294967296))	(+ (+ (& (| (>> h2 12) (<< h3 14)) 4294967295) (call w32 key 24)) (// f 4294967296))
+poly1305/poly1305.id:tag.b8~tag.b9:w	real:poly1305	(& (| (>> h1 6) (<< h2 20)) 4294967295)	(& (| (>> h2 12) (<< h3 14)) 4294967295)
+poly1305/poly1305.id:tag.b8~tag.b10:f	real:poly1305	(+ (+ (& (| (>> h1 6) (<< h2 20)) 4294967295) (call w32 key 20)) (// f 4294967296))	(+ (+ (& (| (>> h3 18) (<< h4 8)) 4294967295) (call w32 key 28)) (// f 4294967296))
+poly1305/poly1305.id:tag.b8~tag.b10:w	real:poly1305	(& (| (>> h1 6) (<< h2 20)) 4294967295)	(& (| (>> h3 18) (<< h4 8)) 4294967295)
+poly1305/poly1305.id:tag.b9~tag.b10:f	real:poly1305	(+ (+ (& (| (>> h2 12) (<< h3 14)) 4294967295) (call w32 key 24)) (// f 4294967296))	(+ (+ (& (| (>> h3 18) (<< h4 8)) 4294967295) (call w32 key 28)) (// f 4294967296))
+poly1305/poly1305.id:tag.b9~tag.b10:w	real:poly1305	(& (| (>> h2 12) (<< h3 14)) 4294967295)	(& (| (>> h3 18) (<< h4 8)) 4294967295)
 protobuf/protobuf.id:copy.b0~num.b1:i	real:protobuf	1	(+ i 1)
 protobuf/protobuf.id:copy.b0~num.l0x2:i	real:protobuf	1	(+ (+ i 1) 1)
 protobuf/protobuf.id:copy.b0~num.l0x4:i	real:protobuf	1	(+ (+ (+ (+ i 1) 1) 1) 1)
@@ -897,6 +1181,75 @@ protobuf/protobuf.id:readvar.l1x2~readvar.l1x4:m	real:protobuf	(call step (call 
 protobuf/protobuf.id:readvar.l1x2~encode.b0:i	real:protobuf	(- (- i 1) 1)	1
 protobuf/protobuf.id:readvar.l1x4~encode.b0:i	real:protobuf	(- (- (- (- i 1) 1) 1) 1)	1
 protobuf/protobuf.id:dec.b0~dec.b1:work	real:protobuf	(call stream)	(call quot work 10)
+punycode/battery.id:parse.b0~parse.b2:cur	real:punycode	0	(+ (* cur 10) (- c 48))
+punycode/battery.id:parse.b0~parse.b2:live	real:punycode	false	true
+punycode/punycode.id:adapt.b0~adapt.b1:delta	real:punycode	(+ delta (// delta points))	(// delta 35)
+punycode/punycode.id:adapt.b0~adapt.b1:k	real:punycode	0	(+ k 36)
+punycode/punycode.id:adapt.b0~adapt.l0x2:delta	real:punycode	(+ delta (// delta points))	(// (// delta 35) 35)
+punycode/punycode.id:adapt.b0~adapt.l0x2:k	real:punycode	0	(+ (+ k 36) 36)
+punycode/punycode.id:adapt.b0~adapt.l0x4:delta	real:punycode	(+ delta (// delta points))	(// (// (// (// delta 35) 35) 35) 35)
+punycode/punycode.id:adapt.b0~adapt.l0x4:k	real:punycode	0	(+ (+ (+ (+ k 36) 36) 36) 36)
+punycode/punycode.id:adapt.b0~emit.b0:k	real:punycode	0	36
+punycode/punycode.id:adapt.b0~enc.b1:delta	real:punycode	(+ delta (// delta points))	0
+punycode/punycode.id:adapt.b0~enc.b3:delta	real:punycode	(+ delta (// delta points))	(+ delta (* (- m cp) (+ h 1)))
+punycode/punycode.id:adapt.b0~enc.b5:delta	real:punycode	(+ delta (// delta points))	(+ delta 1)
+punycode/punycode.id:adapt.b1~adapt.l0x2:delta	real:punycode	(// delta 35)	(// (// delta 35) 35)
+punycode/punycode.id:adapt.b1~adapt.l0x2:k	real:punycode	(+ k 36)	(+ (+ k 36) 36)
+punycode/punycode.id:adapt.b1~adapt.l0x4:delta	real:punycode	(// delta 35)	(// (// (// (// delta 35) 35) 35) 35)
+punycode/punycode.id:adapt.b1~adapt.l0x4:k	real:punycode	(+ k 36)	(+ (+ (+ (+ k 36) 36) 36) 36)
+punycode/punycode.id:adapt.b1~emit.b0:k	real:punycode	(+ k 36)	36
+punycode/punycode.id:adapt.b1~enc.b1:delta	real:punycode	(// delta 35)	0
+punycode/punycode.id:adapt.b1~enc.b3:delta	real:punycode	(// delta 35)	(+ delta (* (- m cp) (+ h 1)))
+punycode/punycode.id:adapt.b1~enc.b5:delta	real:punycode	(// delta 35)	(+ delta 1)
+punycode/punycode.id:adapt.l0x2~adapt.l0x4:delta	real:punycode	(// (// delta 35) 35)	(// (// (// (// delta 35) 35) 35) 35)
+punycode/punycode.id:adapt.l0x2~adapt.l0x4:k	real:punycode	(+ (+ k 36) 36)	(+ (+ (+ (+ k 36) 36) 36) 36)
+punycode/punycode.id:adapt.l0x2~emit.b0:k	real:punycode	(+ (+ k 36) 36)	36
+punycode/punycode.id:adapt.l0x2~emit.b1:k	real:punycode	(+ (+ k 36) 36)	(+ k 36)
+punycode/punycode.id:adapt.l0x2~enc.b1:delta	real:punycode	(// (// delta 35) 35)	0
+punycode/punycode.id:adapt.l0x2~enc.b3:delta	real:punycode	(// (// delta 35) 35)	(+ delta (* (- m cp) (+ h 1)))
+punycode/punycode.id:adapt.l0x2~enc.b5:delta	real:punycode	(// (// delta 35) 35)	(+ delta 1)
+punycode/punycode.id:adapt.l0x4~emit.b0:k	real:punycode	(+ (+ (+ (+ k 36) 36) 36) 36)	36
+punycode/punycode.id:adapt.l0x4~emit.b1:k	real:punycode	(+ (+ (+ (+ k 36) 36) 36) 36)	(+ k 36)
+punycode/punycode.id:adapt.l0x4~enc.b1:delta	real:punycode	(// (// (// (// delta 35) 35) 35) 35)	0
+punycode/punycode.id:adapt.l0x4~enc.b3:delta	real:punycode	(// (// (// (// delta 35) 35) 35) 35)	(+ delta (* (- m cp) (+ h 1)))
+punycode/punycode.id:adapt.l0x4~enc.b5:delta	real:punycode	(// (// (// (// delta 35) 35) 35) 35)	(+ delta 1)
+punycode/punycode.id:emit.b0~emit.b1:k	real:punycode	36	(+ k 36)
+punycode/punycode.id:emit.b0~emit.b1:q	real:punycode	q0	(// (- q t) (- 36 t))
+punycode/punycode.id:enc.b0~dec.b4:out	real:punycode	(call stream)	moved
+punycode/punycode.id:enc.b1~enc.b3:cp	real:punycode	128	m
+punycode/punycode.id:enc.b1~enc.b3:delta	real:punycode	0	(+ delta (* (- m cp) (+ h 1)))
+punycode/punycode.id:enc.b1~enc.b4:h	real:punycode	b	(+ h 1)
+punycode/punycode.id:enc.b1~enc.b5:cp	real:punycode	128	(+ cp 1)
+punycode/punycode.id:enc.b1~enc.b5:delta	real:punycode	0	(+ delta 1)
+punycode/punycode.id:enc.b1~dec.b3:cp	real:punycode	128	(+ cp (idx sp 1))
+punycode/punycode.id:enc.b3~enc.b4:delta	real:punycode	(+ delta (* (- m cp) (+ h 1)))	0
+punycode/punycode.id:enc.b3~enc.b5:cp	real:punycode	m	(+ cp 1)
+punycode/punycode.id:enc.b3~enc.b5:delta	real:punycode	(+ delta (* (- m cp) (+ h 1)))	(+ delta 1)
+punycode/punycode.id:enc.b3~dec.b1:cp	real:punycode	m	128
+punycode/punycode.id:enc.b3~dec.b3:cp	real:punycode	m	(+ cp (idx sp 1))
+punycode/punycode.id:enc.b5~dec.b1:cp	real:punycode	(+ cp 1)	128
+punycode/punycode.id:enc.b5~dec.b3:cp	real:punycode	(+ cp 1)	(+ cp (idx sp 1))
+punycode/punycode.id:scan.b0~scan.b1:idx	real:punycode	idx0	(+ idx (* d w))
+punycode/punycode.id:scan.b0~scan.b1:pos	real:punycode	pos0	(+ pos 1)
+punycode/punycode.id:scan.b0~dec.b1:idx	real:punycode	idx0	0
+punycode/punycode.id:scan.b0~dec.b1:pos	real:punycode	pos0	start
+punycode/punycode.id:scan.b0~dec.b2:idx	real:punycode	idx0	(idx r 1)
+punycode/punycode.id:scan.b0~dec.b2:pos	real:punycode	pos0	(idx r 2)
+punycode/punycode.id:scan.b0~dec.b3:idx	real:punycode	idx0	(idx sp 2)
+punycode/punycode.id:scan.b0~dec.b4:idx	real:punycode	idx0	(+ idx 1)
+punycode/punycode.id:scan.b1~dec.b1:idx	real:punycode	(+ idx (* d w))	0
+punycode/punycode.id:scan.b1~dec.b1:pos	real:punycode	(+ pos 1)	start
+punycode/punycode.id:scan.b1~dec.b2:idx	real:punycode	(+ idx (* d w))	(idx r 1)
+punycode/punycode.id:scan.b1~dec.b2:pos	real:punycode	(+ pos 1)	(idx r 2)
+punycode/punycode.id:scan.b1~dec.b3:idx	real:punycode	(+ idx (* d w))	(idx sp 2)
+punycode/punycode.id:scan.b1~dec.b4:idx	real:punycode	(+ idx (* d w))	(+ idx 1)
+punycode/punycode.id:dec.b1~dec.b2:idx	real:punycode	0	(idx r 1)
+punycode/punycode.id:dec.b1~dec.b2:pos	real:punycode	start	(idx r 2)
+punycode/punycode.id:dec.b1~dec.b3:idx	real:punycode	0	(idx sp 2)
+punycode/punycode.id:dec.b1~dec.b4:idx	real:punycode	0	(+ idx 1)
+punycode/punycode.id:dec.b2~dec.b3:idx	real:punycode	(idx r 1)	(idx sp 2)
+punycode/punycode.id:dec.b2~dec.b4:idx	real:punycode	(idx r 1)	(+ idx 1)
+punycode/punycode.id:dec.b3~dec.b4:idx	real:punycode	(idx sp 2)	(+ idx 1)
 qoi/battery.id:hx.b0~hexn.b0:out	real:qoi	(call stream)	s
 qoi/battery.id:hx.b0~hex.b0:i	real:qoi	1	(+ i 1)
 qoi/battery.id:hx.b0~hex.b0:out	real:qoi	(call stream)	(call hexn out (idx s i) 2)
@@ -991,6 +1344,10 @@ qoi/qoi.id:decode.b6~decode.b7:pr	real:qoi	(call wrap (- (+ pr (% (// tag 16) 4)
 quoted-printable/quoted-printable.id:enc.b0~enc.b1:i	real:quoted-printable	1	(+ i 1)
 quoted-printable/quoted-printable.id:enc.b0~enc.b2:line	real:quoted-printable	0	(+ line (idx tok 0))
 quoted-printable/quoted-printable.id:enc.b1~dec.b0:i	real:quoted-printable	(+ i 1)	1
+roman/roman.id:encode.b1~decode.b0:i	real:roman	1	(+ i 2)
+roman/roman.id:encode.b1~decode.b1:i	real:roman	1	(+ i 1)
+roman/roman.id:decode.b0~decode.b1:i	real:roman	(+ i 2)	(+ i 1)
+roman/roman.id:decode.b0~decode.b1:total	real:roman	(- (+ total nxt) cur)	(+ total cur)
 sha1/sha1.id:padded.b0~bytesof.b0:i	real:sha1	first	1
 sha1/sha1.id:digest.b1~digest.b2:at	real:sha1	base	(- base whole)
 sha1/sha1.id:digest.b1~digest.b2:src	real:sha1	s	p
@@ -1168,6 +1525,14 @@ toml/toml.id:shorten.b0~dumpv.b0:i	real:toml	count	1
 utf8/utf8.id:count.b0~count.b1:n	real:utf8	0	(+ n 1)
 utf8/utf8.id:count.b0~count.b1:p	real:utf8	1	(+ p w)
 utf8/utf8.id:count.b1~decode.b0:p	real:utf8	(+ p w)	1
+verhoeff/verhoeff.id:check.b0~check.b1:c	real:verhoeff	0	(call step c idx (- (idx s i) 48))
+verhoeff/verhoeff.id:check.b0~check.b1:i	real:verhoeff	(idx s 0)	(- i 1)
+verhoeff/verhoeff.id:check.b0~check.b1:idx	real:verhoeff	0	(+ idx 1)
+verhoeff/verhoeff.id:check.b0~digit.b0:idx	real:verhoeff	0	1
+verhoeff/verhoeff.id:check.b1~digit.b0:c	real:verhoeff	(call step c idx (- (idx s i) 48))	0
+verhoeff/verhoeff.id:check.b1~digit.b0:i	real:verhoeff	(- i 1)	(idx s 0)
+verhoeff/verhoeff.id:check.b1~digit.b0:idx	real:verhoeff	(+ idx 1)	1
+verhoeff/verhoeff.id:digit.b0~digit.b1:idx	real:verhoeff	1	(+ idx 1)
 xxh32/xxh32.id:hash.b0~hash.b2:at	real:xxh32	0	(+ at 16)
 xxh32/xxh32.id:hash.b0~hash.b3:at	real:xxh32	0	(+ at 4)
 xxh32/xxh32.id:hash.b0~hash.b3:h	real:xxh32	0	(call mul (call rotl (% (+ h (call mul (call lane s at) 3266489917)) 4294967296) 17) 668265263)

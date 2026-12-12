@@ -27,22 +27,12 @@
  },
  {
   "terms": [
-   "(% (+ (% v 128) 128) 128)",
-   "(% v 128)"
-  ],
-  "sites": [
-   "leb128/leb128.id:senc.b1:r",
-   "leb128/leb128.id:uenc.b1:b"
-  ]
- },
- {
-  "terms": [
    "(% (+ (+ (% (// n 2) 2) (% (// n 4) 2)) (% (// n 8) 2)) 2)",
    "(py (^ (^ (& (py>> n 1) 1) (& (py>> n 2) 1)) (& (py>> n 3) 1)))"
   ],
   "sites": [
    "hamming/hamming.id:enc.b1:p3",
-   "idol-lib/hamming/verify.py:oracle_enc:p3"
+   "idol-lib-8e2a093/hamming/verify.py:oracle_enc:p3"
   ]
  },
  {
@@ -52,7 +42,7 @@
   ],
   "sites": [
    "adler32/adler32.id:combine.b0:a",
-   "idol-lib/adler32/verify.py:combine:a"
+   "idol-lib-8e2a093/adler32/verify.py:combine:a"
   ]
  },
  {
@@ -62,7 +52,7 @@
   ],
   "sites": [
    "hamming/hamming.id:enc.b1:p1",
-   "idol-lib/hamming/verify.py:oracle_enc:p1"
+   "idol-lib-8e2a093/hamming/verify.py:oracle_enc:p1"
   ]
  },
  {
@@ -72,7 +62,7 @@
   ],
   "sites": [
    "hamming/hamming.id:enc.b1:p2",
-   "idol-lib/hamming/verify.py:oracle_enc:p2"
+   "idol-lib-8e2a093/hamming/verify.py:oracle_enc:p2"
   ]
  },
  {
@@ -82,7 +72,7 @@
   ],
   "sites": [
    "adler32/adler32.id:combine.b0:b",
-   "idol-lib/adler32/verify.py:combine:b"
+   "idol-lib-8e2a093/adler32/verify.py:combine:b"
   ]
  },
  {
@@ -102,7 +92,7 @@
   ],
   "sites": [
    "hamming/hamming.id:enc.b1:d2",
-   "idol-lib/hamming/verify.py:oracle_enc:d2"
+   "idol-lib-8e2a093/hamming/verify.py:oracle_enc:d2"
   ]
  },
  {
@@ -112,7 +102,7 @@
   ],
   "sites": [
    "hamming/hamming.id:enc.b1:d3",
-   "idol-lib/hamming/verify.py:oracle_enc:d3"
+   "idol-lib-8e2a093/hamming/verify.py:oracle_enc:d3"
   ]
  },
  {
@@ -122,7 +112,7 @@
   ],
   "sites": [
    "hamming/hamming.id:enc.b1:d4",
-   "idol-lib/hamming/verify.py:oracle_enc:d4"
+   "idol-lib-8e2a093/hamming/verify.py:oracle_enc:d4"
   ]
  },
  {
@@ -132,7 +122,7 @@
   ],
   "sites": [
    "adler32/adler32.id:combine.b0:low1",
-   "idol-lib/adler32/verify.py:combine:a1"
+   "idol-lib-8e2a093/adler32/verify.py:combine:a1"
   ]
  },
  {
@@ -142,7 +132,7 @@
   ],
   "sites": [
    "adler32/adler32.id:combine.b0:low2",
-   "idol-lib/adler32/verify.py:combine:a2"
+   "idol-lib-8e2a093/adler32/verify.py:combine:a2"
   ]
  },
  {
@@ -152,7 +142,7 @@
   ],
   "sites": [
    "hamming/hamming.id:enc.b1:d1",
-   "idol-lib/hamming/verify.py:oracle_enc:d1"
+   "idol-lib-8e2a093/hamming/verify.py:oracle_enc:d1"
   ]
  },
  {
@@ -163,7 +153,17 @@
   "sites": [
    "murmur3/murmur3.id:hash.b0:h",
    "xxh32/xxh32.id:hash.b1:v3",
-   "idol-lib/murmur3/verify.py:model:h"
+   "idol-lib-8e2a093/murmur3/verify.py:model:h"
+  ]
+ },
+ {
+  "terms": [
+   "(% v 128)",
+   "(& v 127)"
+  ],
+  "sites": [
+   "leb128/leb128.id:uenc.b1:b",
+   "leb128/leb128.id:senc.b1:r"
   ]
  },
  {
@@ -221,6 +221,7 @@
    "adler32/adler32.id:narrow.l0x4:i",
    "adler32/adler32.id:broad.l1x4:i",
    "base64/battery.id:hex.l0x4:i",
+   "bloom/bloom.id:sdbm.l0x4:i",
    "cbor/cbor.id:num.l0x4:i",
    "cbor/cbor.id:asnum.l0x4:i",
    "crc16/crc16.id:crc.l0x4:i",
@@ -231,6 +232,9 @@
    "flatbuf/bench.id:walk.l0x4:i",
    "flatbuf/bench.id:walk.l1x4:i",
    "fletcher/fletcher.id:crc.l0x4:i",
+   "ini/ini.id:value.l1x4:i",
+   "ini/ini.id:count.l1x4:i",
+   "ini/ini.id:seccount.l1x4:i",
    "msgpack/msgpack.id:num.l0x4:i",
    "msgpack/msgpack.id:tally.l0x4:i",
    "msgpack/msgpack.id:span.l0x4:i",
@@ -247,6 +251,19 @@
    "adler32/adler32.id:broad.l0x1:i",
    "crc32/crc32.id:broad.b0:i",
    "crc32/crc32.id:broad.l0x1:i"
+  ]
+ },
+ {
+  "terms": [
+   "(+ (+ (+ (+ pos 1) 1) 1) 1)",
+   "(+ pos 4)"
+  ],
+  "sites": [
+   "ini/ini.id:value.l0x4:pos",
+   "ini/ini.id:count.l0x4:pos",
+   "ini/ini.id:seccount.l0x4:pos",
+   "base85/base85.id:dec.b1:pos",
+   "snappy/snappy.id:pull.b9:pos"
   ]
  },
  {
@@ -269,6 +286,7 @@
    "adler32/adler32.id:narrow.l0x2:i",
    "adler32/adler32.id:broad.l1x2:i",
    "base64/battery.id:hex.l0x2:i",
+   "bloom/bloom.id:sdbm.l0x2:i",
    "cbor/cbor.id:num.l0x2:i",
    "cbor/cbor.id:asnum.l0x2:i",
    "crc16/crc16.id:crc.l0x2:i",
@@ -279,6 +297,9 @@
    "flatbuf/bench.id:walk.l0x2:i",
    "flatbuf/bench.id:walk.l1x2:i",
    "fletcher/fletcher.id:crc.l0x2:i",
+   "ini/ini.id:value.l1x2:i",
+   "ini/ini.id:count.l1x2:i",
+   "ini/ini.id:seccount.l1x2:i",
    "msgpack/msgpack.id:num.l0x2:i",
    "msgpack/msgpack.id:tally.l0x2:i",
    "msgpack/msgpack.id:span.l0x2:i",
@@ -298,6 +319,18 @@
  },
  {
   "terms": [
+   "(+ (+ pos 1) 1)",
+   "(+ pos 2)"
+  ],
+  "sites": [
+   "ini/ini.id:value.l0x2:pos",
+   "ini/ini.id:count.l0x2:pos",
+   "ini/ini.id:seccount.l0x2:pos",
+   "snappy/snappy.id:pull.b8:pos"
+  ]
+ },
+ {
+  "terms": [
    "(+ (// tag 4) 1)",
    "(+ 1 (// tag 4))"
   ],
@@ -313,23 +346,19 @@
    "(py (+ pos 1))"
   ],
   "sites": [
+   "ini/ini.id:value.b1:pos",
+   "ini/ini.id:value.l0x1:pos",
+   "ini/ini.id:count.b1:pos",
+   "ini/ini.id:count.l0x1:pos",
+   "ini/ini.id:seccount.b1:pos",
+   "ini/ini.id:seccount.l0x1:pos",
    "punycode/punycode.id:scan.b1:pos",
    "snappy/snappy.id:pull.b1:pos",
    "snappy/snappy.id:pull.b3:pos",
    "snappy/snappy.id:pull.b7:pos",
    "toml/toml.id:wide.b0:j",
-   "idol-lib/msgpack/verify.py:decode:pos",
-   "idol-lib/cbor/verify.py:decode:pos"
-  ]
- },
- {
-  "terms": [
-   "(// (- v (% (+ (% v 128) 128) 128)) 128)",
-   "(// v 128)"
-  ],
-  "sites": [
-   "leb128/leb128.id:senc.b1:v",
-   "leb128/leb128.id:uenc.b1:v"
+   "idol-lib-8e2a093/msgpack/verify.py:decode:pos",
+   "idol-lib-8e2a093/cbor/verify.py:decode:pos"
   ]
  },
  {
@@ -339,7 +368,7 @@
   ],
   "sites": [
    "adler32/adler32.id:combine.b0:high1",
-   "idol-lib/adler32/verify.py:combine:b1"
+   "idol-lib-8e2a093/adler32/verify.py:combine:b1"
   ]
  },
  {
@@ -349,7 +378,7 @@
   ],
   "sites": [
    "adler32/adler32.id:combine.b0:high2",
-   "idol-lib/adler32/verify.py:combine:b2"
+   "idol-lib-8e2a093/adler32/verify.py:combine:b2"
   ]
  },
  {

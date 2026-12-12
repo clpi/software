@@ -126,13 +126,13 @@ def compile_term(t):
 def dr(x, y):
     if y == 0:
         return 0
-    return x % abs(y)
+    return x % y   # floored, as Idol
 
 
 def dq(x, y):
     if y == 0:
         return 0
-    return wrapv((x - x % abs(y)) // y)
+    return wrapv(x // y)
 
 
 # Fingerprints use only values every domain reads the same way: below
@@ -362,16 +362,33 @@ def masked(t, dom, typed):
     return rename(t, {x: x for x in free(t)}, dom)
 
 
+UNDECIDED = []  # every pair exact() could not settle, for the rule store
+
+
+RETRY_MS = 20000
+
+
 def exact(ta, tb, timeout=3000):
+    """Normal form, else the solver. A solver "unknown" that used up its
+    whole budget is a wall-clock verdict: the same pair can land either
+    side of 3 s with the machine's load (the SHA-1 round step takes 3 to
+    5 s). Such a pair is retried once at RETRY_MS, the budget the guarded
+    checks already use, so a match does not depend on the load."""
     ka, kb = nfkey(ta), nfkey(tb)
     if ka is not None and ka == kb:
         return "nf"
     try:
         from bv import decide
+        t0 = time.perf_counter()
         v = decide(sexpr(ta), sexpr(tb), timeout)[0]
+        if v == "unknown" and timeout < RETRY_MS and time.perf_counter() - t0 >= 0.9 * timeout / 1000:
+            v = decide(sexpr(ta), sexpr(tb), RETRY_MS)[0]
     except Exception:
-        return "unknown"
-    return {"equal": "solver", "differ": "differ"}.get(v, "unknown")
+        v = "unknown"
+    r = {"equal": "solver", "differ": "differ"}.get(v, "unknown")
+    if r == "unknown":
+        UNDECIDED.append((sexpr(ta), sexpr(tb)))
+    return r
 
 
 def verify(a, b, best):
@@ -856,7 +873,13 @@ def main():
     stats["loop_classes"] = len(cls)
     stats["conditional_matches"] = sum(1 for r in rows if r["precondition"])
     stats["wall_s"] = round(time.perf_counter() - t0, 2)
+    stats["undecided_pairs"] = len(UNDECIDED)
     json.dump({"stats": stats, "matches": rows}, open(out, "w"), indent=1)
+    # the undecided pairs, one JSON [a, b] per line, beside the matches:
+    # store.py takes them after "--" and tries its normal forms on them
+    with open(os.path.splitext(out)[0] + "_undecided.jsonl", "w") as f:
+        for a, b in UNDECIDED:
+            f.write(json.dumps([a, b]) + "\n")
     print(json.dumps(stats))
 
 

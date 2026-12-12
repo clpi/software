@@ -1,0 +1,174 @@
+{
+ "idol_commit": "395622db2f7022e0bb72f6a03574b5c125c01c10",
+ "rules": [
+  {
+   "rule": "xor_from_sum",
+   "lhs": [
+    "-",
+    [
+     "+",
+     "?0",
+     "?1"
+    ],
+    [
+     "*",
+     "2",
+     [
+      "&",
+      "?0",
+      "?1"
+     ]
+    ]
+   ],
+   "rhs": [
+    "^",
+    "?0",
+    "?1"
+   ],
+   "premises": [],
+   "proof": "proved",
+   "seconds": 0.1,
+   "kernels": [
+    {
+     "kernel": "xsft",
+     "applied": 3,
+     "as_written_ms": 24.5,
+     "as_written_out": "2771604552153795616 (exit 0)",
+     "rule_ms": 27.5,
+     "rule_out": "2771604552153795616 (exit 0)",
+     "clang_O2_ms": 36.1,
+     "gcc_O2_ms": 40.5,
+     "same_output": true
+    }
+   ],
+   "offer": false
+  },
+  {
+   "rule": "xor_from_or",
+   "lhs": [
+    "-",
+    [
+     "|",
+     "?0",
+     "?1"
+    ],
+    [
+     "&",
+     "?0",
+     "?1"
+    ]
+   ],
+   "rhs": [
+    "^",
+    "?0",
+    "?1"
+   ],
+   "premises": [],
+   "proof": "proved",
+   "seconds": 0.0,
+   "kernels": [],
+   "offer": true
+  },
+  {
+   "rule": "and_from_sum",
+   "lhs": [
+    "-",
+    [
+     "+",
+     "?0",
+     "?1"
+    ],
+    [
+     "|",
+     "?0",
+     "?1"
+    ]
+   ],
+   "rhs": [
+    "&",
+    "?0",
+    "?1"
+   ],
+   "premises": [],
+   "proof": "proved",
+   "seconds": 0.0,
+   "kernels": [],
+   "offer": true
+  },
+  {
+   "rule": "or_from_sum",
+   "lhs": [
+    "-",
+    [
+     "+",
+     "?0",
+     "?1"
+    ],
+    [
+     "&",
+     "?0",
+     "?1"
+    ]
+   ],
+   "rhs": [
+    "|",
+    "?0",
+    "?1"
+   ],
+   "premises": [],
+   "proof": "proved",
+   "seconds": 0.0,
+   "kernels": [],
+   "offer": true
+  },
+  {
+   "rule": "mod_from_div",
+   "lhs": [
+    "-",
+    "?0",
+    [
+     "*",
+     [
+      "//",
+      "?0",
+      "?1"
+     ],
+     "?1"
+    ]
+   ],
+   "rhs": [
+    "%",
+    "?0",
+    "?1"
+   ],
+   "premises": [],
+   "proof": "unknown",
+   "seconds": 60.0,
+   "kernels": [
+    {
+     "kernel": "divm",
+     "applied": 1,
+     "as_written_ms": 15.9,
+     "as_written_out": "47499986 (exit 0)",
+     "rule_ms": 17.0,
+     "rule_out": "47499986 (exit 0)",
+     "clang_O2_ms": 16.6,
+     "gcc_O2_ms": 25.6,
+     "same_output": true
+    },
+    {
+     "kernel": "divd",
+     "applied": 1,
+     "as_written_ms": 16.2,
+     "as_written_out": "88594515 (exit 0)",
+     "rule_ms": 21.2,
+     "rule_out": "88594515 (exit 0)",
+     "clang_O2_ms": 12.8,
+     "gcc_O2_ms": 15.5,
+     "same_output": true
+    }
+   ],
+   "offer": false
+  }
+ ]
+}

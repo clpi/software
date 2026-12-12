@@ -32,6 +32,21 @@ leaves three gaps this module closes:
    value that meets the premises), so a learned rule is never a sample.
    Rounds stop when a round adds no rule: the store is at its fixpoint.
 
+4. Overlaps the corpus never shows. At the fixpoint, completion runs once
+   more from the rules alone: every pair of rules whose left sides unify
+   at an operator node (a critical overlap) is instantiated where both
+   fire, and an instance whose normal forms differ in cost becomes a step
+   like any other. The same instances are normalized again under the
+   completed store, and the count still diverging is recorded. This pass
+   is bounded on purpose: run to its own fixpoint it does not terminate in
+   any budget measured (a second pass over 470 rules found 62,729 overlaps
+   and added 600 rules).
+
+Matching treats commutative operators in one orientation, constants last;
+a rule is tried on a node and on the node with its children swapped, and
+every reorientation and every swap is a recorded step of the derivation,
+so the certificate replays them.
+
 Measured on the sealed half, which no round reads: cycles under the store
 before and after growing it, how many components still reach normal
 forms of different cost under different strategies (order dependence),
@@ -75,27 +90,86 @@ def canon(t):
     return (t[0], *k)
 
 
+def is_const(x):
+    """A number, or a pattern's constant hole."""
+    return isinstance(x, str) and (x.startswith("$") or x.lstrip("-").isdigit())
+
+
+def orient_node(t):
+    """Constants last in a commutative node: the one orientation both terms
+    and rule patterns take, so a rule learned as (& ?0 $0) also meets
+    (& 65535 h). Commutativity holds at every width, so this changes no
+    value; it is part of rewriting, and replay.py applies it too."""
+    if isinstance(t, tuple) and len(t) == 3 and t[0] in COMM and is_const(t[1]) and not is_const(t[2]):
+        return (t[0], t[2], t[1])
+    return t
+
+
+def orient(t):
+    if isinstance(t, str) or t[0] == "#lit":
+        return t
+    h, *k = t
+    if h in ("idx", "call", "pycall", "pyidx"):
+        return (h, k[0], *[orient(x) for x in k[1:]])
+    return orient_node((h, *[orient(x) for x in k]))
+
+
+def oriented_schema(r):
+    sc = r.get("_schema")
+    if sc is None:
+        rr = dict(r)
+        rr["lhs"] = orient(r["lhs"])
+        sc = r["_schema"] = schema(rr)
+    return sc
+
+
+def swapped(t):
+    """The other order of a commutative node whose children are both
+    non-constant: orientation cannot fix that order, so a rule is also
+    tried on the swap (recorded in the derivation as a flag)."""
+    if len(t) == 3 and t[0] in COMM and t[1] != t[2] and not is_const(t[2]):
+        return (t[0], t[2], t[1])
+    return None
+
+
+_INDEX = {}
+
+
+def by_op(rules):
+    """The rules of a list by the operator at the root of their (oriented)
+    left side, in the list's order; cached per list (the cache holds the
+    list, so its id is not reused)."""
+    hit = _INDEX.get(id(rules))
+    if hit is not None and hit[0] is rules and hit[1] == len(rules):
+        return hit[2]
+    idx = {}
+    for i, r in enumerate(rules):
+        idx.setdefault(oriented_schema(r).pattern[0], []).append((i, r))
+    _INDEX[id(rules)] = (rules, len(rules), idx)
+    return idx
+
+
 def fire(t, rules, doms, pick):
     """The rewrite at this node: the first forced rule in the list's order
     (pick='first') or the cheapest forced one (pick='best'); only a strict
-    cost decrease counts, so rewriting terminates."""
+    cost decrease counts, so rewriting terminates. The node is matched as
+    it is and, for a commutative node, swapped; the result is oriented."""
     if isinstance(t, str) or t[0] not in OPS:
         return None
+    alts = [t] + ([swapped(t)] if swapped(t) else [])
     best = None
-    for r in rules:
-        sc = r.get("_schema")
-        if sc is None:
-            sc = r["_schema"] = schema(r)
-        if sc.pattern[0] != t[0]:
-            continue
-        v, val = sc.use(t, doms)
-        if v != FORCED or cost(val) >= cost(t):
-            continue
-        if pick == "first":
-            return val
-        if best is None or cost(val) < cost(best):
-            best = val
-    return best
+    for _, r in by_op(rules).get(t[0], ()):
+        sc = oriented_schema(r)
+        for u in alts:
+            v, val = sc.use(u, doms)
+            if v != FORCED or cost(val) >= cost(t):
+                continue
+            if pick == "first":
+                return orient(val)
+            if best is None or cost(val) < cost(best):
+                best = val
+            break
+    return None if best is None else orient(best)
 
 
 def norm_bu(t, rules, doms, pick):
@@ -105,7 +179,7 @@ def norm_bu(t, rules, doms, pick):
     h, *k = t
     if h in ("idx", "call"):
         return (h, k[0], *[norm_bu(x, rules, doms, pick) for x in k[1:]])
-    t = (h, *[norm_bu(x, rules, doms, pick) for x in k])
+    t = orient_node((h, *[norm_bu(x, rules, doms, pick) for x in k]))
     r = fire(t, rules, doms, pick)
     return t if r is None else norm_bu(r, rules, doms, pick)
 
@@ -120,7 +194,7 @@ def norm_td(t, rules, doms, pick):
     h, *k = t
     if h in ("idx", "call"):
         return (h, k[0], *[norm_td(x, rules, doms, pick) for x in k[1:]])
-    t2 = (h, *[norm_td(x, rules, doms, pick) for x in k])
+    t2 = orient_node((h, *[norm_td(x, rules, doms, pick) for x in k]))
     if t2 != t:
         r = fire(t2, rules, doms, pick)
         if r is not None:
@@ -129,20 +203,21 @@ def norm_td(t, rules, doms, pick):
 
 
 def fire_logged(t, rules, doms):
-    """The cheapest forced rewrite here and the index of its rule."""
+    """The cheapest forced rewrite here (oriented), the index of its rule,
+    and whether the rule met the node swapped."""
     if isinstance(t, str) or t[0] not in OPS:
-        return None, None
-    best, which = None, None
-    for i, r in enumerate(rules):
-        sc = r.get("_schema")
-        if sc is None:
-            sc = r["_schema"] = schema(r)
-        if sc.pattern[0] != t[0]:
-            continue
-        v, val = sc.use(t, doms)
-        if v == FORCED and cost(val) < cost(t) and (best is None or cost(val) < cost(best)):
-            best, which = val, i
-    return best, which
+        return None, None, 0
+    alts = [(t, 0)] + ([(swapped(t), 1)] if swapped(t) else [])
+    best, which, sw = None, None, 0
+    for i, r in by_op(rules).get(t[0], ()):
+        sc = oriented_schema(r)
+        for u, f in alts:
+            v, val = sc.use(u, doms)
+            if v == FORCED and cost(val) < cost(t):
+                if best is None or cost(val) < cost(best):
+                    best, which, sw = val, i, f
+                break
+    return (None if best is None else orient(best)), which, sw
 
 
 def derive(t, rules, doms, path=(), log=None):
@@ -156,10 +231,14 @@ def derive(t, rules, doms, path=(), log=None):
         kids = [k[0]] + [derive(x, rules, doms, path + (i + 2,), log)[0] for i, x in enumerate(k[1:])]
         return (h, *kids), log
     t = (h, *[derive(x, rules, doms, path + (i + 1,), log)[0] for i, x in enumerate(k)])
-    r, i = fire_logged(t, rules, doms)
+    o = orient_node(t)
+    if o != t:
+        log.append((path, t, o, "orient", 0))
+        t = o
+    r, i, sw = fire_logged(t, rules, doms)
     if r is None:
         return t, log
-    log.append((path, t, r, i))
+    log.append((path, t, r, i, sw))
     return derive(r, rules, doms, path, log)
 
 
@@ -183,12 +262,19 @@ def check_derivation(t, final, log, rules, doms):
     is the claimed one. Each rule is proved for every value that meets its
     premises, so a replayed derivation is a proof of t = final."""
     cur = t
-    for path, before, after, i in log:
+    for path, before, after, i, sw in log:
         if at(cur, path) != before:
             return False, "subterm not at its path"
-        v, val = schema(rules[i]).use(before, doms)
-        if v != FORCED or val != after:
-            return False, f"rule {i} does not force this step"
+        if i == "orient":
+            if orient_node(before) == before or after != orient_node(before):
+                return False, "not an orientation"
+        else:
+            u = swapped(before) if sw else before
+            if u is None:
+                return False, "no swap here"
+            v, val = oriented_schema(rules[i]).use(u, doms)
+            if v != FORCED or orient(val) != after or cost(val) >= cost(before):
+                return False, f"rule {i} does not force this step"
         cur = put(cur, path, after)
     return cur == final, "replayed" if cur == final else "final term differs"
 
@@ -308,6 +394,132 @@ def divergence_steps(items, strats, cap=400):
     return steps, n
 
 
+def _walk(x, s):
+    while isinstance(x, str) and x in s:
+        x = s[x]
+    return x
+
+
+def _occurs(v, t, s):
+    t = _walk(t, s)
+    if t == v:
+        return True
+    return isinstance(t, tuple) and any(_occurs(v, x, s) for x in t[1:])
+
+
+def unify(a, b, s):
+    """Most general unifier of two left sides: ?n holes take any term, $n
+    holes only a constant or another constant hole."""
+    a, b = _walk(a, s), _walk(b, s)
+    if a == b:
+        return s
+    for x, y in ((a, b), (b, a)):
+        if isinstance(x, str) and x.startswith("?"):
+            return None if _occurs(x, y, s) else {**s, x: y}
+    for x, y in ((a, b), (b, a)):
+        if isinstance(x, str) and x.startswith("$"):
+            return {**s, x: y} if is_const(y) else None
+    if isinstance(a, str) or isinstance(b, str) or a[0] != b[0] or len(a) != len(b):
+        return None
+    for x, y in zip(a[1:], b[1:]):
+        s = unify(x, y, s)
+        if s is None:
+            return None
+    return s
+
+
+def _apply(t, s):
+    t = _walk(t, s)
+    if isinstance(t, str):
+        return t
+    return (t[0], *[_apply(x, s) for x in t[1:]])
+
+
+def _rename(t, tag):
+    if isinstance(t, str):
+        return t[0] + tag + t[1:] if t[:1] in ("?", "$") else t
+    return (t[0], *[_rename(x, tag) for x in t[1:]])
+
+
+def _positions(t, path=()):
+    if isinstance(t, tuple) and t[0] != "#lit":
+        yield path, t
+        for i, x in enumerate(t[1:]):
+            yield from _positions(x, path + (i + 1,))
+
+
+def _holes(t, out):
+    if isinstance(t, str):
+        if t[:1] in ("?", "$") and t not in out:
+            out.append(t)
+    else:
+        for x in t[1:]:
+            _holes(x, out)
+    return out
+
+
+def diverging(items, strats):
+    """How many items reach normal forms of different cost."""
+    return sum(len({cost(x) for x in normal_forms(t, d, strats).values()}) > 1 for _, (t, d) in items)
+
+
+CP_CONSTS = ["1", "2", "3", "4", "5", "7", "8", "15", "16", "24", "31", "32", "63", "64",
+             "255", "256", "65535", "2147483648", "4294967295", "-1"]
+CP_DOMS = ({}, "u32", "u16")
+
+
+def critical_probes(rules, tries=120, keep=2, seed=0):
+    """Completion from the rules alone, reading no data: for every rule r2
+    whose left side unifies with an operator node of rule r1's left side
+    (a critical overlap), concrete instances of the overlap where both
+    rules fire. Their normal forms under the strategies are compared like
+    any component's, so a pair of rules that blocks each other is found
+    whether or not the corpus ever shows it."""
+    rng = random.Random(seed)
+    lhs = [orient(tuple(r["lhs"])) for r in rules]
+    probes, seen, overlaps = [], set(), 0
+    for i, l1 in enumerate(lhs):
+        sc1 = oriented_schema(rules[i])
+        for j, l2 in enumerate(lhs):
+            l2r = _rename(l2, "b")
+            sc2 = oriented_schema(rules[j])
+            for path, sub in _positions(l1):
+                if i == j and not path:
+                    continue
+                u = unify(sub, l2r, {})
+                if u is None:
+                    continue
+                o = _apply(l1, u)
+                hs = _holes(o, [])
+                cs = [h for h in hs if h.startswith("$")]
+                names = {h: f"x{k}" for k, h in enumerate(h for h in hs if h.startswith("?"))}
+                overlaps += 1
+                got = 0
+                for dk in CP_DOMS:
+                    doms = {} if dk == {} else {v: dk for v in names.values()}
+                    for _ in range(tries):
+                        m = dict(names)
+                        m.update({h: rng.choice(CP_CONSTS) for h in cs})
+                        t0 = _apply(o, m)
+                        t = orient(t0)
+                        if canon(t) in seen:
+                            continue
+                        v1, _ = sc1.use(t, doms)
+                        if v1 != FORCED:
+                            continue
+                        v2, _ = sc2.use(orient(at(t0, path)), doms)
+                        if v2 != FORCED:
+                            continue
+                        seen.add(canon(t))
+                        probes.append((f"overlap:{rule_id(rules[i])}@{list(path)}+{rule_id(rules[j])}", (t, doms)))
+                        got += 1
+                        if got >= keep:
+                            break
+                    if got >= keep:
+                        break
+    return probes, overlaps
+
+
 def residual_steps(items, rules):
     """Enumeration on what the store leaves: every step it proves."""
     sy = Synth()
@@ -339,12 +551,66 @@ def measure(items, rules, strats):
             "order_dependent_components": split}
 
 
+def _ckpt_key(argv):
+    """Everything a checkpoint depends on: this directory's code, the
+    arguments, and the bytes of every input file named in them."""
+    h = hashlib.sha256()
+    for f in sorted(os.listdir(HERE)):
+        if f.endswith(".py"):
+            h.update(f.encode() + open(os.path.join(HERE, f), "rb").read())
+    for a in argv:
+        h.update(a.encode() + b"\0")
+        if os.path.isfile(a):
+            h.update(open(a, "rb").read())
+    return h.hexdigest()
+
+
+def _ckpt_load(path, key):
+    # a pickle runs code when loaded: only read one this user owns that
+    # nobody else can write, and only if it was made from the same inputs
+    import pickle
+    try:
+        st = os.stat(path)
+        if st.st_uid != os.getuid() or st.st_mode & 0o022:
+            return None
+        with open(path, "rb") as f:
+            s = pickle.load(f)
+        return s if s.get("key") == key else None
+    except Exception:  # missing, torn or stale: start over
+        return None
+
+
+def _ckpt_save(path, state):
+    import pickle
+    import tempfile
+    # a rule caches its schema (closures) under "_" keys: dropped here and
+    # rebuilt on first use after a resume
+    state = dict(state, store={k: {a: b for a, b in r.items() if not a.startswith("_")}
+                               for k, r in state["store"].items()})
+    fd, tmp = tempfile.mkstemp(dir=os.path.dirname(path), suffix=".tmp")
+    try:
+        with os.fdopen(fd, "wb") as f:
+            pickle.dump(state, f)
+        os.chmod(tmp, 0o600)
+        os.replace(tmp, path)
+    except Exception as e:  # a checkpoint is a convenience, never a failure
+        print(json.dumps({"checkpoint_not_saved": repr(e)[:200]}), flush=True, file=sys.stderr)
+        if os.path.exists(tmp):
+            os.unlink(tmp)
+
+
 def main():
     args = sys.argv[1:]
+    ckey = _ckpt_key(args)
     unk = None
     if "--" in args:
         i = args.index("--")
         args, unk = args[:i], (args[i + 1] if i + 1 < len(args) else None)
+    disc = None
+    if "--discovered" in args:
+        i = args.index("--discovered")
+        disc = args[i + 1]
+        args = args[:i] + args[i + 2:]
     synth_p, out_dir, idol = args[:3]
     roots = args[3:]
     os.makedirs(out_dir, exist_ok=True)
@@ -370,15 +636,28 @@ def main():
             if st.get("proof") in ("nf", "solver"):
                 steps0.append({"a": parse(st["from"]), "b": parse(st["to"]), "doms": d, "site": r["site"]})
 
-    rules, ngroups, failed = learn(steps0)
-    store = {rule_key(r): r for r in rules}
-    entries = [term_entry(r, 0, "enumeration steps") for r in rules]
-    rounds = [{"round": 0, "source": "enumeration steps", "steps": len(steps0), "groups": ngroups,
-               "rules_added": len(rules), "rules_total": len(store), "seconds": round(time.time() - t0, 1)}]
-    rules0 = list(rules)
-    sealed_before = measure(held, rules0, strategies(rules0))
+    # growth can take hours; each finished stage is kept so a killed run
+    # resumes where it stopped instead of starting over (same inputs only)
+    ckpt = os.path.join(out_dir, "store.ckpt")
+    st = _ckpt_load(ckpt, ckey)
+    resumed = st["stage"] if st else None
+    if st:
+        store, entries, rounds = st["store"], st["entries"], st["rounds"]
+        disc_ids, sealed_before = st["disc_ids"], st["sealed_before"]
+        print(json.dumps({"resumed_after": resumed}), flush=True)
+    else:
+        store, entries, rounds, disc_ids, sealed_before = _stage0(steps0, held, disc, t0)
+        _ckpt_save(ckpt, {"key": ckey, "stage": 0, "store": store, "entries": entries, "rounds": rounds,
+                          "disc_ids": disc_ids, "sealed_before": sealed_before})
+    done = st["stage"] if st else 0
+
+    def save(stage, **kw):
+        _ckpt_save(ckpt, dict({"key": ckey, "stage": stage, "store": store, "entries": entries,
+                               "rounds": rounds, "disc_ids": disc_ids, "sealed_before": sealed_before}, **kw))
 
     for rnd in range(1, MAX_ROUNDS + 1):
+        if done == "grown" or done == "completed" or (isinstance(done, int) and rnd <= done):
+            continue
         t1 = time.time()
         cur = list(store.values())
         strats = strategies(cur, seed=rnd)
@@ -402,8 +681,84 @@ def main():
                        "seconds": round(time.time() - t1, 1)})
         print(json.dumps(rounds[-1]), flush=True)
         if not added:
+            save("grown")
             break
+        save(rnd)
 
+    if done == "completed":
+        completion = st["completion"]
+    else:
+        completion = _complete(store, entries)
+        save("completed", completion=completion)
+    print(json.dumps({"completion": completion}), flush=True)
+    return _finish(store, entries, rounds, disc_ids, sealed_before, completion, held, unk, out_dir, t0, resumed)
+
+
+def _stage0(steps0, held, disc, t0):
+    rules, ngroups, failed = learn(steps0)
+    store = {rule_key(r): r for r in rules}
+    entries = [term_entry(r, 0, "enumeration steps") for r in rules]
+    rounds = [{"round": 0, "source": "enumeration steps", "steps": len(steps0), "groups": ngroups,
+               "rules_added": len(rules), "rules_total": len(store), "seconds": round(time.time() - t0, 1)}]
+    rules0 = list(rules)
+    sealed_before = measure(held, rules0, strategies(rules0))
+
+    # rules nobody wrote: discover.py's proved equalities that gcc and clang
+    # both compile worse, generalized over their constants by the same
+    # learner and proved again with their premises at 64 bits. They read
+    # nothing of either half, so they join the store before growth.
+    disc_ids = set()
+    if disc:
+        D = json.load(open(disc))
+        dsteps0 = [{"a": parse(r["lhs"]), "b": parse(r["rhs"]), "doms": {}, "site": f"discovered:{i}"}
+                   for i, r in enumerate(D["misses"])]
+        t1 = time.time()
+        new, g, f = learn(dsteps0)
+        added = 0
+        for r in new:
+            if rule_key(r) not in store:
+                store[rule_key(r)] = r
+                entries.append(term_entry(r, 0, "compiler-miss discovery"))
+                disc_ids.add(rule_id(r))
+                added += 1
+        rounds.append({"round": 0, "source": "compiler-miss discovery", "steps": len(dsteps0), "groups": g,
+                       "rules_added": added, "rules_total": len(store), "seconds": round(time.time() - t1, 1),
+                       "discovery": D["stats"]})
+
+    return store, entries, rounds, disc_ids, sealed_before
+
+
+def _complete(store, entries):
+    # completion from the rules alone, once, on the store at its corpus
+    # fixpoint: every critical overlap of its rules, instantiated where both
+    # rules fire; overlaps whose normal forms differ in cost become steps.
+    # The same probes are then normalized again under the completed store,
+    # so the record shows how many of the base rules' overlaps still block.
+    t1 = time.time()
+    base = list(store.values())
+    strats = strategies(base, seed=0)
+    probes, noverlap = critical_probes(base, seed=0)
+    osteps, _ = divergence_steps(probes, strats, cap=2000)
+    nodiv = diverging(probes, strats)
+    cadded = 0
+    if osteps:
+        new, g, f = learn(osteps)
+        for r in new:
+            if rule_key(r) not in store:
+                store[rule_key(r)] = r
+                entries.append(term_entry(r, MAX_ROUNDS + 1, "rule overlaps"))
+                cadded += 1
+    after = list(store.values())
+    completion = {"rules_before": len(base), "rule_overlaps": noverlap, "overlap_probes": len(probes),
+                  "diverging_before": nodiv, "overlap_steps": len(osteps), "rules_added": cadded,
+                  "rules_after": len(after),
+                  "diverging_after": diverging(probes, strategies(after, seed=0)) if cadded else nodiv,
+                  "seconds": round(time.time() - t1, 1)}
+
+    return completion
+
+
+def _finish(store, entries, rounds, disc_ids, sealed_before, completion, held, unk, out_dir, t0, resumed):
     final = list(store.values())
     strats = strategies(final, seed=99)
     sealed_after = measure(held, final, strats)
@@ -412,7 +767,7 @@ def main():
     # every rewritten sealed component, proved whole against its original:
     # first by its own derivation, replayed rule by rule; then, as a second
     # and independent check, by the normal form or the solver on the whole
-    checked = {"rewritten": 0, "derivation_replayed": 0, "derivation_steps": 0, "whole_nf": 0,
+    checked = {"rewritten": 0, "derivation_replayed": 0, "derivation_steps": 0, "orientation_steps": 0, "whole_nf": 0,
                "whole_solver": 0, "whole_undecided": 0, "whole_differ": 0, "random_disagree": 0, "rejected": 0}
     c_after = 0
     rows = []
@@ -428,12 +783,14 @@ def main():
             if okd and agree and how != "differ":
                 checked["rewritten"] += 1
                 checked["derivation_replayed"] += 1
-                checked["derivation_steps"] += len(log)
+                checked["derivation_steps"] += sum(1 for st in log if st[3] != "orient")
+                checked["orientation_steps"] += sum(1 for st in log if st[3] == "orient")
                 c_after += cost(x)
                 # the certificate: each step is a path and a rule id; a
                 # replayer recomputes the subterm and the rule's forced value
                 rows.append({"site": site, "cycles": [cost(t), cost(x)], "before": sexpr(t), "after": sexpr(x),
-                             "domains": d, "derivation": [[list(p), rule_id(final[i])] for p, b, a, i in log],
+                             "domains": d, "derivation": [[list(p), "orient" if i == "orient" else rule_id(final[i]), sw]
+                                            for p, b, a, i, sw in log],
                              "whole_proof": how})
                 continue
             checked["rejected"] += 1
@@ -493,11 +850,17 @@ def main():
     fams = {}
     for e in entries:
         fams[e["family"]] = fams.get(e["family"], 0) + 1
-    res = {"rounds": rounds, "families": fams,
+    res = {"rounds": rounds, "completion": completion, "families": fams,
            "sealed_store_round0": sealed_before, "sealed_store_final": sealed_after,
            "sealed_final_checked": checked, "sealed_final_cycles_checked": c_after,
            "sealed_rules_then_enumeration": {"cycles_after": c_rs, "seconds": round(rs_s, 1), "whole_checks": rs_chk},
-           "loop_matching_feedback": feed, "wall_s": round(time.time() - t0, 1)}
+           "loop_matching_feedback": feed,
+           "discovered_rules_on_sealed": {
+               "rules": len(disc_ids),
+               "rewrites_using_one": sum(1 for r in rows if any(st[1] in disc_ids for st in r["derivation"])),
+               "steps": sum(1 for r in rows for st in r["derivation"] if st[1] in disc_ids),
+               "rules_that_fired": len({st[1] for r in rows for st in r["derivation"] if st[1] in disc_ids})},
+           "wall_s": round(time.time() - t0, 1), "resumed_after_stage": resumed}
     json.dump(res, open(os.path.join(out_dir, "store_run.json"), "w"), indent=1)
     json.dump({"entries": entries}, open(os.path.join(out_dir, "store.json"), "w"), indent=1, default=str)
     json.dump({"rewrites": rows}, open(os.path.join(out_dir, "store_sealed.json"), "w"), indent=1)

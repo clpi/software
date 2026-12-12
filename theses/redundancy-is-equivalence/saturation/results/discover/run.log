@@ -1,0 +1,65 @@
+level 1: 104 new representatives, 146 candidates so far
+level 2: 2665 new representatives, 1871 candidates so far
+level 3: 0 new representatives, 43475 candidates so far
+43475 candidates over 88663 behaviours in 2 s
+  proved 1 refuted 0 unknown 0 of 0
+  proved 1996 refuted 4 unknown 1 of 2000
+  proved 3983 refuted 5 unknown 13 of 4000
+  proved 5899 refuted 89 unknown 13 of 6000
+  proved 7886 refuted 100 unknown 15 of 8000
+  proved 9864 refuted 114 unknown 23 of 10000
+  proved 11847 refuted 119 unknown 35 of 12000
+  proved 13847 refuted 119 unknown 35 of 14000
+  proved 15847 refuted 119 unknown 35 of 16000
+  proved 17821 refuted 123 unknown 57 of 18000
+  proved 19820 refuted 124 unknown 57 of 20000
+  proved 21820 refuted 124 unknown 57 of 22000
+  proved 23820 refuted 124 unknown 57 of 24000
+  proved 25820 refuted 124 unknown 57 of 26000
+  proved 27820 refuted 124 unknown 57 of 28000
+  proved 29820 refuted 124 unknown 57 of 30000
+  proved 31803 refuted 141 unknown 57 of 32000
+  proved 33802 refuted 141 unknown 58 of 34000
+  proved 35794 refuted 142 unknown 65 of 36000
+  proved 37788 refuted 142 unknown 71 of 38000
+  proved 39777 refuted 143 unknown 81 of 40000
+  proved 41760 refuted 154 unknown 87 of 42000
+{
+ "K": 3,
+ "vars": [
+  "a",
+  "b"
+ ],
+ "constants": [
+  0,
+  1,
+  2,
+  3,
+  -1,
+  63
+ ],
+ "shift_amounts": [
+  1,
+  2,
+  63
+ ],
+ "behaviours": 88663,
+ "candidates": 43475,
+ "proved": 43232,
+ "refuted": 155,
+ "unknown": 88,
+ "fewer_instructions_both": 1492,
+ "compiler_misses_both": 585,
+ "missed_by_one_compiler": 2078,
+ "generating_set": 491,
+ "seconds": {
+  "enumerate": 2.0,
+  "prove": 525.4,
+  "total": 854.9
+ },
+ "compilers": {
+  "gcc": "gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+  "clang": "Ubuntu clang version 18.1.3 (1ubuntu1)"
+ },
+ "flags": "-O2, default target (x86-64 baseline)"
+}
