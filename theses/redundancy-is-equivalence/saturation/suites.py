@@ -69,10 +69,13 @@ def main(out):
     # rare differences: equal on almost every input, different on a
     # sliver no sample of 64 points is likely to hit. Equality here is
     # false at the finest grain, so any engine that joins one is wrong.
+    # Each divisor is masked to stay positive: // floors (Idol), so
+    # 1 // d is -1 for every d < -1, which would make the difference common.
+    M = "9223372036854775807"
     for i, (a, b) in enumerate([
-        ("(+ y (// 1 (+ (^ x 1234567) 1)))", "y"),
+        (f"(+ y (// 1 (+ (& (^ x 1234567) {M}) 1)))", "y"),
         ("(* x (// 1 (+ (& x 1099511627775) 1)))", "0"),
-        ("(- (* a b) (* 7 (// 1 (+ (^ (^ a b) -7046029254386353131) 1))))", "(* a b)"),
+        (f"(- (* a b) (* 7 (// 1 (+ (& (^ (^ a b) -7046029254386353131) {M}) 1))))", "(* a b)"),
     ]):
         rows.append((f"rare{i}", "rare", a, b))
     with open(out, "w") as f:

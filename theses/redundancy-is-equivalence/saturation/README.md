@@ -3,6 +3,107 @@
 Everything here is stated inside the finite resolved bound: a finite
 set of terms, a finite rule set, finite witness points, finite fuel.
 
+## This round: rules no compiler has, a store that stops where it can, rebuilt from scratch
+
+Every number in this section is from one rebuild of the whole pipeline
+(`run.sh`, then `exact/run_exact.sh`) at idol-lib `8e2a093` with C and
+Python roots in clpi/software, idol-eyes and
+software-redundant-compute-expands; `gate_exact.py` reports ALL PASS.
+Sections below this one were measured at older pins and corpora (688
+sealed components then, 796 now), so their totals do not compare
+directly with these.
+
+**Two semantic bugs fixed first.** Idol's `//` and `%` are floored (the
+remainder takes the divisor's sign, idol's `docs/rulings.md`); the
+prover, the evaluator, the superoptimizer, the compiler twins and wsat
+had a Euclidean remainder (never negative). They now agree with Idol in
+all seven places, including `INT64_MIN // -1` wrapping. Separately, the
+superoptimizer's behaviour hash multiplied by odd constants whose low
+bits matched, so all 64 constant multipliers hashed alike and most of
+them were never tried; it now mixes each sample with splitmix64 before
+summing.
+
+**Rules nobody wrote** (`exact/discover.py`, `results/discover/`). Every
+term over two variables with up to three operators and the constants 0,
+1, 2, 3, -1 and 63 is enumerated (88,663 behaviours, 43,475 candidate
+equalities), each proved at 64 bits (43,232 proved, 155 refuted, 88
+undecided), and both sides compiled by gcc 13.3 and clang 18.1 at `-O2`
+and scored by llvm-mca. 585 are missed by both compilers: the left side
+costs both of them more instructions and a slower llvm-mca score than the
+right (2,078 more are missed by one compiler only). For example both
+compile `(a + 2) & (a & 3)` to three or four instructions where the equal
+`a & 1` takes two. A generating set of 491 of the
+585 implies the rest. The store learns them with premises (86 rules), and
+on the sealed half 4 of them fire, in 6 rewrites (86 steps): little,
+because that code rarely contains the shapes.
+
+**The store** (`exact/store.py`). Grown on the learning half: round 1
+adds 14 rules, round 2 adds 1, round 3 adds none (fixpoint at 135).
+Commutative nodes are matched in one fixed orientation (constants last)
+and every swap is a step in the certificate, so a replayer checks it.
+
+*Completion, and where it does not converge.* Every critical overlap of
+the store's own rules (2,953 overlaps, 1,569 instances where both rules
+fire) is normalized under the nine strategies; 1,205 reach normal forms
+of different cost. One completion pass learns 288 proved rules from
+them (135 to 423) and the blocking instances fall to 777. A second pass
+does not converge: over the 470 rules of an earlier run it found 62,729
+overlaps and added 600 rules in 2,727 s before the process died.
+So completion is one bounded pass after the corpus fixpoint, and the
+gate requires that pass to leave fewer blocking overlaps than it found.
+The store is confluent on the code it is used on (0 of 796 sealed
+components reach normal forms of different cost under any strategy), not
+on its own rule set.
+
+| Sealed half, 796 components (6,529 cycles) | Cycles after | Time |
+|---|---|---|
+| Enumeration alone | 4,562 | 2,294.7 s |
+| Rules learned from enumeration alone (34) | 4,843 | seconds |
+| Those rules, then enumeration | 3,980 | |
+| Store alone, every rewrite proved by its derivation | **4,471** | seconds |
+| Store, then enumeration on what it leaves | **3,611** | 1,254.2 s |
+
+Every counted output is proved: the store's 73 rewrites by derivations
+of 1,357 rule steps and 594 orientation steps, replayed by
+`exact/replay.py` from the saved files alone (4 of them the solver
+cannot decide as whole terms); the search's part checked whole against
+the store's output (268 checked, 0 rejected). Compiled at `-O2`, the
+store's rewrites go gcc 1,430 to 1,341 and clang 1,222 to 1,106
+instructions, none kept larger.
+
+**Fed back into loop matching.** Loop matching now writes the pairs it
+could not decide (`results/loops/loops_undecided.jsonl`). The solver
+timeout there sat on an edge: the SHA-1 schedule proof takes 3 to 5 s
+against a 3 s budget, so on a slower machine the match vanished. A
+verdict that timed out after using most of its budget is retried once at
+20 s; the SHA-1 join and its array schedule are proved again. Of 609
+undecided pairs, the store's normal forms decide 21 (4 equal, 17
+refuted).
+
+**Into Idol** (`exact/idol_rules.py`, `results/idol_rules.json`). Each
+rule aimed at a bench loss is proved with the same prover and applied to
+the kernel's source; the self-host driver compiles both versions, the
+printed results are compared, and each is timed (best of 7) beside
+clang and gcc `-O2` on the C twin. At idol `2f54d4b` the xor rule took
+`xsft` from 73.8 to 32.1 ms (clang 41.0, gcc 40.9). At idol `395622d`
+(current main) the driver already does this itself: 24.5 ms as written,
+27.5 with the rule, against clang 36.1 and gcc 40.5, so the rule is not
+offered. `mod_from_div` (remainder from a quotient already in hand) is
+not offered either: the solver cannot close it in 60 s and it is slower
+on `divd`.
+
+**Restarts.** A store run takes about 2.5 hours; one was killed by a
+machine restart. The store now saves its state after each finished stage
+(`results/store/store.ckpt`, owner-only, keyed to the code and the bytes
+of every input) and resumes from it; a checkpoint from other code or
+inputs is ignored.
+
+**Not established.** Compiled results count instructions, not time,
+except the Idol bench rows. Discovery stops at three operators and two
+variables. Completion is bounded, not closed. The Lean gates
+(`proof/`, `composition/`) were not rerun in this container: the Lean
+toolchain host is not reachable here; nothing under them changed.
+
 ## This round: one rule store, grown from its own proofs to a fixpoint
 
 `exact/store.py` puts every kind of equality the thesis proves in one
@@ -171,8 +272,8 @@ the CRC state below 2^63 and each input byte below 256.
 synthesis rewrote, the original and the rewritten term are emitted as C
 with the term language's exact 64-bit semantics and compiled by gcc
 13.3 and clang 18.1 at `-O2`; instructions are counted per function.
-Idol's division (remainder never negative) has no C operator, so it is
-written two ways and each function keeps its smaller count: the
+Idol's division (floored: the remainder takes the divisor's sign, as
+idol's docs/rulings.md has it) has no C operator, so it is written two ways and each function keeps its smaller count: the
 compilers get their best case. An earlier spelling cost gcc up to three
 times the instructions on `x // 10` and would have flattered the
 rewrites; it is gone. Both spellings agree with the semantics on 5,225

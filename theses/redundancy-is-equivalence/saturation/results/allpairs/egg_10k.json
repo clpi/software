@@ -1,1 +1,1 @@
-{"terms":495,"classes_with_2plus":9,"joined_pairs":13,"enodes":10809,"iters":13,"wall_s":0.026,"vmhwm_kb":6376,"stop":"Some(NodeLimit(10794))","groups":[[127,148,182],[154,191],[126,151,180],[130,192],[170,175],[124,149],[150,184],[121,122],[123,183]]}
+{"terms":686,"classes_with_2plus":8,"joined_pairs":12,"enodes":10278,"iters":15,"wall_s":0.042,"vmhwm_kb":6372,"stop":"Some(NodeLimit(10221))","groups":[[207,235,277],[237,279],[251,317],[265,270],[206,238,275],[201,202],[242,294],[204,236]]}

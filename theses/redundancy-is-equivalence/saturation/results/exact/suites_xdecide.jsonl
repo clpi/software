@@ -36,7 +36,7 @@
 {"id": "near2", "suite": "refuted", "evals": 4, "solver_s": 0.0, "ledger_evals": 0, "verdict": "differ", "stage": "points"}
 {"id": "near3", "suite": "refuted", "evals": 7, "solver_s": 0.0, "ledger_evals": 0, "verdict": "differ", "stage": "points"}
 {"id": "near4", "suite": "refuted", "evals": 10, "solver_s": 0.0, "ledger_evals": 0, "verdict": "differ", "stage": "points"}
-{"id": "rare0", "suite": "rare", "evals": 512, "solver_s": 0.8502, "ledger_evals": 0, "verdict": "differ", "stage": "solver", "learned": true}
-{"id": "rare1", "suite": "rare", "evals": 512, "solver_s": 0.8174, "ledger_evals": 10, "verdict": "differ", "stage": "solver", "learned": true}
-{"id": "rare2", "suite": "rare", "evals": 768, "solver_s": 0.8198, "ledger_evals": 6, "verdict": "differ", "stage": "solver", "learned": true}
-{"summary": true, "wall_s": 2.5296, "vmhwm_kb": 176952, "ledger": 3}
+{"id": "rare0", "suite": "rare", "evals": 640, "solver_s": 0.2048, "ledger_evals": 0, "verdict": "differ", "stage": "solver", "learned": true}
+{"id": "rare1", "suite": "rare", "evals": 512, "solver_s": 0.0563, "ledger_evals": 10, "verdict": "differ", "stage": "solver", "learned": true}
+{"id": "rare2", "suite": "rare", "evals": 896, "solver_s": 0.1925, "ledger_evals": 6, "verdict": "differ", "stage": "solver", "learned": true}
+{"summary": true, "wall_s": 0.5137, "vmhwm_kb": 90888, "ledger": 3}

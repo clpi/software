@@ -23,6 +23,25 @@ thread_local! {
         std::cell::RefCell::new((Vec::new(), HashMap::new()));
 }
 
+
+/// Idol's // and %: floored (docs/rulings.md), the remainder taking the
+/// divisor's sign; i64::MIN // -1 wraps. Callers handle b == 0.
+fn fdiv(a: i64, b: i64) -> i64 {
+    if b == -1 {
+        return a.wrapping_neg();
+    }
+    let (q, r) = (a / b, a % b);
+    if r != 0 && ((r < 0) != (b < 0)) { q - 1 } else { q }
+}
+
+fn fmod(a: i64, b: i64) -> i64 {
+    if b == -1 {
+        return 0;
+    }
+    let r = a % b;
+    if r != 0 && ((r < 0) != (b < 0)) { r + b } else { r }
+}
+
 fn sym(s: &str) -> u32 {
     SYMS.with(|t| {
         let mut t = t.borrow_mut();
@@ -202,11 +221,11 @@ fn eval(t: &T, env: &HashMap<u32, i64>) -> i64 {
         Op::Shr => k(0).wrapping_shr((k(1) & 63) as u32),
         Op::Div => {
             let b = k(1);
-            if b == 0 { 0 } else { k(0).wrapping_div_euclid(b) }
+            if b == 0 { 0 } else { fdiv(k(0), b) }
         }
         Op::Mod => {
             let b = k(1);
-            if b == 0 { 0 } else { k(0).wrapping_rem_euclid(b) }
+            if b == 0 { 0 } else { fmod(k(0), b) }
         }
         Op::And => k(0) & k(1),
         Op::Or => k(0) | k(1),
@@ -1597,8 +1616,8 @@ fn apply(op: Op, k: &[i64], env: &HashMap<u32, i64>) -> i64 {
         Op::Neg => k[0].wrapping_neg(),
         Op::Shl => k[0].wrapping_shl((k[1] & 63) as u32),
         Op::Shr => k[0].wrapping_shr((k[1] & 63) as u32),
-        Op::Div => if k[1] == 0 { 0 } else { k[0].wrapping_div_euclid(k[1]) },
-        Op::Mod => if k[1] == 0 { 0 } else { k[0].wrapping_rem_euclid(k[1]) },
+        Op::Div => if k[1] == 0 { 0 } else { fdiv(k[0], k[1]) },
+        Op::Mod => if k[1] == 0 { 0 } else { fmod(k[0], k[1]) },
         Op::And => k[0] & k[1],
         Op::Or => k[0] | k[1],
         Op::Xor => k[0] ^ k[1],

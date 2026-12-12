@@ -114,18 +114,17 @@ def apply(op, a, b=None):
         if op == ">>":
             return np.right_shift(a, b & 63)
         if op in DIV:
-            # sem.ev: by zero gives 0; r = x mod |y| (never negative);
-            # x // y = (x - r) / y, which is floor(x / |y|) times sign(y)
-            imin = np.int64(-(1 << 63))
-            big = b == imin                       # |y| = 2^63 does not fit
-            ay = np.where((b == 0) | big, 1, np.abs(b))
-            fl = np.floor_divide(a, ay)
-            r = np.mod(a, ay)
-            fl = np.where(big, np.where(a < 0, -1, 0), fl)
-            r = np.where(big, np.where(a < 0, a - imin, a), r)
+            # sem.ev: by zero gives 0; otherwise floored, as Idol (the
+            # remainder takes the divisor's sign); y = -1 split out so
+            # INT64_MIN // -1 wraps instead of overflowing
+            m1 = b == -1
+            by = np.where((b == 0) | m1, 1, b)
+            with np.errstate(over="ignore"):
+                q = np.where(m1, np.negative(a), np.floor_divide(a, by))
+            r = np.where(m1, 0, np.mod(a, by))
             if op == "%":
                 return np.where(b == 0, 0, r)
-            return np.where(b == 0, 0, np.where(b < 0, -fl, fl))
+            return np.where(b == 0, 0, q)
     raise ValueError(op)
 
 
@@ -155,16 +154,33 @@ def samples(dom, rng):
     return np.array([i64(x) for x in out], dtype=np.int64)
 
 
-R1 = np.array([random.Random(1).getrandbits(63) | 1 for _ in range(NS)], dtype=np.int64)
-R2 = np.array([random.Random(2).getrandbits(63) | 1 for _ in range(NS)], dtype=np.int64)
+_HG = np.random.default_rng(12345)
+H1 = _HG.integers(1, 1 << 62, size=NS, dtype=np.int64) * 2 + 1
+H2 = _HG.integers(1, 1 << 62, size=NS, dtype=np.int64) * 2 + 1
+
+
+def _mix(x):
+    """splitmix64's finalizer, elementwise on uint64: every input bit moves
+    every output bit, so values that differ only in high bits hash apart."""
+    x = x ^ (x >> np.uint64(30))
+    x = x * np.uint64(0xBF58476D1CE4E5B9)
+    x = x ^ (x >> np.uint64(27))
+    x = x * np.uint64(0x94D049BB133111EB)
+    return x ^ (x >> np.uint64(31))
 
 
 def hrows(m):
-    """A 128-bit key per row (a behaviour): two random linear hashes mod
-    2^64. A collision could only make a candidate, which the proof then
-    rejects."""
+    """Two 64-bit keys per row (a behaviour): each sample is mixed with a
+    per-position key and the results summed. A collision could only make
+    a candidate, which the proof then rejects. (Until Dec 11 this was a
+    linear hash whose multipliers were all one value, so any two
+    behaviours with equal sample sums collided and the library kept only
+    one of them.)"""
     with np.errstate(all="ignore"):
-        return (m * R1).sum(axis=-1), (m * R2).sum(axis=-1)
+        u = np.ascontiguousarray(m).view(np.uint64)
+        a = _mix(u ^ H1.view(np.uint64)).sum(axis=-1, dtype=np.uint64)
+        b = _mix(u + H2.view(np.uint64)).sum(axis=-1, dtype=np.uint64)
+        return a.view(np.int64), b.view(np.int64)
 
 
 def hkey(v):

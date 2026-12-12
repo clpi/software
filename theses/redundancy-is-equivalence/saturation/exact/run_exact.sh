@@ -82,8 +82,12 @@ python3 exact/cmp_cc.py results/rules/as_synth.json results/rules/cc_rules.json 
 rm results/rules/as_synth.json
 # one store: grown from its own proved results to a fixpoint, then the
 # sealed half rewritten by replayed derivations and compiled
+# rules nobody wrote that gcc and clang both miss: enumerated, proved at
+# 64 bits, compiled by both at -O2 and scored by llvm-mca (needs both)
+mkdir -p results/discover
+python3 exact/discover.py results/discover/discover.json 3 > results/discover/run.log
 mkdir -p results/store
 rm -f results/store/cc_store.json
-python3 exact/store.py results/synth/synth.json results/store "$IDOL_LIB" $C_ROOTS > results/store/run.log
+python3 exact/store.py results/synth/synth.json results/store "$IDOL_LIB" $C_ROOTS --discovered results/discover/discover.json -- results/loops/loops_undecided.jsonl > results/store/run.log
 python3 exact/cmp_cc.py results/store/store_sealed.json results/store/cc_store.json "$IDOL_LIB" $C_ROOTS > /dev/null
 python3 exact/gate_exact.py results

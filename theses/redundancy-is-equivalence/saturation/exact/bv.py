@@ -4,7 +4,8 @@ Every variable ranges over all 2^64 two's-complement values, and every
 index read idx_s(e) and call f(args) is an uninterpreted function: an
 equality holds only if it holds for every input and every callee.
 Operators match wsat's eval exactly (wrapping arithmetic, shift amount
-taken mod 64, arithmetic right shift, Euclidean division and remainder
+taken mod 64, arithmetic right shift, floored division and remainder as Idol's
+// and % (docs/rulings.md; the remainder takes the divisor's sign),
 with x/0 = x%0 = 0), so a point where eval disagrees is a valid
 counterexample here too.
 """
@@ -83,7 +84,7 @@ class Sem:
         if h == "py<<":
             return a[0] * (2 ** int(k[1]))
         if h == "py>>" and isinstance(k[1], str) and k[1].isdigit():
-            return a[0] / (2 ** int(k[1]))  # Euclidean by a positive divisor = floor
+            return a[0] / (2 ** int(k[1]))  # floored, as Idol, by a positive divisor
         if h in ("py//", "py%"):
             x, y = a
             q = z3.If(y > 0, x / y, (-x) / (-y))  # Python floor division
@@ -135,11 +136,12 @@ class Sem:
             return a[0] >> (a[1] & 63)  # arithmetic, as i64::wrapping_shr
         if h in ("//", "%"):
             x, y = a
-            r = z3.SRem(x, y)
-            r = z3.If(r < 0, r + z3.If(y < 0, -y, y), r)
+            r0 = z3.SRem(x, y)  # the dividend's sign; floor moves it to the divisor's
+            fix = z3.And(r0 != 0, (r0 < 0) != (y < 0))
             if h == "%":
-                return z3.If(y == 0, z3.BitVecVal(0, W), r)
-            return z3.If(y == 0, z3.BitVecVal(0, W), (x - r) / y)
+                return z3.If(y == 0, z3.BitVecVal(0, W), z3.If(fix, r0 + y, r0))
+            q0 = x / y  # truncating; INT64_MIN / -1 wraps, as Idol
+            return z3.If(y == 0, z3.BitVecVal(0, W), z3.If(fix, q0 - 1, q0))
         if h == "&":
             return a[0] & a[1]
         if h == "|":

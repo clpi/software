@@ -150,8 +150,8 @@ class IdolRun:
             x, y = a
             if y == 0:
                 return 0
-            r = x % abs(y)
-            return r if h == "%" else wrap((x - r) // y)
+            # Idol floors (docs/rulings.md): r has the sign of y
+            return x % y if h == "%" else wrap(x // y)
         cmp = {"lt": lambda x, y: x < y, "le": lambda x, y: x <= y,
                "eq": lambda x, y: x == y, "ne": lambda x, y: x != y}
         if h in cmp:

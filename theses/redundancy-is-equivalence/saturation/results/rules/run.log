@@ -1,75 +1,75 @@
 {
- "learning_steps": 1212,
- "groups": 50,
- "rules": 20,
- "not_rules": 30,
+ "learning_steps": 8638,
+ "groups": 115,
+ "rules": 34,
+ "not_rules": 81,
  "families": {
-  "strength reduction": 12,
+  "strength reduction": 16,
   "arithmetic algebra": 3,
-  "bitwise algebra": 5
+  "bitwise algebra": 15
  },
  "sealed": {
-  "components": 688,
-  "rewritten": 85,
-  "cycles_before": 13286,
-  "cycles_after": 5928,
-  "applications": 8518,
-  "outside_grammar": 1422,
+  "components": 796,
+  "rewritten": 66,
+  "cycles_before": 6529,
+  "cycles_after": 4843,
+  "applications": 1003,
+  "outside_grammar": 156,
   "whole_proofs": {
-   "nf": 73,
-   "solver": 12,
-   "unknown": 3
+   "nf": 61,
+   "unknown": 4,
+   "solver": 5
   },
   "disagree": 0,
-  "enum_rewritten": 151,
-  "enum_cycles_after": 11110,
-  "both": 69,
-  "rules_only": 16,
-  "enum_only": 82,
-  "rules_cheaper": 45,
-  "enum_cheaper": 85,
-  "same_cost": 37
+  "enum_rewritten": 258,
+  "enum_cycles_after": 4562,
+  "both": 60,
+  "rules_only": 6,
+  "enum_only": 198,
+  "rules_cheaper": 14,
+  "enum_cheaper": 206,
+  "same_cost": 44
  },
  "learning": {
-  "components": 570,
-  "rewritten": 102
+  "components": 999,
+  "rewritten": 157
  },
- "collect_s": 3.3,
- "learn_s": 265.1,
- "apply_s": 83.3,
- "rules_sealed_s": 1.86,
+ "collect_s": 6.6,
+ "learn_s": 686.9,
+ "apply_s": 95.0,
+ "rules_sealed_s": 0.95,
  "forcing_verdicts_sealed": {
-  "no match": 130755,
-  "forced": 13148,
-  "refused": 1916,
-  "UNKNOWN": 2890
+  "no match": 115862,
+  "refused": 3119,
+  "UNKNOWN": 2960,
+  "forced": 2489
  },
  "search_vs_rules": {
-  "components": 688,
-  "cycles_before": 13286,
+  "components": 796,
+  "cycles_before": 6529,
   "enumeration_alone": {
-   "seconds": 813.5,
-   "cycles_after": 11110,
+   "seconds": 2294.7,
+   "cycles_after": 4562,
    "whole_checks": {
-    "checked": 153,
-    "rejected": 2
+    "checked": 262,
+    "rejected": 4
    },
-   "subterms_searched": 3206,
-   "libraries": 560,
-   "library_terms": 84621112
+   "subterms_searched": 3277,
+   "libraries": 906,
+   "library_terms": 157870909
   },
   "rules_then_enumeration": {
-   "seconds": 670.2,
-   "rules_seconds": 1.82,
+   "seconds": 1615.3,
+   "rules_seconds": 1.2,
    "whole_checks": {
-    "checked": 169,
-    "rejected": 5
+    "checked": 268,
+    "rejected": 4
    },
-   "cycles_after": 5884,
-   "subterms_searched": 2742,
-   "libraries": 434,
-   "library_terms": 57915263
+   "cycles_after": 3980,
+   "subterms_searched": 2879,
+   "libraries": 709,
+   "library_terms": 110744262
   }
  },
- "enum_wall_s_all": 1600.03
+ "enum_wall_s_all": 5087.96
 }

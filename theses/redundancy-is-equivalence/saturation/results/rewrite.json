@@ -1,56 +1,12 @@
 {
- "term_classes_with_savings": 3,
- "sites_rewritten": 4,
- "ops_before": 93,
- "ops_after": 85,
- "ops_saved": 8,
- "unit_pairs_with_savings": 0,
- "unit_ops_saved": 0,
+ "term_classes_with_savings": 1,
+ "sites_rewritten": 2,
+ "ops_before": 88,
+ "ops_after": 86,
+ "ops_saved": 2,
+ "unit_pairs_with_savings": 1,
+ "unit_ops_saved": 30,
  "terms": [
-  {
-   "language": "idol",
-   "cheapest": "(// v 128)",
-   "ops": 1,
-   "saved_ops": 4,
-   "members": [
-    {
-     "term": "(// (- v (% (+ (% v 128) 128) 128)) 128)",
-     "ops": 5,
-     "sites": [
-      "leb128/leb128.id:senc.b1:v"
-     ]
-    },
-    {
-     "term": "(// v 128)",
-     "ops": 1,
-     "sites": [
-      "leb128/leb128.id:uenc.b1:v"
-     ]
-    }
-   ]
-  },
-  {
-   "language": "idol",
-   "cheapest": "(% v 128)",
-   "ops": 1,
-   "saved_ops": 2,
-   "members": [
-    {
-     "term": "(% (+ (% v 128) 128) 128)",
-     "ops": 3,
-     "sites": [
-      "leb128/leb128.id:senc.b1:r"
-     ]
-    },
-    {
-     "term": "(% v 128)",
-     "ops": 1,
-     "sites": [
-      "leb128/leb128.id:uenc.b1:b"
-     ]
-    }
-   ]
-  },
   {
    "language": "idol",
    "cheapest": "(+ (+ (+ (+ b (+ a (idx s i))) (+ (+ a (idx s i)) (idx s (+ i 1)))) (+ (+ (+ a (idx s i)) (idx s (+ i 1))) (idx s (+ (+ i 1) 1)))) (+ (+ (+ (+ a (idx s i)) (idx s (+ i 1))) (idx s (+ (+ i 1) 1))) (idx s (+ (+ (+ i 1) 1) 1))))",
@@ -73,5 +29,15 @@
    ]
   }
  ],
- "units": []
+ "units": [
+  {
+   "level": "run",
+   "a": "c idol-lib-8e2a093/hmac/realize.c:sha256_block.loop3",
+   "b": "c idol-lib-8e2a093/sha256/realize.c:block.loop3",
+   "a_ops": 179,
+   "b_ops": 149,
+   "saved_ops": 30,
+   "cheaper": "c idol-lib-8e2a093/sha256/realize.c:block.loop3"
+  }
+ ]
 }

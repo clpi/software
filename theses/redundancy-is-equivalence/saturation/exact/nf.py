@@ -123,7 +123,7 @@ def key_of(p):
 
 # Low bits and right shifts by constants, exactly:
 #   x % 2^k  = x & (2^k - 1) = low_k(x), the residue of x mod 2^k
-#   x // 2^k = x >> k         = shr_k(x)   (Euclidean, positive divisor)
+#   x // 2^k = x >> k         = shr_k(x)   (floored, positive divisor)
 # low_k(x) depends only on x mod 2^k, so its key is x's canonical form
 # modulo 2^k, where any low_j(q) with j >= k counts as q (it is
 # congruent to q mod 2^k). shr_k(x) ignores x's low k bits, so its key
@@ -241,7 +241,7 @@ def poly(t, memo):
         r = pmul(poly(k[0], memo), const(1 << int(k[1])))
     elif h in ("py%", "py//", "py>>") and isconst(k[1]) and int(k[1]) > 0 and inrange(k[0]):
         # the dividend's integer value is its 64-bit value, and floor and
-        # Euclidean division agree for a positive divisor: the Python
+        # Idol's floored division agree for a positive divisor: the Python
         # operator is the 64-bit one on the same argument
         r = poly((h[2:], k[0], k[1]), memo)
     elif h in PYATOM:
