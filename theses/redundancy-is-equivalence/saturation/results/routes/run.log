@@ -1,0 +1,29 @@
+{
+ "equalities": 73,
+ "rules": 423,
+ "strategies": 10,
+ "routes": 843,
+ "routes_by_kind": {
+  "derivation": 730,
+  "normal form": 64,
+  "solver": 49
+ },
+ "distinct_targets": 73,
+ "equalities_with_2plus_targets": 0,
+ "frontier_routes": 146,
+ "frontier_unsupported_by_weights": 0,
+ "unsupported_reached_by_lexicographic": 0,
+ "reselection_agrees_with_full_search": "29200/29200",
+ "reselect_us_per_equality": 12.88,
+ "retroactive": {
+  "rules_old": 135,
+  "rules_appended": 288,
+  "equalities_touched": 69,
+  "equal_to_cold": true,
+  "best_route_improved": 8,
+  "cold_s": 310.4,
+  "retroactive_s": 322.1
+ },
+ "wall_s": 632.9
+}
+EXIT 0

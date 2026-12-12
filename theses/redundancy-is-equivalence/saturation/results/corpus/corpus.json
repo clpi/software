@@ -1,0 +1,180 @@
+{
+ "stats": {
+  "components": 1795,
+  "subterms": 3301,
+  "libraries": 655,
+  "libraries_out_of_memory": 2,
+  "subterms_in_those": 2,
+  "subterms_with_candidates": 2384,
+  "candidates": 16705,
+  "enumerate_s": 948.6,
+  "compiled_subterms": 2384,
+  "compile_s": 110.9,
+  "fewer_instructions_both": 21,
+  "faster_mca_both": 10,
+  "proofs": {
+   "nf": 0,
+   "solver": 3,
+   "differ": 1,
+   "unknown": 23
+  },
+  "misses": 3,
+  "miss_sites": 3,
+  "misses_by_language": {
+   "idol": 0,
+   "c": 3
+  },
+  "select_prove_s": 1385.5,
+  "timing": {
+   "gcc": {
+    "sums_agree": 3,
+    "of": 3,
+    "faster_3pct": 3,
+    "slower_3pct": 0,
+    "ns_per_element_before": 2.025,
+    "ns_per_element_after": 1.417
+   },
+   "clang": {
+    "sums_agree": 3,
+    "of": 3,
+    "faster_3pct": 1,
+    "slower_3pct": 0,
+    "ns_per_element_before": 1.684,
+    "ns_per_element_after": 1.21
+   }
+  },
+  "bench_s": 0.3,
+  "wall_s": 2445.3,
+  "compilers": {
+   "gcc": "gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+   "clang": "Ubuntu clang version 18.1.3 (1ubuntu1)"
+  }
+ },
+ "misses": [
+  {
+   "i": 26,
+   "before": "(% (& (% (& (& (+ (& (* (& r:d:0c83be 255) 256) 4294967295) (& r:d:218563 255)) 4294967295) 4294967295) 2025) 4294967295) 45)",
+   "after": "(% (+ r:d:218563 (<< r:d:0c83be 8)) 45)",
+   "domains": {
+    "r:d:0c83be": "u8",
+    "r:d:218563": "u8"
+   },
+   "sites": [
+    "c idol-lib-8e2a093/base45/realize.c:base45_encode.loop1:c0"
+   ],
+   "proof": "solver",
+   "params": "uint8_t v_x0, uint8_t v_x1",
+   "c_before": "RM(((RM(((((((int64_t)((uint64_t)(((((int64_t)((uint64_t)(((v_x0) & (((int64_t)255ULL)))) * (uint64_t)(((int64_t)256ULL))))) & (((int64_t)4294967295ULL)))) + (uint64_t)(((v_x1) & (((int64_t)255ULL))))))) & (((int64_t)4294967295ULL)))) & (((int64_t)4294967295ULL))), ((int64_t)2025ULL))) & (((int64_t)4294967295ULL))), ((int64_t)45ULL))",
+   "c_after": "RM(((int64_t)((uint64_t)(v_x1) + (uint64_t)(((int64_t)((uint64_t)(v_x0) << ((((int64_t)8ULL)) & 63)))))), ((int64_t)45ULL))",
+   "gcc_ins": [
+    20,
+    15
+   ],
+   "clang_ins": [
+    20,
+    7
+   ],
+   "gcc_mca": [
+    4.0,
+    2.2
+   ],
+   "clang_mca": [
+    5.0,
+    2.0
+   ],
+   "gcc_ns": [
+    1.4112,
+    0.9367
+   ],
+   "gcc_same_sum": true,
+   "clang_ns": [
+    1.1966,
+    0.722
+   ],
+   "clang_same_sum": true
+  },
+  {
+   "i": 1386,
+   "before": "(+ (- (^ (& n 4294967295) 2147483648) 2147483648) (- (^ (& (& (& (& v 4294967295) 1) 4294967295) 4294967295) 2147483648) 2147483648))",
+   "after": "(+ n (& v 1))",
+   "domains": {
+    "n": "i32",
+    "v": "u32"
+   },
+   "sites": [
+    "c idol-lib-8e2a093/bloom/realize.c:bits.loop1.loop1:n"
+   ],
+   "proof": "solver",
+   "params": "int32_t v_x0, uint32_t v_x1",
+   "c_before": "((int64_t)((uint64_t)(((int64_t)((uint64_t)(((((v_x0) & (((int64_t)4294967295ULL)))) ^ (((int64_t)2147483648ULL)))) - (uint64_t)(((int64_t)2147483648ULL))))) + (uint64_t)(((int64_t)((uint64_t)(((((((((((v_x1) & (((int64_t)4294967295ULL)))) & (((int64_t)1ULL)))) & (((int64_t)4294967295ULL)))) & (((int64_t)4294967295ULL)))) ^ (((int64_t)2147483648ULL)))) - (uint64_t)(((int64_t)2147483648ULL)))))))",
+   "c_after": "((int64_t)((uint64_t)(v_x0) + (uint64_t)(((v_x1) & (((int64_t)1ULL))))))",
+   "gcc_ins": [
+    8,
+    5
+   ],
+   "clang_ins": [
+    6,
+    4
+   ],
+   "gcc_mca": [
+    1.2,
+    1.0
+   ],
+   "clang_mca": [
+    0.8,
+    0.5
+   ],
+   "gcc_ns": [
+    0.387,
+    0.3018
+   ],
+   "gcc_same_sum": true,
+   "clang_ns": [
+    0.3381,
+    0.3385
+   ],
+   "clang_same_sum": true
+  },
+  {
+   "i": 1614,
+   "before": "(- (^ (& (& (& (& (>> (& b 4294967295) 23) (& 255 4294967295)) 4294967295) 4294967295) 4294967295) 2147483648) 2147483648)",
+   "after": "(& 255 (>> b 23))",
+   "domains": {
+    "b": "u32"
+   },
+   "sites": [
+    "c idol-lib-8e2a093/half/realize.c:f2h:return"
+   ],
+   "proof": "solver",
+   "params": "uint32_t v_x0",
+   "c_before": "((int64_t)((uint64_t)(((((((((((((((v_x0) & (((int64_t)4294967295ULL)))) >> ((((int64_t)23ULL)) & 63))) & (((((int64_t)255ULL)) & (((int64_t)4294967295ULL)))))) & (((int64_t)4294967295ULL)))) & (((int64_t)4294967295ULL)))) & (((int64_t)4294967295ULL)))) ^ (((int64_t)2147483648ULL)))) - (uint64_t)(((int64_t)2147483648ULL))))",
+   "c_after": "((((int64_t)255ULL)) & (((v_x0) >> ((((int64_t)23ULL)) & 63))))",
+   "gcc_ins": [
+    6,
+    4
+   ],
+   "clang_ins": [
+    5,
+    3
+   ],
+   "gcc_mca": [
+    1.0,
+    0.5
+   ],
+   "clang_mca": [
+    0.7,
+    0.5
+   ],
+   "gcc_ns": [
+    0.2264,
+    0.1781
+   ],
+   "gcc_same_sum": true,
+   "clang_ns": [
+    0.1492,
+    0.1491
+   ],
+   "clang_same_sum": true
+  }
+ ]
+}

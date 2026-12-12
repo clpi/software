@@ -168,7 +168,6 @@ def fire(t, rules, doms, pick):
                 return orient(val)
             if best is None or cost(val) < cost(best):
                 best = val
-            break
     return None if best is None else orient(best)
 
 
@@ -216,7 +215,6 @@ def fire_logged(t, rules, doms):
             if v == FORCED and cost(val) < cost(t):
                 if best is None or cost(val) < cost(best):
                     best, which, sw = val, i, f
-                break
     return (None if best is None else orient(best)), which, sw
 
 
@@ -562,6 +560,15 @@ def _ckpt_key(argv):
         h.update(a.encode() + b"\0")
         if os.path.isfile(a):
             h.update(open(a, "rb").read())
+        elif os.path.isdir(a):
+            # a corpus root: every source file under it, by path, size and
+            # time, as units.collect_cached keys its cache
+            for dp, dn, fn in os.walk(a):
+                dn[:] = sorted(x for x in dn if not x.startswith("."))
+                for f in sorted(fn):
+                    if f.endswith((".id", ".c", ".h", ".py")):
+                        st = os.stat(os.path.join(dp, f))
+                        h.update(f"{dp}/{f}:{st.st_size}:{st.st_mtime_ns}".encode())
     return h.hexdigest()
 
 
@@ -587,15 +594,16 @@ def _ckpt_save(path, state):
     # rebuilt on first use after a resume
     state = dict(state, store={k: {a: b for a, b in r.items() if not a.startswith("_")}
                                for k, r in state["store"].items()})
-    fd, tmp = tempfile.mkstemp(dir=os.path.dirname(path), suffix=".tmp")
+    tmp = None
     try:
+        fd, tmp = tempfile.mkstemp(dir=os.path.dirname(path), suffix=".tmp")
         with os.fdopen(fd, "wb") as f:
             pickle.dump(state, f)
         os.chmod(tmp, 0o600)
         os.replace(tmp, path)
     except Exception as e:  # a checkpoint is a convenience, never a failure
         print(json.dumps({"checkpoint_not_saved": repr(e)[:200]}), flush=True, file=sys.stderr)
-        if os.path.exists(tmp):
+        if tmp and os.path.exists(tmp):
             os.unlink(tmp)
 
 
@@ -609,6 +617,8 @@ def main():
     disc = None
     if "--discovered" in args:
         i = args.index("--discovered")
+        if i + 1 >= len(args):
+            sys.exit("--discovered needs a file")
         disc = args[i + 1]
         args = args[:i] + args[i + 2:]
     synth_p, out_dir, idol = args[:3]

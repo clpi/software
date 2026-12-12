@@ -91,8 +91,13 @@ def main(out, idol=None):
         if idol:
             with tempfile.TemporaryDirectory() as tmp:
                 row["kernels"] = [kernel(idol, k, p, s, tmp) for k, p, s in ks]
-        row["offer"] = v == "proved" and all(
-            k.get("same_output") and k.get("rule_ms", 1e9) < k.get("as_written_ms", 0) for k in row.get("kernels", []))
+        # offered only with evidence: proved, and on at least one kernel it
+        # was applied to, the same output and faster on every such kernel
+        ks_run = [k for k in row.get("kernels", []) if k.get("applied")]
+        row["offer"] = v == "proved" and bool(ks_run) and all(
+            k.get("same_output") and k.get("rule_ms", 1e9) < k.get("as_written_ms", 0) for k in ks_run)
+        if v == "proved" and not ks_run:
+            row["offer_reason"] = "unmeasured: no bench kernel uses it"
         res.append(row)
         print(json.dumps(row), flush=True)
     commit = None

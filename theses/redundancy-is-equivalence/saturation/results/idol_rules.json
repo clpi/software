@@ -32,12 +32,12 @@
     {
      "kernel": "xsft",
      "applied": 3,
-     "as_written_ms": 24.5,
+     "as_written_ms": 26.1,
      "as_written_out": "2771604552153795616 (exit 0)",
-     "rule_ms": 27.5,
+     "rule_ms": 27.1,
      "rule_out": "2771604552153795616 (exit 0)",
-     "clang_O2_ms": 36.1,
-     "gcc_O2_ms": 40.5,
+     "clang_O2_ms": 34.2,
+     "gcc_O2_ms": 38.2,
      "same_output": true
     }
    ],
@@ -67,7 +67,8 @@
    "proof": "proved",
    "seconds": 0.0,
    "kernels": [],
-   "offer": true
+   "offer": false,
+   "offer_reason": "unmeasured: no bench kernel uses it"
   },
   {
    "rule": "and_from_sum",
@@ -93,7 +94,8 @@
    "proof": "proved",
    "seconds": 0.0,
    "kernels": [],
-   "offer": true
+   "offer": false,
+   "offer_reason": "unmeasured: no bench kernel uses it"
   },
   {
    "rule": "or_from_sum",
@@ -119,7 +121,8 @@
    "proof": "proved",
    "seconds": 0.0,
    "kernels": [],
-   "offer": true
+   "offer": false,
+   "offer_reason": "unmeasured: no bench kernel uses it"
   },
   {
    "rule": "mod_from_div",
@@ -150,21 +153,21 @@
      "applied": 1,
      "as_written_ms": 15.9,
      "as_written_out": "47499986 (exit 0)",
-     "rule_ms": 17.0,
+     "rule_ms": 15.7,
      "rule_out": "47499986 (exit 0)",
-     "clang_O2_ms": 16.6,
-     "gcc_O2_ms": 25.6,
+     "clang_O2_ms": 16.8,
+     "gcc_O2_ms": 25.8,
      "same_output": true
     },
     {
      "kernel": "divd",
      "applied": 1,
-     "as_written_ms": 16.2,
+     "as_written_ms": 13.8,
      "as_written_out": "88594515 (exit 0)",
-     "rule_ms": 21.2,
+     "rule_ms": 21.0,
      "rule_out": "88594515 (exit 0)",
-     "clang_O2_ms": 12.8,
-     "gcc_O2_ms": 15.5,
+     "clang_O2_ms": 11.3,
+     "gcc_O2_ms": 13.8,
      "same_output": true
     }
    ],

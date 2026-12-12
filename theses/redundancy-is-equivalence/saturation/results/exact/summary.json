@@ -1553,7 +1553,7 @@
   {
    "gate": "rule store fed back into loop matching: it read every pair loop matching left undecided, each counted once",
    "pass": true,
-   "detail": "609 pairs (loops: 609): 4 proved, 17 refuted, 588 undecided"
+   "detail": "609 pairs (loops: 609): 5 proved, 20 refuted, 584 undecided"
   },
   {
    "gate": "discovery: every rule gcc and clang both miss is proved again here at 64 bits, both compilers give its left side more instructions and a slower llvm-mca score, and the store took them",
@@ -1564,6 +1564,26 @@
    "gate": "rule store rewrites compiled with gcc and clang -O2: of this run's rewrites, agree on random inputs, none kept larger",
    "pass": true,
    "detail": "gcc: 1430 -> 1341; clang: 1222 -> 1106"
+  },
+  {
+   "gate": "compiler misses on real code: results present",
+   "pass": true,
+   "detail": "corpus.json"
+  },
+  {
+   "gate": "compiler misses on real code: each is proved, smaller and faster (llvm-mca) under both gcc and clang -O2, and its timed loop sums agree with the original's",
+   "pass": true,
+   "detail": "2384 subterms with equal forms, 16705 candidates; 21 smaller under both, 10 faster, 3 proved (23 undecided); ns/element gcc 2.025 -> 1.417, clang 1.684 -> 1.21"
+  },
+  {
+   "gate": "proof routes: results present",
+   "pass": true,
+   "detail": "routes.json"
+  },
+  {
+   "gate": "proof routes: every reweighting and every lexicographic order selects from the frontier what it selects from all routes, and appending rules retroactively gives the cold search's routes plus the old",
+   "pass": true,
+   "detail": "73 equalities, 843 routes {'derivation': 730, 'normal form': 64, 'solver': 49}, frontier 146; 29200/29200 selections agree; 288 rules appended touch 69, best route improved for 8"
   },
   {
    "gate": "rewrites: every cheaper form comes from a proven class",
