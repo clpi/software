@@ -337,17 +337,17 @@ def bench(misses):
     src += [SPELLINGS[0]]
     src.append(f"static uint64_t A[3][{N_IN}];")
     src.append("static double now(void) { struct timespec t; clock_gettime(CLOCK_MONOTONIC, &t); return t.tv_sec * 1e9 + t.tv_nsec; }")
-    drv = ["int main(int argc, char **argv) {", "  int64_t sb, sa; double tb, ta, t;"]
+    drv = ["int main(int argc, char **argv) {", "  uint64_t sb, sa; double tb, ta, t;"]
     for n, m in enumerate(misses):
         ps = [p.rsplit(" ", 1) for p in m["params"].split(", ")] if m["params"] != "void" else []
         types = [p[0] for p in ps]
         for tag in ("before", "after"):
             src.append(f"static inline int64_t {tag}_{n}({m['params']}) {{ return {m['c_' + tag]}; }}")
             args = ", ".join(f"({ty})A[{k}][i]" for k, ty in enumerate(types))
-            src.append(f"__attribute__((noinline)) int64_t loop_{tag}_{n}(void) {{ int64_t s = 0; "
-                       f"for (int i = 0; i < {N_IN}; i++) s += {tag}_{n}({args}); return s; }}")
+            src.append(f"__attribute__((noinline)) uint64_t loop_{tag}_{n}(void) {{ uint64_t s = 0; "
+                       f"for (int i = 0; i < {N_IN}; i++) s += (uint64_t){tag}_{n}({args}); return s; }}")
         for tag, v in (("before", "b"), ("after", "a")):
-            drv.append(f"  s{v} = 0; t{v} = 1e30; for (int r = 0; r < 5; r++) {{ t = now(); int64_t s = 0;"
+            drv.append(f"  s{v} = 0; t{v} = 1e30; for (int r = 0; r < 5; r++) {{ t = now(); uint64_t s = 0;"
                        f" for (int k = 0; k < {REPS}; k++) {{ __asm__ volatile(\"\" ::: \"memory\"); s += loop_{tag}_{n}(); }} t = now() - t; if (t < t{v}) t{v} = t; s{v} = s; }}")
         drv.append(f'  printf("{n} %d %.4f %.4f\\n", sb == sa, tb / {N_IN * REPS}.0, ta / {N_IN * REPS}.0);')
     # inputs: each column drawn from the widest domain any miss gives it;
