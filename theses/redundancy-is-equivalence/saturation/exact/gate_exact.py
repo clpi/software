@@ -333,6 +333,36 @@ def main(d):
                      for c in ("gcc", "clang")),
              "; ".join(f"{c}: {K['stats']['selected'][c]['before']} -> {K['stats']['selected'][c]['after']}"
                        for c in ("gcc", "clang")))
+    cj = os.path.join(d, "corpus", "corpus.json")
+    gate("compiler misses on real code: results present", os.path.exists(cj), "corpus.json")
+    if os.path.exists(cj):
+        C = json.load(open(cj))
+        cs, ms = C["stats"], C["misses"]
+        ok = all(m["proof"] in ("nf", "solver") and m["gcc_ins"][1] < m["gcc_ins"][0]
+                 and m["clang_ins"][1] < m["clang_ins"][0] and m["gcc_mca"][1] < m["gcc_mca"][0]
+                 and m["clang_mca"][1] < m["clang_mca"][0] and m.get("gcc_same_sum") and m.get("clang_same_sum")
+                 for m in ms)
+        gate("compiler misses on real code: each is proved, smaller and faster (llvm-mca) under both gcc and "
+             "clang -O2, and its timed loop sums agree with the original's",
+             cs["subterms_with_candidates"] > 0 and ok,
+             f"{cs['subterms_with_candidates']} subterms with equal forms, {cs['candidates']} candidates; "
+             f"{cs['fewer_instructions_both']} smaller under both, {cs['faster_mca_both']} faster, {len(ms)} proved "
+             f"({cs['proofs']['unknown']} undecided); ns/element gcc {cs['timing'].get('gcc', {}).get('ns_per_element_before')}"
+             f" -> {cs['timing'].get('gcc', {}).get('ns_per_element_after')}, clang "
+             f"{cs['timing'].get('clang', {}).get('ns_per_element_before')} -> "
+             f"{cs['timing'].get('clang', {}).get('ns_per_element_after')}")
+    rj = os.path.join(d, "routes", "routes.json")
+    gate("proof routes: results present", os.path.exists(rj), "routes.json")
+    if os.path.exists(rj):
+        Rt = json.load(open(rj))["stats"]
+        a, b = Rt["reselection_agrees_with_full_search"].split("/")
+        gate("proof routes: every reweighting and every lexicographic order selects from the frontier what it "
+             "selects from all routes, and appending rules retroactively gives the cold search's routes plus the old",
+             a == b and int(b) > 0 and Rt["retroactive"]["equal_to_cold"] and Rt["frontier_routes"] > 0,
+             f"{Rt['equalities']} equalities, {Rt['routes']} routes {Rt['routes_by_kind']}, frontier "
+             f"{Rt['frontier_routes']}; {a}/{b} selections agree; {Rt['retroactive']['rules_appended']} rules "
+             f"appended touch {Rt['retroactive']['equalities_touched']}, best route improved for "
+             f"{Rt['retroactive']['best_route_improved']}")
     rw = os.path.join(d, "rewrite.json")
     if os.path.exists(rw):
         R = json.load(open(rw))

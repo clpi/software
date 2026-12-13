@@ -1,7 +1,7 @@
-{"round": 1, "order_dependent_learning_components": 7, "divergence_steps": 7, "residual_steps": 3437, "rules_added": 14, "rules_total": 134, "added_from": {"divergence": 3, "residual search": 11}, "seconds": 1839.0}
-{"round": 2, "order_dependent_learning_components": 1, "divergence_steps": 1, "residual_steps": 2252, "rules_added": 1, "rules_total": 135, "added_from": {"divergence": 1, "residual search": 0}, "seconds": 1842.1}
-{"round": 3, "order_dependent_learning_components": 0, "divergence_steps": 0, "residual_steps": 2252, "rules_added": 0, "rules_total": 135, "added_from": {"divergence": 0, "residual search": 0}, "seconds": 1785.3}
-{"completion": {"rules_before": 135, "rule_overlaps": 2953, "overlap_probes": 1569, "diverging_before": 1205, "overlap_steps": 1309, "rules_added": 288, "rules_after": 423, "diverging_after": 777, "seconds": 865.6}}
+{"round": 1, "order_dependent_learning_components": 7, "divergence_steps": 7, "residual_steps": 3437, "rules_added": 14, "rules_total": 134, "added_from": {"divergence": 3, "residual search": 11}, "seconds": 1857.6}
+{"round": 2, "order_dependent_learning_components": 1, "divergence_steps": 1, "residual_steps": 2252, "rules_added": 1, "rules_total": 135, "added_from": {"divergence": 1, "residual search": 0}, "seconds": 1899.9}
+{"round": 3, "order_dependent_learning_components": 0, "divergence_steps": 0, "residual_steps": 2252, "rules_added": 0, "rules_total": 135, "added_from": {"divergence": 0, "residual search": 0}, "seconds": 1808.5}
+{"completion": {"rules_before": 135, "rule_overlaps": 2953, "overlap_probes": 1569, "diverging_before": 1205, "overlap_steps": 1309, "rules_added": 288, "rules_after": 423, "diverging_after": 777, "seconds": 826.8}}
 {
  "rounds": [
   {
@@ -11,7 +11,7 @@
    "groups": 115,
    "rules_added": 34,
    "rules_total": 34,
-   "seconds": 688.7
+   "seconds": 671.3
   },
   {
    "round": 0,
@@ -20,7 +20,7 @@
    "groups": 273,
    "rules_added": 86,
    "rules_total": 120,
-   "seconds": 221.8,
+   "seconds": 240.8,
    "discovery": {
     "K": 3,
     "vars": [
@@ -72,7 +72,7 @@
     "divergence": 3,
     "residual search": 11
    },
-   "seconds": 1839.0
+   "seconds": 1857.6
   },
   {
    "round": 2,
@@ -85,7 +85,7 @@
     "divergence": 1,
     "residual search": 0
    },
-   "seconds": 1842.1
+   "seconds": 1899.9
   },
   {
    "round": 3,
@@ -98,7 +98,7 @@
     "divergence": 0,
     "residual search": 0
    },
-   "seconds": 1785.3
+   "seconds": 1808.5
   }
  ],
  "completion": {
@@ -110,7 +110,7 @@
   "rules_added": 288,
   "rules_after": 423,
   "diverging_after": 777,
-  "seconds": 865.6
+  "seconds": 826.8
  },
  "families": {
   "term": 423,
@@ -144,7 +144,7 @@
  "sealed_final_cycles_checked": 4471,
  "sealed_rules_then_enumeration": {
   "cycles_after": 3611,
-  "seconds": 1254.2,
+  "seconds": 1228.9,
   "whole_checks": {
    "checked": 268,
    "rejected": 0
@@ -152,9 +152,9 @@
  },
  "loop_matching_feedback": {
   "pairs": 609,
-  "proved_after_store": 4,
-  "differ_after_store": 17,
-  "still_unknown": 588,
+  "proved_after_store": 5,
+  "differ_after_store": 20,
+  "still_unknown": 584,
   "examples": [
    {
     "a": "(% (+ (& d 4294967295) (% (+ (+ (+ (+ (% (^ (^ (% (| (>> (& e 4294967295) 6) (<< (& e 4294967295) (- 32 6))) 4294967296) (% (| (>> (& e 4294967295) 11) (<< (& e 4294967295) (- 32 11))) 4294967296)) (%",
@@ -175,6 +175,11 @@
     "a": "(ite (ne (ite (ne (ite (ne (ne (ite (ne (ne (ite (ne (ne (le 0 (- (^ (& i 4294967295) 2147483648) 2147483648)) 0) 0) (ne (le (- (^ (& i 4294967295) 2147483648) 2147483648) 64) 0) 0) 0) 0) (ne (ite (ne",
     "b": "(ite (ne (ite (ne (ite (ne (ne (ite (ne (ne (ite (ne (ne (le 0 (- (^ (& i 4294967295) 2147483648) 2147483648)) 0) 0) (ne (le (- (^ (& i 4294967295) 2147483648) 2147483648) 64) 0) 0) 0) 0) (ne (ite (ne",
     "proof": "solver"
+   },
+   {
+    "a": "(- (+ (* (ite (lt (- (ite (le (& m 4294967295) 2) (- (& y 4294967295) 1) (& y 4294967295)) (* (// (ite (le (& m 4294967295) 2) (- (& y 4294967295) 1) (& y 4294967295)) 400) 400)) 0) (- (// (ite (le (&",
+    "b": "(py (- (+ (* (py// (pyite (pycmp!= (pycmp<= (& m 4294967295) 2) 0) (- (& y 4294967295) 1) (& y 4294967295)) 400) 146097) (+ (- (+ (* (- (pyite (pycmp!= (pycmp<= (& m 4294967295) 2) 0) (- (& y 42949672",
+    "proof": "solver"
    }
   ]
  },
@@ -184,6 +189,6 @@
   "steps": 86,
   "rules_that_fired": 4
  },
- "wall_s": 9042.1,
+ "wall_s": 9061.9,
  "resumed_after_stage": null
 }

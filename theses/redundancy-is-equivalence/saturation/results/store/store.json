@@ -19505,67 +19505,6 @@
   },
   {
    "family": "term",
-   "id": "t_203c0ca5c04b",
-   "text": "(& (+ (- (^ ?0 ?1) ?0) ?1) $0) -> (#t dec $0) if [('pow2', '$0'), ('lowmask', '$0')]",
-   "premises": [
-    [
-     "pow2",
-     "$0"
-    ],
-    [
-     "lowmask",
-     "$0"
-    ]
-   ],
-   "instances": 1,
-   "rule": {
-    "lhs": [
-     "&",
-     [
-      "+",
-      [
-       "-",
-       [
-        "^",
-        "?0",
-        "?1"
-       ],
-       "?0"
-      ],
-      "?1"
-     ],
-     "$0"
-    ],
-    "rhs": [
-     "#lit",
-     0
-    ],
-    "choice": [
-     [
-      "dec",
-      "$0"
-     ]
-    ],
-    "premises": [
-     [
-      "pow2",
-      "$0"
-     ],
-     [
-      "lowmask",
-      "$0"
-     ]
-    ]
-   },
-   "proof": {
-    "kind": "bv64",
-    "scope": "every value meeting the premises"
-   },
-   "origin": "rule overlaps",
-   "round": 6
-  },
-  {
-   "family": "term",
    "id": "t_d0610b8b40d1",
    "text": "(& (+ (- (^ ?0 ?1) ?0) (- (^ ?0 ?1) ?0)) $0) -> (#t dec $0) if [('pow2', '$0'), ('lowmask', '$0')]",
    "premises": [
@@ -19635,8 +19574,8 @@
   },
   {
    "family": "term",
-   "id": "t_d2606e73e2c7",
-   "text": "(& (+ (- (^ ?0 ?1) ?1) ?0) $0) -> (#t dec $0) if [('pow2', '$0'), ('lowmask', '$0')]",
+   "id": "t_203c0ca5c04b",
+   "text": "(& (+ (- (^ ?0 ?1) ?0) ?1) $0) -> (#t dec $0) if [('pow2', '$0'), ('lowmask', '$0')]",
    "premises": [
     [
      "pow2",
@@ -19660,9 +19599,9 @@
         "?0",
         "?1"
        ],
-       "?1"
+       "?0"
       ],
-      "?0"
+      "?1"
      ],
      "$0"
     ],
@@ -19732,6 +19671,67 @@
        ],
        "?1"
       ]
+     ],
+     "$0"
+    ],
+    "rhs": [
+     "#lit",
+     0
+    ],
+    "choice": [
+     [
+      "dec",
+      "$0"
+     ]
+    ],
+    "premises": [
+     [
+      "pow2",
+      "$0"
+     ],
+     [
+      "lowmask",
+      "$0"
+     ]
+    ]
+   },
+   "proof": {
+    "kind": "bv64",
+    "scope": "every value meeting the premises"
+   },
+   "origin": "rule overlaps",
+   "round": 6
+  },
+  {
+   "family": "term",
+   "id": "t_d2606e73e2c7",
+   "text": "(& (+ (- (^ ?0 ?1) ?1) ?0) $0) -> (#t dec $0) if [('pow2', '$0'), ('lowmask', '$0')]",
+   "premises": [
+    [
+     "pow2",
+     "$0"
+    ],
+    [
+     "lowmask",
+     "$0"
+    ]
+   ],
+   "instances": 1,
+   "rule": {
+    "lhs": [
+     "&",
+     [
+      "+",
+      [
+       "-",
+       [
+        "^",
+        "?0",
+        "?1"
+       ],
+       "?1"
+      ],
+      "?0"
      ],
      "$0"
     ],
@@ -19895,6 +19895,67 @@
   },
   {
    "family": "term",
+   "id": "t_4b2026c8b4a3",
+   "text": "(& (+ (^ (+ ?0 ?1) ?0) ?1) $0) -> (#t dec $0) if [('pow2', '$0'), ('lowmask', '$0')]",
+   "premises": [
+    [
+     "pow2",
+     "$0"
+    ],
+    [
+     "lowmask",
+     "$0"
+    ]
+   ],
+   "instances": 1,
+   "rule": {
+    "lhs": [
+     "&",
+     [
+      "+",
+      [
+       "^",
+       [
+        "+",
+        "?0",
+        "?1"
+       ],
+       "?0"
+      ],
+      "?1"
+     ],
+     "$0"
+    ],
+    "rhs": [
+     "#lit",
+     0
+    ],
+    "choice": [
+     [
+      "dec",
+      "$0"
+     ]
+    ],
+    "premises": [
+     [
+      "pow2",
+      "$0"
+     ],
+     [
+      "lowmask",
+      "$0"
+     ]
+    ]
+   },
+   "proof": {
+    "kind": "bv64",
+    "scope": "every value meeting the premises"
+   },
+   "origin": "rule overlaps",
+   "round": 6
+  },
+  {
+   "family": "term",
    "id": "t_39f9841f9f84",
    "text": "(& (+ (^ (+ ?0 ?1) ?0) (^ (+ ?0 ?1) ?0)) $0) -> (#t dec $0) if [('pow2', '$0'), ('lowmask', '$0')]",
    "premises": [
@@ -19931,67 +19992,6 @@
        ],
        "?0"
       ]
-     ],
-     "$0"
-    ],
-    "rhs": [
-     "#lit",
-     0
-    ],
-    "choice": [
-     [
-      "dec",
-      "$0"
-     ]
-    ],
-    "premises": [
-     [
-      "pow2",
-      "$0"
-     ],
-     [
-      "lowmask",
-      "$0"
-     ]
-    ]
-   },
-   "proof": {
-    "kind": "bv64",
-    "scope": "every value meeting the premises"
-   },
-   "origin": "rule overlaps",
-   "round": 6
-  },
-  {
-   "family": "term",
-   "id": "t_4b2026c8b4a3",
-   "text": "(& (+ (^ (+ ?0 ?1) ?0) ?1) $0) -> (#t dec $0) if [('pow2', '$0'), ('lowmask', '$0')]",
-   "premises": [
-    [
-     "pow2",
-     "$0"
-    ],
-    [
-     "lowmask",
-     "$0"
-    ]
-   ],
-   "instances": 1,
-   "rule": {
-    "lhs": [
-     "&",
-     [
-      "+",
-      [
-       "^",
-       [
-        "+",
-        "?0",
-        "?1"
-       ],
-       "?0"
-      ],
-      "?1"
      ],
      "$0"
     ],
@@ -20753,67 +20753,6 @@
   },
   {
    "family": "term",
-   "id": "t_05194237b3a9",
-   "text": "(& (+ (| (* ?0 ?1) ?0) ?0) $0) -> (#t dec $0) if [('pow2', '$0'), ('lowmask', '$0')]",
-   "premises": [
-    [
-     "pow2",
-     "$0"
-    ],
-    [
-     "lowmask",
-     "$0"
-    ]
-   ],
-   "instances": 1,
-   "rule": {
-    "lhs": [
-     "&",
-     [
-      "+",
-      [
-       "|",
-       [
-        "*",
-        "?0",
-        "?1"
-       ],
-       "?0"
-      ],
-      "?0"
-     ],
-     "$0"
-    ],
-    "rhs": [
-     "#lit",
-     0
-    ],
-    "choice": [
-     [
-      "dec",
-      "$0"
-     ]
-    ],
-    "premises": [
-     [
-      "pow2",
-      "$0"
-     ],
-     [
-      "lowmask",
-      "$0"
-     ]
-    ]
-   },
-   "proof": {
-    "kind": "bv64",
-    "scope": "every value meeting the premises"
-   },
-   "origin": "rule overlaps",
-   "round": 6
-  },
-  {
-   "family": "term",
    "id": "t_8444e90a8f66",
    "text": "(& (+ (| (* ?0 ?1) ?0) (| (* ?0 ?1) ?0)) $0) -> (#t dec $0) if [('pow2', '$0'), ('lowmask', '$0')]",
    "premises": [
@@ -20850,6 +20789,67 @@
        ],
        "?0"
       ]
+     ],
+     "$0"
+    ],
+    "rhs": [
+     "#lit",
+     0
+    ],
+    "choice": [
+     [
+      "dec",
+      "$0"
+     ]
+    ],
+    "premises": [
+     [
+      "pow2",
+      "$0"
+     ],
+     [
+      "lowmask",
+      "$0"
+     ]
+    ]
+   },
+   "proof": {
+    "kind": "bv64",
+    "scope": "every value meeting the premises"
+   },
+   "origin": "rule overlaps",
+   "round": 6
+  },
+  {
+   "family": "term",
+   "id": "t_05194237b3a9",
+   "text": "(& (+ (| (* ?0 ?1) ?0) ?0) $0) -> (#t dec $0) if [('pow2', '$0'), ('lowmask', '$0')]",
+   "premises": [
+    [
+     "pow2",
+     "$0"
+    ],
+    [
+     "lowmask",
+     "$0"
+    ]
+   ],
+   "instances": 1,
+   "rule": {
+    "lhs": [
+     "&",
+     [
+      "+",
+      [
+       "|",
+       [
+        "*",
+        "?0",
+        "?1"
+       ],
+       "?0"
+      ],
+      "?0"
      ],
      "$0"
     ],
@@ -30969,8 +30969,8 @@
   },
   {
    "family": "term",
-   "id": "t_15365a3c43ac",
-   "text": "(& (& (| $0 ?0) $1) (& $2 ?0)) -> (& (& (#t id $2) (#t id $1)) ?0)",
+   "id": "t_c7a3b04d5813",
+   "text": "(& (& (& (| $0 ?0) $1) $2) ?0) -> (& (& (#t id $2) (#t id $1)) ?0)",
    "premises": [],
    "instances": 2,
    "rule": {
@@ -30979,17 +30979,17 @@
      [
       "&",
       [
-       "|",
-       "$0",
-       "?0"
+       "&",
+       [
+        "|",
+        "$0",
+        "?0"
+       ],
+       "$1"
       ],
-      "$1"
+      "$2"
      ],
-     [
-      "&",
-      "$2",
-      "?0"
-     ]
+     "?0"
     ],
     "rhs": [
      "&",
@@ -31027,8 +31027,8 @@
   },
   {
    "family": "term",
-   "id": "t_c7a3b04d5813",
-   "text": "(& (& (& (| $0 ?0) $1) $2) ?0) -> (& (& (#t id $2) (#t id $1)) ?0)",
+   "id": "t_15365a3c43ac",
+   "text": "(& (& (| $0 ?0) $1) (& $2 ?0)) -> (& (& (#t id $2) (#t id $1)) ?0)",
    "premises": [],
    "instances": 2,
    "rule": {
@@ -31037,17 +31037,17 @@
      [
       "&",
       [
-       "&",
-       [
-        "|",
-        "$0",
-        "?0"
-       ],
-       "$1"
+       "|",
+       "$0",
+       "?0"
       ],
-      "$2"
+      "$1"
      ],
-     "?0"
+     [
+      "&",
+      "$2",
+      "?0"
+     ]
     ],
     "rhs": [
      "&",
@@ -31293,68 +31293,6 @@
   },
   {
    "family": "term",
-   "id": "t_c874ee12fa20",
-   "text": "(& (& $0 ?0) (^ (& $1 ?0) ?1)) -> (& (& (^ (#t id $1) ?1) (#t id $0)) ?0)",
-   "premises": [],
-   "instances": 1,
-   "rule": {
-    "lhs": [
-     "&",
-     [
-      "&",
-      "$0",
-      "?0"
-     ],
-     [
-      "^",
-      [
-       "&",
-       "$1",
-       "?0"
-      ],
-      "?1"
-     ]
-    ],
-    "rhs": [
-     "&",
-     [
-      "&",
-      [
-       "^",
-       [
-        "#lit",
-        4
-       ],
-       "?1"
-      ],
-      [
-       "#lit",
-       1
-      ]
-     ],
-     "?0"
-    ],
-    "choice": [
-     [
-      "id",
-      "$1"
-     ],
-     [
-      "id",
-      "$0"
-     ]
-    ],
-    "premises": []
-   },
-   "proof": {
-    "kind": "bv64",
-    "scope": "every value meeting the premises"
-   },
-   "origin": "rule overlaps",
-   "round": 6
-  },
-  {
-   "family": "term",
    "id": "t_45464d95a2bd",
    "text": "(& (& (^ (& $0 ?0) ?1) $1) ?0) -> (& (& (^ (#t id $0) ?1) (#t id $1)) ?0)",
    "premises": [],
@@ -31417,19 +31355,10 @@
   },
   {
    "family": "term",
-   "id": "t_ddd72fea311a",
-   "text": "(& (& $0 ?0) (neg (| $1 ?0))) -> (& (& (#t id $0) (#t id $0)) ?0) if [('pow2', '$0'), ('lowmask', '$0')]",
-   "premises": [
-    [
-     "pow2",
-     "$0"
-    ],
-    [
-     "lowmask",
-     "$0"
-    ]
-   ],
-   "instances": 2,
+   "id": "t_c874ee12fa20",
+   "text": "(& (& $0 ?0) (^ (& $1 ?0) ?1)) -> (& (& (^ (#t id $1) ?1) (#t id $0)) ?0)",
+   "premises": [],
+   "instances": 1,
    "rule": {
     "lhs": [
      "&",
@@ -31439,12 +31368,13 @@
       "?0"
      ],
      [
-      "neg",
+      "^",
       [
-       "|",
+       "&",
        "$1",
        "?0"
-      ]
+      ],
+      "?1"
      ]
     ],
     "rhs": [
@@ -31452,8 +31382,12 @@
      [
       "&",
       [
-       "#lit",
-       1
+       "^",
+       [
+        "#lit",
+        4
+       ],
+       "?1"
       ],
       [
        "#lit",
@@ -31465,23 +31399,14 @@
     "choice": [
      [
       "id",
-      "$0"
+      "$1"
      ],
      [
       "id",
       "$0"
      ]
     ],
-    "premises": [
-     [
-      "pow2",
-      "$0"
-     ],
-     [
-      "lowmask",
-      "$0"
-     ]
-    ]
+    "premises": []
    },
    "proof": {
     "kind": "bv64",
@@ -31555,6 +31480,81 @@
      [
       "lowmask",
       "$1"
+     ]
+    ]
+   },
+   "proof": {
+    "kind": "bv64",
+    "scope": "every value meeting the premises"
+   },
+   "origin": "rule overlaps",
+   "round": 6
+  },
+  {
+   "family": "term",
+   "id": "t_ddd72fea311a",
+   "text": "(& (& $0 ?0) (neg (| $1 ?0))) -> (& (& (#t id $0) (#t id $0)) ?0) if [('pow2', '$0'), ('lowmask', '$0')]",
+   "premises": [
+    [
+     "pow2",
+     "$0"
+    ],
+    [
+     "lowmask",
+     "$0"
+    ]
+   ],
+   "instances": 2,
+   "rule": {
+    "lhs": [
+     "&",
+     [
+      "&",
+      "$0",
+      "?0"
+     ],
+     [
+      "neg",
+      [
+       "|",
+       "$1",
+       "?0"
+      ]
+     ]
+    ],
+    "rhs": [
+     "&",
+     [
+      "&",
+      [
+       "#lit",
+       1
+      ],
+      [
+       "#lit",
+       1
+      ]
+     ],
+     "?0"
+    ],
+    "choice": [
+     [
+      "id",
+      "$0"
+     ],
+     [
+      "id",
+      "$0"
+     ]
+    ],
+    "premises": [
+     [
+      "pow2",
+      "$0"
+     ],
+     [
+      "lowmask",
+      "$0"
      ]
     ]
    },
@@ -31904,68 +31904,6 @@
   },
   {
    "family": "term",
-   "id": "t_05d04d777a38",
-   "text": "(& (& $0 ?0) (| (& $1 ?0) ?1)) -> (& (& (| (#t id $1) ?1) (#t id $0)) ?0)",
-   "premises": [],
-   "instances": 2,
-   "rule": {
-    "lhs": [
-     "&",
-     [
-      "&",
-      "$0",
-      "?0"
-     ],
-     [
-      "|",
-      [
-       "&",
-       "$1",
-       "?0"
-      ],
-      "?1"
-     ]
-    ],
-    "rhs": [
-     "&",
-     [
-      "&",
-      [
-       "|",
-       [
-        "#lit",
-        5
-       ],
-       "?1"
-      ],
-      [
-       "#lit",
-       1
-      ]
-     ],
-     "?0"
-    ],
-    "choice": [
-     [
-      "id",
-      "$1"
-     ],
-     [
-      "id",
-      "$0"
-     ]
-    ],
-    "premises": []
-   },
-   "proof": {
-    "kind": "bv64",
-    "scope": "every value meeting the premises"
-   },
-   "origin": "rule overlaps",
-   "round": 6
-  },
-  {
-   "family": "term",
    "id": "t_83089201dd6d",
    "text": "(& (& (| (& $0 ?0) ?1) $1) ?0) -> (& (& (| (#t id $0) ?1) (#t id $1)) ?0)",
    "premises": [],
@@ -32015,6 +31953,68 @@
      [
       "id",
       "$1"
+     ]
+    ],
+    "premises": []
+   },
+   "proof": {
+    "kind": "bv64",
+    "scope": "every value meeting the premises"
+   },
+   "origin": "rule overlaps",
+   "round": 6
+  },
+  {
+   "family": "term",
+   "id": "t_05d04d777a38",
+   "text": "(& (& $0 ?0) (| (& $1 ?0) ?1)) -> (& (& (| (#t id $1) ?1) (#t id $0)) ?0)",
+   "premises": [],
+   "instances": 2,
+   "rule": {
+    "lhs": [
+     "&",
+     [
+      "&",
+      "$0",
+      "?0"
+     ],
+     [
+      "|",
+      [
+       "&",
+       "$1",
+       "?0"
+      ],
+      "?1"
+     ]
+    ],
+    "rhs": [
+     "&",
+     [
+      "&",
+      [
+       "|",
+       [
+        "#lit",
+        5
+       ],
+       "?1"
+      ],
+      [
+       "#lit",
+       1
+      ]
+     ],
+     "?0"
+    ],
+    "choice": [
+     [
+      "id",
+      "$1"
+     ],
+     [
+      "id",
+      "$0"
      ]
     ],
     "premises": []
@@ -32312,6 +32312,154 @@
   },
   {
    "family": "term",
+   "id": "t_2e987b33311f",
+   "text": "(& (* (* (^ $0 ?0) ?0) $1) $2) -> (& (#t id $1) (#t id $2)) if [('pos', '$0'), ('shift', '$0'), ('shift', '$1'), ('pow2', '$2'), ('pos', '$2'), ('shift', '$2'), ('lowmask', '$0'), ('lowmask', '$1'), ('lowmask', '$2'), ('andzero', '$0', '$1'), ('andzero', '$1', '$2')]",
+   "premises": [
+    [
+     "pos",
+     "$0"
+    ],
+    [
+     "shift",
+     "$0"
+    ],
+    [
+     "shift",
+     "$1"
+    ],
+    [
+     "pow2",
+     "$2"
+    ],
+    [
+     "pos",
+     "$2"
+    ],
+    [
+     "shift",
+     "$2"
+    ],
+    [
+     "lowmask",
+     "$0"
+    ],
+    [
+     "lowmask",
+     "$1"
+    ],
+    [
+     "lowmask",
+     "$2"
+    ],
+    [
+     "andzero",
+     "$0",
+     "$1"
+    ],
+    [
+     "andzero",
+     "$1",
+     "$2"
+    ]
+   ],
+   "instances": 1,
+   "rule": {
+    "lhs": [
+     "&",
+     [
+      "*",
+      [
+       "*",
+       [
+        "^",
+        "$0",
+        "?0"
+       ],
+       "?0"
+      ],
+      "$1"
+     ],
+     "$2"
+    ],
+    "rhs": [
+     "&",
+     [
+      "#lit",
+      0
+     ],
+     [
+      "#lit",
+      1
+     ]
+    ],
+    "choice": [
+     [
+      "id",
+      "$1"
+     ],
+     [
+      "id",
+      "$2"
+     ]
+    ],
+    "premises": [
+     [
+      "pos",
+      "$0"
+     ],
+     [
+      "shift",
+      "$0"
+     ],
+     [
+      "shift",
+      "$1"
+     ],
+     [
+      "pow2",
+      "$2"
+     ],
+     [
+      "pos",
+      "$2"
+     ],
+     [
+      "shift",
+      "$2"
+     ],
+     [
+      "lowmask",
+      "$0"
+     ],
+     [
+      "lowmask",
+      "$1"
+     ],
+     [
+      "lowmask",
+      "$2"
+     ],
+     [
+      "andzero",
+      "$0",
+      "$1"
+     ],
+     [
+      "andzero",
+      "$1",
+      "$2"
+     ]
+    ]
+   },
+   "proof": {
+    "kind": "bv64",
+    "scope": "every value meeting the premises"
+   },
+   "origin": "rule overlaps",
+   "round": 6
+  },
+  {
+   "family": "term",
    "id": "t_5dd5265e3cda",
    "text": "(& (& $0 $1) (* (^ $2 ?0) ?0)) -> (& (#t dec $0) (#t id $0)) if [('pow2', '$0'), ('pos', '$0'), ('shift', '$0'), ('pow2', '$1'), ('pos', '$1'), ('shift', '$1'), ('pos', '$2'), ('shift', '$2'), ('lowmask', '$0'), ('lowmask', '$1'), ('lowmask', '$2'), ('eqp', '$0', '$1')]",
    "premises": [
@@ -32454,154 +32602,6 @@
       "eqp",
       "$0",
       "$1"
-     ]
-    ]
-   },
-   "proof": {
-    "kind": "bv64",
-    "scope": "every value meeting the premises"
-   },
-   "origin": "rule overlaps",
-   "round": 6
-  },
-  {
-   "family": "term",
-   "id": "t_2e987b33311f",
-   "text": "(& (* (* (^ $0 ?0) ?0) $1) $2) -> (& (#t id $1) (#t id $2)) if [('pos', '$0'), ('shift', '$0'), ('shift', '$1'), ('pow2', '$2'), ('pos', '$2'), ('shift', '$2'), ('lowmask', '$0'), ('lowmask', '$1'), ('lowmask', '$2'), ('andzero', '$0', '$1'), ('andzero', '$1', '$2')]",
-   "premises": [
-    [
-     "pos",
-     "$0"
-    ],
-    [
-     "shift",
-     "$0"
-    ],
-    [
-     "shift",
-     "$1"
-    ],
-    [
-     "pow2",
-     "$2"
-    ],
-    [
-     "pos",
-     "$2"
-    ],
-    [
-     "shift",
-     "$2"
-    ],
-    [
-     "lowmask",
-     "$0"
-    ],
-    [
-     "lowmask",
-     "$1"
-    ],
-    [
-     "lowmask",
-     "$2"
-    ],
-    [
-     "andzero",
-     "$0",
-     "$1"
-    ],
-    [
-     "andzero",
-     "$1",
-     "$2"
-    ]
-   ],
-   "instances": 1,
-   "rule": {
-    "lhs": [
-     "&",
-     [
-      "*",
-      [
-       "*",
-       [
-        "^",
-        "$0",
-        "?0"
-       ],
-       "?0"
-      ],
-      "$1"
-     ],
-     "$2"
-    ],
-    "rhs": [
-     "&",
-     [
-      "#lit",
-      0
-     ],
-     [
-      "#lit",
-      1
-     ]
-    ],
-    "choice": [
-     [
-      "id",
-      "$1"
-     ],
-     [
-      "id",
-      "$2"
-     ]
-    ],
-    "premises": [
-     [
-      "pos",
-      "$0"
-     ],
-     [
-      "shift",
-      "$0"
-     ],
-     [
-      "shift",
-      "$1"
-     ],
-     [
-      "pow2",
-      "$2"
-     ],
-     [
-      "pos",
-      "$2"
-     ],
-     [
-      "shift",
-      "$2"
-     ],
-     [
-      "lowmask",
-      "$0"
-     ],
-     [
-      "lowmask",
-      "$1"
-     ],
-     [
-      "lowmask",
-      "$2"
-     ],
-     [
-      "andzero",
-      "$0",
-      "$1"
-     ],
-     [
-      "andzero",
-      "$1",
-      "$2"
      ]
     ]
    },
@@ -32772,6 +32772,77 @@
   },
   {
    "family": "term",
+   "id": "t_1976423f2581",
+   "text": "(& (& $0 $1) (* (~ ?0) ?0)) -> (& (#t dec $0) (#t id $0)) if [('pow2', '$0'), ('lowmask', '$0')]",
+   "premises": [
+    [
+     "pow2",
+     "$0"
+    ],
+    [
+     "lowmask",
+     "$0"
+    ]
+   ],
+   "instances": 1,
+   "rule": {
+    "lhs": [
+     "&",
+     [
+      "&",
+      "$0",
+      "$1"
+     ],
+     [
+      "*",
+      [
+       "~",
+       "?0"
+      ],
+      "?0"
+     ]
+    ],
+    "rhs": [
+     "&",
+     [
+      "#lit",
+      0
+     ],
+     [
+      "#lit",
+      1
+     ]
+    ],
+    "choice": [
+     [
+      "dec",
+      "$0"
+     ],
+     [
+      "id",
+      "$0"
+     ]
+    ],
+    "premises": [
+     [
+      "pow2",
+      "$0"
+     ],
+     [
+      "lowmask",
+      "$0"
+     ]
+    ]
+   },
+   "proof": {
+    "kind": "bv64",
+    "scope": "every value meeting the premises"
+   },
+   "origin": "rule overlaps",
+   "round": 6
+  },
+  {
+   "family": "term",
    "id": "t_41615b664bcb",
    "text": "(& (* (* (~ ?0) ?0) $0) $1) -> (& (#t id $0) (#t id $1)) if [('lowmask', '$1'), ('andzero', '$0', '$1')]",
    "premises": [
@@ -32833,77 +32904,6 @@
       "andzero",
       "$0",
       "$1"
-     ]
-    ]
-   },
-   "proof": {
-    "kind": "bv64",
-    "scope": "every value meeting the premises"
-   },
-   "origin": "rule overlaps",
-   "round": 6
-  },
-  {
-   "family": "term",
-   "id": "t_1976423f2581",
-   "text": "(& (& $0 $1) (* (~ ?0) ?0)) -> (& (#t dec $0) (#t id $0)) if [('pow2', '$0'), ('lowmask', '$0')]",
-   "premises": [
-    [
-     "pow2",
-     "$0"
-    ],
-    [
-     "lowmask",
-     "$0"
-    ]
-   ],
-   "instances": 1,
-   "rule": {
-    "lhs": [
-     "&",
-     [
-      "&",
-      "$0",
-      "$1"
-     ],
-     [
-      "*",
-      [
-       "~",
-       "?0"
-      ],
-      "?0"
-     ]
-    ],
-    "rhs": [
-     "&",
-     [
-      "#lit",
-      0
-     ],
-     [
-      "#lit",
-      1
-     ]
-    ],
-    "choice": [
-     [
-      "dec",
-      "$0"
-     ],
-     [
-      "id",
-      "$0"
-     ]
-    ],
-    "premises": [
-     [
-      "pow2",
-      "$0"
-     ],
-     [
-      "lowmask",
-      "$0"
      ]
     ]
    },

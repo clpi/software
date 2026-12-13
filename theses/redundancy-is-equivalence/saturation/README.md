@@ -3,6 +3,75 @@
 Everything here is stated inside the finite resolved bound: a finite
 set of terms, a finite rule set, finite witness points, finite fuel.
 
+## This round: proof routes, and compiler misses on the code that exists
+
+**Every proof route, chosen on the fly** (`exact/routes.py`,
+`results/routes/routes.json`). The store proves each sealed rewrite by
+one derivation. That is one route among several, and this keeps them
+all: derivations under ten strategies (bottom-up and top-down, cheapest
+rule first or first rule in five orders), the normal form, and the
+64-bit solver on the whole term. Each route carries a measured cost
+vector: the target's cycles, rule steps, distinct rules, time to check
+it from its certificate alone, certificate bytes, and what it trusts
+(replayed rules only, the normal form, or the solver). Selection is a
+parameter: any weight vector, any lexicographic order of the axes, or
+bounds on some axes then weights on the rest, all made over the stored
+Pareto frontier, so reweighting re-selects without proving anything
+again. Routes are appended, never replaced: when rules are appended,
+only the equalities whose runs visited an operator one of the new rules
+can match are searched again, and their new routes join the old.
+
+On the 73 sealed rewrites: 843 routes (730 derivations, 64 by normal
+form, 49 by the solver; the solver count moves by one between runs, as a
+20 s timeout does with load). The frontier holds 146 of them. Every
+weighting and every lexicographic order tried (200 of each per equality,
+29,200 selections) picks from the frontier exactly what it picks from
+all routes, at about 13 microseconds per equality. Appending the 288
+completion rules to the 135 corpus rules re-searches the 69 equalities
+they can touch; the routes then equal a cold search with all 423 rules
+plus the old routes, and the best route under a fixed weighting improves
+for 8 of the 73.
+
+What this does not show: here every strategy reaches the same target
+(the store is confluent on this code), and derivations differ only in
+certificate size and order, not in step count, so the real choice is
+between a replayed derivation (trusts only the rules, larger), the
+normal form, and the solver (trusts Z3, about 100 ms to check). No route
+on these frontiers is out of reach of positive weights, so the
+lexicographic and bounded selections are not needed yet. Lean proofs are
+not a route kind here: the Lean toolchain cannot be fetched in this
+container.
+
+**Compiler misses on real code** (`exact/corpus_cc.py`,
+`results/corpus/corpus.json`). Discovery over abstract terms found 585
+rewrites both compilers miss, but only 4 of them fire on the sealed
+code. So this starts from the code: every operator subterm of every Idol
+and C component with at most three inputs is a target, every term of at
+most three operators over its inputs and constants with the same
+behaviour on the samples is a candidate (up to eight per subterm), and
+both are compiled by gcc 13.3 and clang 18.1 at `-O2` before anything is
+proved. A candidate must be smaller under both compilers and faster under
+llvm-mca under both, then proved for every input of its domain, then
+timed inlined in a loop over the same inputs, with the loop sums
+compared.
+
+Of 3,301 subterms, 2,384 have equal forms; 21 candidates are smaller
+under both compilers, 10 also faster under llvm-mca, and 3 are proved
+(23 the solver cannot decide in 60 s, 1 refuted). Gcc and clang at `-O2`
+already find nearly everything within three operators on this code. The
+three they miss, all in C:
+
+- `base45`: `(b0*256 + b1) % 2025 % 45` with byte inputs is `(b1 + (b0 << 8)) % 45` (45
+  divides 2025). Gcc 20 to 15 instructions, clang 20 to 7; timed, gcc
+  1.41 to 0.94 ns per element, clang 1.20 to 0.72.
+- `bloom`: sign-extending a 32-bit `n` and a masked bit and adding is `n +
+  (v & 1)` for an `int32` `n`. Gcc 0.39 to 0.30 ns; clang unchanged.
+- `half`: `(int32)((b >> 23) & 255)` for a `uint32` `b` is `(b >> 23) & 255`.
+  Gcc 0.23 to 0.18 ns; clang unchanged.
+
+Across the three, gcc goes 2.03 to 1.42 ns per element and clang 1.68 to
+1.21; the loop sums agree for all three under both compilers.
+
 ## This round: rules no compiler has, a store that stops where it can, rebuilt from scratch
 
 Every number in this section is from one rebuild of the whole pipeline
@@ -77,7 +146,7 @@ timeout there sat on an edge: the SHA-1 schedule proof takes 3 to 5 s
 against a 3 s budget, so on a slower machine the match vanished. A
 verdict that timed out after using most of its budget is retried once at
 20 s; the SHA-1 join and its array schedule are proved again. Of 609
-undecided pairs, the store's normal forms decide 21 (4 equal, 17
+undecided pairs, the store's normal forms decide 25 (5 equal, 20
 refuted).
 
 **Into Idol** (`exact/idol_rules.py`, `results/idol_rules.json`). Each
@@ -86,8 +155,9 @@ the kernel's source; the self-host driver compiles both versions, the
 printed results are compared, and each is timed (best of 7) beside
 clang and gcc `-O2` on the C twin. At idol `2f54d4b` the xor rule took
 `xsft` from 73.8 to 32.1 ms (clang 41.0, gcc 40.9). At idol `395622d`
-(current main) the driver already does this itself: 24.5 ms as written,
-27.5 with the rule, against clang 36.1 and gcc 40.5, so the rule is not
+(current main) the driver already does this itself: 26.1 ms as written,
+27.1 with the rule, against clang 34.2 and gcc 38.2, so the rule is not
+offered. A rule no bench kernel uses is reported as unmeasured, not
 offered. `mod_from_div` (remainder from a quotient already in hand) is
 not offered either: the solver cannot close it in 60 s and it is slower
 on `divd`.

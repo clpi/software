@@ -90,4 +90,11 @@ mkdir -p results/store
 rm -f results/store/cc_store.json
 python3 exact/store.py results/synth/synth.json results/store "$IDOL_LIB" $C_ROOTS --discovered results/discover/discover.json -- results/loops/loops_undecided.jsonl > results/store/run.log
 python3 exact/cmp_cc.py results/store/store_sealed.json results/store/cc_store.json "$IDOL_LIB" $C_ROOTS > /dev/null
+# every proof route of every sealed equality, selectable under any
+# weighting, and searched again retroactively when rules are appended
+mkdir -p results/routes
+python3 exact/routes.py results results/routes/routes.json > results/routes/run.log
+# proved rewrites of real corpus subterms that gcc and clang both miss, timed
+mkdir -p results/corpus
+python3 exact/corpus_cc.py results/corpus/corpus.json "$IDOL_LIB" $C_ROOTS > results/corpus/run.log
 python3 exact/gate_exact.py results

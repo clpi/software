@@ -370,6 +370,8 @@ def main():
             m = compile_count(mfuncs, cc, work, mca_for=hot)
             for k, v in m.items():
                 res[cc][k] = (res[cc][k][0], v[1])
+    import shutil
+    shutil.rmtree(work, ignore_errors=True)
     vers = {cc: subprocess.run([cc, "--version"], capture_output=True, text=True).stdout.splitlines()[0] for cc in ("gcc", "clang")}
 
     rows = []
