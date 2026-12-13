@@ -336,6 +336,10 @@ def main(d, out_p):
         if before and cold[k] and vec(by_weights(cold[k], w0)) < vec(by_weights(before, w0)):
             improved += 1
 
+    # The saved collection is the append-only one just gated above: cold
+    # routes plus displaced old routes. Frontier, stats and output below
+    # must all read it, never the cold-only search.
+    cold = retro
     # selection: frontier, and every selection from the frontier equals the
     # same selection over all routes
     rng = random.Random(1)
