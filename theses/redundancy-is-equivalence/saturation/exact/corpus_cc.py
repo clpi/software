@@ -128,22 +128,27 @@ def asm_bodies(asm):
     for line in open(asm):
         m = re.match(r"^([A-Za-z_]\w*):", line)
         if m:
+            # A function ends at the next function label, not its first
+            # ret: early returns have later basic blocks that must score.
+            if cur is not None:
+                out[cur] = body
             cur, body = m.group(1), []
             continue
         if cur is None:
             continue
         st = line.strip()
         if st.startswith("ret"):
-            out[cur] = body
-            cur = None
-        elif st and not st.startswith(".") and not st.endswith(":"):
+            continue
+        if st and not st.startswith((".", "#")) and not st.endswith(":"):
             body.append(st)
+    if cur is not None:
+        out[cur] = body
     return out
 
 
 def mca(lines):
     if not lines:
-        return 0.0
+        return None  # no body is no measurement, never zero throughput
     r = subprocess.run(["llvm-mca", "-iterations=100"], input="\n".join(lines), capture_output=True, text=True)
     m = re.search(r"Block RThroughput:\s*([0-9.]+)", r.stdout)
     return float(m.group(1)) if m else None
