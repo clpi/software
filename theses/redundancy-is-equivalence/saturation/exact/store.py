@@ -71,7 +71,7 @@ from forcing import FORCED  # noqa: E402
 from loops import exact, free  # noqa: E402
 from rules import learn, schema, sealed  # noqa: E402
 from synth import COMM, OPS, Synth, concrete, cost, masked_inputs, subterms  # noqa: E402
-from units import collect_cached, sexpr  # noqa: E402
+from units import collect_cached, sexpr, source_tree_fingerprint  # noqa: E402
 
 MAX_ROUNDS = 5
 
@@ -561,14 +561,8 @@ def _ckpt_key(argv):
         if os.path.isfile(a):
             h.update(open(a, "rb").read())
         elif os.path.isdir(a):
-            # a corpus root: every source file under it, by path, size and
-            # time, as units.collect_cached keys its cache
-            for dp, dn, fn in os.walk(a):
-                dn[:] = sorted(x for x in dn if not x.startswith("."))
-                for f in sorted(fn):
-                    if f.endswith((".id", ".c", ".h", ".py")):
-                        st = os.stat(os.path.join(dp, f))
-                        h.update(f"{dp}/{f}:{st.st_size}:{st.st_mtime_ns}".encode())
+            # The parser cache and this checkpoint share content-based identity.
+            h.update(source_tree_fingerprint(a))
     return h.hexdigest()
 
 

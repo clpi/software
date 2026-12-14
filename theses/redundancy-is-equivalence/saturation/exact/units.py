@@ -30,6 +30,7 @@ Usage: from units import collect_all; units = collect_all(idol, c_roots, py_root
 """
 
 import ast
+import hashlib
 import os
 import re
 import subprocess
@@ -1596,10 +1597,29 @@ def collect_all(idol_root, c_roots, py_roots):
     return out, stats
 
 
+def source_tree_fingerprint(root):
+    """Hash relative source paths and bytes so same-size edits cannot reuse a cache."""
+    h = hashlib.sha256()
+    for dp, dn, fn in os.walk(root):
+        dn[:] = sorted(x for x in dn if not x.startswith("."))
+        for name in sorted(fn):
+            if not name.endswith((".id", ".c", ".h", ".py")):
+                continue
+            path = os.path.join(dp, name)
+            rel = os.path.relpath(path, root).replace(os.sep, "/").encode()
+            content = hashlib.sha256()
+            with open(path, "rb") as f:
+                for block in iter(lambda: f.read(1024 * 1024), b""):
+                    content.update(block)
+            h.update(len(rel).to_bytes(8, "big"))
+            h.update(rel)
+            h.update(content.digest())
+    return h.digest()
+
+
 def collect_cached(idol_root, c_roots, py_roots):
-    """collect_all, kept in a pickle named by everything it depends on: the
-    roots' file paths, sizes and times, and this directory's own code. Set
-    UNITS_CACHE to a directory to use it; unset, it is collect_all."""
+    """collect_all, cached by root paths, source contents and this directory's code.
+    Set UNITS_CACHE to a directory to use it; unset, it is collect_all."""
     d = os.environ.get("UNITS_CACHE")
     if not d:
         return collect_all(idol_root, c_roots, py_roots)
@@ -1611,13 +1631,9 @@ def collect_cached(idol_root, c_roots, py_roots):
         if f.endswith(".py"):
             h.update(f.encode() + open(os.path.join(here, f), "rb").read())
     for r in [idol_root or ""] + list(c_roots) + ["--"] + list(py_roots):
-        h.update(r.encode())
-        for dp, dn, fn in os.walk(r) if r else []:
-            dn[:] = sorted(x for x in dn if not x.startswith("."))
-            for f in sorted(fn):
-                if f.endswith((".id", ".c", ".h", ".py")):
-                    st = os.stat(os.path.join(dp, f))
-                    h.update(f"{dp}/{f}:{st.st_size}:{st.st_mtime_ns}".encode())
+        h.update(r.encode() + b"\0")
+        if r:
+            h.update(source_tree_fingerprint(r))
     p = os.path.join(d, h.hexdigest()[:16] + ".pkl")
     # a pickle runs code when loaded: only read one from a directory and
     # file this user owns and nobody else can write
