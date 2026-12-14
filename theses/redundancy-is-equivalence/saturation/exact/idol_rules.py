@@ -45,9 +45,19 @@ def best(cmd, n=7):
     for _ in range(n):
         t0 = time.perf_counter()
         # a bench program's exit status is its result (mod 256), not an error
-        subprocess.run(cmd, stdout=subprocess.DEVNULL)
+        p = subprocess.run(cmd, stdout=subprocess.DEVNULL)
+        if p.returncode < 0:
+            raise RuntimeError(f"{cmd[0]} terminated by signal {-p.returncode}; invalid benchmark execution")
         t.append(time.perf_counter() - t0)
     return round(min(t) * 1000, 1)
+
+
+def observed_output(stdout, returncode):
+    """A printed result from normal termination; positive exit values are valid."""
+    value = stdout.strip()
+    if returncode < 0 or not value:
+        return None
+    return f"{value} (exit {returncode})"
 
 
 def kernel(idol, name, pat, rep, tmp):
@@ -71,7 +81,9 @@ def kernel(idol, name, pat, rep, tmp):
         else:
             row[tag + "_ms"] = best([exe])
             q = subprocess.run([exe + "_p"], capture_output=True, text=True)
-            row[tag + "_out"] = f"{q.stdout.strip()} (exit {q.returncode})"
+            row[tag + "_stdout"] = q.stdout.strip()
+            row[tag + "_exit"] = q.returncode
+            row[tag + "_out"] = observed_output(q.stdout, q.returncode)
     c = os.path.join(idol, "bench", "programs", name + ".c")
     for cc in ("clang", "gcc"):
         if shutil.which(cc) and os.path.exists(c):

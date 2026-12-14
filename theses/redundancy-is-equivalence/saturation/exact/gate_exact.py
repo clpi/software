@@ -25,6 +25,12 @@ def wsat(d, c):
     return json.load(f)
 
 
+def discovered_rules_fired(dr):
+    """Require a discovered rule in a validated sealed rewrite derivation."""
+    return (dr.get("rules", 0) > 0 and dr.get("rewrites_using_one", 0) > 0
+            and dr.get("rules_that_fired", 0) > 0 and dr.get("steps", 0) > 0)
+
+
 def main(d):
     out, gates = {"corpora": {}}, []
 
@@ -320,10 +326,12 @@ def main(d):
             dr = T.get("discovered_rules_on_sealed") or {}
             gate("discovery: every rule gcc and clang both miss is proved again here at 64 bits, both compilers "
                  "give its left side more instructions and a slower llvm-mca score, and the store took them",
-                 len(mm) > 0 and worse and reproved == len(mm) and dr.get("rules", 0) > 0,
+                 len(mm) > 0 and worse and reproved == len(mm) and discovered_rules_fired(dr),
                  f"{Dd['stats']['proved']} proved of {Dd['stats']['candidates']} candidates; {len(mm)} misses "
                  f"({reproved} re-proved), {Dd['stats']['generating_set']} not derived by the others; store: "
-                 f"{dr.get('rules')} generalized rules, fired in {dr.get('rewrites_using_one')} sealed rewrites")
+                 f"{dr.get('rules')} generalized rules; {dr.get('rewrites_using_one')} verified sealed rewrites "
+                 f"used them; {dr.get('rules_that_fired')} distinct discovered rules fired in "
+                 f"{dr.get('steps')} derivation steps")
         K = json.load(open(os.path.join(d, "store", "cc_store.json")))
         mine = {r["site"] for r in json.load(open(os.path.join(d, "store", "store_sealed.json")))["rewrites"]}
         gate("rule store rewrites compiled with gcc and clang -O2: of this run's rewrites, agree on random inputs, "

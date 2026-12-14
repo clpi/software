@@ -63,6 +63,7 @@ for c in $(ls "$ARR"); do git -C "$IDOL_LIB" worktree remove --force "$ARR/$c"; 
 # whole loops and functions across Idol, C and Python, matched by
 # behaviour; then rewrite each proven class to its cheapest member
 python3 exact/test_review.py   # the review's four counterexamples stay fixed
+python3 exact/test_exact_findings.py  # sealed fires, signals, content-based caches
 python3 exact/controls.py   # displaced routes kept, full bodies, wrapping sums
 mkdir -p results/loops
 python3 exact/loops.py results/loops/loops.json "$IDOL_LIB" $C_ROOTS -- $PY_ROOTS > /dev/null
