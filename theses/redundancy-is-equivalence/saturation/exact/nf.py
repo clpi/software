@@ -240,10 +240,14 @@ def poly(t, memo):
         r = padd(padd({}, poly(k[0], memo), -1), const(-1))
     elif h == "py<<":
         r = pmul(poly(k[0], memo), const(1 << int(k[1])))
-    elif h in ("py%", "py//", "py>>") and isconst(k[1]) and int(k[1]) > 0 and inrange(k[0]):
+    elif h in ("py%", "py//", "py>>") and isconst(k[1]) and int(k[1]) > 0 and inrange(k[0]) \
+            and (h != "py>>" or int(k[1]) < 64):
         # the dividend's integer value is its 64-bit value, and floor and
         # Idol's floored division agree for a positive divisor: the Python
-        # operator is the 64-bit one on the same argument
+        # operator is the 64-bit one on the same argument. A right shift
+        # maps only below 64: Idol's >> takes the amount mod 64, Python's
+        # x >> 64 is the sign (found by clear/nf_fuzz.py: (| x x) and
+        # (py>> x 64) got one form)
         r = poly((h[2:], k[0], k[1]), memo)
     elif h in PYATOM:
         r = pyatom(h, k, memo)
@@ -267,9 +271,11 @@ def poly(t, memo):
     elif h == ">>" and isconst(k[1]):
         r = shr(poly(k[0], memo), int(k[1]) & 63)
     elif h == "&" and isconst(k[1]) and pow2(str((int(k[1]) & (MOD - 1)) + 1)) is not None:
-        r = low(poly(k[0], memo), pow2(str(int(k[1]) + 1)))
+        # the mask is the constant's 64-bit value (a literal past 64 bits
+        # used to reach pow2 unreduced and crash on None)
+        r = low(poly(k[0], memo), pow2(str((int(k[1]) & (MOD - 1)) + 1)))
     elif h == "&" and isconst(k[0]) and pow2(str((int(k[0]) & (MOD - 1)) + 1)) is not None:
-        r = low(poly(k[1], memo), pow2(str(int(k[0]) + 1)))
+        r = low(poly(k[1], memo), pow2(str((int(k[0]) & (MOD - 1)) + 1)))
     elif h == "&":
         a, b = poly(k[0], memo), poly(k[1], memo)
         w = min(uwidth(k[0]), uwidth(k[1]))

@@ -15,8 +15,8 @@
 #
 # stdin: JSON in the shape of results/synth/synth.json. For every
 # recorded step (from, to) it prints E (equal forms), D (different) or U
-# (a form outgrew 4,000 monomials, or the term holds a Python operator,
-# not done here yet), then the same for step i's source against step
+# (a form outgrew 4,000 monomials, or the term holds an operator with no
+# form here), then the same for step i's source against step
 # i+1's target; then a summary line. clear/nf_check.py compares every
 # verdict with exact/nf.py's.
 
@@ -820,7 +820,7 @@ uwidth: i64 = (t: i64)
     if a2 > b2
       return a2
     return b2
-  if h == T_shr and isnumn(kid(t, 1)) == 1
+  if (h == T_shr or h == T_pyshr) and isnumn(kid(t, 1)) == 1
     w: i64 = uwidth(kid(t, 0))
     if w < 64
       v: i64 = w - (tval[nop[kid(t, 1)]] & 63)
@@ -954,9 +954,9 @@ zr: i64 = (t: i64)
     zlo = 0 - zhi - 1
     zhi = 0 - x2 - 1
     return 0
-  if (h == T_mod or h == T_div) and isnumn(kid(t, 1)) == 1 and fits(kid(t, 1)) == 1 and tval[nop[kid(t, 1)]] > 0
+  if (h == T_mod or h == T_div or h == T_pymod or h == T_pydiv) and isnumn(kid(t, 1)) == 1 and fits(kid(t, 1)) == 1 and tval[nop[kid(t, 1)]] > 0
     m: i64 = tval[nop[kid(t, 1)]]
-    if h == T_mod
+    if h == T_mod or h == T_pymod
       zlo = 0
       zhi = m - 1
       zok = 1
@@ -967,13 +967,32 @@ zr: i64 = (t: i64)
     zlo = zlo // m
     zhi = zhi // m
     return 0
-  if h == T_shr and isnumn(kid(t, 1)) == 1 and fits(kid(t, 1)) == 1 and tval[nop[kid(t, 1)]] >= 0 and tval[nop[kid(t, 1)]] < 64
+  if (h == T_shr or h == T_pyshr) and isnumn(kid(t, 1)) == 1 and fits(kid(t, 1)) == 1 and tval[nop[kid(t, 1)]] >= 0 and tval[nop[kid(t, 1)]] < 64
     s: i64 = tval[nop[kid(t, 1)]]
     zr(kid(t, 0))
     if zok == 0
       return 0
     zlo = zlo >> s
     zhi = zhi >> s
+    return 0
+  if h == T_pylt or h == T_pyle or h == T_pygt or h == T_pyge or h == T_pyeq or h == T_pyne
+    zlo = 0
+    zhi = 1
+    zok = 1
+    return 0
+  if h == T_pyite
+    zr(kid(t, 1))
+    if zok == 0
+      return 0
+    i1: i64 = zlo
+    i2: i64 = zhi
+    zr(kid(t, 2))
+    if zok == 0
+      return 0
+    if i1 < zlo
+      zlo = i1
+    if i2 > zhi
+      zhi = i2
     return 0
   if h == T_and
     if unsigned(kid(t, 1)) == 1 and fits(kid(t, 1)) == 0
@@ -1172,12 +1191,419 @@ shiftconst: i64 = (n: i64)
     return 0 - 1
   tval[nop[n]] & 63
 
-# Python terms (py, py%, pycall, ...) need exact integer polynomials;
-# they are not done here yet: a term holding one is undecided
-pyop: i64 = (h: i64)
-  if tlen[h] >= 2 and src:byte(tofs[h]) == 112 and src:byte(tofs[h] + 1) == 121
+# ------------------------------------------------------------ Python terms
+# (py t) is the 64-bit observer of a Python expression: computed over the
+# integers, read modulo 2^64. Ring and bitwise operators commute with that
+# reading, so they share the 64-bit ring above. Floor division, remainder,
+# right shift, comparisons, conditionals, calls and index reads see the
+# whole integer, so they are atoms keyed by their arguments' exact forms
+# over the integers: formal polynomials with integer coefficients of any
+# size (tag 14), equal as functions on Z exactly when equal as polynomials.
+# Coefficients are big integers (tag 20: sign, then base-2^30 limbs, low
+# first, no high zero limb); atoms: 8 an integer variable, 9 a Python
+# operator keyed by its arguments' integer forms.
+T_py: i64 = 0
+T_pyshl: i64 = 0
+T_pymod: i64 = 0
+T_pydiv: i64 = 0
+T_pyshr: i64 = 0
+T_pyshlv: i64 = 0
+T_pyite: i64 = 0
+T_pycall: i64 = 0
+T_pyidx: i64 = 0
+T_pylt: i64 = 0
+T_pyle: i64 = 0
+T_pygt: i64 = 0
+T_pyge: i64 = 0
+T_pyeq: i64 = 0
+T_pyne: i64 = 0
+BM: i64 = 1073741823
+BZERO: i64 = 0
+BONE: i64 = 0
+ZZERO: i64 = 0
+
+pyatomop: i64 = (h: i64)
+  if h == T_pymod or h == T_pydiv or h == T_pyshr or h == T_pyshlv or h == T_pyite
+    return 1
+  if h == T_pycall or h == T_pyidx
+    return 1
+  if h == T_pylt or h == T_pyle or h == T_pygt or h == T_pyge or h == T_pyeq or h == T_pyne
     return 1
   0
+
+# ---- big integers
+bx = {}
+by = {}
+bz = {}
+bzn: i64 = 0
+
+blen: i64 = (t: i64)
+  tln[t] - 2
+
+bsign: i64 = (t: i64)
+  tfield(t, 1)
+
+blimb: i64 = (t: i64, i: i64)
+  tf[tst[t] + 2 + i]
+
+# the big integer sign * bz[0 .. bzn - 1]
+bout: i64 = (sign: i64)
+  while bzn > 0 and bz[bzn - 1] == 0
+    bzn = bzn - 1
+  if bzn == 0
+    return BZERO
+  base: i64 = wp
+  wpush(20)
+  wpush(sign)
+  i: i64 = 0
+  while i < bzn
+    wpush(bz[i])
+    i = i + 1
+  r: i64 = tmk(base, wp - base)
+  wp = base
+  r
+
+bfrom: i64 = (v: i64)
+  if v == 0
+    return BZERO
+  s: i64 = 1
+  m: i64 = v
+  if v < 0
+    s = 0 - 1
+    m = 0 - v
+  bz[0] = m & BM
+  bz[1] = (m >> 30) & BM
+  bz[2] = (m >> 60) & 15
+  bzn = 3
+  bout(s)
+
+bneg: i64 = (a: i64)
+  if a == BZERO
+    return a
+  bzn = blen(a)
+  i: i64 = 0
+  while i < bzn
+    bz[i] = blimb(a, i)
+    i = i + 1
+  bout(0 - bsign(a))
+
+# compare magnitudes: -1, 0, 1
+bcmp: i64 = (a: i64, b: i64)
+  if blen(a) != blen(b)
+    if blen(a) < blen(b)
+      return 0 - 1
+    return 1
+  i: i64 = blen(a) - 1
+  while i >= 0
+    if blimb(a, i) != blimb(b, i)
+      if blimb(a, i) < blimb(b, i)
+        return 0 - 1
+      return 1
+    i = i - 1
+  0
+
+# bz = |a| + |b|
+bmagadd: i64 = (a: i64, b: i64)
+  n: i64 = blen(a)
+  if blen(b) > n
+    n = blen(b)
+  c: i64 = 0
+  i: i64 = 0
+  while i < n
+    x: i64 = c
+    if i < blen(a)
+      x = x + blimb(a, i)
+    if i < blen(b)
+      x = x + blimb(b, i)
+    bz[i] = x & BM
+    c = x >> 30
+    i = i + 1
+  bz[n] = c
+  bzn = n + 1
+  0
+
+# bz = |a| - |b|, |a| >= |b|
+bmagsub: i64 = (a: i64, b: i64)
+  n: i64 = blen(a)
+  c: i64 = 0
+  i: i64 = 0
+  while i < n
+    x: i64 = blimb(a, i) - c
+    if i < blen(b)
+      x = x - blimb(b, i)
+    c = 0
+    if x < 0
+      x = x + BM + 1
+      c = 1
+    bz[i] = x
+    i = i + 1
+  bzn = n
+  0
+
+badd: i64 = (a: i64, b: i64)
+  if a == BZERO
+    return b
+  if b == BZERO
+    return a
+  if bsign(a) == bsign(b)
+    bmagadd(a, b)
+    return bout(bsign(a))
+  c: i64 = bcmp(a, b)
+  if c == 0
+    return BZERO
+  if c > 0
+    bmagsub(a, b)
+    return bout(bsign(a))
+  bmagsub(b, a)
+  bout(bsign(b))
+
+bmul: i64 = (a: i64, b: i64)
+  if a == BZERO or b == BZERO
+    return BZERO
+  la: i64 = blen(a)
+  lb: i64 = blen(b)
+  i: i64 = 0
+  while i < la + lb + 1
+    bz[i] = 0
+    i = i + 1
+  i = 0
+  while i < la
+    ai: i64 = blimb(a, i)
+    c: i64 = 0
+    j: i64 = 0
+    while j < lb
+      cur: i64 = bz[i + j] + ai * blimb(b, j) + c
+      bz[i + j] = cur & BM
+      c = cur >> 30
+      j = j + 1
+    k: i64 = i + lb
+    while c != 0
+      cur2: i64 = bz[k] + c
+      bz[k] = cur2 & BM
+      c = cur2 >> 30
+      k = k + 1
+    i = i + 1
+  bzn = la + lb + 1
+  bout(bsign(a) * bsign(b))
+
+bpow2: i64 = (k: i64)
+  q: i64 = k // 30
+  i: i64 = 0
+  while i < q
+    bz[i] = 0
+    i = i + 1
+  bz[q] = 1 << (k % 30)
+  bzn = q + 1
+  bout(1)
+
+# a decimal literal of any length
+bdec: i64 = (t: i64)
+  o: i64 = tofs[t]
+  l: i64 = tlen[t]
+  neg: i64 = 0
+  while l > 0 and src:byte(o) == 45
+    neg = 1 - neg
+    o = o + 1
+    l = l - 1
+  ten: i64 = bfrom(10)
+  r: i64 = BZERO
+  i: i64 = 0
+  while i < l
+    r = badd(bmul(r, ten), bfrom(src:byte(o + i) - 48))
+    i = i + 1
+  if neg == 1
+    return bneg(r)
+  r
+
+# ---- integer polynomials (14, mono, big coefficient, ...)
+zconstb: i64 = (b: i64)
+  if b == BZERO
+    return ZZERO
+  tup3(14, UNIT, b)
+
+zatom: i64 = (a: i64)
+  tup3(14, tup3(10, a, 1), BONE)
+
+zadd: i64 = (a: i64, b: i64, k: i64)
+  base: i64 = wp
+  wpush(14)
+  i: i64 = 0
+  j: i64 = 0
+  na: i64 = npairs(a)
+  nb2: i64 = npairs(b)
+  while i < na or j < nb2
+    if j >= nb2 or (i < na and pa(a, i) < pa(b, j))
+      wpush(pa(a, i))
+      wpush(pb(a, i))
+      i = i + 1
+    else
+      cb: i64 = pb(b, j)
+      if k < 0
+        cb = bneg(cb)
+      if i >= na or pa(b, j) < pa(a, i)
+        wpush(pa(b, j))
+        wpush(cb)
+        j = j + 1
+      else
+        c2: i64 = badd(pb(a, i), cb)
+        if c2 != BZERO
+          wpush(pa(a, i))
+          wpush(c2)
+        i = i + 1
+        j = j + 1
+  r: i64 = tmk(base, wp - base)
+  wp = base
+  r
+
+zmul: i64 = (a: i64, b: i64)
+  epoch = epoch + 1
+  base: i64 = wp
+  n: i64 = 0
+  na: i64 = npairs(a)
+  nb2: i64 = npairs(b)
+  i: i64 = 0
+  while i < na
+    j: i64 = 0
+    while j < nb2
+      m: i64 = monomul(pa(a, i), pa(b, j))
+      if acce[m] != epoch
+        acce[m] = epoch
+        accv[m] = BZERO
+        ws[base + n] = m
+        n = n + 1
+        wp = base + n
+      accv[m] = badd(accv[m], bmul(pb(a, i), pb(b, j)))
+      j = j + 1
+    i = i + 1
+  if n > LIMIT
+    toobig = 1
+  hsort(base, n)
+  out: i64 = base + n
+  wp = out
+  wpush(14)
+  i = 0
+  while i < n
+    if accv[ws[base + i]] != BZERO
+      wpush(ws[base + i])
+      wpush(accv[ws[base + i]])
+    i = i + 1
+  r: i64 = tmk(out, wp - out)
+  wp = base
+  r
+
+# the atom a Python operator node stands for, keyed by its arguments'
+# integer forms; -1 for a conditional whose two branches have one form
+pyatom: i64 = (t: i64)
+  h: i64 = nop[t]
+  if h == T_pyite and zpoly(kid(t, 1)) == zpoly(kid(t, 2))
+    return 0 - 1
+  base: i64 = wp
+  wpush(9)
+  wpush(h)
+  i: i64 = 0
+  if h == T_pycall or h == T_pyidx
+    wpush(nop[kid(t, 0)])
+    i = 1
+  else
+    wpush(0)
+  ka: i64 = base + 3
+  n: i64 = nk[t] - i
+  wp = ka + n
+  j: i64 = 0
+  while j < n
+    ws[ka + j] = zpoly(kid(t, i + j))
+    j = j + 1
+  r: i64 = tmk(base, 3 + n)
+  wp = base
+  r
+
+zmemo = {}
+zmep = {}
+
+zpoly: i64 = (t: i64)
+  if zmep[t] == memoep
+    return zmemo[t]
+  r: i64 = zpoly2(t)
+  zmep[t] = memoep
+  zmemo[t] = r
+  r
+
+zpoly2: i64 = (t: i64)
+  if nk[t] == 0
+    if isnumn(t) == 1
+      if fits(t) == 1
+        return zconstb(bfrom(tval[nop[t]]))
+      return zconstb(bdec(nop[t]))
+    return zatom(tup2(8, nop[t]))
+  h: i64 = nop[t]
+  if h == T_add
+    return zadd(zpoly(kid(t, 0)), zpoly(kid(t, 1)), 1)
+  if h == T_sub
+    return zadd(zpoly(kid(t, 0)), zpoly(kid(t, 1)), 0 - 1)
+  if h == T_neg
+    return zadd(ZZERO, zpoly(kid(t, 0)), 0 - 1)
+  if h == T_not
+    return zadd(zadd(ZZERO, zpoly(kid(t, 0)), 0 - 1), zconstb(bfrom(0 - 1)), 1)
+  if h == T_mul
+    return zmul(zpoly(kid(t, 0)), zpoly(kid(t, 1)))
+  if h == T_pyshl and isnumn(kid(t, 1)) == 1 and fits(kid(t, 1)) == 1 and tval[nop[kid(t, 1)]] >= 0 and tval[nop[kid(t, 1)]] < 100000
+    return zmul(zpoly(kid(t, 0)), zconstb(bpow2(tval[nop[kid(t, 1)]])))
+  if pyatomop(h) == 1
+    a: i64 = pyatom(t)
+    if a < 0
+      return zpoly(kid(t, 1))
+    return zatom(a)
+  if h == T_and or h == T_or or h == T_xor
+    ka2: i64 = zpoly(kid(t, 0))
+    kb2: i64 = zpoly(kid(t, 1))
+    if kb2 < ka2
+      x: i64 = ka2
+      ka2 = kb2
+      kb2 = x
+    base: i64 = wp
+    wpush(9)
+    wpush(h)
+    wpush(0)
+    wpush(ka2)
+    wpush(kb2)
+    r: i64 = tmk(base, 5)
+    wp = base
+    return zatom(r)
+  # not a Python operator: no integer form here
+  toobig = 1
+  ZZERO
+
+# the 64-bit form of a Python node, or -1 when it is not one
+pypoly: i64 = (t: i64)
+  h: i64 = nop[t]
+  if h == T_py
+    return poly(kid(t, 0))
+  if h == T_pyshl and isnumn(kid(t, 1)) == 1 and fits(kid(t, 1)) == 1 and tval[nop[kid(t, 1)]] >= 0
+    k: i64 = tval[nop[kid(t, 1)]]
+    c: i64 = 0
+    if k < 64
+      c = 1 << k
+    return pmul(poly(kid(t, 0)), const(c))
+  # a right shift maps only below 64: Idol's >> takes the amount mod 64,
+  # Python's x >> 64 is the sign
+  if (h == T_pymod or h == T_pydiv or (h == T_pyshr and tval[nop[kid(t, 1)]] < 64)) and isnumn(kid(t, 1)) == 1 and fits(kid(t, 1)) == 1 and tval[nop[kid(t, 1)]] > 0 and inrange(kid(t, 0)) == 1
+    op: i64 = T_mod
+    if h == T_pydiv
+      op = T_div
+    if h == T_pyshr
+      op = T_shr
+    b: i64 = sp
+    push(kid(t, 0))
+    push(kid(t, 1))
+    n: i64 = mk(op, b, 2)
+    sp = b
+    return poly(n)
+  if pyatomop(h) == 1
+    a: i64 = pyatom(t)
+    if a < 0
+      return poly(kid(t, 1))
+    return atomp(a)
+  0 - 1
 
 poly2: i64 = (t: i64)
   if nk[t] == 0
@@ -1185,9 +1611,9 @@ poly2: i64 = (t: i64)
       return const(tval[nop[t]])
     return atomp(tup2(1, nop[t]))
   h: i64 = nop[t]
-  if pyop(h) == 1
-    toobig = 1
-    return ZERO
+  pp: i64 = pypoly(t)
+  if pp >= 0
+    return pp
   if h == T_add
     return padd(poly(kid(t, 0)), poly(kid(t, 1)), 1)
   if h == T_sub
@@ -1220,14 +1646,15 @@ poly2: i64 = (t: i64)
     return atomp(tup3(7, m, ipoly(kid(t, 0), m)))
   if h == T_div and pow2n(kid(t, 1)) >= 0
     return shr(poly(kid(t, 0)), pow2n(kid(t, 1)))
-  if h == T_shr and isnumn(kid(t, 1)) == 1
+  if (h == T_shr or h == T_pyshr) and isnumn(kid(t, 1)) == 1
     return shr(poly(kid(t, 0)), tval[nop[kid(t, 1)]] & 63)
   if h == T_and
-    if isnumn(kid(t, 1)) == 1 and fits(kid(t, 1)) == 1 and tval[nop[kid(t, 1)]] >= 0
+    # the mask is the literal's 64-bit value, as exact/nf.py reads it
+    if isnumn(kid(t, 1)) == 1 and tval[nop[kid(t, 1)]] >= 0
       k1: i64 = maskbits(tval[nop[kid(t, 1)]])
       if k1 >= 0
         return low(poly(kid(t, 0)), k1)
-    if isnumn(kid(t, 0)) == 1 and fits(kid(t, 0)) == 1 and tval[nop[kid(t, 0)]] >= 0
+    if isnumn(kid(t, 0)) == 1 and tval[nop[kid(t, 0)]] >= 0
       k0: i64 = maskbits(tval[nop[kid(t, 0)]])
       if k0 >= 0
         return low(poly(kid(t, 1)), k0)
@@ -1317,11 +1744,29 @@ T_le = fresh("le")
 T_eq = fresh("eq")
 T_ne = fresh("ne")
 T_ult = fresh("ult")
+T_py = fresh("py")
+T_pyshl = fresh("py<<")
+T_pymod = fresh("py%")
+T_pydiv = fresh("py//")
+T_pyshr = fresh("py>>")
+T_pyshlv = fresh("py<<v")
+T_pyite = fresh("pyite")
+T_pycall = fresh("pycall")
+T_pyidx = fresh("pyidx")
+T_pylt = fresh("pycmp<")
+T_pyle = fresh("pycmp<=")
+T_pygt = fresh("pycmp>")
+T_pyge = fresh("pycmp>=")
+T_pyeq = fresh("pycmp==")
+T_pyne = fresh("pycmp!=")
 MINI = 1 << 63
 MAXI = MINI - 1
 UNIT = tup1(10)
 ZERO = tup1(11)
 MINUS1 = const(0 - 1)
+BZERO = tup2(20, 0)
+BONE = bfrom(1)
+ZZERO = tup1(14)
 
 pos = 1
 m_s: i64 = jval()

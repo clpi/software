@@ -1618,17 +1618,17 @@
   {
    "gate": "CLEAR: Idol's exact normal form never disagrees with exact/nf.py where both decide, and says equal where only it decides only on pairs proved another way",
    "pass": true,
-   "detail": "23932 pairs, 22727 same verdict, 0 conflicts; Idol alone decides 51 (14 equal), Python alone 1154; 0.48 s against 26.23 s"
+   "detail": "23932 pairs, 23835 same verdict, 0 conflicts; Idol alone decides 97 (14 equal), Python alone 0; 0.68 s against 27.39 s"
   },
   {
    "gate": "CLEAR: Idol's normal form agrees with exact/nf.py on random pairs near the 64-bit edge (moduli up to 2^63 - 1)",
    "pass": true,
-   "detail": "3000 pairs, seed 20261218, 3000 same verdict, 0 conflicts"
+   "detail": "6000 pairs, seed 20261218, 6000 same verdict, 0 conflicts"
   },
   {
    "gate": "CLEAR: Idol proves every store rule with its own normal form and CDCL solver, no z3",
    "pass": true,
-   "detail": "423/423 rules in 11.19 s (rules 423 proved 423 nf_symbolic 9 sat_symbolic 80 cases 82656 sat_cases 47166 refuted 0 capped 3 sat_calls 47246 gates 20553 terms 310129 tuples 879367)"
+   "detail": "423/423 rules in 11.73 s (rules 423 proved 423 nf_symbolic 9 sat_symbolic 80 cases 82656 sat_cases 47166 refuted 0 capped 3 sat_calls 47246 gates 20553 terms 310129 tuples 879367)"
   },
   {
    "gate": "CLEAR: Idol's rule prover proves no mutant z3 refutes, and refutes none z3 proves",

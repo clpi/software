@@ -3,6 +3,35 @@
 Everything here is stated inside the finite resolved bound: a finite
 set of terms, a finite rule set, finite witness points, finite fuel.
 
+## This round: Python-language terms in Idol's normal form
+
+`clear/nf.id` now decides Python-language terms too (`py`, `py%`,
+`py//`, `py>>`, `py<<`, `pyite`, `pycall`, `pyidx`, the comparisons),
+the last part of `exact/nf.py` it left undecided. It carries exact
+big integers (sign and base-2^30 limbs, written in Idol) and integer
+polynomials over them, with the same atoms and the same range analysis
+as `exact/nf.py`, so a Python operator becomes the 64-bit one only
+where the dividend's integer value is its 64-bit value.
+
+- **On the 23,932 recorded pairs, Idol now leaves none undecided** (it
+  left 1,200 before). It agrees with `exact/nf.py` on all 23,835 that
+  both decide, with no equal against different. Idol alone decides 97,
+  14 of them equal, every one a sealed rewrite already proved another
+  way. Python alone decides none. Idol takes 0.68 s, Python 27.4 s.
+- **The fuzz found two bugs in `exact/nf.py`, both fixed.**
+  `clear/nf_fuzz.py` now adds 1,500 random Python-term pairs (constants
+  past 64 bits such as 2^70 + 3 and 10^25, every Python operator) to its
+  1,500 modular pairs, and evaluates every pair Idol calls equal at 64
+  points with `exact/sem.py`. It found that `exact/nf.py` mapped
+  `py>>` by 64 or more to Idol's `>>`, which takes the amount mod 64:
+  `(py (| x x))` and `(py (py>> x 64))` got one normal form, though
+  Python's x >> 64 is the sign of x. That was a false equal; a right
+  shift now maps only below 64. It also found that a mask constant past
+  64 bits crashed `exact/nf.py`. After both fixes, seed 20261218 and
+  seeds 1 to 5 each give 6,000 of 6,000 verdicts the same, no conflict,
+  and no equal pair whose values differ. The normal-form fuzz against
+  the solver (7,139 pairs it calls equal) still finds none wrong.
+
 ## This round: the store's rules proved in Idol, with no z3
 
 The rules the store learned were each proved by z3 (`exact/rules.py`).
@@ -85,10 +114,10 @@ them, and the gate requires both to give the same answers.
   misses and the undecided loop pairs) it never says equal where Python
   says different or the reverse. Both decide 22,727 the same way. Idol
   alone decides 51, 14 of them equal, all on recorded sealed rewrites
-  where Python's normal form ran past 5 GiB. Python alone decides 1,154,
+  where Python's normal form ran past 5 GiB. Python alone decided 1,154,
   all Python-language terms (`py`, `py%`, `pycall`) that need exact big
-  integers, which this port leaves undecided. Idol takes 0.48 s, Python
-  23 s. A review of PR 15 found that adding two coefficients mod m could
+  integers; the next round ports those (see above). Idol took 0.48 s,
+  Python 23 s. A review of PR 15 found that adding two coefficients mod m could
   wrap past 2^63 - 1 and give a false equal; additions now subtract m in
   wrapping arithmetic instead of reducing a wrapped sum, and
   `clear/nf_fuzz.py` checks 3,000 random pairs with moduli up to
@@ -97,8 +126,8 @@ them, and the gate requires both to give the same answers.
 
 Not in Idol yet: the store search itself (`exact/store.py`), the
 `range` premise in the replayer (refused, and no certificate uses it;
-the rule prover handles it), Python-language terms in the normal form,
-and the C and Python front ends. The Lean
+the rule prover handles it), and the C and Python front ends.
+Python-language terms came next (see above). The Lean
 proofs in `../proof` are unchanged.
 
 The pickled unit cache and the store checkpoint are gone (Chris:
