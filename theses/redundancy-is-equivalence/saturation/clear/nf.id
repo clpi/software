@@ -780,12 +780,13 @@ fits: i64 = (n: i64)
     return 1
   0
 
-# k when the node is the constant 2^k, 0 < k < 63, else -1
+# k when the node is the constant 2^k, 0 <= k < 63, else -1 (k = 0, the
+# constant 1, gives x % 1 = 0 and x // 1 = x through low and shr)
 pow2n: i64 = (n: i64)
   if unsigned(n) == 0 or fits(n) == 0
     return 0 - 1
   v: i64 = tval[nop[n]]
-  if v > 1 and (v & (v - 1)) == 0
+  if v >= 1 and (v & (v - 1)) == 0
     k: i64 = 0
     while (1 << k) != v
       k = k + 1

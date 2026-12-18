@@ -1,6 +1,6 @@
 #!/bin/sh
-# CLEAR: the store's certificates, the proof-route selections and the
-# exact normal form, natively in Idol, by the compiler Idol builds from its own seed (no Zig,
+# CLEAR: the store's certificates, the proof-route selections, the
+# exact normal form and the proofs of the store's rules, natively in Idol, by the compiler Idol builds from its own seed (no Zig,
 # no Python in the compiler). The Python checkers run beside it and the
 # gate requires the two to agree; the Lean code is untouched.
 #
@@ -23,4 +23,12 @@ python3 clear/routes_check.py "$IDOL_BIN" results/routes/routes.json \
   results/route_store/lean-routes-idol-theorems-890397d.jsonl.gz results/clear/routes_check.json > /dev/null
 python3 clear/nf_check.py "$IDOL_BIN" results results/clear/nf_check.json > /dev/null
 python3 clear/nf_fuzz.py "$IDOL_BIN" results/clear/nf_fuzz.json > /dev/null
+# the rule prover: nf.id's library part (everything above its main) and
+# prove_main.id, joined into one program, since the self-hosted driver
+# has no imports yet
+PROVE_ID="$(mktemp --suffix=.id)"
+sed '/^# --* main$/,$d' clear/nf.id > "$PROVE_ID"
+cat clear/prove_main.id >> "$PROVE_ID"
+python3 clear/prove_check.py "$IDOL_BIN" "$PROVE_ID" results/store/store.json results/clear/prove_check.json > /dev/null
+rm -f "$PROVE_ID"
 tail -1 results/clear/replay.txt
