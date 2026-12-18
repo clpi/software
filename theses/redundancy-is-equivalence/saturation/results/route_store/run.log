@@ -5,6 +5,7 @@
   "term_routes": "results/routes/routes.json",
   "term_sha256": "31ff68a08cd3efd977ee9f56442803a35bb617146cbbaddff6c1ddf8ed6fd5d8"
  },
+ "self_check": true,
  "lean": {
   "axes": [
    "steps:num",
@@ -20,9 +21,9 @@
   "frontier_routes_with_cost_ties": 3685,
   "methods": 9,
   "arrival_orders_equal_to_cold": "21/21",
-  "append_all_ms": 20.4,
+  "append_all_ms": 19.0,
   "selections_agree": "1039170/1039170",
-  "reselect_us_per_equality": 14.92,
+  "reselect_us_per_equality": 8.81,
   "bounded_selections": {
    "gate_axioms": 2585,
    "no_axioms": 563,
@@ -46,11 +47,11 @@
   "frontier_routes_with_cost_ties": 627,
   "methods": 12,
   "arrival_orders_equal_to_cold": "21/21",
-  "append_all_ms": 3.4,
+  "append_all_ms": 3.5,
   "selections_agree": "29200/29200",
-  "reselect_us_per_equality": 46.64,
+  "reselect_us_per_equality": 23.85,
   "bounded_selections": {}
  },
- "wall_s": 17.4,
+ "wall_s": 10.4,
  "ok": true
 }

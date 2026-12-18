@@ -44,7 +44,7 @@ only the frontier is kept; in the methods' own order and in 20 random
 orders the kept frontier equals the frontier of all routes, for every
 theorem and every rewrite. 1,039,170 Lean selections (weights, orders and
 the two axiom bounds) and 29,200 term selections agree with full search,
-at about 15 and 47 microseconds per equality. The Lean frontier holds
+at about 9 and 24 microseconds per equality. The Lean frontier holds
 3,197 distinct costs; counted with routes that tie a frontier cost it is
 3,685, exactly the count idol-theorems reports, so two separate
 implementations agree. 563 theorems have an axiom-free route, and for 37

@@ -41,7 +41,9 @@ GATE_AXIOMS = frozenset({"propext", "Classical.choice", "Quot.sound"})
 
 
 def le(a, b, kind):
-    return a <= b if kind == NUM else a <= b  # numbers: <=; frozensets: subset
+    if kind == NUM:
+        return a <= b
+    return frozenset(a).issubset(b)
 
 
 def dominates(x, y, axes):
@@ -78,15 +80,28 @@ def by_weights(routes, w, axes):
 
 def by_order(routes, order, axes):
     kinds = dict(axes)
+    # every requested axis in turn, then the full cost only to break a
+    # tie that remains after all of them
     return min(routes, key=lambda r: tuple(
-        (scalar(r["c"][n], kinds[n]), key(r, axes)) for n in order))
+        scalar(r["c"][n], kinds[n]) for n in order) + (key(r, axes),))
 
 
 def by_bounds(routes, bounds, w, axes):
     kinds = dict(axes)
-    ok = [r for r in routes if all(
-        (r["c"][n] <= b) for n, b in bounds.items() if kinds[n] in (NUM, SET))]
+    ok = [r for r in routes if all(le(r["c"][n], b, kinds[n]) for n, b in bounds.items())]
     return by_weights(ok, w, axes) if ok else None
+
+
+def self_check():
+    """Small cases with known answers: a lexicographic order uses its
+    second axis before the fixed axis order; a set axis orders by subset."""
+    ax = (("a", NUM), ("b", NUM), ("x", SET))
+    r1 = {"c": {"a": 1, "b": 5, "x": frozenset()}}
+    r2 = {"c": {"a": 1, "b": 2, "x": frozenset({"p"})}}
+    return (by_order([r1, r2], ["a", "x"], ax) is r1 and by_order([r1, r2], ["a", "b"], ax) is r2
+            and frontier([r1, r2], ax) == [r1, r2]
+            and dominates({"c": {"a": 1, "b": 2, "x": frozenset()}}, r2, ax)
+            and by_bounds([r1, r2], {"x": frozenset()}, {"a": 1, "b": 1, "x": 1}, ax) is r1)
 
 
 def load_lean(p):
@@ -125,7 +140,8 @@ def main(lean_p, term_p, out_p):
     rng = random.Random(1)
     res = {"inputs": {"lean_routes": lean_p, "lean_sha256": hashlib.sha256(open(lean_p, "rb").read()).hexdigest(),
                       "term_routes": term_p, "term_sha256": hashlib.sha256(open(term_p, "rb").read()).hexdigest()}}
-    ok = True
+    ok = self_check()
+    res["self_check"] = ok
     for fam, (g, axes) in fams.items():
         names = [n for n, _ in axes]
         cold = {k: frontier(v, axes) for k, v in g.items()}

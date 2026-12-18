@@ -382,7 +382,7 @@ def main(d):
              "equal to the cold frontier; every selection from the frontier equals the one over all routes; the "
              "Lean frontier count matches idol-theorems' own",
              S["ok"] and all(a == b and int(b) > 0 for a, b in sel + arr) and S["lean"]["frontier_matches_idol_theorems"]
-             and S["term"]["frontier_routes"] == json.load(open(rj))["stats"]["frontier_routes"],
+             and os.path.exists(rj) and S["term"]["frontier_routes"] == json.load(open(rj))["stats"]["frontier_routes"],
              f"lean {S['lean']['equalities']} theorems, {S['lean']['routes']} routes, frontier "
              f"{S['lean']['frontier_routes']} ({S['lean']['frontier_routes_with_cost_ties']} with ties); term "
              f"{S['term']['equalities']}, {S['term']['routes']} routes, frontier {S['term']['frontier_routes']}")
