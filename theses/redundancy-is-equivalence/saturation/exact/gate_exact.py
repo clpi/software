@@ -371,6 +371,21 @@ def main(d):
              f"{Rt['frontier_routes']}; {a}/{b} selections agree; {Rt['retroactive']['rules_appended']} rules "
              f"appended touch {Rt['retroactive']['equalities_touched']}, best route improved for "
              f"{Rt['retroactive']['best_route_improved']}")
+    sj = os.path.join(d, "route_store", "route_store.json")
+    gate("route store: results present", os.path.exists(sj), "route_store.json")
+    if os.path.exists(sj):
+        S = json.load(open(sj))
+        fams = [S[f] for f in ("lean", "term")]
+        sel = [x["selections_agree"].split("/") for x in fams]
+        arr = [x["arrival_orders_equal_to_cold"].split("/") for x in fams]
+        gate("route store: Lean and term routes in one store; every arrival order kept only frontiers and ended "
+             "equal to the cold frontier; every selection from the frontier equals the one over all routes; the "
+             "Lean frontier count matches idol-theorems' own",
+             S["ok"] and all(a == b and int(b) > 0 for a, b in sel + arr) and S["lean"]["frontier_matches_idol_theorems"]
+             and os.path.exists(rj) and S["term"]["frontier_routes"] == json.load(open(rj))["stats"]["frontier_routes"],
+             f"lean {S['lean']['equalities']} theorems, {S['lean']['routes']} routes, frontier "
+             f"{S['lean']['frontier_routes']} ({S['lean']['frontier_routes_with_cost_ties']} with ties); term "
+             f"{S['term']['equalities']}, {S['term']['routes']} routes, frontier {S['term']['frontier_routes']}")
     rw = os.path.join(d, "rewrite.json")
     if os.path.exists(rw):
         R = json.load(open(rw))
