@@ -388,7 +388,8 @@ def main(d):
              f"{S['term']['equalities']}, {S['term']['routes']} routes, frontier {S['term']['frontier_routes']}")
     cl = os.path.join(d, "clear")
     gate("CLEAR (Idol-native): results present", all(os.path.exists(os.path.join(cl, f)) for f in
-         ("replay.txt", "controls.json", "routes_check.json", "nf_check.json", "nf_fuzz.json", "prove_check.json", "compiler.txt")), "results/clear")
+         ("replay.txt", "controls.json", "routes_check.json", "nf_check.json", "nf_fuzz.json", "prove_check.json",
+          "store_check.json", "learn_check.json", "comps.json", "learn_steps.json", "compiler.txt")), "results/clear")
     if os.path.exists(os.path.join(cl, "replay.txt")) and os.path.exists(os.path.join(d, "store", "store_sealed.json")):
         line = open(os.path.join(cl, "replay.txt")).read().split()
         kv = {line[i]: line[i + 1] for i in range(0, len(line) - 1, 2)}
@@ -432,6 +433,24 @@ def main(d):
              and P["z3_refuted"] == P["z3_refuted_idol_rejects"] and P["z3_refuted"] > 0,
              f"{P['mutants']} mutants (seed 20261218): z3 refutes {P['z3_refuted']}, Idol rejects all "
              f"{P['z3_refuted_idol_rejects']} and refutes {P['z3_refuted_idol_refutes']} itself; 0 false proofs")
+    if os.path.exists(os.path.join(cl, "store_check.json")):
+        W = json.load(open(os.path.join(cl, "store_check.json")))
+        rec = W["idol_vs_recorded_run"]
+        gate("CLEAR: Idol rewrites every component as exact/store.py does, derivation for derivation, under all "
+             "nine strategies, and reproduces the recorded sealed rewrites and totals",
+             W["ok"] and not any(W["differences"].values()) and W["recorded_sealed_rewrites_not_reproduced"] == 0
+             and all(a == b for a, b in rec.values()) and W["range_differences"] == 0,
+             f"{W['components']} components ({W['sealed']} sealed): 0 differing; sealed cycles "
+             f"{rec['cycles_before'][0]} -> {rec['cycles_bu_best'][0]}, {rec['rewritten'][0]} rewrites, "
+             f"{rec['derivation_steps'][0]} steps; {W['range_probes']} range probes, 0 differing; "
+             f"{W['idol_seconds']} s against {W['python_seconds']} s")
+    if os.path.exists(os.path.join(cl, "learn_check.json")):
+        L = json.load(open(os.path.join(cl, "learn_check.json")))
+        sets = L["sets"]
+        gate("CLEAR: Idol's learner makes learn()'s tries one for one, and learns every round-0 rule the store recorded",
+             L["ok"] and all(v["tries_differing"] == 0 and v["rules"]["only_recorded_count"] == 0 for v in sets.values()),
+             "; ".join(f"{k}: {v['tries_idol']} tries, {v['rules']['idol']} rules ({v['rules']['recorded']} recorded, "
+                       f"{v['rules']['only_idol_count']} more)" for k, v in sets.items()))
     rw = os.path.join(d, "rewrite.json")
     if os.path.exists(rw):
         R = json.load(open(rw))

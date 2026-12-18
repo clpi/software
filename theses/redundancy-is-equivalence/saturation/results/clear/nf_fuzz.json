@@ -4,13 +4,13 @@
  "idol_exit": 0,
  "same_verdict": 6000,
  "python": {
-  "equal": 1393,
-  "different": 4607,
-  "undecided": 0
+  "equal": 1368,
+  "different": 4509,
+  "undecided": 123
  },
  "equal_vs_different_conflicts": 0,
  "first_conflicts": [],
- "idol_equal_pairs_evaluated": 1393,
+ "idol_equal_pairs_evaluated": 1368,
  "idol_equal_but_values_differ": 0,
  "ok": true
 }

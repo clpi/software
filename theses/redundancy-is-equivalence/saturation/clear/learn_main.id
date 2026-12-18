@@ -1,0 +1,826 @@
+
+# ------------------------------------------------------------ main
+# CLEAR rule learning: exact/rules.py learn() in Idol. Joined after
+# replay.id's library part and clear/ranges.id by clear/run.sh.
+#
+# stdin: results/clear/learn_steps.json, then a JSON object
+#   {"set": "enumeration" or "discovered", "verdicts": "..."}.
+#
+# Every step (a, b) is generalized as learn() does: the pieces a and b
+# share become holes, a's constants become parameters, b's constants
+# literals; steps group by the shape of both sides. Per group: fit each
+# literal on the right to a template over one left parameter (or keep it
+# when it never varies); the premises the templates need must hold for
+# every instance; then the premise pool (facts every instance meets:
+# pow2, pos, shift, lowmask, eqp, andzero, and range from the holes'
+# integer ranges under their domains) and the same list of tries learn()
+# makes, each the needed premises plus some of the pool.
+#
+# With "verdicts" empty, prints every try as a store.json entry (with its
+# group), for the rule prover (clear/prove_main.id), which proves the tries
+# of a group in order and skips the rest once one is proved. With the
+# prover's verdict string, prints the rule each group learns: the first
+# proved try, as "RULE instances text" with learn()'s text; then a line
+# "GROUPS groups FAILED failed RULES rules".
+
+# ------------------------------------------------------------ instances
+ilhs = {}
+irhs = {}
+inp = {}
+ipv = {}
+inh = {}
+ihp = {}
+ihok = {}
+ihlo = {}
+ihhi = {}
+ilit = {}
+icl = {}
+ni: i64 = 0
+gof = {}
+gfirst = {}
+glast = {}
+gnext = {}
+gcnt = {}
+gsl = {}
+gsr = {}
+gtab = {}
+ng: i64 = 0
+marka = {}
+sharedt = {}
+hep = {}
+hidx = {}
+epa: i64 = 0
+eps: i64 = 0
+eph: i64 = 0
+cur_i: i64 = 0
+T_hash: i64 = 0
+T_dollar: i64 = 0
+
+subsa: i64 = (t: i64)
+  marka[t] = epa
+  if nk[t] == 0
+    return 0
+  i: i64 = 0
+  if nop[t] == T_idx or nop[t] == T_call
+    i = 1
+  while i < nk[t]
+    subsa(kid(t, i))
+    i = i + 1
+  0
+
+subsb: i64 = (t: i64)
+  if marka[t] == epa and isnum(t) == 0
+    sharedt[t] = eps
+  if nk[t] == 0
+    return 0
+  i: i64 = 0
+  if nop[t] == T_idx or nop[t] == T_call
+    i = 1
+  while i < nk[t]
+    subsb(kid(t, i))
+    i = i + 1
+  0
+
+newhole: i64 = (t: i64)
+  k: i64 = inh[cur_i]
+  hep[t] = eph
+  hidx[t] = k
+  ihp[cur_i * 256 + k] = t
+  inh[cur_i] = k + 1
+  k
+
+holeatom: i64 = (k: i64)
+  atom(fresh("?{k}"))
+
+gen: i64 = (t: i64, side: i64)
+  if sharedt[t] == eps and (hep[t] == eph or side == 0)
+    if hep[t] != eph
+      newhole(t)
+    return holeatom(hidx[t])
+  if nk[t] == 0
+    if isnum(t) == 1
+      v: i64 = tval[nop[t]]
+      if side == 0
+        k: i64 = inp[cur_i]
+        ipv[cur_i * 256 + k] = v
+        inp[cur_i] = k + 1
+        return atom(fresh("$" .. "{k}"))
+      b0: i64 = sp
+      push(atom(fresh("{v}")))
+      r0: i64 = mk(T_lit, b0, 1)
+      sp = b0
+      return r0
+    if hep[t] != eph
+      newhole(t)
+    return holeatom(hidx[t])
+  if nop[t] == T_idx or nop[t] == T_call
+    if hep[t] != eph
+      newhole(t)
+    return holeatom(hidx[t])
+  bb: i64 = sp
+  i: i64 = 0
+  while i < nk[t]
+    push(gen(kid(t, i), side))
+    i = i + 1
+  r: i64 = mk(nop[t], bb, nk[t])
+  sp = bb
+  r
+
+shape: i64 = (t: i64)
+  if nk[t] == 0
+    if tkind[nop[t]] == 3
+      return atom(T_dollar)
+    return t
+  if nop[t] == T_lit
+    return atom(T_hash)
+  bb: i64 = sp
+  i: i64 = 0
+  while i < nk[t]
+    push(shape(kid(t, i)))
+    i = i + 1
+  r: i64 = mk(nop[t], bb, nk[t])
+  sp = bb
+  r
+
+litsof: i64 = (t: i64)
+  if nk[t] == 0
+    return 0
+  if nop[t] == T_lit
+    ilit[cur_i * 256 + icl[cur_i]] = tval[nop[kid(t, 0)]]
+    icl[cur_i] = icl[cur_i] + 1
+    return 0
+  i: i64 = 0
+  while i < nk[t]
+    litsof(kid(t, i))
+    i = i + 1
+  0
+
+groupof: i64 = (sl: i64, sr: i64)
+  h: i64 = mix(mix(1469598103934665603, sl), sr)
+  s: i64 = h & 65535
+  while gtab[s + 1] != 0
+    g: i64 = gtab[s + 1]
+    if gsl[g] == sl and gsr[g] == sr
+      return g
+    s = (s + 1) & 65535
+  ng = ng + 1
+  gsl[ng] = sl
+  gsr[ng] = sr
+  gcnt[ng] = 0
+  gfirst[ng] = 0
+  gtab[s + 1] = ng
+  ng
+
+addstep: i64 = (a: i64, b: i64)
+  ni = ni + 1
+  cur_i = ni
+  inp[ni] = 0
+  inh[ni] = 0
+  icl[ni] = 0
+  epa = epa + 1
+  eps = eps + 1
+  eph = eph + 1
+  subsa(a)
+  subsb(b)
+  ilhs[ni] = gen(a, 0)
+  irhs[ni] = gen(b, 1)
+  litsof(irhs[ni])
+  k: i64 = 0
+  while k < inh[ni]
+    zr2(ihp[ni * 256 + k])
+    ihok[ni * 256 + k] = 0
+    if zk == 1 and bfits(zl) == 1 and bfits(zh) == 1
+      ihok[ni * 256 + k] = 1
+      ihlo[ni * 256 + k] = btoi(zl)
+      ihhi[ni * 256 + k] = btoi(zh)
+    k = k + 1
+  g: i64 = groupof(shape(ilhs[ni]), shape(irhs[ni]))
+  gof[ni] = g
+  if gfirst[g] == 0
+    gfirst[g] = ni
+  else
+    gnext[glast[g]] = ni
+  glast[g] = ni
+  gnext[ni] = 0
+  gcnt[g] = gcnt[g] + 1
+  0
+
+# ------------------------------------------------------------ fitting
+# templates, in exact/rules.py's order: 0 id, 1 dec, 2 log2, 3 pow2of,
+# 4 inc, 5 neg, 6 not, 7 w64, 8 w32, 9 lowmask; tbad = 1 when None
+tbad: i64 = 0
+
+tf: i64 = (k: i64, c: i64)
+  tbad = 0
+  if k == 0
+    return c
+  if k == 1
+    return c - 1
+  if k == 2
+    if c > 0 and (c & (c - 1)) == 0
+      e: i64 = 0
+      while (1 << e) != c
+        e = e + 1
+      return e
+    tbad = 1
+    return 0
+  if k == 3
+    if c >= 0 and c < 63
+      return 1 << c
+    tbad = 1
+    return 0
+  if k == 4
+    return c + 1
+  if k == 5
+    return 0 - c
+  if k == 6
+    return c ~ (0 - 1)
+  if k == 7
+    return 64 - c
+  if k == 8
+    return 32 - c
+  if c >= 0 and c < 63
+    return (1 << c) - 1
+  tbad = 1
+  0
+
+tname: str = (k: i64)
+  if k == 0
+    return "id"
+  if k == 1
+    return "dec"
+  if k == 2
+    return "log2"
+  if k == 3
+    return "pow2of"
+  if k == 4
+    return "inc"
+  if k == 5
+    return "neg"
+  if k == 6
+    return "not"
+  if k == 7
+    return "w64"
+  if k == 8
+    return "w32"
+  "lowmask"
+
+# per group: choice (chn template or -1 for lit, chp param or value)
+chn = {}
+chp = {}
+nch: i64 = 0
+
+fit: i64 = (g: i64)
+  f: i64 = gfirst[g]
+  nch = icl[f]
+  j: i64 = 0
+  while j < nch
+    found: i64 = 0
+    k: i64 = 0
+    while k < 10 and found == 0
+      p: i64 = 0
+      while p < inp[f] and found == 0
+        ok: i64 = 1
+        x: i64 = f
+        while x != 0 and ok == 1
+          v: i64 = tf(k, ipv[x * 256 + p])
+          if tbad == 1 or v != ilit[x * 256 + j]
+            ok = 0
+          x = gnext[x]
+        if ok == 1
+          found = 1
+          chn[j] = k
+          chp[j] = p
+        p = p + 1
+      k = k + 1
+    if found == 0
+      x2: i64 = gnext[f]
+      while x2 != 0
+        if ilit[x2 * 256 + j] != ilit[f * 256 + j]
+          return 0
+        x2 = gnext[x2]
+      chn[j] = 0 - 1
+      chp[j] = ilit[f * 256 + j]
+    j = j + 1
+  1
+
+# ------------------------------------------------------------ premises
+# a premise: kind (1 pow2, 2 pos, 3 shift, 4 lowmask, 5 eqp, 6 andzero,
+# 7 range), a (param or hole), b (param), top
+pk = {}
+pa = {}
+pb = {}
+ptop = {}
+npool: i64 = 0
+rqk = {}
+rqp = {}
+nrq: i64 = 0
+
+kname: str = (k: i64)
+  if k == 1
+    return "pow2"
+  if k == 2
+    return "pos"
+  if k == 3
+    return "shift"
+  if k == 4
+    return "lowmask"
+  if k == 5
+    return "eqp"
+  if k == 6
+    return "andzero"
+  "range"
+
+pstr: str = (p: i64)
+  "$" .. "{p}"
+
+# Python string order of two strings
+strlt: i64 = (a: str, b: str)
+  la: i64 = a:len()
+  lb: i64 = b:len()
+  i: i64 = 1
+  while i <= la and i <= lb
+    if a:byte(i) != b:byte(i)
+      if a:byte(i) < b:byte(i)
+        return 1
+      return 0
+    i = i + 1
+  if la < lb
+    return 1
+  0
+
+addreq: i64 = (k: i64, p: i64)
+  i: i64 = 0
+  while i < nrq
+    if rqk[i] == k and rqp[i] == p
+      return 0
+    i = i + 1
+  rqk[nrq] = k
+  rqp[nrq] = p
+  nrq = nrq + 1
+  0
+
+# sorted(req): by kind name, then parameter name
+sortreq: i64 = ()
+  i: i64 = 1
+  while i < nrq
+    j: i64 = i
+    while j > 0 and (strlt(kname(rqk[j]), kname(rqk[j - 1])) == 1 or (kname(rqk[j]) == kname(rqk[j - 1]) and strlt(pstr(rqp[j]), pstr(rqp[j - 1])) == 1))
+      tk: i64 = rqk[j]
+      tp: i64 = rqp[j]
+      rqk[j] = rqk[j - 1]
+      rqp[j] = rqp[j - 1]
+      rqk[j - 1] = tk
+      rqp[j - 1] = tp
+      j = j - 1
+    i = i + 1
+  0
+
+addpool: i64 = (k: i64, a: i64, b: i64, top: i64)
+  i: i64 = 0
+  while i < nrq
+    if rqk[i] == k and rqp[i] == a and k <= 4
+      return 0
+    i = i + 1
+  pk[npool] = k
+  pa[npool] = a
+  pb[npool] = b
+  ptop[npool] = top
+  npool = npool + 1
+  0
+
+ispow2: i64 = (v: i64)
+  if v > 0 and (v & (v - 1)) == 0
+    return 1
+  0
+
+kss = {}
+
+pool: i64 = (g: i64)
+  f: i64 = gfirst[g]
+  npool = 0
+  p: i64 = 0
+  while p < inp[f]
+    a1: i64 = 1
+    a2: i64 = 1
+    a3: i64 = 1
+    x: i64 = f
+    while x != 0
+      v: i64 = ipv[x * 256 + p]
+      if ispow2(v) == 0
+        a1 = 0
+      if v <= 0
+        a2 = 0
+      if v < 0 or v >= 63
+        a3 = 0
+      x = gnext[x]
+    if a1 == 1
+      addpool(1, p, 0, 0)
+    if a2 == 1
+      addpool(2, p, 0, 0)
+    if a3 == 1
+      addpool(3, p, 0, 0)
+    p = p + 1
+  # ks: the parameter names in string order
+  i: i64 = 0
+  while i < inp[f]
+    kss[i] = i
+    i = i + 1
+  i = 1
+  while i < inp[f]
+    j: i64 = i
+    while j > 0 and strlt(pstr(kss[j]), pstr(kss[j - 1])) == 1
+      tq: i64 = kss[j]
+      kss[j] = kss[j - 1]
+      kss[j - 1] = tq
+      j = j - 1
+    i = i + 1
+  i = 0
+  while i < inp[f]
+    q: i64 = kss[i]
+    a4: i64 = 1
+    x = f
+    while x != 0
+      v4: i64 = ipv[x * 256 + q]
+      if v4 < 0 or (v4 & (v4 + 1)) != 0
+        a4 = 0
+      x = gnext[x]
+    if a4 == 1
+      addpool(4, q, 0, 0)
+    i = i + 1
+  i = 0
+  while i < inp[f]
+    j2: i64 = i + 1
+    while j2 < inp[f]
+      qa: i64 = kss[i]
+      qb: i64 = kss[j2]
+      e1: i64 = 1
+      e2: i64 = 1
+      x = f
+      while x != 0
+        va: i64 = ipv[x * 256 + qa]
+        vb: i64 = ipv[x * 256 + qb]
+        if va != vb
+          e1 = 0
+        if (va & vb) != 0
+          e2 = 0
+        x = gnext[x]
+      if e1 == 1
+        addpool(5, qa, qb, 0)
+      else
+        if e2 == 1
+          addpool(6, qa, qb, 0)
+      j2 = j2 + 1
+    i = i + 1
+  h: i64 = 0
+  while h < inh[f]
+    okr: i64 = 1
+    hi: i64 = 0
+    x = f
+    while x != 0
+      if ihok[x * 256 + h] == 0 or ihlo[x * 256 + h] < 0
+        okr = 0
+      else
+        if ihhi[x * 256 + h] > hi
+          hi = ihhi[x * 256 + h]
+      x = gnext[x]
+    if okr == 1
+      tp2: i64 = 9223372036854775807
+      if hi <= 4294967295
+        tp2 = 4294967295
+      if hi <= 65535
+        tp2 = 65535
+      if hi <= 255
+        tp2 = 255
+      addpool(7, h, 0, tp2)
+    h = h + 1
+  0
+
+# the needed premises hold in every instance
+reqok: i64 = (g: i64)
+  i: i64 = 0
+  while i < nrq
+    x: i64 = gfirst[g]
+    while x != 0
+      v: i64 = ipv[x * 256 + rqp[i]]
+      if rqk[i] == 1 and ispow2(v) == 0
+        return 0
+      if rqk[i] == 3 and (v < 0 or v >= 63)
+        return 0
+      x = gnext[x]
+    i = i + 1
+  1
+
+# ------------------------------------------------------------ tries
+# a try is a list of pool indices; tries of one group in learn()'s order
+tlist = {}
+tlen2 = {}
+tbeg = {}
+ntry: i64 = 0
+ntl: i64 = 0
+
+addtry1: i64 = (a: i64, b: i64)
+  tbeg[ntry] = ntl
+  n0: i64 = 0
+  if a >= 0
+    tlist[ntl] = a
+    ntl = ntl + 1
+    n0 = n0 + 1
+  if b >= 0
+    tlist[ntl] = b
+    ntl = ntl + 1
+    n0 = n0 + 1
+  tlen2[ntry] = n0
+  ntry = ntry + 1
+  0
+
+eqi = {}
+rsi = {}
+
+maketries: i64 = ()
+  ntry = 0
+  ntl = 0
+  ne: i64 = 0
+  nre: i64 = 0
+  i: i64 = 0
+  while i < npool
+    if pk[i] == 5
+      eqi[ne] = i
+      ne = ne + 1
+    else
+      rsi[nre] = i
+      nre = nre + 1
+    i = i + 1
+  addtry1(0 - 1, 0 - 1)
+  i = 0
+  while i < npool
+    addtry1(i, 0 - 1)
+    i = i + 1
+  if ne > 1
+    tbeg[ntry] = ntl
+    i = 0
+    while i < ne
+      tlist[ntl] = eqi[i]
+      ntl = ntl + 1
+      i = i + 1
+    tlen2[ntry] = ne
+    ntry = ntry + 1
+  if ne > 0
+    i = 0
+    while i < nre
+      tbeg[ntry] = ntl
+      j: i64 = 0
+      while j < ne
+        tlist[ntl] = eqi[j]
+        ntl = ntl + 1
+        j = j + 1
+      tlist[ntl] = rsi[i]
+      ntl = ntl + 1
+      tlen2[ntry] = ne + 1
+      ntry = ntry + 1
+      i = i + 1
+  npair: i64 = 0
+  i = 0
+  while i < nre and npair < 40
+    j2: i64 = i + 1
+    while j2 < nre and npair < 40
+      addtry1(rsi[i], rsi[j2])
+      npair = npair + 1
+      j2 = j2 + 1
+    i = i + 1
+  if npool > 1
+    tbeg[ntry] = ntl
+    i = 0
+    while i < npool
+      tlist[ntl] = i
+      ntl = ntl + 1
+      i = i + 1
+    tlen2[ntry] = npool
+    ntry = ntry + 1
+  0
+
+# ------------------------------------------------------------ writing
+jsonterm: str = (t: i64)
+  if nk[t] == 0
+    if tkind[nop[t]] == 1
+      return src:sub(tofs[nop[t]], tofs[nop[t]] + tlen[nop[t]] - 1)
+    return "\"" .. src:sub(tofs[nop[t]], tofs[nop[t]] + tlen[nop[t]] - 1) .. "\""
+  s0: str = "[\"" .. src:sub(tofs[nop[t]], tofs[nop[t]] + tlen[nop[t]] - 1) .. "\""
+  i: i64 = 0
+  while i < nk[t]
+    s0 = s0 .. ", " .. jsonterm(kid(t, i))
+    i = i + 1
+  s0 .. "]"
+
+show: str = (n: i64)
+  if nk[n] == 0
+    return src:sub(tofs[nop[n]], tofs[nop[n]] + tlen[nop[n]] - 1)
+  s0: str = "(" .. src:sub(tofs[nop[n]], tofs[nop[n]] + tlen[nop[n]] - 1)
+  i: i64 = 0
+  while i < nk[n]
+    s0 = s0 .. " " .. show(kid(n, i))
+    i = i + 1
+  s0 .. ")"
+
+# the right side with templates, as exact/rules.py symbolic_rhs writes it
+symci: i64 = 0
+
+showsym: str = (n: i64)
+  if nk[n] == 0
+    return src:sub(tofs[nop[n]], tofs[nop[n]] + tlen[nop[n]] - 1)
+  if nop[n] == T_lit
+    j: i64 = symci
+    symci = symci + 1
+    if chn[j] < 0
+      v: i64 = chp[j]
+      return "{v}"
+    return "(#t " .. tname(chn[j]) .. " " .. pstr(chp[j]) .. ")"
+  s0: str = "(" .. src:sub(tofs[nop[n]], tofs[nop[n]] + tlen[nop[n]] - 1)
+  i: i64 = 0
+  while i < nk[n]
+    s0 = s0 .. " " .. showsym(kid(n, i))
+    i = i + 1
+  s0 .. ")"
+
+choicejson: str = ()
+  s0: str = "["
+  j: i64 = 0
+  while j < nch
+    if j > 0
+      s0 = s0 .. ", "
+    if chn[j] < 0
+      v: i64 = chp[j]
+      s0 = s0 .. "[\"lit\", {v}]"
+    else
+      s0 = s0 .. "[\"" .. tname(chn[j]) .. "\", \"" .. pstr(chp[j]) .. "\"]"
+    j = j + 1
+  s0 .. "]"
+
+# one premise as JSON, and as Python's repr of its tuple
+premjson: str = (k: i64, a: i64, b: i64, top: i64)
+  if k == 7
+    return "[\"range\", \"?{a}\", 0, {top}]"
+  if k == 5 or k == 6
+    return "[\"" .. kname(k) .. "\", \"" .. pstr(a) .. "\", \"" .. pstr(b) .. "\"]"
+  "[\"" .. kname(k) .. "\", \"" .. pstr(a) .. "\"]"
+
+premrepr: str = (k: i64, a: i64, b: i64, top: i64)
+  if k == 7
+    return "('range', '?{a}', 0, {top})"
+  if k == 5 or k == 6
+    return "('" .. kname(k) .. "', '" .. pstr(a) .. "', '" .. pstr(b) .. "')"
+  "('" .. kname(k) .. "', '" .. pstr(a) .. "')"
+
+# the premises of try t: sorted(req) then the try's pool entries
+trypremjson: str = (t: i64)
+  s0: str = "["
+  n0: i64 = 0
+  i: i64 = 0
+  while i < nrq
+    if n0 > 0
+      s0 = s0 .. ", "
+    s0 = s0 .. premjson(rqk[i], rqp[i], 0, 0)
+    n0 = n0 + 1
+    i = i + 1
+  i = 0
+  while i < tlen2[t]
+    q: i64 = tlist[tbeg[t] + i]
+    if n0 > 0
+      s0 = s0 .. ", "
+    s0 = s0 .. premjson(pk[q], pa[q], pb[q], ptop[q])
+    n0 = n0 + 1
+    i = i + 1
+  s0 .. "]"
+
+trypremrepr: str = (t: i64)
+  s0: str = "["
+  n0: i64 = 0
+  i: i64 = 0
+  while i < nrq
+    if n0 > 0
+      s0 = s0 .. ", "
+    s0 = s0 .. premrepr(rqk[i], rqp[i], 0, 0)
+    n0 = n0 + 1
+    i = i + 1
+  i = 0
+  while i < tlen2[t]
+    q: i64 = tlist[tbeg[t] + i]
+    if n0 > 0
+      s0 = s0 .. ", "
+    s0 = s0 .. premrepr(pk[q], pa[q], pb[q], ptop[q])
+    n0 = n0 + 1
+    i = i + 1
+  if n0 == 0
+    return ""
+  s0 .. "]"
+
+# ------------------------------------------------------------ run
+src = stdin:read()
+srclen = src:len()
+T_neg = fresh("neg")
+T_not = fresh("~")
+T_add = fresh("+")
+T_mul = fresh("*")
+T_and = fresh("&")
+T_or = fresh("|")
+T_xor = fresh("^")
+T_sub = fresh("-")
+T_shl = fresh("<<")
+T_shr = fresh(">>")
+T_div = fresh("//")
+T_mod = fresh("%")
+T_idx = fresh("idx")
+T_call = fresh("call")
+T_pycall = fresh("pycall")
+T_pyidx = fresh("pyidx")
+T_lit = fresh("#lit")
+T_pymod = fresh("py%")
+T_pydiv = fresh("py//")
+T_pyshr = fresh("py>>")
+T_pyite = fresh("pyite")
+T_cmp1 = fresh("pycmp<")
+T_cmp2 = fresh("pycmp<=")
+T_cmp3 = fresh("pycmp>")
+T_cmp4 = fresh("pycmp>=")
+T_cmp5 = fresh("pycmp==")
+T_cmp6 = fresh("pycmp!=")
+T_hash = fresh("#")
+T_dollar = fresh("$")
+
+pos = 1
+l_steps: i64 = jval()
+l_ctl: i64 = jval()
+l_setj: i64 = jget(l_ctl, "set")
+l_set: str = src:sub(jo[l_setj], jo[l_setj] + jl[l_setj] - 1)
+l_vj: i64 = jget(l_ctl, "verdicts")
+l_nv: i64 = jl[l_vj]
+l_vo: i64 = jo[l_vj]
+
+l_s: i64 = jfirst[jget(l_steps, l_set)]
+while l_s != 0
+  setdoms(jget(l_s, "doms"), 1)
+  l_aj: i64 = jget(l_s, "a")
+  l_bj: i64 = jget(l_s, "b")
+  addstep(sexpr(jo[l_aj], jl[l_aj]), sexpr(jo[l_bj], jl[l_bj]))
+  setdoms(jget(l_s, "doms"), 0)
+  l_s = jnext[l_s]
+
+l_vi: i64 = 0
+l_failed: i64 = 0
+l_rules: i64 = 0
+l_first: i64 = 1
+if l_nv == 0
+  stdout:write("\{\"entries\": [\n")
+l_g: i64 = 1
+while l_g <= ng
+  nrq = 0
+  l_ok: i64 = fit(l_g)
+  if l_ok == 1
+    l_j: i64 = 0
+    while l_j < nch
+      if chn[l_j] == 2
+        addreq(1, chp[l_j])
+      if chn[l_j] == 3 or chn[l_j] == 9
+        addreq(3, chp[l_j])
+      l_j = l_j + 1
+    sortreq()
+    l_ok = reqok(l_g)
+  if l_ok == 0
+    l_failed = l_failed + 1
+  else
+    pool(l_g)
+    maketries()
+    l_f: i64 = gfirst[l_g]
+    if l_nv == 0
+      l_t: i64 = 0
+      while l_t < ntry
+        if l_first == 0
+          stdout:write(",\n")
+        l_first = 0
+        stdout:write("\{\"family\": \"term\", \"group\": {l_g}, \"rule\": \{\"lhs\": " .. jsonterm(ilhs[l_f]) .. ", \"rhs\": " .. jsonterm(irhs[l_f]) .. ", \"choice\": " .. choicejson() .. ", \"premises\": " .. trypremjson(l_t) .. "\}\}")
+        l_t = l_t + 1
+    else
+      l_got: i64 = 0 - 1
+      l_t2: i64 = 0
+      while l_t2 < ntry
+        if l_got < 0 and src:byte(l_vo + l_vi) == 80
+          l_got = l_t2
+        l_vi = l_vi + 1
+        l_t2 = l_t2 + 1
+      if l_got < 0
+        l_failed = l_failed + 1
+      else
+        l_rules = l_rules + 1
+        symci = 0
+        l_text: str = show(ilhs[l_f]) .. " -> " .. showsym(irhs[l_f])
+        l_pr: str = trypremrepr(l_got)
+        if l_pr != ""
+          l_text = l_text .. " if " .. l_pr
+        l_cnt: i64 = gcnt[l_g]
+        print("RULE {l_cnt} " .. l_text)
+  l_g = l_g + 1
+if l_nv == 0
+  stdout:write("\n]\}\n")
+else
+  print("GROUPS {ng} FAILED {l_failed} RULES {l_rules} STEPS {ni} VERDICTS_READ {l_vi} OF {l_nv}")
+0

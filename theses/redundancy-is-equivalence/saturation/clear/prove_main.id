@@ -1332,8 +1332,19 @@ CAP: i64 = 4096
 dv = {}
 cur = {}
 ord = {}
+# an entry with a "group" (clear/learn_main.id's tries) is skipped, S,
+# once an earlier try of its group is proved
+m_lastg: i64 = 0 - 1
+m_skipped: i64 = 0
 while m_e != 0
-  if jtext(jget(m_e, "family")) == m_fam
+  m_gj: i64 = jget(m_e, "group")
+  m_gv: i64 = 0 - 2
+  if m_gj != 0
+    m_gv = tval[jtext(m_gj)]
+  if m_gv == m_lastg
+    stdout:write("S")
+    m_skipped = m_skipped + 1
+  if jtext(jget(m_e, "family")) == m_fam and m_gv != m_lastg
     m_rules = m_rules + 1
     m_r: i64 = jget(m_e, "rule")
     m_lhs: i64 = jget(m_r, "lhs")
@@ -1527,6 +1538,8 @@ while m_e != 0
     if m_ok == 1
       m_proved = m_proved + 1
       stdout:write("P")
+      if m_gj != 0
+        m_lastg = m_gv
     else
       if m_rr == 1
         m_refuted = m_refuted + 1
@@ -1535,5 +1548,5 @@ while m_e != 0
         stdout:write("N")
   m_e = jnext[m_e]
 stdout:write("\n")
-print("rules {m_rules} proved {m_proved} nf_symbolic {m_sym} sat_symbolic {m_satsym} cases {m_cases} sat_cases {m_satcase} refuted {m_refuted} capped {m_cut} sat_calls {SATCALLS} gates {anext} terms {nn} tuples {ntu}")
+print("rules {m_rules} skipped {m_skipped} proved {m_proved} nf_symbolic {m_sym} sat_symbolic {m_satsym} cases {m_cases} sat_cases {m_satcase} refuted {m_refuted} capped {m_cut} sat_calls {SATCALLS} gates {anext} terms {nn} tuples {ntu}")
 0

@@ -3,6 +3,67 @@
 Everything here is stated inside the finite resolved bound: a finite
 set of terms, a finite rule set, finite witness points, finite fuel.
 
+## This round: the store's search in Idol (rewriting and rule learning)
+
+The store search (`exact/store.py`) rewrites components with its rules
+under several strategies and learns new rules from proved steps. Both
+now run in Idol too, and the gate checks them against the Python. The
+front ends stay Python: `clear/comps_export.py` writes what they parse
+(every component with its variable domains, `results/clear/comps.json`,
+and the steps round 0 learns from, `learn_steps.json`), and the Idol
+programs read only those files and `results/store/store.json`.
+
+- **Rewriting** (`clear/store_main.id`, with the matcher and rule
+  loader of `clear/replay.id` and the range library `clear/ranges.id`).
+  For all 1,795 components (796 sealed, 999 learning) it gives the same
+  derivation as store.py's derive, step for step (path, rule, swap),
+  the same final term, and the same cost under all nine strategies
+  (bottom-up cheapest, and bottom-up and top-down first-in-order under
+  the store's order, its reverse and two shuffles). It reproduces the
+  recorded run: sealed cycles 6,529 before and 4,471 after, 0
+  order-dependent components, the 73 sealed rewrites with their 1,357
+  rule steps and 594 orientations, each certificate identical to
+  `store_sealed.json`. Idol takes 5.2 s, the Python 401.6 s.
+- **Range premises** (`clear/ranges.id`). A rule premise can bound a
+  hole's integer range under the component's domains; Idol computes it
+  with exact big integers, as `exact/nf.py` zrange does with Python's.
+  No component reaches one in rewriting, so `clear/store_check.py` also
+  compares 11,905 ranges directly (every subterm of every component under
+  its domains, and 3,000 random pieces over every domain): all agree.
+  The first run did not: a literal past 64 bits
+  (14514072000185962306, in a hash in idol-lib) was read wrapped. Idol
+  now reads every literal exactly.
+- **Rule learning** (`clear/learn_main.id`). Steps are generalized
+  (shared pieces become holes, constants parameters or literals),
+  grouped by shape, fitted to templates, given the premise pool learn()
+  builds (pow2, pos, shift, lowmask, eqp, andzero, range), and turned
+  into the same tries, in the same order: all 9,213 tries of round 0
+  (4,233 from the enumeration steps, 4,980 from the compiler misses)
+  are identical to learn()'s. Idol's prover then decides them,
+  skipping a group's later tries once one is proved, and Idol keeps each
+  group's first proved try. It learns all 120 rules round 0 recorded,
+  with the same text and instance counts, in 127 s; learn() with z3
+  took 945 s here.
+- **It learns one rule z3 missed, and that found a bug in
+  `exact/rules.py`.** `(% (- (- ?0 ?1) $0) $1) -> (& (#t dec $1) (~ (- ?1
+  ?0)))` under pow2, pos, shift and lowmask on $0, pow2 and pos on $1 and
+  andzero($0, $1) is true ($0 can only be 1, and the rest is the low bits
+  of a power-of-two modulus). learn() splits pow2 parameters into their
+  63 values and proved each case with z3, but dropped every premise on a
+  split parameter instead of skipping the values that break it: with
+  $0 = 4 (not a low mask) the case is false, so z3 refuted a true rule.
+  Checked case by case with z3: every value meeting the premises is
+  proved, $0 = 4 is refuted. With the split fixed to skip such values,
+  learn() learns the same 35 and 86 rules as Idol, in the same order.
+  The fix changes what the store learns, so it lands with a full store
+  rerun in its own change; the store results here are still the
+  recorded ones.
+
+Not in Idol yet: completion (the critical overlaps of the rules, which
+draw probe values from Python's random), and the residual search on
+what the rules leave (the enumeration library, numpy). The rounds that
+use them still run in Python.
+
 ## This round: Python-language terms in Idol's normal form
 
 `clear/nf.id` now decides Python-language terms too (`py`, `py%`,
@@ -31,6 +92,14 @@ where the dividend's integer value is its 64-bit value.
   seeds 1 to 5 each give 6,000 of 6,000 verdicts the same, no conflict,
   and no equal pair whose values differ. The normal-form fuzz against
   the solver (7,139 pairs it calls equal) still finds none wrong.
+- **Review of PR 17 (Codex) found a false equal in the port, fixed.**
+  `clear/nf.id` narrowed the width of a Python right shift as if it were
+  the 64-bit one, so `(py (& (py>> 1 -1) x))` came out equal to 0 though
+  Python's shift by -1 is not a shift by 63. Only the 64-bit shift
+  narrows now, as in `exact/nf.py`. The fuzz now draws count -1 too,
+  which crashed `exact/nf.py` on a negative Python left shift (Python
+  raises there); both sides now leave such a term undecided. Seeds
+  20261218 and 1 to 5 again give 6,000 of 6,000 verdicts the same.
 
 ## This round: the store's rules proved in Idol, with no z3
 
@@ -124,9 +193,10 @@ them, and the gate requires both to give the same answers.
   2^63 - 1 against `exact/nf.py` (13 wrong verdicts before the fix, 0
   after).
 
-Not in Idol yet: the store search itself (`exact/store.py`), the
-`range` premise in the replayer (refused, and no certificate uses it;
-the rule prover handles it), and the C and Python front ends.
+Not in Idol yet: the store search itself (`exact/store.py`; its
+rewriting and rule learning came later, see above), the `range` premise
+in the replayer (refused, and no certificate uses it; the rule prover
+handles it), and the C and Python front ends.
 Python-language terms came next (see above). The Lean
 proofs in `../proof` are unchanged.
 

@@ -820,7 +820,9 @@ uwidth: i64 = (t: i64)
     if a2 > b2
       return a2
     return b2
-  if (h == T_shr or h == T_pyshr) and isnumn(kid(t, 1)) == 1
+  # only the 64-bit shift narrows the width, as in exact/nf.py: Python's
+  # x >> c with c < 0 is not a shift by c & 63 (review of PR 17)
+  if h == T_shr and isnumn(kid(t, 1)) == 1
     w: i64 = uwidth(kid(t, 0))
     if w < 64
       v: i64 = w - (tval[nop[kid(t, 1)]] & 63)
@@ -1578,6 +1580,11 @@ pypoly: i64 = (t: i64)
   h: i64 = nop[t]
   if h == T_py
     return poly(kid(t, 0))
+  # a negative count: Python raises, so there is no value (exact/nf.py
+  # leaves it undecided too)
+  if h == T_pyshl and isnumn(kid(t, 1)) == 1 and (fits(kid(t, 1)) == 0 or tval[nop[kid(t, 1)]] < 0)
+    toobig = 1
+    return ZERO
   if h == T_pyshl and isnumn(kid(t, 1)) == 1 and fits(kid(t, 1)) == 1 and tval[nop[kid(t, 1)]] >= 0
     k: i64 = tval[nop[kid(t, 1)]]
     c: i64 = 0
@@ -1646,7 +1653,7 @@ poly2: i64 = (t: i64)
     return atomp(tup3(7, m, ipoly(kid(t, 0), m)))
   if h == T_div and pow2n(kid(t, 1)) >= 0
     return shr(poly(kid(t, 0)), pow2n(kid(t, 1)))
-  if (h == T_shr or h == T_pyshr) and isnumn(kid(t, 1)) == 1
+  if h == T_shr and isnumn(kid(t, 1)) == 1
     return shr(poly(kid(t, 0)), tval[nop[kid(t, 1)]] & 63)
   if h == T_and
     # the mask is the literal's 64-bit value, as exact/nf.py reads it

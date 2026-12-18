@@ -490,6 +490,7 @@ rnp = {}
 rpname = {}
 rpa = {}
 rpb = {}
+rpc = {}
 rcert = {}
 rrange = {}
 ruleof = {}
@@ -593,6 +594,9 @@ addrule: i64 = (e: i64)
         rpb[r * 32 + q] = jtext(jnext[a1])
         if jt[jnext[a1]] == 3 and slot(r, jtext(jnext[a1])) < 0
           cert = 0
+        rpc[r * 32 + q] = 0
+        if jnext[jnext[a1]] != 0
+          rpc[r * 32 + q] = jtext(jnext[jnext[a1]])
     rnp[r] = q + 1
     c = jnext[c]
   rcert[r] = cert
