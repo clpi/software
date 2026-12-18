@@ -6,7 +6,6 @@
 import os
 import re
 import sys
-import tempfile
 import types
 from unittest.mock import patch
 

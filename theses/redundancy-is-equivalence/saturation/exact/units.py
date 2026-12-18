@@ -30,7 +30,6 @@ Usage: from units import collect_all; units = collect_all(idol, c_roots, py_root
 """
 
 import ast
-import hashlib
 import os
 import re
 import subprocess

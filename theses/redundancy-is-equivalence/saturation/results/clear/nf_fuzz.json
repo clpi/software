@@ -1,0 +1,14 @@
+{
+ "seed": 20261218,
+ "pairs": 3000,
+ "idol_exit": 0,
+ "same_verdict": 3000,
+ "python": {
+  "equal": 729,
+  "different": 2271,
+  "undecided": 0
+ },
+ "equal_vs_different_conflicts": 0,
+ "first_conflicts": [],
+ "ok": true
+}

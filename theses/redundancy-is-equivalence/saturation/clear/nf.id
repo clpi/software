@@ -1038,20 +1038,27 @@ inrange: i64 = (t: i64)
   1
 
 # ------------------------------------------------------------ x mod m over the integers
+# (a + b) mod m for a and b already in [0, m), m > 0. The sum can pass
+# 2^63 - 1 and wrap; it is below 2^64 - 2, so subtracting m once, in the
+# same wrapping arithmetic, lands on the true remainder in [0, m).
+addmod: i64 = (a: i64, b: i64, m: i64)
+  r: i64 = a + b
+  if r >= m or r < 0
+    r = r - m
+  r
+
+# (a * b) mod m for any a and b, m > 0: both are reduced into [0, m) first,
+# then multiplied directly when the product fits, else by doubling with addmod
 mulmod: i64 = (a: i64, b: i64, m: i64)
-  if a < 3037000499 and b < 3037000499
-    return (a * b) % m
-  r: i64 = 0
   x: i64 = a % m
-  y: i64 = b
+  y: i64 = b % m
+  if x < 3037000499 and y < 3037000499
+    return (x * y) % m
+  r: i64 = 0
   while y > 0
     if (y & 1) == 1
-      r = r + x
-      if r >= m or r < 0
-        r = r - m
-    x = x + x
-    if x >= m or x < 0
-      x = x - m
+      r = addmod(r, x, m)
+    x = addmod(x, x, m)
     y = y >> 1
   r
 
@@ -1077,7 +1084,7 @@ zpadd: i64 = (a: i64, b: i64, k: i64, m: i64)
         j = j + 1
       else
         mo = pa(a, i)
-        c = (pb(a, i) + mulmod(k, pb(b, j), m)) % m
+        c = addmod(pb(a, i), mulmod(k, pb(b, j), m), m)
         i = i + 1
         j = j + 1
     if c != 0
@@ -1102,7 +1109,7 @@ zpmul: i64 = (a: i64, b: i64, m: i64)
         ws[base + n] = mo
         n = n + 1
         wp = base + n
-      accv[mo] = (accv[mo] + mulmod(pb(a, i), pb(b, j), m)) % m
+      accv[mo] = addmod(accv[mo], mulmod(pb(a, i), pb(b, j), m), m)
       j = j + 1
     i = i + 1
   if n > LIMIT

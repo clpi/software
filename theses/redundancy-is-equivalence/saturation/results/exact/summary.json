@@ -1618,7 +1618,12 @@
   {
    "gate": "CLEAR: Idol's exact normal form never disagrees with exact/nf.py where both decide, and says equal where only it decides only on pairs proved another way",
    "pass": true,
-   "detail": "23932 pairs, 22727 same verdict, 0 conflicts; Idol alone decides 51 (14 equal), Python alone 1154; 0.48 s against 23.13 s"
+   "detail": "23932 pairs, 22727 same verdict, 0 conflicts; Idol alone decides 51 (14 equal), Python alone 1154; 0.56 s against 22.99 s"
+  },
+  {
+   "gate": "CLEAR: Idol's normal form agrees with exact/nf.py on random pairs near the 64-bit edge (moduli up to 2^63 - 1)",
+   "pass": true,
+   "detail": "3000 pairs, seed 20261218, 3000 same verdict, 0 conflicts"
   },
   {
    "gate": "rewrites: every cheaper form comes from a proven class",

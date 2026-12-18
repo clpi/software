@@ -45,7 +45,12 @@ them, and the gate requires both to give the same answers.
   where Python's normal form ran past 5 GiB. Python alone decides 1,154,
   all Python-language terms (`py`, `py%`, `pycall`) that need exact big
   integers, which this port leaves undecided. Idol takes 0.48 s, Python
-  23 s.
+  23 s. A review of PR 15 found that adding two coefficients mod m could
+  wrap past 2^63 - 1 and give a false equal; additions now subtract m in
+  wrapping arithmetic instead of reducing a wrapped sum, and
+  `clear/nf_fuzz.py` checks 3,000 random pairs with moduli up to
+  2^63 - 1 against `exact/nf.py` (13 wrong verdicts before the fix, 0
+  after).
 
 Not in Idol yet: the store search itself (`exact/store.py`), the
 `range` premise (refused, and no certificate uses it), Python-language

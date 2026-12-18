@@ -22,4 +22,5 @@ python3 clear/controls.py "$IDOL_BIN" results results/clear/controls.json > /dev
 python3 clear/routes_check.py "$IDOL_BIN" results/routes/routes.json \
   results/route_store/lean-routes-idol-theorems-890397d.jsonl.gz results/clear/routes_check.json > /dev/null
 python3 clear/nf_check.py "$IDOL_BIN" results results/clear/nf_check.json > /dev/null
+python3 clear/nf_fuzz.py "$IDOL_BIN" results/clear/nf_fuzz.json > /dev/null
 tail -1 results/clear/replay.txt

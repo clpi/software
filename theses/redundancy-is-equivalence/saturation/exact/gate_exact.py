@@ -388,7 +388,7 @@ def main(d):
              f"{S['term']['equalities']}, {S['term']['routes']} routes, frontier {S['term']['frontier_routes']}")
     cl = os.path.join(d, "clear")
     gate("CLEAR (Idol-native): results present", all(os.path.exists(os.path.join(cl, f)) for f in
-         ("replay.txt", "controls.json", "routes_check.json", "nf_check.json", "compiler.txt")), "results/clear")
+         ("replay.txt", "controls.json", "routes_check.json", "nf_check.json", "nf_fuzz.json", "compiler.txt")), "results/clear")
     if os.path.exists(os.path.join(cl, "replay.txt")) and os.path.exists(os.path.join(d, "store", "store_sealed.json")):
         line = open(os.path.join(cl, "replay.txt")).read().split()
         kv = {line[i]: line[i + 1] for i in range(0, len(line) - 1, 2)}
@@ -416,6 +416,12 @@ def main(d):
              f"{N['pairs']} pairs, {N['same_verdict']} same verdict, 0 conflicts; Idol alone decides "
              f"{N['decided_by_idol_only']} ({N['equal_by_idol_only']} equal), Python alone "
              f"{N['decided_by_python_only']}; {N['idol_seconds']} s against {N['python_seconds']} s")
+    if os.path.exists(os.path.join(cl, "nf_fuzz.json")):
+        F = json.load(open(os.path.join(cl, "nf_fuzz.json")))
+        gate("CLEAR: Idol's normal form agrees with exact/nf.py on random pairs near the 64-bit edge (moduli up to 2^63 - 1)",
+             F["ok"] and F["equal_vs_different_conflicts"] == 0 and F["same_verdict"] == F["pairs"],
+             f"{F['pairs']} pairs, seed {F['seed']}, {F['same_verdict']} same verdict, "
+             f"{F['equal_vs_different_conflicts']} conflicts")
     rw = os.path.join(d, "rewrite.json")
     if os.path.exists(rw):
         R = json.load(open(rw))
