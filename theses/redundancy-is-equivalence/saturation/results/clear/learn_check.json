@@ -1,0 +1,80 @@
+{
+ "sets": {
+  "enumeration": {
+   "steps": 8638,
+   "groups_python": 115,
+   "tries_python": 4233,
+   "tries_idol": 4233,
+   "tries_differing": 0,
+   "first_difference": null,
+   "idol_exits": [
+    0,
+    0,
+    0
+   ],
+   "idol_summary": "GROUPS 115 FAILED 80 RULES 35 STEPS 8638 VERDICTS_READ 4233 OF 4233",
+   "prover_summary": "rules 3760 skipped 473 proved 35 nf_symbolic 2 sat_symbolic 8 cases 14399 sat_cases 1176 refuted 3071 capped 219 sat_calls 4255 gates 19412 terms 33918 tuples 34384",
+   "verdicts": {
+    "P": 35,
+    "R": 3071,
+    "N": 654,
+    "S": 473
+   },
+   "seconds": {
+    "python_tries": 0.2,
+    "idol_tries": 1.45,
+    "idol_prove": 12.2
+   },
+   "rules": {
+    "recorded": 34,
+    "idol": 35,
+    "same_in_order": false,
+    "only_recorded": [],
+    "only_idol": [
+     [
+      1,
+      "(% (- (- ?0 ?1) $0) $1) -> (& (#t dec $1) (~ (- ?1 ?0))) if [('pow2', '$0'), ('pos', '$0'), ('shift', '$0'), ('pow2', '$1'), ('pos', '$1'), ('lowmask', '$0'), ('andzero', '$0', '$1')]"
+     ]
+    ],
+    "only_recorded_count": 0,
+    "only_idol_count": 1
+   }
+  },
+  "discovered": {
+   "steps": 585,
+   "groups_python": 273,
+   "tries_python": 4980,
+   "tries_idol": 4980,
+   "tries_differing": 0,
+   "first_difference": null,
+   "idol_exits": [
+    0,
+    0,
+    0
+   ],
+   "idol_summary": "GROUPS 273 FAILED 187 RULES 86 STEPS 585 VERDICTS_READ 4980 OF 4980",
+   "prover_summary": "rules 4669 skipped 311 proved 86 nf_symbolic 4 sat_symbolic 21 cases 6224 sat_cases 1128 refuted 4583 capped 113 sat_calls 5732 gates 39604 terms 6921 tuples 15341",
+   "verdicts": {
+    "P": 86,
+    "R": 4583,
+    "N": 0,
+    "S": 311
+   },
+   "seconds": {
+    "python_tries": 0.1,
+    "idol_tries": 0.9,
+    "idol_prove": 112.6
+   },
+   "rules": {
+    "recorded": 86,
+    "idol": 86,
+    "same_in_order": true,
+    "only_recorded": [],
+    "only_idol": [],
+    "only_recorded_count": 0,
+    "only_idol_count": 0
+   }
+  }
+ },
+ "ok": true
+}
