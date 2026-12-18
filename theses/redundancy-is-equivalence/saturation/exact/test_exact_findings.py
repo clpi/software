@@ -4,8 +4,8 @@
 """
 
 import os
+import re
 import sys
-import tempfile
 import types
 from unittest.mock import patch
 
@@ -65,56 +65,22 @@ def process_results():
     return True, "signal results rejected; positive exit 7 preserved and timed"
 
 
-def content_cache_invalidation():
-    with tempfile.TemporaryDirectory(prefix="exact-cache-review-") as d:
-        root = os.path.join(d, "corpus")
-        os.mkdir(root)
-        source = os.path.join(root, "sample.c")
-        with open(source, "wb") as f:
-            f.write(b"first\n")
-        original = os.stat(source)
-        os.utime(source, ns=(original.st_atime_ns, 1_700_000_000_000_000_000))
-        original_mtime = os.stat(source).st_mtime_ns
-        original_atime = os.stat(source).st_atime_ns
-        cache = os.path.join(d, "units-cache")
-        checkpoint_dir = os.path.join(d, "store")
-        os.mkdir(checkpoint_dir)
-        checkpoint = os.path.join(checkpoint_dir, "store.ckpt")
-        collected = []
-
-        def collect(*_args):
-            collected.append(len(collected) + 1)
-            return [collected[-1]], {}
-
-        with patch.dict(os.environ, {"UNITS_CACHE": cache}), patch.object(units, "collect_all", side_effect=collect):
-            first = units.collect_cached(None, [root], [])
-            old_key = store._ckpt_key([root])
-            store._ckpt_save(checkpoint, {"key": old_key, "store": {}})
-
-            # Metadata-only edits retain the same identity; content edits do not.
-            os.utime(source, ns=(original_atime, original_mtime + 5_000_000))
-            metadata_only = units.collect_cached(None, [root], [])
-            metadata_key = store._ckpt_key([root])
-
-            with open(source, "wb") as f:
-                f.write(b"other\n")
-            os.utime(source, ns=(original_atime, original_mtime))
-            new_key = store._ckpt_key([root])
-            changed = units.collect_cached(None, [root], [])
-            stale_checkpoint = store._ckpt_load(checkpoint, new_key)
-
-        ok = (first == ([1], {}) and metadata_only == first and metadata_key == old_key
-              and os.stat(source).st_size == len(b"first\n")
-              and os.stat(source).st_mtime_ns == original_mtime
-              and new_key != old_key and changed == ([2], {})
-              and len(collected) == 2 and stale_checkpoint is None)
-        return ok, (f"same-size/same-mtime source edit reparsed ({len(collected)} parses); "
-                    f"checkpoint key changed and stale checkpoint rejected")
+def no_pickle():
+    """No code here loads or writes a pickle: there is no cache or
+    checkpoint a file someone else wrote could run code through."""
+    here = os.path.dirname(os.path.abspath(__file__))
+    hits = []
+    for f in sorted(os.listdir(here)):
+        if f.endswith((".py", ".sh")) and f != os.path.basename(__file__):
+            for i, line in enumerate(open(os.path.join(here, f)), 1):
+                if re.search(r"\bpickle\b|\bmarshal\.load|\bshelve\b", line):
+                    hits.append(f"{f}:{i}")
+    return not hits, f"pickle, marshal or shelve uses: {hits or 'none'}"
 
 
 if __name__ == "__main__":
     ok = True
-    for test in (sealed_rule_fire, process_results, content_cache_invalidation):
+    for test in (sealed_rule_fire, process_results, no_pickle):
         try:
             passed, detail = test()
         except Exception as e:

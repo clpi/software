@@ -71,7 +71,7 @@ from forcing import FORCED  # noqa: E402
 from loops import exact, free  # noqa: E402
 from rules import learn, schema, sealed  # noqa: E402
 from synth import COMM, OPS, Synth, concrete, cost, masked_inputs, subterms  # noqa: E402
-from units import collect_cached, sexpr, source_tree_fingerprint  # noqa: E402
+from units import collect_cached, sexpr  # noqa: E402
 
 MAX_ROUNDS = 5
 
@@ -549,61 +549,8 @@ def measure(items, rules, strats):
             "order_dependent_components": split}
 
 
-def _ckpt_key(argv):
-    """Everything a checkpoint depends on: this directory's code, the
-    arguments, and the bytes of every input file named in them."""
-    h = hashlib.sha256()
-    for f in sorted(os.listdir(HERE)):
-        if f.endswith(".py"):
-            h.update(f.encode() + open(os.path.join(HERE, f), "rb").read())
-    for a in argv:
-        h.update(a.encode() + b"\0")
-        if os.path.isfile(a):
-            h.update(open(a, "rb").read())
-        elif os.path.isdir(a):
-            # The parser cache and this checkpoint share content-based identity.
-            h.update(source_tree_fingerprint(a))
-    return h.hexdigest()
-
-
-def _ckpt_load(path, key):
-    # a pickle runs code when loaded: only read one this user owns that
-    # nobody else can write, and only if it was made from the same inputs
-    import pickle
-    try:
-        st = os.stat(path)
-        if st.st_uid != os.getuid() or st.st_mode & 0o022:
-            return None
-        with open(path, "rb") as f:
-            s = pickle.load(f)
-        return s if s.get("key") == key else None
-    except Exception:  # missing, torn or stale: start over
-        return None
-
-
-def _ckpt_save(path, state):
-    import pickle
-    import tempfile
-    # a rule caches its schema (closures) under "_" keys: dropped here and
-    # rebuilt on first use after a resume
-    state = dict(state, store={k: {a: b for a, b in r.items() if not a.startswith("_")}
-                               for k, r in state["store"].items()})
-    tmp = None
-    try:
-        fd, tmp = tempfile.mkstemp(dir=os.path.dirname(path), suffix=".tmp")
-        with os.fdopen(fd, "wb") as f:
-            pickle.dump(state, f)
-        os.chmod(tmp, 0o600)
-        os.replace(tmp, path)
-    except Exception as e:  # a checkpoint is a convenience, never a failure
-        print(json.dumps({"checkpoint_not_saved": repr(e)[:200]}), flush=True, file=sys.stderr)
-        if tmp and os.path.exists(tmp):
-            os.unlink(tmp)
-
-
 def main():
     args = sys.argv[1:]
-    ckey = _ckpt_key(args)
     unk = None
     if "--" in args:
         i = args.index("--")
@@ -640,28 +587,10 @@ def main():
             if st.get("proof") in ("nf", "solver"):
                 steps0.append({"a": parse(st["from"]), "b": parse(st["to"]), "doms": d, "site": r["site"]})
 
-    # growth can take hours; each finished stage is kept so a killed run
-    # resumes where it stopped instead of starting over (same inputs only)
-    ckpt = os.path.join(out_dir, "store.ckpt")
-    st = _ckpt_load(ckpt, ckey)
-    resumed = st["stage"] if st else None
-    if st:
-        store, entries, rounds = st["store"], st["entries"], st["rounds"]
-        disc_ids, sealed_before = st["disc_ids"], st["sealed_before"]
-        print(json.dumps({"resumed_after": resumed}), flush=True)
-    else:
-        store, entries, rounds, disc_ids, sealed_before = _stage0(steps0, held, disc, t0)
-        _ckpt_save(ckpt, {"key": ckey, "stage": 0, "store": store, "entries": entries, "rounds": rounds,
-                          "disc_ids": disc_ids, "sealed_before": sealed_before})
-    done = st["stage"] if st else 0
-
-    def save(stage, **kw):
-        _ckpt_save(ckpt, dict({"key": ckey, "stage": stage, "store": store, "entries": entries,
-                               "rounds": rounds, "disc_ids": disc_ids, "sealed_before": sealed_before}, **kw))
+    store, entries, rounds, disc_ids, sealed_before = _stage0(steps0, held, disc, t0)
+    resumed = None
 
     for rnd in range(1, MAX_ROUNDS + 1):
-        if done == "grown" or done == "completed" or (isinstance(done, int) and rnd <= done):
-            continue
         t1 = time.time()
         cur = list(store.values())
         strats = strategies(cur, seed=rnd)
@@ -685,15 +614,9 @@ def main():
                        "seconds": round(time.time() - t1, 1)})
         print(json.dumps(rounds[-1]), flush=True)
         if not added:
-            save("grown")
             break
-        save(rnd)
 
-    if done == "completed":
-        completion = st["completion"]
-    else:
-        completion = _complete(store, entries)
-        save("completed", completion=completion)
+    completion = _complete(store, entries)
     print(json.dumps({"completion": completion}), flush=True)
     return _finish(store, entries, rounds, disc_ids, sealed_before, completion, held, unk, out_dir, t0, resumed)
 

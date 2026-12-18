@@ -1,0 +1,621 @@
+# CLEAR routes: the proof-route store's frontier and selections in Idol,
+# compiled by Idol's native self-hosted compiler.
+#
+# stdin: results/routes/routes.json (the term rewrites' routes), then the
+# Lean theorems' routes, one JSON object per line (zcat of
+# results/route_store/lean-routes-idol-theorems-890397d.jsonl.gz).
+#
+# Two families, each with its own six axes. Term: cycles, steps, rules,
+# check time in tenths of a millisecond, bytes, trust. Lean: steps, bytes,
+# lines, heartbeats, term nodes, axioms (a set, where a subset is better;
+# stored as a mask, ordered as route_store.py orders sorted name tuples).
+#
+# Checked here, per family:
+#  - the frontier (no other route at least as good on every axis and
+#    different), counted by distinct cost and with ties;
+#  - routes arriving one at a time keeping only the frontier, in file order
+#    and in 5 pseudo-random orders, end at the cold frontier, every equality;
+#  - 200 integer weightings, all 720 orders of the six axes and (Lean) the
+#    two axiom bounds pick from the frontier what they pick from all routes.
+# A checksum of every pick is printed; clear/routes_check.py computes the
+# same checksums with route_store.py's own selection functions.
+#
+# prints one "family ..." line per family, then "ok 1" or "ok 0"
+
+src = ""
+srclen: i64 = 0
+pos: i64 = 1
+
+tofs = {}
+tlen = {}
+th = {}
+ttab = {}
+tmask: i64 = 1048575
+nt: i64 = 0
+
+mix: i64 = (h: i64, b: i64)
+  (h ~ b) * 1099511628211
+
+same: i64 = (a: i64, al: i64, b: i64, bl: i64)
+  if al != bl
+    return 0
+  i: i64 = 0
+  while i < al
+    if src:byte(a + i) != src:byte(b + i)
+      return 0
+    i = i + 1
+  1
+
+text: i64 = (o: i64, l: i64)
+  h: i64 = 1469598103934665603
+  i: i64 = o
+  while i < o + l
+    h = mix(h, src:byte(i))
+    i = i + 1
+  s: i64 = h & tmask
+  while ttab[s + 1] != 0
+    t: i64 = ttab[s + 1]
+    if th[t] == h and same(tofs[t], tlen[t], o, l) == 1
+      return t
+    s = (s + 1) & tmask
+  nt = nt + 1
+  tofs[nt] = o
+  tlen[nt] = l
+  th[nt] = h
+  ttab[s + 1] = nt
+  nt
+
+# ------------------------------------------------------------ JSON
+jt = {}
+jo = {}
+jl = {}
+jfirst = {}
+jnext = {}
+jko = {}
+jkl = {}
+nj: i64 = 0
+
+jws: i64 = ()
+  while pos <= srclen and (src:byte(pos) == 32 or src:byte(pos) == 10 or src:byte(pos) == 13 or src:byte(pos) == 9)
+    pos = pos + 1
+  0
+
+jstr: i64 = ()
+  pos = pos + 1
+  o: i64 = pos
+  while src:byte(pos) != 34
+    if src:byte(pos) == 92
+      pos = pos + 1
+    pos = pos + 1
+  pos = pos + 1
+  o
+
+jval: i64 = ()
+  jws()
+  nj = nj + 1
+  j: i64 = nj
+  jfirst[j] = 0
+  jnext[j] = 0
+  c: i64 = src:byte(pos)
+  if c == 123 or c == 91
+    if c == 123
+      jt[j] = 1
+    else
+      jt[j] = 2
+    pos = pos + 1
+    last: i64 = 0
+    jws()
+    while src:byte(pos) != 125 and src:byte(pos) != 93
+      ko: i64 = 0
+      kl: i64 = 0
+      if c == 123
+        ko = jstr()
+        kl = pos - 1 - ko
+        jws()
+        pos = pos + 1
+      ch: i64 = jval()
+      jko[ch] = ko
+      jkl[ch] = kl
+      if last == 0
+        jfirst[j] = ch
+      else
+        jnext[last] = ch
+      last = ch
+      jws()
+      if src:byte(pos) == 44
+        pos = pos + 1
+      jws()
+    pos = pos + 1
+    return j
+  if c == 34
+    jt[j] = 3
+    jo[j] = jstr()
+    jl[j] = pos - 1 - jo[j]
+    return j
+  o: i64 = pos
+  while pos <= srclen and src:byte(pos) != 44 and src:byte(pos) != 125 and src:byte(pos) != 93 and src:byte(pos) != 32 and src:byte(pos) != 10
+    pos = pos + 1
+  jo[j] = o
+  jl[j] = pos - o
+  if c == 116 or c == 102 or c == 110
+    jt[j] = 5
+  else
+    jt[j] = 4
+  j
+
+jget: i64 = (j: i64, key: str)
+  c: i64 = jfirst[j]
+  while c != 0
+    if src:sub(jko[c], jko[c] + jkl[c] - 1) == key
+      return c
+    c = jnext[c]
+  0
+
+jis: i64 = (j: i64, s: str)
+  if src:sub(jo[j], jo[j] + jl[j] - 1) == s
+    return 1
+  0
+
+# a JSON number in tenths: 12.3 is 123, 4 is 40; more than one decimal digit is an error
+baddec: i64 = 0
+
+tenths: i64 = (j: i64)
+  i: i64 = jo[j]
+  e: i64 = jo[j] + jl[j]
+  neg: i64 = 0
+  if src:byte(i) == 45
+    neg = 1
+    i = i + 1
+  v: i64 = 0
+  while i < e and src:byte(i) != 46
+    v = v * 10 + src:byte(i) - 48
+    i = i + 1
+  v = v * 10
+  if i < e
+    i = i + 1
+    if i < e
+      v = v + src:byte(i) - 48
+      i = i + 1
+    if i < e
+      baddec = baddec + 1
+  if neg == 1
+    v = 0 - v
+  v
+
+jint: i64 = (j: i64)
+  i: i64 = jo[j]
+  e: i64 = jo[j] + jl[j]
+  neg: i64 = 0
+  if src:byte(i) == 45
+    neg = 1
+    i = i + 1
+  v: i64 = 0
+  while i < e
+    d: i64 = src:byte(i)
+    if d < 48 or d > 57
+      baddec = baddec + 1
+      return v
+    v = v * 10 + d - 48
+    i = i + 1
+  if neg == 1
+    v = 0 - v
+  v
+
+# ------------------------------------------------------------ routes
+# route r: family rf[r], equality req[r], axes ax[r * 8 + 1 .. 6]
+# (Lean axis 6 is the axiom mask; its order is rank6[mask])
+ax = {}
+rf = {}
+req = {}
+nr: i64 = 0
+# equalities: members in arrival order, ef[e] family
+ef = {}
+emem = {}
+ecnt = {}
+nq: i64 = 0
+eqid = {}
+rank6 = {}
+setfam: i64 = 2
+
+addroute: i64 = (fam: i64, e: i64)
+  nr = nr + 1
+  rf[nr] = fam
+  req[nr] = e
+  emem[e * 256 + ecnt[e]] = nr
+  ecnt[e] = ecnt[e] + 1
+  nr
+
+neweq: i64 = (fam: i64)
+  nq = nq + 1
+  ef[nq] = fam
+  ecnt[nq] = 0
+  nq
+
+# the order of an axis value: the set axis ranks its mask, as sorted name tuples compare
+val: i64 = (r: i64, k: i64)
+  if k == 6 and rf[r] == setfam
+    return rank6[ax[r * 8 + 6]]
+  ax[r * 8 + k]
+
+# scalar of an axis: a set's size
+sc: i64 = (r: i64, k: i64)
+  if k == 6 and rf[r] == setfam
+    m: i64 = ax[r * 8 + 6]
+    return (m & 1) + ((m >> 1) & 1) + ((m >> 2) & 1)
+  ax[r * 8 + k]
+
+le: i64 = (a: i64, b: i64, k: i64)
+  if k == 6 and rf[a] == setfam
+    if (ax[a * 8 + 6] & (ax[b * 8 + 6] ~ (0 - 1))) == 0
+      return 1
+    return 0
+  if ax[a * 8 + k] <= ax[b * 8 + k]
+    return 1
+  0
+
+samev: i64 = (a: i64, b: i64)
+  k: i64 = 1
+  while k <= 6
+    if ax[a * 8 + k] != ax[b * 8 + k]
+      return 0
+    k = k + 1
+  1
+
+dominates: i64 = (a: i64, b: i64)
+  k: i64 = 1
+  while k <= 6
+    if le(a, b, k) == 0
+      return 0
+    k = k + 1
+  if samev(a, b) == 1
+    return 0
+  1
+
+# the full cost compared in axis order (route_store.key)
+keyless: i64 = (a: i64, b: i64)
+  k: i64 = 1
+  while k <= 6
+    if val(a, k) < val(b, k)
+      return 1
+    if val(a, k) > val(b, k)
+      return 0
+    k = k + 1
+  0
+
+hashv: i64 = (r: i64)
+  h: i64 = 1469598103934665603
+  k: i64 = 1
+  while k <= 6
+    h = mix(h, ax[r * 8 + k])
+    k = k + 1
+  h
+
+# ------------------------------------------------------------ frontiers
+# a frontier is a list of route ids in fl[f * 256 + i], fn[f]
+fl = {}
+fn = {}
+
+fadd: i64 = (f: i64, r: i64)
+  i: i64 = 0
+  while i < fn[f]
+    o: i64 = fl[f * 256 + i]
+    if dominates(o, r) == 1 or samev(o, r) == 1
+      return 0
+    i = i + 1
+  n: i64 = 0
+  i = 0
+  while i < fn[f]
+    o2: i64 = fl[f * 256 + i]
+    if dominates(r, o2) == 0
+      fl[f * 256 + n] = o2
+      n = n + 1
+    i = i + 1
+  fl[f * 256 + n] = r
+  fn[f] = n + 1
+  0
+
+# the same set of cost vectors
+samefront: i64 = (f: i64, g: i64)
+  if fn[f] != fn[g]
+    return 0
+  i: i64 = 0
+  while i < fn[f]
+    hit: i64 = 0
+    j: i64 = 0
+    while j < fn[g]
+      if samev(fl[f * 256 + i], fl[g * 256 + j]) == 1
+        hit = 1
+      j = j + 1
+    if hit == 0
+      return 0
+    i = i + 1
+  1
+
+lcg: i64 = 20261217
+
+rnd: i64 = (n: i64)
+  lcg = lcg * 6364136223846793005 + 1442695040888963407
+  ((lcg >> 33) & 1073741823) % n
+
+perm = {}
+
+# ------------------------------------------------------------ selections
+w = {}
+ord = {}
+
+wsum: i64 = (r: i64)
+  s: i64 = 0
+  k: i64 = 1
+  while k <= 6
+    s = s + w[k] * sc(r, k)
+    k = k + 1
+  s
+
+wbetter: i64 = (a: i64, b: i64)
+  if wsum(a) < wsum(b)
+    return 1
+  if wsum(a) > wsum(b)
+    return 0
+  keyless(a, b)
+
+obetter: i64 = (a: i64, b: i64)
+  i: i64 = 1
+  while i <= 6
+    k: i64 = ord[i]
+    if sc(a, k) < sc(b, k)
+      return 1
+    if sc(a, k) > sc(b, k)
+      return 0
+    i = i + 1
+  keyless(a, b)
+
+sel = {}
+
+# pick from a list (base, n) under mode 1 weights, 2 order, 3 weights of 1 within an axiom bound
+bound: i64 = 0
+
+pick: i64 = (base: i64, n: i64, mode: i64)
+  best: i64 = 0
+  i: i64 = 0
+  while i < n
+    r: i64 = sel[base + i]
+    okb: i64 = 1
+    if mode == 3 and (ax[r * 8 + 6] & (bound ~ (0 - 1))) != 0
+      okb = 0
+    if okb == 1
+      if best == 0
+        best = r
+      else
+        if mode == 2
+          if obetter(r, best) == 1
+            best = r
+        else
+          if wbetter(r, best) == 1
+            best = r
+    i = i + 1
+  best
+
+# ------------------------------------------------------------ main
+src = stdin:read()
+srclen = src:len()
+rank6[0] = 0
+# masks: 1 propext, 2 Quot.sound, 4 Classical.choice; sorted tuples:
+# () < (C) < (C,Q) < (C,Q,P) < (C,P) < (Q) < (Q,P) < (P)
+rank6[4] = 1
+rank6[6] = 2
+rank6[7] = 3
+rank6[5] = 4
+rank6[2] = 5
+rank6[3] = 6
+rank6[1] = 7
+unknown_axiom: i64 = 0
+
+pos = 1
+m_tr: i64 = jval()
+m_k: i64 = jfirst[jget(m_tr, "routes")]
+while m_k != 0
+  m_e: i64 = neweq(1)
+  m_r: i64 = jfirst[m_k]
+  while m_r != 0
+    m_id: i64 = addroute(1, m_e)
+    ax[m_id * 8 + 1] = jint(jget(m_r, "cycles"))
+    ax[m_id * 8 + 2] = jint(jget(m_r, "steps"))
+    ax[m_id * 8 + 3] = jint(jget(m_r, "rules"))
+    ax[m_id * 8 + 4] = tenths(jget(m_r, "check_ms"))
+    ax[m_id * 8 + 5] = jint(jget(m_r, "bytes"))
+    ax[m_id * 8 + 6] = jint(jget(m_r, "trust"))
+    m_r = jnext[m_r]
+  m_k = jnext[m_k]
+jws()
+while pos <= srclen
+  m_l: i64 = jval()
+  m_t: i64 = text(jo[jget(m_l, "equality")], jl[jget(m_l, "equality")])
+  if eqid[m_t] == 0
+    eqid[m_t] = neweq(2)
+  m_c: i64 = jget(m_l, "cost")
+  m_id2: i64 = addroute(2, eqid[m_t])
+  ax[m_id2 * 8 + 1] = jint(jget(m_l, "steps"))
+  ax[m_id2 * 8 + 2] = jint(jget(m_c, "bytes"))
+  ax[m_id2 * 8 + 3] = jint(jget(m_c, "lines"))
+  ax[m_id2 * 8 + 4] = jint(jget(m_c, "heartbeats"))
+  ax[m_id2 * 8 + 5] = jint(jget(m_c, "term_nodes"))
+  m_m: i64 = 0
+  m_a: i64 = jfirst[jget(m_c, "axioms")]
+  while m_a != 0
+    if jis(m_a, "propext") == 1
+      m_m = m_m | 1
+    else
+      if jis(m_a, "Quot.sound") == 1
+        m_m = m_m | 2
+      else
+        if jis(m_a, "Classical.choice") == 1
+          m_m = m_m | 4
+        else
+          unknown_axiom = unknown_axiom + 1
+    m_a = jnext[m_a]
+  ax[m_id2 * 8 + 6] = m_m
+  jws()
+
+m_allok: i64 = 1
+if unknown_axiom > 0 or baddec > 0
+  m_allok = 0
+m_fam: i64 = 1
+while m_fam <= 2
+  m_eqs: i64 = 0
+  m_routes: i64 = 0
+  m_front: i64 = 0
+  m_ties: i64 = 0
+  m_arrive: i64 = 0
+  m_orders: i64 = 0
+  m_agree: i64 = 0
+  m_checks: i64 = 0
+  m_cw: i64 = 0
+  m_co: i64 = 0
+  m_cb0: i64 = 0
+  m_cb7: i64 = 0
+  m_hit0: i64 = 0
+  m_hit7: i64 = 0
+  m_e2: i64 = 1
+  while m_e2 <= nq
+    if ef[m_e2] == m_fam
+      m_eqs = m_eqs + 1
+      m_n: i64 = ecnt[m_e2]
+      m_routes = m_routes + m_n
+      # cold frontier: no other route dominates it, one per distinct cost
+      fn[1] = 0
+      m_i: i64 = 0
+      while m_i < m_n
+        m_ri: i64 = emem[m_e2 * 256 + m_i]
+        m_dom: i64 = 0
+        m_j: i64 = 0
+        while m_j < m_n
+          if dominates(emem[m_e2 * 256 + m_j], m_ri) == 1
+            m_dom = 1
+          m_j = m_j + 1
+        if m_dom == 0
+          m_tie: i64 = 0
+          m_q: i64 = 0
+          while m_q < fn[1]
+            if samev(fl[256 + m_q], m_ri) == 1
+              m_tie = 1
+            m_q = m_q + 1
+          m_ties = m_ties + 1
+          if m_tie == 0
+            fl[256 + fn[1]] = m_ri
+            fn[1] = fn[1] + 1
+        m_i = m_i + 1
+      m_front = m_front + fn[1]
+      # arrivals: file order, then 5 shuffles
+      m_o: i64 = 0
+      m_same: i64 = 1
+      while m_o < 6
+        m_i = 0
+        while m_i < m_n
+          perm[m_i] = m_i
+          m_i = m_i + 1
+        if m_o > 0
+          m_i = m_n - 1
+          while m_i > 0
+            m_j2: i64 = rnd(m_i + 1)
+            m_x: i64 = perm[m_i]
+            perm[m_i] = perm[m_j2]
+            perm[m_j2] = m_x
+            m_i = m_i - 1
+        fn[2] = 0
+        m_i = 0
+        while m_i < m_n
+          fadd(2, emem[m_e2 * 256 + perm[m_i]])
+          m_i = m_i + 1
+        if samefront(1, 2) == 0
+          m_same = 0
+        m_o = m_o + 1
+      m_arrive = m_arrive + m_same
+      # selections over the frontier (sel 0..) and over all routes (sel 1000..)
+      m_i = 0
+      while m_i < fn[1]
+        sel[m_i] = fl[256 + m_i]
+        m_i = m_i + 1
+      m_i = 0
+      while m_i < m_n
+        sel[1000 + m_i] = emem[m_e2 * 256 + m_i]
+        m_i = m_i + 1
+      lcg = 7
+      m_p: i64 = 0
+      while m_p < 200
+        m_kk: i64 = 1
+        while m_kk <= 6
+          w[m_kk] = rnd(1000) + 1
+          m_kk = m_kk + 1
+        m_a1: i64 = pick(0, fn[1], 1)
+        m_a2: i64 = pick(1000, m_n, 1)
+        m_checks = m_checks + 1
+        if samev(m_a1, m_a2) == 1
+          m_agree = m_agree + 1
+        m_cw = m_cw + hashv(m_a2)
+        m_p = m_p + 1
+      # all 720 orders of the six axes, in lexicographic order
+      m_kk = 1
+      while m_kk <= 6
+        ord[m_kk] = m_kk
+        m_kk = m_kk + 1
+      m_more: i64 = 1
+      while m_more == 1
+        m_b1: i64 = pick(0, fn[1], 2)
+        m_b2: i64 = pick(1000, m_n, 2)
+        m_checks = m_checks + 1
+        m_orders = m_orders + 1
+        if samev(m_b1, m_b2) == 1
+          m_agree = m_agree + 1
+        m_co = m_co + hashv(m_b2)
+        # next permutation
+        m_i = 5
+        while m_i >= 1 and ord[m_i] > ord[m_i + 1]
+          m_i = m_i - 1
+        if m_i < 1
+          m_more = 0
+        else
+          m_j3: i64 = 6
+          while ord[m_j3] < ord[m_i]
+            m_j3 = m_j3 - 1
+          m_x2: i64 = ord[m_i]
+          ord[m_i] = ord[m_j3]
+          ord[m_j3] = m_x2
+          m_lo: i64 = m_i + 1
+          m_hi: i64 = 6
+          while m_lo < m_hi
+            m_x3: i64 = ord[m_lo]
+            ord[m_lo] = ord[m_hi]
+            ord[m_hi] = m_x3
+            m_lo = m_lo + 1
+            m_hi = m_hi - 1
+      if m_fam == setfam
+        m_kk = 1
+        while m_kk <= 6
+          w[m_kk] = 1
+          m_kk = m_kk + 1
+        bound = 7
+        m_c1: i64 = pick(0, fn[1], 3)
+        m_c2: i64 = pick(1000, m_n, 3)
+        m_checks = m_checks + 1
+        if (m_c1 == 0 and m_c2 == 0) or (m_c1 != 0 and m_c2 != 0 and samev(m_c1, m_c2) == 1)
+          m_agree = m_agree + 1
+        if m_c2 != 0
+          m_hit7 = m_hit7 + 1
+          m_cb7 = m_cb7 + hashv(m_c2)
+        bound = 0
+        m_c1 = pick(0, fn[1], 3)
+        m_c2 = pick(1000, m_n, 3)
+        m_checks = m_checks + 1
+        if (m_c1 == 0 and m_c2 == 0) or (m_c1 != 0 and m_c2 != 0 and samev(m_c1, m_c2) == 1)
+          m_agree = m_agree + 1
+        if m_c2 != 0
+          m_hit0 = m_hit0 + 1
+          m_cb0 = m_cb0 + hashv(m_c2)
+    m_e2 = m_e2 + 1
+  if m_arrive != m_eqs or m_agree != m_checks
+    m_allok = 0
+  print("family {m_fam} equalities {m_eqs} routes {m_routes} frontier {m_front} with_ties {m_ties} arrivals_equal_cold {m_arrive} selections_agree {m_agree} of {m_checks} orders {m_orders} sum_weights {m_cw} sum_orders {m_co} gate_axioms {m_hit7} {m_cb7} no_axioms {m_hit0} {m_cb0}")
+  m_fam = m_fam + 1
+print("unknown_axioms {unknown_axiom} bad_numbers {baddec}")
+print("ok {m_allok}")
+0

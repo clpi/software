@@ -1,0 +1,295 @@
+{
+ "baseline": {
+  "idol": "rules 423 components 73 steps 1357 replayed 73 failed 0 range_refused 0 nodes 15594",
+  "idol_failed": [],
+  "python_failed": []
+ },
+ "controls": [
+  {
+   "control": "after is the before term",
+   "idol_failed": 1,
+   "python_failed": 1,
+   "same_rewrites": true
+  },
+  {
+   "control": "after is the before term",
+   "idol_failed": 1,
+   "python_failed": 1,
+   "same_rewrites": true
+  },
+  {
+   "control": "after is the before term",
+   "idol_failed": 1,
+   "python_failed": 1,
+   "same_rewrites": true
+  },
+  {
+   "control": "after is the before term",
+   "idol_failed": 1,
+   "python_failed": 1,
+   "same_rewrites": true
+  },
+  {
+   "control": "after is the before term",
+   "idol_failed": 1,
+   "python_failed": 1,
+   "same_rewrites": true
+  },
+  {
+   "control": "after is the before term",
+   "idol_failed": 1,
+   "python_failed": 1,
+   "same_rewrites": true
+  },
+  {
+   "control": "step names another rule",
+   "idol_failed": 1,
+   "python_failed": 1,
+   "same_rewrites": true
+  },
+  {
+   "control": "step names another rule",
+   "idol_failed": 1,
+   "python_failed": 1,
+   "same_rewrites": true
+  },
+  {
+   "control": "step names another rule",
+   "idol_failed": 1,
+   "python_failed": 1,
+   "same_rewrites": true
+  },
+  {
+   "control": "step names another rule",
+   "idol_failed": 1,
+   "python_failed": 1,
+   "same_rewrites": true
+  },
+  {
+   "control": "step names another rule",
+   "idol_failed": 1,
+   "python_failed": 1,
+   "same_rewrites": true
+  },
+  {
+   "control": "step names another rule",
+   "idol_failed": 1,
+   "python_failed": 1,
+   "same_rewrites": true
+  },
+  {
+   "control": "step names another rule",
+   "idol_failed": 1,
+   "python_failed": 1,
+   "same_rewrites": true
+  },
+  {
+   "control": "swap flag flipped",
+   "idol_failed": 1,
+   "python_failed": 1,
+   "same_rewrites": true
+  },
+  {
+   "control": "swap flag flipped",
+   "idol_failed": 1,
+   "python_failed": 1,
+   "same_rewrites": true
+  },
+  {
+   "control": "swap flag flipped",
+   "idol_failed": 1,
+   "python_failed": 1,
+   "same_rewrites": true
+  },
+  {
+   "control": "swap flag flipped",
+   "idol_failed": 1,
+   "python_failed": 1,
+   "same_rewrites": true
+  },
+  {
+   "control": "swap flag flipped",
+   "idol_failed": 1,
+   "python_failed": 1,
+   "same_rewrites": true
+  },
+  {
+   "control": "step path one level deeper",
+   "idol_failed": 1,
+   "python_failed": 1,
+   "same_rewrites": true
+  },
+  {
+   "control": "step path one level deeper",
+   "idol_failed": 1,
+   "python_failed": 1,
+   "same_rewrites": true
+  },
+  {
+   "control": "step path one level deeper",
+   "idol_failed": 1,
+   "python_failed": 1,
+   "same_rewrites": true
+  },
+  {
+   "control": "step path one level deeper",
+   "idol_failed": 1,
+   "python_failed": 1,
+   "same_rewrites": true
+  },
+  {
+   "control": "step path one level deeper",
+   "idol_failed": 1,
+   "python_failed": 1,
+   "same_rewrites": true
+  },
+  {
+   "control": "step path one level deeper",
+   "idol_failed": 1,
+   "python_failed": 1,
+   "same_rewrites": true
+  },
+  {
+   "control": "one step dropped",
+   "idol_failed": 1,
+   "python_failed": 1,
+   "same_rewrites": true
+  },
+  {
+   "control": "one step dropped",
+   "idol_failed": 1,
+   "python_failed": 1,
+   "same_rewrites": true
+  },
+  {
+   "control": "one step dropped",
+   "idol_failed": 1,
+   "python_failed": 1,
+   "same_rewrites": true
+  },
+  {
+   "control": "one step dropped",
+   "idol_failed": 1,
+   "python_failed": 1,
+   "same_rewrites": true
+  },
+  {
+   "control": "template changed on t_0202440475db",
+   "idol_failed": 2,
+   "python_failed": 2,
+   "same_rewrites": true
+  },
+  {
+   "control": "premise changed on t_3425459dca09",
+   "idol_failed": 3,
+   "python_failed": 3,
+   "same_rewrites": true
+  },
+  {
+   "control": "template changed on t_3425459dca09",
+   "idol_failed": 3,
+   "python_failed": 3,
+   "same_rewrites": true
+  },
+  {
+   "control": "template changed on t_39f6f3411e77",
+   "idol_failed": 1,
+   "python_failed": 1,
+   "same_rewrites": true
+  },
+  {
+   "control": "premise changed on t_485f5b962ecf",
+   "idol_failed": 1,
+   "python_failed": 1,
+   "same_rewrites": true
+  },
+  {
+   "control": "template changed on t_485f5b962ecf",
+   "idol_failed": 1,
+   "python_failed": 1,
+   "same_rewrites": true
+  },
+  {
+   "control": "premise changed on t_5f3267118884",
+   "idol_failed": 45,
+   "python_failed": 45,
+   "same_rewrites": true
+  },
+  {
+   "control": "template changed on t_5f3267118884",
+   "idol_failed": 34,
+   "python_failed": 34,
+   "same_rewrites": true
+  },
+  {
+   "control": "right side operands swapped on t_5f3267118884",
+   "idol_failed": 45,
+   "python_failed": 45,
+   "same_rewrites": true
+  },
+  {
+   "control": "template changed on t_6fa2fb413222",
+   "idol_failed": 1,
+   "python_failed": 1,
+   "same_rewrites": true
+  },
+  {
+   "control": "premise changed on t_b05d56fc60bc",
+   "idol_failed": 19,
+   "python_failed": 19,
+   "same_rewrites": true
+  },
+  {
+   "control": "template changed on t_b05d56fc60bc",
+   "idol_failed": 19,
+   "python_failed": 19,
+   "same_rewrites": true
+  },
+  {
+   "control": "premise changed on t_b42996da0cd6",
+   "idol_failed": 2,
+   "python_failed": 2,
+   "same_rewrites": true
+  },
+  {
+   "control": "premise changed on t_c1264186fefe",
+   "idol_failed": 19,
+   "python_failed": 19,
+   "same_rewrites": true
+  },
+  {
+   "control": "template changed on t_c1264186fefe",
+   "idol_failed": 17,
+   "python_failed": 17,
+   "same_rewrites": true
+  },
+  {
+   "control": "right side operands swapped on t_c1264186fefe",
+   "idol_failed": 19,
+   "python_failed": 19,
+   "same_rewrites": true
+  },
+  {
+   "control": "template changed on t_c1ed2260830a",
+   "idol_failed": 3,
+   "python_failed": 3,
+   "same_rewrites": true
+  },
+  {
+   "control": "premise changed on t_dd2062dd4441",
+   "idol_failed": 2,
+   "python_failed": 2,
+   "same_rewrites": true
+  },
+  {
+   "control": "template changed on t_dd2062dd4441",
+   "idol_failed": 2,
+   "python_failed": 2,
+   "same_rewrites": true
+  }
+ ],
+ "controls_run": 47,
+ "controls_caught": 47,
+ "controls_agree": 47,
+ "ok": true
+}
