@@ -31,6 +31,14 @@ where the dividend's integer value is its 64-bit value.
   seeds 1 to 5 each give 6,000 of 6,000 verdicts the same, no conflict,
   and no equal pair whose values differ. The normal-form fuzz against
   the solver (7,139 pairs it calls equal) still finds none wrong.
+- **Review of PR 17 (Codex) found a false equal in the port, fixed.**
+  `clear/nf.id` narrowed the width of a Python right shift as if it were
+  the 64-bit one, so `(py (& (py>> 1 -1) x))` came out equal to 0 though
+  Python's shift by -1 is not a shift by 63. Only the 64-bit shift
+  narrows now, as in `exact/nf.py`. The fuzz now draws count -1 too,
+  which crashed `exact/nf.py` on a negative Python left shift (Python
+  raises there); both sides now leave such a term undecided. Seeds
+  20261218 and 1 to 5 again give 6,000 of 6,000 verdicts the same.
 
 ## This round: the store's rules proved in Idol, with no z3
 

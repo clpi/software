@@ -75,7 +75,7 @@ def pairs():
         if op in ("py//", "py%"):
             return f"({op} {pexpr(d - 1)} {R.choice([2, 3, 8, 7, 2**40, 2**64])})"
         if op in ("py>>", "py<<"):
-            return f"({op} {pexpr(d - 1)} {R.choice([1, 3, 63, 64, 70])})"
+            return f"({op} {pexpr(d - 1)} {R.choice([1, 3, 63, 64, 70, -1])})"
         if op == "pyite":
             return f"(pyite {pexpr(d - 1)} {pexpr(d - 1)} {pexpr(d - 1)})"
         return f"({op} {pexpr(d - 1)} {pexpr(d - 1)})"

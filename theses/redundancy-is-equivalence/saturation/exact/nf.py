@@ -239,6 +239,8 @@ def poly(t, memo):
     elif h == "~":
         r = padd(padd({}, poly(k[0], memo), -1), const(-1))
     elif h == "py<<":
+        if int(k[1]) < 0:
+            raise TooBig  # Python raises on a negative count: no value to normalize
         r = pmul(poly(k[0], memo), const(1 << int(k[1])))
     elif h in ("py%", "py//", "py>>") and isconst(k[1]) and int(k[1]) > 0 and inrange(k[0]) \
             and (h != "py>>" or int(k[1]) < 64):
@@ -463,6 +465,8 @@ def zpoly(t, memo):
     elif h == "*":
         r = zmul(zpoly(k[0], memo), zpoly(k[1], memo))
     elif h == "py<<":
+        if not 0 <= int(k[1]) < 100000:
+            raise TooBig  # negative: Python raises (found by clear/nf_fuzz.py); huge: as clear/nf.id
         r = zmul(zpoly(k[0], memo), {(): 1 << int(k[1])})
     elif h in PYATOM:
         r = pyatom(h, k, memo)
