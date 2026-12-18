@@ -41,10 +41,13 @@ def run_idol(idol, prove_id, entries):
     with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False) as f:
         json.dump({"entries": entries}, f)
         inp = f.name
-    t0 = time.perf_counter()
-    r = subprocess.run([idol, "run", prove_id], stdin=open(inp, "rb"), capture_output=True)
-    sec = time.perf_counter() - t0
-    os.unlink(inp)
+    try:
+        t0 = time.perf_counter()
+        with open(inp, "rb") as fh:
+            r = subprocess.run([idol, "run", prove_id], stdin=fh, capture_output=True)
+        sec = time.perf_counter() - t0
+    finally:
+        os.unlink(inp)
     lines = r.stdout.decode().splitlines()
     return r.returncode, (lines[0] if lines else ""), (lines[1] if len(lines) > 1 else ""), sec
 

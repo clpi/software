@@ -61,7 +61,8 @@ def main(idol, out_p):
     with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False) as f:
         json.dump({"rewrites": [{"steps": [{"from": a, "to": b} for a, b in ps]}]}, f)
         inp = f.name
-    r = subprocess.run([idol, "run", os.path.join(HERE, "nf.id")], stdin=open(inp, "rb"), capture_output=True)
+    with open(inp, "rb") as fh:
+        r = subprocess.run([idol, "run", os.path.join(HERE, "nf.id")], stdin=fh, capture_output=True)
     os.unlink(inp)
     lines = r.stdout.decode().splitlines()
     got = lines[0] if lines else ""

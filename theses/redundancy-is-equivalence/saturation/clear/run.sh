@@ -27,7 +27,7 @@ python3 clear/nf_fuzz.py "$IDOL_BIN" results/clear/nf_fuzz.json > /dev/null
 # prove_main.id, joined into one program, since the self-hosted driver
 # has no imports yet
 PROVE_ID="$(mktemp --suffix=.id)"
-sed '/^# -* main$/,$d' clear/nf.id > "$PROVE_ID"
+sed '/^# --* main$/,$d' clear/nf.id > "$PROVE_ID"
 cat clear/prove_main.id >> "$PROVE_ID"
 python3 clear/prove_check.py "$IDOL_BIN" "$PROVE_ID" results/store/store.json results/clear/prove_check.json > /dev/null
 rm -f "$PROVE_ID"

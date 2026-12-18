@@ -53,7 +53,8 @@ def main(idol, d, out_p):
         json.dump({"rewrites": [{"steps": [{"from": a, "to": b} for a, b in steps]}]}, f)
         inp = f.name
     t0 = time.perf_counter()
-    r = subprocess.run([idol, "run", os.path.join(HERE, "nf.id")], stdin=open(inp, "rb"), capture_output=True)
+    with open(inp, "rb") as fh:
+        r = subprocess.run([idol, "run", os.path.join(HERE, "nf.id")], stdin=fh, capture_output=True)
     idol_s = time.perf_counter() - t0
     os.unlink(inp)
     lines = r.stdout.decode().splitlines()
