@@ -8,25 +8,25 @@
   "loop pairs left undecided": 609
  },
  "idol_exit": 0,
- "idol_summary": "pairs 23932 equal 10592 different 12140 undecided 1200 tuples 18797 terms 8940",
+ "idol_summary": "pairs 23932 equal 10592 different 13340 undecided 0 tuples 25474 terms 9301",
  "idol": {
   "equal": 10592,
-  "different": 12140,
-  "undecided": 1200
+  "different": 13340,
+  "undecided": 0
  },
  "python": {
   "equal": 10578,
   "different": 13257,
   "undecided": 97
  },
- "same_verdict": 22727,
+ "same_verdict": 23835,
  "equal_vs_different_conflicts": 0,
- "decided_by_idol_only": 51,
+ "decided_by_idol_only": 97,
  "equal_by_idol_only": 14,
  "equal_by_idol_only_on_unproved_pairs": 0,
- "decided_by_python_only": 1154,
- "idol_seconds": 0.48,
- "python_seconds": 26.23,
+ "decided_by_python_only": 0,
+ "idol_seconds": 0.68,
+ "python_seconds": 27.39,
  "first_mismatches": [
   6572,
   11215,
@@ -43,11 +43,11 @@
   11308,
   11310,
   11325,
-  11357,
-  11358,
-  11359,
-  11360,
-  11361
+  11501,
+  11502,
+  11503,
+  11504,
+  11746
  ],
  "ok": true
 }

@@ -1,14 +1,16 @@
 {
  "seed": 20261218,
- "pairs": 3000,
+ "pairs": 6000,
  "idol_exit": 0,
- "same_verdict": 3000,
+ "same_verdict": 6000,
  "python": {
-  "equal": 729,
-  "different": 2271,
+  "equal": 1393,
+  "different": 4607,
   "undecided": 0
  },
  "equal_vs_different_conflicts": 0,
  "first_conflicts": [],
+ "idol_equal_pairs_evaluated": 1393,
+ "idol_equal_but_values_differ": 0,
  "ok": true
 }
