@@ -321,6 +321,7 @@ def cmd_apply(a):
         for i, ks in sorted(items, key=lambda t: -t[0]):
             j, _ = decl_span(s, i); s = s[:j] + attr_lines(ks) + s[j:]
         open(f, 'w').write(s)
+        _TEXT.pop(f, None)  # keep the read cache in step with the file just written
     print(f"{len(wins)} winners into {len(bydecl)} declarations in {len(byfile)} files")
     for f in byfile: print(f)
 
