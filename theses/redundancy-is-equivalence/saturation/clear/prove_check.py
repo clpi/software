@@ -10,6 +10,7 @@
    exact/rules.py's z3 prover. Idol may prove a mutant only where z3
    proves it too; a z3 refutation Idol also reports as refuted counts as
    agreement, and every mutant z3 refutes must be one Idol does not prove.
+   False rules found in review (REGRESSIONS) ride along with the mutants.
 
     python3 clear/prove_check.py IDOL PROVE_ID STORE_JSON OUT.json
 """
@@ -30,6 +31,12 @@ SEED = 20261218
 BIN = {"+": ["-", "^", "|"], "-": ["+"], "&": ["|", "^"], "|": ["&", "^"], "^": ["|", "&", "+"],
        "*": ["+"], "<<": [">>"], ">>": ["<<"]}
 UN = {"neg": "~", "~": "neg"}
+# false rules found in review, kept as fixed mutants: (1 << s) & 1 is 1 at
+# s = 64 (shifts take s mod 64), so it is not 0 for every positive s
+REGRESSIONS = [
+    {"lhs": ["&", ["<<", "1", "$0"], "1"], "rhs": ["#lit", 0], "choice": [["lit", 0]], "premises": [["pos", "$0"]]},
+    {"lhs": [">>", ["<<", "?0", "$0"], "$0"], "rhs": "?0", "choice": [], "premises": [["pos", "$0"]]},
+]
 TSWAP = {"id": "inc", "dec": "id", "inc": "dec", "neg": "not", "not": "neg", "log2": "id"}
 
 
@@ -115,6 +122,9 @@ def main(idol, prove_id, store, out_p):
         if m is not None:
             muts.append({"family": "term", "id": e["id"] + ":" + k, "rule": m, "premises": m["premises"]})
             kinds.append(k)
+    for i, g in enumerate(REGRESSIONS):
+        muts.append({"family": "term", "id": f"regression{i}", "rule": copy.deepcopy(g), "premises": g["premises"]})
+        kinds.append("regression")
     mcode, mverd, msum, msec = run_idol(idol, prove_id, muts)
     t0 = time.perf_counter()
     z = []

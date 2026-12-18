@@ -29,9 +29,15 @@ solved with 1UIP clause learning, activity ordering and phase saving.
   solver).
 - **It proves nothing false.** 403 seeded mutants of the rules (an
   operator on the right changed, a template changed, a hole renamed, a
-  premise dropped; seed 20261218) went to both Idol and z3. z3 refutes
-  358: Idol proves none of them and refutes 355 itself with a
-  counterexample. z3 proves 45: Idol proves all 45 and refutes none.
+  premise dropped; seed 20261218) and 2 false rules found in review went
+  to both Idol and z3. z3 refutes 360: Idol proves none of them and
+  refutes 357 itself with a counterexample. z3 proves 45: Idol proves
+  all 45 and refutes none. The review find (Codex, PR 16): a parameter
+  read only as a shift amount is split over its residues 0..63, and the
+  first version checked premises such as pos against the residue, so
+  (1 << s) & 1 = 0 under s > 0 came out proved though s = 64 breaks it.
+  Residues are no longer filtered by premises, a parameter under
+  andzero is never split this way, and that rule is now a fixed control.
 - Making the normal form see x % 1 = 0 and x // 1 = x (2^0 counted as a
   power of two, in `exact/nf.py` and `clear/nf.id` alike) was part of
   this. The normal-form fuzz against the solver reruns with 3,525 and
