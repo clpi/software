@@ -41,6 +41,11 @@ from loops import exact, free, is_num  # noqa: E402
 
 K = 3                                   # operators in an enumerated term
 NS = 64                                 # samples per behaviour
+# libraries kept built at once. A library is rebuilt the same from its
+# inputs and constants (fixed seed), so this changes time, never output.
+# One at a time (with store.py's _release) keeps the store's last stage at
+# a 7.0 GB peak; with three, the store rerun of Dec 18 ran out at 14 GB.
+MAX_LIBS = 1
 UN = ("neg", "~")
 COMM = ("+", "*", "&", "|", "^")
 NONC = ("-",)
@@ -355,7 +360,7 @@ class Synth:
         lib = Library(vals, list(lk[1]))
         lib.inputs = vals
         self.libs[lk] = lib
-        while len(self.libs) > 3:
+        while len(self.libs) > MAX_LIBS:
             self.libs.popitem(last=False)
         self.stats["libraries"] += 1
         self.stats["library_terms"] += len(lib.best)

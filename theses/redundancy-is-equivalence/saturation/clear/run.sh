@@ -1,7 +1,7 @@
 #!/bin/sh
 # CLEAR: the store's certificates, the proof-route selections, the
 # exact normal form, the proofs of the store's rules, and the store's
-# rewriting and rule learning, natively in Idol, by the compiler Idol builds from its own seed (no Zig,
+# rewriting, rule learning and completion, natively in Idol, by the compiler Idol builds from its own seed (no Zig,
 # no Python in the compiler). The Python checkers run beside it and the
 # gate requires the two to agree; the Lean code is untouched.
 #
@@ -34,16 +34,25 @@ cat clear/prove_main.id >> "$PROVE_ID"
 python3 clear/prove_check.py "$IDOL_BIN" "$PROVE_ID" results/store/store.json results/clear/prove_check.json > /dev/null
 # the store's search: rewriting under every strategy (store_main.id) and
 # rule learning (learn_main.id, its tries decided by the prover above),
-# each joined after replay.id's library part and ranges.id. Their input,
+# each joined after replay.id's library part and ranges.id (store_main.id
+# also after rewrite.id). Their input,
 # results/clear/comps.json and learn_steps.json, is the front ends' output
 # (clear/comps_export.py).
 STORE_ID="$(mktemp --suffix=.id)"
 LEARN_ID="$(mktemp --suffix=.id)"
+COMPLETE_ID="$(mktemp --suffix=.id)"
 sed '/^# --* main$/,$d' clear/replay.id > "$STORE_ID"
 cp "$STORE_ID" "$LEARN_ID"
-cat clear/ranges.id clear/store_main.id >> "$STORE_ID"
+cp "$STORE_ID" "$COMPLETE_ID"
+cat clear/ranges.id clear/rewrite.id clear/store_main.id >> "$STORE_ID"
 cat clear/ranges.id clear/learn_main.id >> "$LEARN_ID"
+cat clear/ranges.id clear/rewrite.id clear/complete_main.id >> "$COMPLETE_ID"
 python3 clear/store_check.py "$IDOL_BIN" "$STORE_ID" results results/clear/store_check.json > /dev/null
 python3 clear/learn_check.py "$IDOL_BIN" "$LEARN_ID" "$PROVE_ID" results results/clear/learn_check.json > /dev/null
-rm -f "$PROVE_ID" "$STORE_ID" "$LEARN_ID"
+# completion: critical overlaps of the store's rules, their probes (drawn
+# with Python's own Mersenne Twister, reproduced in Idol), the diverging
+# probes and their steps (complete_main.id), then rules learned from those
+# steps by learn_main.id and the prover, and divergence measured again
+python3 clear/complete_check.py "$IDOL_BIN" "$COMPLETE_ID" "$LEARN_ID" "$PROVE_ID" results results/clear/complete_check.json > /dev/null
+rm -f "$PROVE_ID" "$STORE_ID" "$LEARN_ID" "$COMPLETE_ID"
 tail -1 results/clear/replay.txt

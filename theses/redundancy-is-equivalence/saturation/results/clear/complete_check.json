@@ -1,0 +1,46 @@
+{
+ "base_rules": 135,
+ "recorded": {
+  "rules_before": 135,
+  "rule_overlaps": 2953,
+  "overlap_probes": 1569,
+  "diverging_before": 1205,
+  "overlap_steps": 1309,
+  "rules_added": 288,
+  "rules_after": 423,
+  "diverging_after": 777,
+  "seconds": 826.8
+ },
+ "idol": {
+  "rule_overlaps": 2953,
+  "overlap_probes": 1569,
+  "diverging_before": 1205,
+  "overlap_steps": 1309,
+  "rules_added": 289,
+  "diverging_after_with_recorded_rules": 777
+ },
+ "idol_exits": [
+  0,
+  0,
+  0,
+  0,
+  0
+ ],
+ "prover_summary": "rules 11182 skipped 2681 proved 289 nf_symbolic 3 sat_symbolic 48 cases 117056 sat_cases 49980 refuted 10893 capped 236 sat_calls 60921 gates 2948 terms 338004 tuples 950002",
+ "learner_summary": "GROUPS 537 FAILED 248 RULES 289 STEPS 1309 VERDICTS_READ 13863 OF 13863",
+ "recorded_rules_learned": 288,
+ "recorded_rules": 288,
+ "idol_only_rules": [
+  "(- (^ (- ?0 (* ?0 ?0)) $0) (- ?0 (* ?0 ?0))) -> (| (neg (#t dec $0)) (#t id $0)) if [('pow2', '$0'), ('lowmask', '$0')]"
+ ],
+ "same_order_on_recorded_rules": false,
+ "seconds": {
+  "probes_and_steps": 9.3,
+  "tries": 1.0,
+  "prove": 104.4,
+  "pick": 1.0,
+  "measure_after": 11.4
+ },
+ "counts_match": true,
+ "ok": true
+}

@@ -3,10 +3,11 @@
 Everything here is stated inside the finite resolved bound: a finite
 set of terms, a finite rule set, finite witness points, finite fuel.
 
-## This round: the store's search in Idol (rewriting and rule learning)
+## This round: the store's search in Idol (rewriting, rule learning and completion)
 
 The store search (`exact/store.py`) rewrites components with its rules
-under several strategies and learns new rules from proved steps. Both
+under several strategies, learns new rules from proved steps and
+completes the rules against their own overlaps. All three
 now run in Idol too, and the gate checks them against the Python. The
 front ends stay Python: `clear/comps_export.py` writes what they parse
 (every component with its variable domains, `results/clear/comps.json`,
@@ -59,10 +60,37 @@ programs read only those files and `results/store/store.json`.
   rerun in its own change; the store results here are still the
   recorded ones.
 
-Not in Idol yet: completion (the critical overlaps of the rules, which
-draw probe values from Python's random), and the residual search on
-what the rules leave (the enumeration library, numpy). The rounds that
-use them still run in Python.
+- **Completion** (`clear/complete_main.id`, after `clear/rewrite.id`,
+  the rewriting library split out of `store_main.id`). From the 135
+  rules the store has before completion, Idol finds every critical
+  overlap of two rules, instantiates each as store.py does (drawing
+  constants with Python's own generator: MT19937 seeded as
+  `random.Random(0)`, `getrandbits` and rejection sampling, reproduced
+  in Idol), rewrites the probes under the nine strategies and keeps the
+  steps from the smallest diverging subterm. Every count equals the
+  recorded run: 2,953 overlaps, 1,569 probes, 1,205 diverging, 1,309
+  steps. `learn_main.id` and Idol's prover then learn from those steps:
+  all 288 rules completion recorded, plus one more of the same kind z3
+  wrongly refuted above (`(- (^ (- ?0 (* ?0 ?0)) $0) (- ?0 (* ?0 ?0)))
+  -> (| (neg (#t dec $0)) (#t id $0))` under pow2 and lowmask on $0).
+  With the completed store Idol leaves 777 probes diverging, as
+  recorded. It all takes 127 s in Idol; completion took 827 s in the
+  recorded run. The learned rules come out in a slightly different order
+  (23 adjacent swaps): store.py took the smallest diverging subterm and
+  the costlier normal forms in set order, which depends on Python's
+  string hashing; Idol breaks ties by cost, then text. store.py gets the
+  same order in the change that fixes the split.
+- **The store's last stage fits in memory.** The full rerun of
+  store.py ran out of memory (14 GB) in its final stage. The synthesis
+  library cache now keeps one library instead of three and the stage
+  drops the rewrite index before it starts; a rerun of that stage alone
+  peaks at 7.0 GB and writes `store.json` and `store_sealed.json` byte
+  for byte as committed (`store_run.json` differs only in wall times and
+  in the solver-timed loop count, 5/20/584 recorded against 4/17/588).
+
+Not in Idol yet: the residual search on what the rules leave (the
+enumeration library, numpy, and its PCG64 hashing). That round still
+runs in Python.
 
 ## This round: Python-language terms in Idol's normal form
 

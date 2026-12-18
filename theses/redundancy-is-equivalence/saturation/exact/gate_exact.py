@@ -389,7 +389,7 @@ def main(d):
     cl = os.path.join(d, "clear")
     gate("CLEAR (Idol-native): results present", all(os.path.exists(os.path.join(cl, f)) for f in
          ("replay.txt", "controls.json", "routes_check.json", "nf_check.json", "nf_fuzz.json", "prove_check.json",
-          "store_check.json", "learn_check.json", "comps.json", "learn_steps.json", "compiler.txt")), "results/clear")
+          "store_check.json", "learn_check.json", "complete_check.json", "comps.json", "learn_steps.json", "compiler.txt")), "results/clear")
     if os.path.exists(os.path.join(cl, "replay.txt")) and os.path.exists(os.path.join(d, "store", "store_sealed.json")):
         line = open(os.path.join(cl, "replay.txt")).read().split()
         kv = {line[i]: line[i + 1] for i in range(0, len(line) - 1, 2)}
@@ -451,6 +451,17 @@ def main(d):
              L["ok"] and all(v["tries_differing"] == 0 and v["rules"]["only_recorded_count"] == 0 for v in sets.values()),
              "; ".join(f"{k}: {v['tries_idol']} tries, {v['rules']['idol']} rules ({v['rules']['recorded']} recorded, "
                        f"{v['rules']['only_idol_count']} more)" for k, v in sets.items()))
+    if os.path.exists(os.path.join(cl, "complete_check.json")):
+        K = json.load(open(os.path.join(cl, "complete_check.json")))
+        I, R = K["idol"], K["recorded"]
+        gate("CLEAR: Idol's completion finds the recorded overlaps, probes, diverging probes and steps exactly, "
+             "learns every rule completion recorded, and leaves the recorded divergence with the completed store",
+             K["ok"] and K["counts_match"] and K["recorded_rules_learned"] == K["recorded_rules"],
+             f"{I['rule_overlaps']} overlaps, {I['overlap_probes']} probes, {I['diverging_before']} diverging, "
+             f"{I['overlap_steps']} steps (recorded {R['rule_overlaps']}/{R['overlap_probes']}/{R['diverging_before']}/"
+             f"{R['overlap_steps']}); {K['recorded_rules_learned']}/{K['recorded_rules']} recorded rules learned, "
+             f"{len(K['idol_only_rules'])} more; diverging after {I['diverging_after_with_recorded_rules']} "
+             f"(recorded {R['diverging_after']}); {round(sum(K['seconds'].values()), 1)} s against {R['seconds']} s")
     rw = os.path.join(d, "rewrite.json")
     if os.path.exists(rw):
         R = json.load(open(rw))
