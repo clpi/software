@@ -1597,64 +1597,7 @@ def collect_all(idol_root, c_roots, py_roots):
     return out, stats
 
 
-def source_tree_fingerprint(root):
-    """Hash relative source paths and bytes so same-size edits cannot reuse a cache."""
-    h = hashlib.sha256()
-    for dp, dn, fn in os.walk(root):
-        dn[:] = sorted(x for x in dn if not x.startswith("."))
-        for name in sorted(fn):
-            if not name.endswith((".id", ".c", ".h", ".py")):
-                continue
-            path = os.path.join(dp, name)
-            rel = os.path.relpath(path, root).replace(os.sep, "/").encode()
-            content = hashlib.sha256()
-            with open(path, "rb") as f:
-                for block in iter(lambda: f.read(1024 * 1024), b""):
-                    content.update(block)
-            h.update(len(rel).to_bytes(8, "big"))
-            h.update(rel)
-            h.update(content.digest())
-    return h.digest()
-
-
 def collect_cached(idol_root, c_roots, py_roots):
-    """collect_all, cached by root paths, source contents and this directory's code.
-    Set UNITS_CACHE to a directory to use it; unset, it is collect_all."""
-    d = os.environ.get("UNITS_CACHE")
-    if not d:
-        return collect_all(idol_root, c_roots, py_roots)
-    import hashlib
-    import pickle
-    h = hashlib.sha256()
-    here = os.path.dirname(os.path.abspath(__file__))
-    for f in sorted(os.listdir(here)):
-        if f.endswith(".py"):
-            h.update(f.encode() + open(os.path.join(here, f), "rb").read())
-    for r in [idol_root or ""] + list(c_roots) + ["--"] + list(py_roots):
-        h.update(r.encode() + b"\0")
-        if r:
-            h.update(source_tree_fingerprint(r))
-    p = os.path.join(d, h.hexdigest()[:16] + ".pkl")
-    # a pickle runs code when loaded: only read one from a directory and
-    # file this user owns and nobody else can write
-    def trusted(x):
-        st = os.stat(x)
-        return st.st_uid == os.getuid() and not st.st_mode & 0o022
-    if os.path.exists(p) and trusted(d) and trusted(p):
-        try:
-            with open(p, "rb") as f:
-                return pickle.load(f)
-        except Exception:  # a torn or stale entry is a miss
-            pass
-    res = collect_all(idol_root, c_roots, py_roots)
-    os.makedirs(d, mode=0o700, exist_ok=True)
-    import tempfile
-    fd, tmp = tempfile.mkstemp(dir=d, suffix=".tmp")   # one temporary file per writer
-    try:
-        with os.fdopen(fd, "wb") as f:
-            pickle.dump(res, f)
-        os.replace(tmp, p)
-    except (pickle.PicklingError, TypeError, AttributeError, RecursionError, OSError):
-        if os.path.exists(tmp):
-            os.remove(tmp)
-    return res
+    """collect_all. There is no unit cache: every run parses its sources
+    again, so nothing is ever loaded from a file this run did not write."""
+    return collect_all(idol_root, c_roots, py_roots)

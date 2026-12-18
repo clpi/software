@@ -3,6 +3,59 @@
 Everything here is stated inside the finite resolved bound: a finite
 set of terms, a finite rule set, finite witness points, finite fuel.
 
+## This round: the checker, the route selector and the prover in Idol's native CLEAR
+
+Chris asked for everything to work end to end in Idol's native
+computer logic execution and automated reasoning system (CLEAR),
+keeping the Lean code. The three parts a reader has to trust now run as
+Idol programs (`clear/`), compiled by the Idol compiler that
+`sh gate/driverrelease.sh --kit DIR` builds from Idol's own seed at
+clpi/idol 6c5e9fbf (no Zig, no Python; binary sha256 recorded in
+`results/clear/compiler.txt`). The Python versions stay and run beside
+them, and the gate requires both to give the same answers.
+`IDOL_BIN=... sh clear/run.sh` reruns all of it.
+
+- **Certificate replay** (`clear/replay.id`, 938 lines). Reads
+  `store.json` and `store_sealed.json` as JSON, rebuilds the 423 rules
+  with their premises and right-hand templates, and replays every
+  certificate step by step on hash-consed terms. Result: 73 of 73
+  certificates and all 1,357 steps replay, the same count
+  `exact/replay.py` gives. 47 tampered certificates (a step dropped,
+  another rule, the swap flag flipped, a deeper path, a premise or
+  template changed, operands swapped) are all rejected, at exactly the
+  rewrites Python rejects. It takes 0.24 s; Python takes 0.15 to 0.19 s
+  on the same machine, so Idol is not faster here.
+- **Proof-route frontier and selection** (`clear/routes.id`, 621
+  lines). Both families: the 73 term equalities (854 routes) and the
+  2,585 Lean theorems from idol-theorems 890397d (4,480 routes). It
+  computes the Pareto frontier, checks that appending routes in file
+  order and five shuffles gives the cold frontier, and runs every
+  selection `exact/route_store.py` runs (200 random weightings, all 720
+  lexicographic orders, the Lean bounds). All 14 checksums match
+  route_store.py's; 2,450,530 selections agree. Idol takes about
+  0.47 s, route_store.py 10.4 s.
+- **Exact normal-form prover** (`clear/nf.id`, 1,363 lines). A port of
+  `exact/nf.py`: polynomials over Z/2^64 in falling-factorial canonical
+  form, low-bit and shift atoms, and/or/xor atoms, the in-range integer
+  polynomial, and the width and range analysis. On 23,932 pairs (every
+  synthesis step, the sealed store and rules rewrites, the compiler
+  misses and the undecided loop pairs) it never says equal where Python
+  says different or the reverse. Both decide 22,727 the same way. Idol
+  alone decides 51, 14 of them equal, all on recorded sealed rewrites
+  where Python's normal form ran past 5 GiB. Python alone decides 1,154,
+  all Python-language terms (`py`, `py%`, `pycall`) that need exact big
+  integers, which this port leaves undecided. Idol takes 0.48 s, Python
+  23 s.
+
+Not in Idol yet: the store search itself (`exact/store.py`), the
+`range` premise (refused, and no certificate uses it), Python-language
+terms in the normal form, and the C and Python front ends. The Lean
+proofs in `../proof` are unchanged.
+
+The pickled unit cache and the store checkpoint are gone (Chris:
+"It can go"). Every run parses its sources again; the test `no_pickle`
+fails if `pickle`, `marshal.load` or `shelve` comes back.
+
 ## This round: proof routes, and compiler misses on the code that exists
 
 **Every proof route, chosen on the fly** (`exact/routes.py`,
@@ -193,11 +246,12 @@ offered. `mod_from_div` (remainder from a quotient already in hand) is
 not offered either: the solver cannot close it in 60 s and it is slower
 on `divd`.
 
-**Restarts.** A store run takes about 2.5 hours; one was killed by a
-machine restart. The store now saves its state after each finished stage
-(`results/store/store.ckpt`, owner-only, keyed to the code and the bytes
-of every input) and resumes from it; a checkpoint from other code or
-inputs is ignored.
+**Restarts.** A store run takes about 2.5 hours. It used to save a
+pickled checkpoint after each stage and resume from it; that checkpoint
+and the pickled unit cache are removed (Chris, 2026-12-17), so nothing
+is ever loaded from a file the run did not write itself, and a killed
+run starts over. The test `no_pickle` fails if any code here reads or
+writes a pickle again.
 
 **Not established.** Compiled results count instructions, not time,
 except the Idol bench rows. Discovery stops at three operators and two
@@ -433,8 +487,7 @@ statement (test `counter_step`, which fails on the old code). The 21
 schedules found on the whole corpus are the same before and after the
 fix, so the results below stand. The same review asked that the
 optional unit cache (`UNITS_CACHE`) not load a pickle anyone else could
-have written; it now loads only from a directory and file this user
-owns and no one else can write.
+have written; the cache has since been removed altogether.
 
 A second bot review found three more, each now a regression test that
 fails on the old code and passes on the new:

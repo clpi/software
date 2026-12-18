@@ -104,4 +104,6 @@ python3 exact/route_store.py results/route_store/lean-routes-idol-theorems-89039
 # proved rewrites of real corpus subterms that gcc and clang both miss, timed
 mkdir -p results/corpus
 python3 exact/corpus_cc.py results/corpus/corpus.json "$IDOL_LIB" $C_ROOTS > results/corpus/run.log
+# the certificates and route selections checked again in Idol, natively
+sh clear/run.sh > /dev/null
 python3 exact/gate_exact.py results

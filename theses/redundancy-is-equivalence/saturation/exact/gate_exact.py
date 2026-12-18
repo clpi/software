@@ -386,6 +386,36 @@ def main(d):
              f"lean {S['lean']['equalities']} theorems, {S['lean']['routes']} routes, frontier "
              f"{S['lean']['frontier_routes']} ({S['lean']['frontier_routes_with_cost_ties']} with ties); term "
              f"{S['term']['equalities']}, {S['term']['routes']} routes, frontier {S['term']['frontier_routes']}")
+    cl = os.path.join(d, "clear")
+    gate("CLEAR (Idol-native): results present", all(os.path.exists(os.path.join(cl, f)) for f in
+         ("replay.txt", "controls.json", "routes_check.json", "nf_check.json", "compiler.txt")), "results/clear")
+    if os.path.exists(os.path.join(cl, "replay.txt")) and os.path.exists(os.path.join(d, "store", "store_sealed.json")):
+        line = open(os.path.join(cl, "replay.txt")).read().split()
+        kv = {line[i]: line[i + 1] for i in range(0, len(line) - 1, 2)}
+        rows = json.load(open(os.path.join(d, "store", "store_sealed.json")))["rewrites"]
+        nsteps = sum(1 for r in rows for st in r["derivation"] if st[1] != "orient")
+        gate("CLEAR: Idol replays every store certificate from the JSON files, the same steps exact/replay.py counts",
+             kv.get("failed") == "0" and kv.get("replayed") == str(len(rows)) and kv.get("steps") == str(nsteps),
+             " ".join(line))
+    if os.path.exists(os.path.join(cl, "controls.json")):
+        C = json.load(open(os.path.join(cl, "controls.json")))
+        gate("CLEAR: every tampered certificate is rejected, at exactly the rewrites exact/replay.py rejects",
+             C["ok"] and C["controls_run"] > 0 and C["controls_caught"] == C["controls_run"] == C["controls_agree"],
+             f"{C['controls_caught']}/{C['controls_run']} caught, {C['controls_agree']} agree")
+    if os.path.exists(os.path.join(cl, "routes_check.json")):
+        Q = json.load(open(os.path.join(cl, "routes_check.json")))
+        gate("CLEAR: Idol's route frontiers, arrival orders and selections equal route_store.py's, checksum for checksum",
+             Q["ok"] and all(Q["compared"].values()),
+             "; ".join(f"family {f}: {Q['idol'][f]['routes']} routes, frontier {Q['idol'][f]['frontier']}, "
+                       f"{Q['idol'][f]['selections_agree'][1]} selections" for f in ("1", "2") if f in Q["idol"]))
+    if os.path.exists(os.path.join(cl, "nf_check.json")):
+        N = json.load(open(os.path.join(cl, "nf_check.json")))
+        gate("CLEAR: Idol's exact normal form never disagrees with exact/nf.py where both decide, and says equal "
+             "where only it decides only on pairs proved another way",
+             N["ok"] and N["equal_vs_different_conflicts"] == 0 and N["equal_by_idol_only_on_unproved_pairs"] == 0,
+             f"{N['pairs']} pairs, {N['same_verdict']} same verdict, 0 conflicts; Idol alone decides "
+             f"{N['decided_by_idol_only']} ({N['equal_by_idol_only']} equal), Python alone "
+             f"{N['decided_by_python_only']}; {N['idol_seconds']} s against {N['python_seconds']} s")
     rw = os.path.join(d, "rewrite.json")
     if os.path.exists(rw):
         R = json.load(open(rw))

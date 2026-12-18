@@ -1,0 +1,25 @@
+#!/bin/sh
+# CLEAR: the store's certificates, the proof-route selections and the
+# exact normal form, natively in Idol, by the compiler Idol builds from its own seed (no Zig,
+# no Python in the compiler). The Python checkers run beside it and the
+# gate requires the two to agree; the Lean code is untouched.
+#
+#   IDOL_BIN=/path/to/idol sh clear/run.sh
+#
+# IDOL_BIN is the compiler from `sh gate/driverrelease.sh --kit DIR` in a
+# clpi/idol checkout (DIR/idol). Needs results/store and results/routes.
+set -eu
+HERE="$(cd "$(dirname "$0")" && pwd)"
+cd "$HERE/.."
+IDOL_BIN="${IDOL_BIN:?set IDOL_BIN to the idol built by gate/driverrelease.sh --kit}"
+mkdir -p results/clear
+{
+  echo "idol_sha256 $(sha256sum "$IDOL_BIN" | cut -d' ' -f1)"
+  echo "idol_commit ${IDOL_COMMIT:-unrecorded}"
+} > results/clear/compiler.txt
+cat results/store/store.json results/store/store_sealed.json | "$IDOL_BIN" run clear/replay.id > results/clear/replay.txt
+python3 clear/controls.py "$IDOL_BIN" results results/clear/controls.json > /dev/null
+python3 clear/routes_check.py "$IDOL_BIN" results/routes/routes.json \
+  results/route_store/lean-routes-idol-theorems-890397d.jsonl.gz results/clear/routes_check.json > /dev/null
+python3 clear/nf_check.py "$IDOL_BIN" results results/clear/nf_check.json > /dev/null
+tail -1 results/clear/replay.txt

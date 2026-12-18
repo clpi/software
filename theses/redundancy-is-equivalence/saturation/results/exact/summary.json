@@ -1596,6 +1596,31 @@
    "detail": "lean 2585 theorems, 4480 routes, frontier 3197 (3685 with ties); term 73, 854 routes, frontier 145"
   },
   {
+   "gate": "CLEAR (Idol-native): results present",
+   "pass": true,
+   "detail": "results/clear"
+  },
+  {
+   "gate": "CLEAR: Idol replays every store certificate from the JSON files, the same steps exact/replay.py counts",
+   "pass": true,
+   "detail": "rules 423 components 73 steps 1357 replayed 73 failed 0 range_refused 0 nodes 15594"
+  },
+  {
+   "gate": "CLEAR: every tampered certificate is rejected, at exactly the rewrites exact/replay.py rejects",
+   "pass": true,
+   "detail": "47/47 caught, 47 agree"
+  },
+  {
+   "gate": "CLEAR: Idol's route frontiers, arrival orders and selections equal route_store.py's, checksum for checksum",
+   "pass": true,
+   "detail": "family 1: 854 routes, frontier 145, 67160 selections; family 2: 4480 routes, frontier 3197, 2383370 selections"
+  },
+  {
+   "gate": "CLEAR: Idol's exact normal form never disagrees with exact/nf.py where both decide, and says equal where only it decides only on pairs proved another way",
+   "pass": true,
+   "detail": "23932 pairs, 22727 same verdict, 0 conflicts; Idol alone decides 51 (14 equal), Python alone 1154; 0.48 s against 23.13 s"
+  },
+  {
    "gate": "rewrites: every cheaper form comes from a proven class",
    "pass": true,
    "detail": "2 source sites, 2 operators saved"
