@@ -6,7 +6,7 @@ Upstream: [lsernau/grh-lean](https://github.com/lsernau/grh-lean) at commit `72f
 
 1. The five theorem statements in `Main.lean` and `Statements.lean` are untouched.
 2. `#print axioms` for all five stays `[propext, Classical.choice, Quot.sound]`.
-3. `lake build Main` succeeds on the patched tree (all 9,850 jobs).
+3. `lake build Main` succeeds on the patched tree (all 9,850 jobs; 9,851 from cut 34, which adds a module).
 4. The transitive constant closure of `riemannHypothesis` (types and values, Mathlib included) strictly shrinks.
 
 ## Results
@@ -54,8 +54,9 @@ Upstream: [lsernau/grh-lean](https://github.com/lsernau/grh-lean) at commit `72f
 | 31 | cohomology's dimension shifting uses an explicit injective functor (functions to `ℚ/ℤ` on `(d, c ⟶ d, character of F d)`), not the Grothendieck-category theorem that such functors have enough injectives | 212,747 | 2,356 removed, 16 added |
 | 32 | harmonic numbers `H_n ≤ 1 + log n` by telescoping `log x ≤ x - 1`, not by integral comparison | 212,690 | 58 removed, 1 added |
 | 33 | 18 declarations each switch off one to three library instances (or one simp lemma) so instance search takes a route already in the closure; found by an automated search over every instance and simp lemma reached from few entry points, kept set chosen exactly from one combined build | 212,373 | 383 removed, 66 added |
+| 34 | Ext rebuilt by dimension shifting (`Lib/General/Algebra/ShiftExt.lean`: Ext⁰ = Hom, Extⁿ⁺¹(N, F) through the explicit injective embedding of cut 31, Yoneda composition, extension classes, both long exact sequences by a horseshoe induction), and every cohomology module ported onto it; no derived category, homotopy category, triangulated structure or localization | 207,643 | 5,153 removed, 423 added |
 
-Build: `lake build Main` 9,850 jobs, exit 0 (cuts 1-14, 16-33: 3,668 s incremental after cut 32). Axioms: `receipts/axioms_compact.out`. Exact constant lists: `receipts/removed_constants.txt`, `receipts/added_constants.txt`.
+Build: `lake build Main` 9,851 jobs, exit 0 (cuts 1-14, 16-34; cut 34 adds one module). Earlier: cuts 1-14, 16-33, 9,850 jobs, 3,668 s incremental after cut 32. Axioms: `receipts/axioms_compact.out`. Exact constant lists: `receipts/removed_constants.txt`, `receipts/added_constants.txt` (cuts 1-33), `receipts/cut-34_removed.txt`, `receipts/cut-34_added.txt`.
 
 ## Where the proof's weight is
 
@@ -67,7 +68,7 @@ Build: `lake build Main` 9,850 jobs, exit 0 (cuts 1-14, 16-33: 3,668 s increment
 
 ```
 git clone https://github.com/lsernau/grh-lean && cd grh-lean && git checkout 72fead102f663d5c
-git apply ../software/grh-compact/cuts-1-2.patch ../software/grh-compact/cut-3.patch ../software/grh-compact/cut-4.patch ../software/grh-compact/cut-5.patch ../software/grh-compact/cut-6.patch ../software/grh-compact/cut-7.patch ../software/grh-compact/cut-8.patch ../software/grh-compact/cut-9.patch ../software/grh-compact/cut-10.patch ../software/grh-compact/cut-11.patch ../software/grh-compact/cut-12.patch ../software/grh-compact/cut-13.patch ../software/grh-compact/cut-14.patch ../software/grh-compact/cut-16.patch ../software/grh-compact/cut-17.patch ../software/grh-compact/cut-18.patch ../software/grh-compact/cut-19.patch ../software/grh-compact/cut-20.patch ../software/grh-compact/cut-21.patch ../software/grh-compact/cut-22.patch ../software/grh-compact/cut-23.patch ../software/grh-compact/cut-24.patch ../software/grh-compact/cut-25.patch ../software/grh-compact/cut-26.patch ../software/grh-compact/cut-27.patch ../software/grh-compact/cut-28.patch ../software/grh-compact/cut-29.patch ../software/grh-compact/cut-30.patch ../software/grh-compact/cut-31.patch ../software/grh-compact/cut-32.patch ../software/grh-compact/cut-33.patch
+git apply ../software/grh-compact/cuts-1-2.patch ../software/grh-compact/cut-3.patch ../software/grh-compact/cut-4.patch ../software/grh-compact/cut-5.patch ../software/grh-compact/cut-6.patch ../software/grh-compact/cut-7.patch ../software/grh-compact/cut-8.patch ../software/grh-compact/cut-9.patch ../software/grh-compact/cut-10.patch ../software/grh-compact/cut-11.patch ../software/grh-compact/cut-12.patch ../software/grh-compact/cut-13.patch ../software/grh-compact/cut-14.patch ../software/grh-compact/cut-16.patch ../software/grh-compact/cut-17.patch ../software/grh-compact/cut-18.patch ../software/grh-compact/cut-19.patch ../software/grh-compact/cut-20.patch ../software/grh-compact/cut-21.patch ../software/grh-compact/cut-22.patch ../software/grh-compact/cut-23.patch ../software/grh-compact/cut-24.patch ../software/grh-compact/cut-25.patch ../software/grh-compact/cut-26.patch ../software/grh-compact/cut-27.patch ../software/grh-compact/cut-28.patch ../software/grh-compact/cut-29.patch ../software/grh-compact/cut-30.patch ../software/grh-compact/cut-31.patch ../software/grh-compact/cut-32.patch ../software/grh-compact/cut-33.patch ../software/grh-compact/cut-34.patch
 cd grh && lake build Main
 lake env lean ../../software/grh-compact/tools/Axioms.lean
 lake env lean ../../software/grh-compact/tools/MainEdgesFull.lean   # writes edges_full.tsv, prints the closure size
