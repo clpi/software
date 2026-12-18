@@ -3,6 +3,43 @@
 Everything here is stated inside the finite resolved bound: a finite
 set of terms, a finite rule set, finite witness points, finite fuel.
 
+## This round: the store's rules proved in Idol, with no z3
+
+The rules the store learned were each proved by z3 (`exact/rules.py`).
+Idol now proves all of them itself (`clear/prove_main.id`, run with
+`clear/nf.id` as one program by `clear/run.sh`; `clear/prove_check.py`
+checks it). Per rule it applies equal-parameter premises by renaming,
+writes andzero(a, b) as b & ~a (which ranges over exactly the values with
+a & b = 0), and splits every parameter that a premise confines to a
+finite set (a power of two, a low mask, a shift amount, or a parameter
+read only as a shift amount, which shifts take mod 64), keeping only the
+values every one of its premises allows, up to 4,096 cases. Each case is
+tried with Idol's normal form first; a case the normal form leaves open
+goes to a CDCL SAT solver written in Idol (`clear/prove_main.id`): both
+sides are bit-blasted to a hash-consed and-inverter graph with the same
+64-bit semantics as `exact/bv.py` (wrapping arithmetic, shifts mod 64,
+arithmetic right shift, floored // and % by powers of two), every
+premise the case leaves open is added as a constraint, and the miter is
+solved with 1UIP clause learning, activity ordering and phase saving.
+
+- **All 423 rules proved, in 11.5 s.** z3 proves the same 423 in 51.2 s
+  on this machine. 9 rules close in the normal form with every
+  parameter symbolic, 80 in the solver with every parameter symbolic,
+  the rest by case split (82,656 cases, 47,166 of them sent to the
+  solver).
+- **It proves nothing false.** 403 seeded mutants of the rules (an
+  operator on the right changed, a template changed, a hole renamed, a
+  premise dropped; seed 20261218) went to both Idol and z3. z3 refutes
+  358: Idol proves none of them and refutes 355 itself with a
+  counterexample. z3 proves 45: Idol proves all 45 and refutes none.
+- Making the normal form see x % 1 = 0 and x // 1 = x (2^0 counted as a
+  power of two, in `exact/nf.py` and `clear/nf.id` alike) was part of
+  this. The normal-form fuzz against the solver reruns with 3,525 and
+  3,614 equal pairs (3,345 and 3,431 before), every one confirmed.
+
+The store search itself still runs in Python, and it still calls z3
+when it learns a rule; Idol now re-proves every rule it learned.
+
 ## This round: the checker, the route selector and the prover in Idol's native CLEAR
 
 Chris asked for everything to work end to end in Idol's native
@@ -53,8 +90,9 @@ them, and the gate requires both to give the same answers.
   after).
 
 Not in Idol yet: the store search itself (`exact/store.py`), the
-`range` premise (refused, and no certificate uses it), Python-language
-terms in the normal form, and the C and Python front ends. The Lean
+`range` premise in the replayer (refused, and no certificate uses it;
+the rule prover handles it), Python-language terms in the normal form,
+and the C and Python front ends. The Lean
 proofs in `../proof` are unchanged.
 
 The pickled unit cache and the store checkpoint are gone (Chris:

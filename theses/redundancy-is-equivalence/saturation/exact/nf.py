@@ -202,10 +202,11 @@ def uwidth(t):
 
 
 def pow2(t):
-    """k when t is the constant 2^k with 0 < k < 63, else None."""
+    """k when t is the constant 2^k with 0 <= k < 63, else None. k = 0
+    (t = 1) gives x % 1 = 0 and x // 1 = x through low and shr."""
     if isinstance(t, str) and t.isdigit():
         v = int(t)
-        if v > 1 and v & (v - 1) == 0 and v.bit_length() - 1 < 63:
+        if v >= 1 and v & (v - 1) == 0 and v.bit_length() - 1 < 63:
             return v.bit_length() - 1
     return None
 

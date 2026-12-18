@@ -388,7 +388,7 @@ def main(d):
              f"{S['term']['equalities']}, {S['term']['routes']} routes, frontier {S['term']['frontier_routes']}")
     cl = os.path.join(d, "clear")
     gate("CLEAR (Idol-native): results present", all(os.path.exists(os.path.join(cl, f)) for f in
-         ("replay.txt", "controls.json", "routes_check.json", "nf_check.json", "nf_fuzz.json", "compiler.txt")), "results/clear")
+         ("replay.txt", "controls.json", "routes_check.json", "nf_check.json", "nf_fuzz.json", "prove_check.json", "compiler.txt")), "results/clear")
     if os.path.exists(os.path.join(cl, "replay.txt")) and os.path.exists(os.path.join(d, "store", "store_sealed.json")):
         line = open(os.path.join(cl, "replay.txt")).read().split()
         kv = {line[i]: line[i + 1] for i in range(0, len(line) - 1, 2)}
@@ -422,6 +422,16 @@ def main(d):
              F["ok"] and F["equal_vs_different_conflicts"] == 0 and F["same_verdict"] == F["pairs"],
              f"{F['pairs']} pairs, seed {F['seed']}, {F['same_verdict']} same verdict, "
              f"{F['equal_vs_different_conflicts']} conflicts")
+    if os.path.exists(os.path.join(cl, "prove_check.json")):
+        P = json.load(open(os.path.join(cl, "prove_check.json")))
+        gate("CLEAR: Idol proves every store rule with its own normal form and CDCL solver, no z3",
+             P["ok"] and P["proved"] == P["rules"] and not P["not_proved"],
+             f"{P['proved']}/{P['rules']} rules in {P['idol_seconds']} s ({P['idol_summary']})")
+        gate("CLEAR: Idol's rule prover proves no mutant z3 refutes, and refutes none z3 proves",
+             P["ok"] and not P["false_proofs"] and not P["idol_refutes_z3_proves"]
+             and P["z3_refuted"] == P["z3_refuted_idol_rejects"] and P["z3_refuted"] > 0,
+             f"{P['mutants']} mutants (seed 20261218): z3 refutes {P['z3_refuted']}, Idol rejects all "
+             f"{P['z3_refuted_idol_rejects']} and refutes {P['z3_refuted_idol_refutes']} itself; 0 false proofs")
     rw = os.path.join(d, "rewrite.json")
     if os.path.exists(rw):
         R = json.load(open(rw))

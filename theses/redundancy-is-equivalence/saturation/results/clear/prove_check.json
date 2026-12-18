@@ -1,0 +1,30 @@
+{
+ "rules": 423,
+ "idol_exit": 0,
+ "idol_summary": "rules 423 proved 423 nf_symbolic 9 sat_symbolic 80 cases 82656 sat_cases 47166 refuted 0 capped 3 sat_calls 47246 gates 20553 terms 310129 tuples 879367",
+ "idol_seconds": 11.53,
+ "proved": 423,
+ "not_proved": [],
+ "mutants": 403,
+ "mutant_kinds": {
+  "hole": 67,
+  "operator": 116,
+  "premise": 113,
+  "template": 107
+ },
+ "mutant_idol_exit": 0,
+ "mutant_idol_summary": "rules 403 proved 45 nf_symbolic 0 sat_symbolic 3 cases 10009 sat_cases 877 refuted 355 capped 3 sat_calls 1235 gates 313 terms 37595 tuples 50328",
+ "mutant_idol_seconds": 19.84,
+ "mutant_z3_seconds": 26.89,
+ "verdicts": {
+  "idol R / z3 refuted": 355,
+  "idol N / z3 refuted": 3,
+  "idol P / z3 proved": 45
+ },
+ "z3_refuted": 358,
+ "z3_refuted_idol_rejects": 358,
+ "z3_refuted_idol_refutes": 355,
+ "idol_refutes_z3_proves": [],
+ "false_proofs": [],
+ "ok": true
+}

@@ -1,0 +1,1526 @@
+# ------------------------------------------------------------ main: prove the store's rules
+# CLEAR rule prover. Appended to everything in clear/nf.id above its main
+# section (clear/run.sh builds clear/prove.id that way: the self-hosted
+# driver has no imports yet). It proves the store's 423 term rules with
+# Idol's own exact normal form and no solver, where exact/rules.py used
+# z3 over 64-bit vectors.
+#
+# stdin: results/store/store.json. For each term rule, lhs -> rhs under its
+# premises, it prints P (proved for every value of every hole and
+# parameter that meets the premises), R (refuted: the solver found values
+# meeting every premise where the two sides differ) or N (not decided
+# here), in file order, then a summary line. A rule is proved when:
+#   1. eqp premises are applied by renaming one parameter to the other;
+#   2. andzero(a, b) is applied by writing b as (& b (~ a)), which ranges
+#      over exactly the values with b & a == 0 (b itself is one of them);
+#   3. a parameter that pow2, lowmask or shift confines to a finite set
+#      (63, 64 and 63 values) is split into every value of that set, as
+#      long as the split stays at or under 4,096 cases; each case is
+#      checked against every premise it fixes;
+#   4. in every case, lhs and rhs get the same normal form.
+# A premise not applied (pos, range, a finite one past the split cap)
+# is dropped, which can only make the claim stronger: equal forms without
+# it are equal with it. N proves nothing: the rule may still hold.
+
+DIG = "0123456789"
+itos: str = (v: i64)
+  if v == 0
+    return "0"
+  if v < 0
+    if v == (1 << 63)
+      return "-9223372036854775808"
+    return "-" .. itos(0 - v)
+  s: str = ""
+  while v > 0
+    d: i64 = v % 10
+    s = DIG:sub(d + 1, d + 1) .. s
+    v = v // 10
+  s
+
+# ---- number texts: every value a case can need is appended to src once
+numh = {}
+numv = {}
+numo = {}
+numl = {}
+numt = {}
+numn: i64 = 0
+nmask2: i64 = 65535
+extra = ""
+exlen: i64 = 0
+
+numslot: i64 = (v: i64)
+  h: i64 = mix(mix(1469598103934665603, v & 4294967295), (v >> 32) & 4294967295)
+  s: i64 = h & nmask2
+  while numh[s + 1] != 0
+    if numv[numh[s + 1]] == v
+      return s
+    s = (s + 1) & nmask2
+  s
+
+addnum: i64 = (v: i64)
+  s: i64 = numslot(v)
+  if numh[s + 1] != 0
+    return 0
+  numn = numn + 1
+  numh[s + 1] = numn
+  numv[numn] = v
+  x: str = itos(v)
+  extra = extra .. " " .. x
+  numo[numn] = exlen + 2
+  numl[numn] = x:len()
+  exlen = exlen + 1 + x:len()
+  0
+
+# the atom node of the number v, which addnum must have seen
+numnode: i64 = (v: i64)
+  s: i64 = numslot(v)
+  if numh[s + 1] == 0
+    return 0
+  atom(numt[numh[s + 1]])
+
+# template values; VALID is 0 when the template has no value at c
+VALID: i64 = 1
+tmpl: i64 = (name: i64, c: i64)
+  VALID = 1
+  if name == N_id
+    return c
+  if name == N_dec
+    return c - 1
+  if name == N_inc
+    return c + 1
+  if name == N_neg
+    return 0 - c
+  if name == N_not
+    return ~c
+  if name == N_w64
+    return 64 - c
+  if name == N_w32
+    return 32 - c
+  if name == N_log2
+    if c > 0 and (c & (c - 1)) == 0
+      k: i64 = 0
+      while (1 << k) != c
+        k = k + 1
+      return k
+    VALID = 0
+    return 0
+  if name == N_pow2of
+    if c >= 0 and c < 63
+      return 1 << c
+    VALID = 0
+    return 0
+  if name == N_lowmask
+    if c >= 0 and c < 63
+      return (1 << c) - 1
+    VALID = 0
+    return 0
+  VALID = 0
+  0
+
+addall: i64 = (v: i64)
+  addnum(v)
+  addnum(v - 1)
+  addnum(v + 1)
+  addnum(0 - v)
+  addnum(~v)
+  addnum(64 - v)
+  addnum(32 - v)
+  if v >= 0 and v < 63
+    addnum(1 << v)
+    addnum((1 << v) - 1)
+  0
+
+# ---- per rule: parameters ($k) and holes
+pidx = {}
+pep = {}
+rep_ep: i64 = 0
+np: i64 = 0
+ptext = {}
+prep = {}
+pfix = {}
+pval = {}
+pdom = {}
+paz = {}
+pazn = {}
+pazs = {}
+pazb = {}
+pbusy = {}
+
+param: i64 = (t: i64)
+  if pep[t] == rep_ep
+    return pidx[t]
+  pep[t] = rep_ep
+  pidx[t] = np
+  ptext[np] = t
+  prep[np] = np
+  pfix[np] = 0
+  pdom[np] = 0
+  pazn[np] = 0
+  np = np + 1
+  np - 1
+
+find: i64 = (p: i64)
+  while prep[p] != p
+    p = prep[p]
+  p
+
+# the value node of parameter p: its case value, or itself masked by every
+# andzero partner. For andzero(a, b) the symbolic side is masked by the
+# other: by its case value when the other is fixed, else the higher index
+# by the lower one's node. x & ~o ranges over exactly the x with x & o == 0.
+OK: i64 = 1
+aza = {}
+azb = {}
+naz: i64 = 0
+pnode: i64 = (p: i64)
+  r: i64 = find(p)
+  if pfix[r] == 1
+    n: i64 = numnode(pval[r])
+    if n == 0
+      OK = 0
+    return n
+  if pbusy[r] == 1
+    OK = 0
+    return atom(ptext[r])
+  pbusy[r] = 1
+  x: i64 = atom(ptext[r])
+  i: i64 = 0
+  while i < naz
+    o: i64 = 0 - 1
+    if find(aza[i]) == r
+      o = find(azb[i])
+    else
+      if find(azb[i]) == r
+        o = find(aza[i])
+    if o >= 0 and o != r and (pfix[o] == 1 or o < r)
+      m: i64 = pnode(o)
+      b: i64 = sp
+      push(m)
+      no: i64 = mk(T_not, b, 1)
+      sp = b
+      push(x)
+      push(no)
+      x = mk(T_and, b, 2)
+      sp = b
+    i = i + 1
+  pbusy[r] = 0
+  x
+
+# ---- building the rule's two sides from their JSON trees
+SATMODE: i64 = 0
+klog = {}
+T_lit: i64 = 0
+cho = {}
+cidx: i64 = 0
+
+bin: i64 = (op: i64, a: i64, c: i64)
+  b: i64 = sp
+  push(a)
+  push(c)
+  r: i64 = mk(op, b, 2)
+  sp = b
+  r
+
+un: i64 = (op: i64, a: i64)
+  b: i64 = sp
+  push(a)
+  r: i64 = mk(op, b, 1)
+  sp = b
+  r
+
+# template applied to a parameter: a number in a case, a term otherwise
+tnode: i64 = (name: i64, pj: i64)
+  if name == N_lit
+    return atom(jtext(pj))
+  p: i64 = find(param(jtext(pj)))
+  if pfix[p] == 1
+    v: i64 = tmpl(name, pval[p])
+    if VALID == 0
+      OK = 0
+      return atom(T_lit)
+    n: i64 = numnode(v)
+    if n == 0
+      OK = 0
+      return atom(T_lit)
+    return n
+  x: i64 = pnode(p)
+  if name == N_id
+    return x
+  if name == N_dec
+    return bin(T_sub, x, numnode(1))
+  if name == N_inc
+    return bin(T_add, x, numnode(1))
+  if name == N_neg
+    return un(T_neg, x)
+  if name == N_not
+    return un(T_not, x)
+  if name == N_w64
+    return bin(T_sub, numnode(64), x)
+  if name == N_w32
+    return bin(T_sub, numnode(32), x)
+  if name == N_pow2of
+    return bin(T_shl, numnode(1), x)
+  if name == N_lowmask
+    return bin(T_sub, bin(T_shl, numnode(1), x), numnode(1))
+  # log2 of a parameter left symbolic: in the solver, a fresh k with
+  # x = 1 << k and 0 <= k < 63; the normal form has no term for it
+  if name == N_log2 and SATMODE == 1
+    if klog[p] == 0
+      klog[p] = fresh("k" .. itos(p))
+    return atom(klog[p])
+  OK = 0
+  atom(T_lit)
+
+build: i64 = (j: i64)
+  if jt[j] == 3 or jt[j] == 4
+    t: i64 = jtext(j)
+    if tkind[t] == 3
+      return pnode(param(t))
+    return atom(t)
+  h: i64 = jfirst[j]
+  op: i64 = jtext(h)
+  if op == T_lit
+    c: i64 = cho[cidx]
+    cidx = cidx + 1
+    f: i64 = jfirst[c]
+    return tnode(jtext(f), jnext[f])
+  b: i64 = sp
+  k: i64 = jnext[h]
+  while k != 0
+    x: i64 = build(k)
+    stk[sp] = x
+    sp = sp + 1
+    k = jnext[k]
+  r: i64 = mk(op, b, sp - b)
+  sp = b
+  r
+
+# every parameter named in a JSON tree gets an index
+scan: i64 = (j: i64)
+  if jt[j] == 3 or jt[j] == 4
+    t: i64 = jtext(j)
+    if tkind[t] == 3
+      param(t)
+    return 0
+  k: i64 = jfirst[j]
+  while k != 0
+    scan(k)
+    k = jnext[k]
+  0
+
+# ---- premises
+P_pow2: i64 = 0
+P_pos: i64 = 0
+P_shift: i64 = 0
+P_eqp: i64 = 0
+P_andzero: i64 = 0
+P_lowmask: i64 = 0
+P_range: i64 = 0
+N_id: i64 = 0
+N_dec: i64 = 0
+N_inc: i64 = 0
+N_neg: i64 = 0
+N_not: i64 = 0
+N_w64: i64 = 0
+N_w32: i64 = 0
+N_log2: i64 = 0
+N_pow2of: i64 = 0
+N_lowmask: i64 = 0
+N_lit: i64 = 0
+prk = {}
+prh = {}
+pra = {}
+prb = {}
+npr: i64 = 0
+
+# 1 holds, 0 fails, 2 not decided by the case (a parameter left symbolic)
+holds: i64 = (i: i64)
+  k: i64 = prk[i]
+  if k == P_range
+    return 2
+  a: i64 = find(pra[i])
+  if pfix[a] == 0
+    return 2
+  v: i64 = pval[a]
+  if k == P_pow2
+    if v > 0 and (v & (v - 1)) == 0
+      return 1
+    return 0
+  if k == P_pos
+    if v > 0
+      return 1
+    return 0
+  if k == P_shift
+    if v >= 0 and v < 63
+      return 1
+    return 0
+  if k == P_lowmask
+    if v >= 0 and (v & (v + 1)) == 0
+      return 1
+    return 0
+  b: i64 = find(prb[i])
+  if pfix[b] == 0
+    return 2
+  w: i64 = pval[b]
+  if k == P_eqp
+    if v == w
+      return 1
+    return 0
+  if k == P_andzero
+    if (v & w) == 0
+      return 1
+    return 0
+  0
+
+# the domain a premise confines a parameter to: 1 pow2, 2 lowmask, 3 shift
+# a parameter's case values: its first finite premise's set (1 pow2,
+# 2 lowmask, 3 shift, 4 read only as a shift amount: 0..63), kept where
+# every unary premise on it holds
+dvals = {}
+dcnt = {}
+unaryok: i64 = (r: i64, v: i64)
+  i: i64 = 0
+  while i < npr
+    k: i64 = prk[i]
+    if k != P_range and k != P_eqp and k != P_andzero and find(pra[i]) == r
+      if k == P_pow2 and (v <= 0 or (v & (v - 1)) != 0)
+        return 0
+      if k == P_pos and v <= 0
+        return 0
+      if k == P_shift and (v < 0 or v >= 63)
+        return 0
+      if k == P_lowmask and (v < 0 or (v & (v + 1)) != 0)
+        return 0
+    i = i + 1
+  1
+
+mkdom: i64 = (r: i64, d: i64)
+  dcnt[r] = 0
+  i: i64 = 0
+  while i < 64
+    v: i64 = i
+    if d == 1
+      v = 1 << i
+    if d == 2
+      v = (1 << i) - 1
+    ok: i64 = 1
+    if d == 1 and i == 63
+      ok = 0
+    if d == 3 and i == 63
+      ok = 0
+    if ok == 1 and unaryok(r, v) == 1
+      dvals[r * 64 + dcnt[r]] = v
+      dcnt[r] = dcnt[r] + 1
+    i = i + 1
+  0
+
+# ---- bit level: an and-inverter graph, bit-blasting, and a CDCL solver
+# A literal is 2 * node + sign; node 0 is false, so literal 0 is false and
+# literal 1 is true. Gates are hash-consed and folded on constants.
+ga = {}
+gb = {}
+gk = {}
+anext: i64 = 1
+aht = {}
+aep = {}
+amask: i64 = 1048575
+qep: i64 = 0
+ABIG: i64 = 0
+
+andl: i64 = (a: i64, b: i64)
+  if a == 0 or b == 0
+    return 0
+  if a == 1
+    return b
+  if b == 1
+    return a
+  if a == b
+    return a
+  if a == (b ~ 1)
+    return 0
+  if a > b
+    t: i64 = a
+    a = b
+    b = t
+  h: i64 = mix(mix(1469598103934665603, a), b)
+  s: i64 = h & amask
+  while aep[s + 1] == qep
+    g: i64 = aht[s + 1]
+    if ga[g] == a and gb[g] == b
+      return 2 * g
+    s = (s + 1) & amask
+  if anext > 900000
+    ABIG = 1
+  g2: i64 = anext
+  anext = anext + 1
+  ga[g2] = a
+  gb[g2] = b
+  gk[g2] = 2
+  aep[s + 1] = qep
+  aht[s + 1] = g2
+  2 * g2
+
+newin: i64 = ()
+  g: i64 = anext
+  anext = anext + 1
+  gk[g] = 1
+  2 * g
+
+orl: i64 = (a: i64, b: i64)
+  andl(a ~ 1, b ~ 1) ~ 1
+
+xorl: i64 = (a: i64, b: i64)
+  if a == 0
+    return b
+  if b == 0
+    return a
+  if a == 1
+    return b ~ 1
+  if b == 1
+    return a ~ 1
+  if a == b
+    return 0
+  if a == (b ~ 1)
+    return 1
+  orl(andl(a, b ~ 1), andl(a ~ 1, b))
+
+mux: i64 = (s: i64, t: i64, e: i64)
+  if s == 1
+    return t
+  if s == 0
+    return e
+  if t == e
+    return t
+  orl(andl(s, t), andl(s ~ 1, e))
+
+# bit-vectors: 64 literals at bits[base .. base + 63], bit 0 first
+bits = {}
+nbits: i64 = 0
+
+bvnew: i64 = ()
+  b: i64 = nbits
+  nbits = nbits + 64
+  b
+
+bvconst: i64 = (c: i64)
+  b: i64 = bvnew()
+  i: i64 = 0
+  while i < 64
+    bits[b + i] = (c >> i) & 1
+    i = i + 1
+  b
+
+bvinput: i64 = ()
+  b: i64 = bvnew()
+  i: i64 = 0
+  while i < 64
+    bits[b + i] = newin()
+    i = i + 1
+  b
+
+bvnot: i64 = (a: i64)
+  b: i64 = bvnew()
+  i: i64 = 0
+  while i < 64
+    bits[b + i] = bits[a + i] ~ 1
+    i = i + 1
+  b
+
+# op: 0 and, 1 or, 2 xor
+bvbit: i64 = (a: i64, c: i64, op: i64)
+  b: i64 = bvnew()
+  i: i64 = 0
+  while i < 64
+    if op == 0
+      bits[b + i] = andl(bits[a + i], bits[c + i])
+    if op == 1
+      bits[b + i] = orl(bits[a + i], bits[c + i])
+    if op == 2
+      bits[b + i] = xorl(bits[a + i], bits[c + i])
+    i = i + 1
+  b
+
+CARRY: i64 = 0
+bvadd: i64 = (a: i64, c: i64, cin: i64)
+  b: i64 = bvnew()
+  cy: i64 = cin
+  i: i64 = 0
+  while i < 64
+    x: i64 = bits[a + i]
+    y: i64 = bits[c + i]
+    p: i64 = xorl(x, y)
+    bits[b + i] = xorl(p, cy)
+    cy = orl(andl(x, y), andl(p, cy))
+    i = i + 1
+  CARRY = cy
+  b
+
+bvsub: i64 = (a: i64, c: i64)
+  bvadd(a, bvnot(c), 1)
+
+bvmul: i64 = (a: i64, c: i64)
+  r: i64 = bvconst(0)
+  i: i64 = 0
+  while i < 64
+    if bits[c + i] != 0
+      row: i64 = bvnew()
+      j: i64 = 0
+      while j < 64
+        if j < i
+          bits[row + j] = 0
+        else
+          bits[row + j] = andl(bits[a + j - i], bits[c + i])
+        j = j + 1
+      r = bvadd(r, row, 0)
+    i = i + 1
+  r
+
+# shifts by the low 6 bits of s; kind 0 left, 1 arithmetic right
+bvshift: i64 = (a: i64, s: i64, kind: i64)
+  x: i64 = a
+  k: i64 = 0
+  while k < 6
+    d: i64 = 1 << k
+    sel: i64 = bits[s + k]
+    if sel != 0
+      y: i64 = bvnew()
+      i: i64 = 0
+      while i < 64
+        v: i64 = 0
+        if kind == 0
+          if i >= d
+            v = bits[x + i - d]
+        else
+          if i + d < 64
+            v = bits[x + i + d]
+          else
+            v = bits[x + 63]
+        bits[y + i] = mux(sel, v, bits[x + i])
+        i = i + 1
+      x = y
+    k = k + 1
+  x
+
+bvanyset: i64 = (a: i64)
+  r: i64 = 0
+  i: i64 = 0
+  while i < 64
+    r = orl(r, bits[a + i])
+    i = i + 1
+  r
+
+bveq: i64 = (a: i64, c: i64)
+  r: i64 = 1
+  i: i64 = 0
+  while i < 64
+    r = andl(r, xorl(bits[a + i], bits[c + i]) ~ 1)
+    i = i + 1
+  r
+
+bvbool: i64 = (l: i64)
+  b: i64 = bvconst(0)
+  bits[b] = l
+  b
+
+# signed a < c: the sign of a - c, corrected by overflow
+bvslt: i64 = (a: i64, c: i64)
+  d: i64 = bvsub(a, c)
+  sa: i64 = bits[a + 63]
+  sc: i64 = bits[c + 63]
+  ov: i64 = andl(xorl(sa, sc), xorl(bits[d + 63], sa))
+  xorl(bits[d + 63], ov)
+
+# the constant value of a bit-vector, when every bit is constant
+CONSTOK: i64 = 0
+bvval: i64 = (a: i64)
+  CONSTOK = 1
+  v: i64 = 0
+  i: i64 = 0
+  while i < 64
+    x: i64 = bits[a + i]
+    if x > 1
+      CONSTOK = 0
+      return 0
+    v = v | (x << i)
+    i = i + 1
+  v
+
+# ---- terms to bit-vectors
+bmemo = {}
+bmep = {}
+vmemo = {}
+vmep = {}
+BOK: i64 = 1
+
+blast: i64 = (t: i64)
+  if bmep[t] == qep
+    return bmemo[t]
+  r: i64 = blast2(t)
+  bmep[t] = qep
+  bmemo[t] = r
+  r
+
+blast2: i64 = (t: i64)
+  if nk[t] == 0
+    if isnumn(t) == 1
+      if fits(t) == 0
+        BOK = 0
+        return bvconst(0)
+      return bvconst(tval[nop[t]])
+    x: i64 = nop[t]
+    if vmep[x] != qep
+      vmep[x] = qep
+      vmemo[x] = bvinput()
+    return vmemo[x]
+  h: i64 = nop[t]
+  if nk[t] == 1
+    a: i64 = blast(kid(t, 0))
+    if h == T_neg
+      return bvadd(bvnot(a), bvconst(0), 1)
+    if h == T_not
+      return bvnot(a)
+    BOK = 0
+    return a
+  if nk[t] == 3 and h == T_ite
+    c: i64 = bvanyset(blast(kid(t, 0)))
+    x1: i64 = blast(kid(t, 1))
+    x2: i64 = blast(kid(t, 2))
+    r: i64 = bvnew()
+    i: i64 = 0
+    while i < 64
+      bits[r + i] = mux(c, bits[x1 + i], bits[x2 + i])
+      i = i + 1
+    return r
+  if nk[t] != 2
+    BOK = 0
+    return bvconst(0)
+  a2: i64 = blast(kid(t, 0))
+  b2: i64 = blast(kid(t, 1))
+  if h == T_add
+    return bvadd(a2, b2, 0)
+  if h == T_sub
+    return bvsub(a2, b2)
+  if h == T_mul
+    return bvmul(a2, b2)
+  if h == T_and
+    return bvbit(a2, b2, 0)
+  if h == T_or
+    return bvbit(a2, b2, 1)
+  if h == T_xor
+    return bvbit(a2, b2, 2)
+  if h == T_shl
+    return bvshift(a2, b2, 0)
+  if h == T_shr
+    return bvshift(a2, b2, 1)
+  if h == T_eq
+    return bvbool(bveq(a2, b2))
+  if h == T_ne
+    return bvbool(bveq(a2, b2) ~ 1)
+  if h == T_lt
+    return bvbool(bvslt(a2, b2))
+  if h == T_le
+    return bvbool(bvslt(b2, a2) ~ 1)
+  if h == T_ult
+    bvsub(a2, b2)
+    return bvbool(CARRY ~ 1)
+  if h == T_div or h == T_mod
+    # a constant divisor 2^k (k >= 0) or 0; anything else is not done here
+    dv2: i64 = bvval(b2)
+    if CONSTOK == 0
+      BOK = 0
+      return bvconst(0)
+    if dv2 == 0
+      return bvconst(0)
+    if dv2 > 0 and (dv2 & (dv2 - 1)) == 0
+      k: i64 = 0
+      while (1 << k) != dv2
+        k = k + 1
+      if h == T_div
+        return bvshift(a2, bvconst(k), 1)
+      return bvbit(a2, bvconst(dv2 - 1), 0)
+    BOK = 0
+    return bvconst(0)
+  BOK = 0
+  bvconst(0)
+
+# ---- CNF and the solver
+# solver variables are graph nodes; literal l is node l >> 1, negated if l & 1
+cls = {}
+cst = {}
+cln = {}
+ncl: i64 = 0
+ncls: i64 = 0
+wfirst = {}
+wnext = {}
+wcl = {}
+nw: i64 = 0
+vval = {}
+vlev = {}
+vrea = {}
+vact = {}
+vph = {}
+vseen = {}
+seenep: i64 = 0
+trail = {}
+ntrail: i64 = 0
+qhead: i64 = 0
+tlim = {}
+dlev: i64 = 0
+used = {}
+usep = {}
+nused: i64 = 0
+uvars = {}
+ACTINC: i64 = 1
+heap = {}
+hpos = {}
+nheap: i64 = 0
+
+litval: i64 = (l: i64)
+  v: i64 = vval[l >> 1]
+  if v == 0
+    return 0
+  if (v == 1) == ((l & 1) == 0)
+    return 1
+  2
+
+addwatch: i64 = (l: i64, c: i64)
+  nw = nw + 1
+  wcl[nw] = c
+  wnext[nw] = wfirst[l]
+  wfirst[l] = nw
+  0
+
+assign: i64 = (l: i64, c: i64)
+  v: i64 = l >> 1
+  if (l & 1) == 0
+    vval[v] = 1
+  else
+    vval[v] = 2
+  vlev[v] = dlev
+  vrea[v] = c
+  trail[ntrail] = l
+  ntrail = ntrail + 1
+  0
+
+# heap of unassigned variables by activity
+hup: i64 = (i: i64)
+  v: i64 = heap[i]
+  while i > 0 and vact[heap[(i - 1) // 2]] < vact[v]
+    heap[i] = heap[(i - 1) // 2]
+    hpos[heap[i]] = i
+    i = (i - 1) // 2
+  heap[i] = v
+  hpos[v] = i
+  0
+
+hdown: i64 = (i: i64)
+  v: i64 = heap[i]
+  go: i64 = 1
+  while go == 1
+    c: i64 = 2 * i + 1
+    if c >= nheap
+      go = 0
+    else
+      if c + 1 < nheap and vact[heap[c + 1]] > vact[heap[c]]
+        c = c + 1
+      if vact[heap[c]] > vact[v]
+        heap[i] = heap[c]
+        hpos[heap[i]] = i
+        i = c
+      else
+        go = 0
+  heap[i] = v
+  hpos[v] = i
+  0
+
+hinsert: i64 = (v: i64)
+  if hpos[v] >= 0
+    return 0
+  heap[nheap] = v
+  hpos[v] = nheap
+  nheap = nheap + 1
+  hup(nheap - 1)
+
+hpop: i64 = ()
+  v: i64 = heap[0]
+  nheap = nheap - 1
+  hpos[v] = 0 - 1
+  if nheap > 0
+    heap[0] = heap[nheap]
+    hpos[heap[0]] = 0
+    hdown(0)
+  v
+
+bump: i64 = (v: i64)
+  vact[v] = vact[v] + ACTINC
+  if vact[v] > 1152921504606846976
+    i: i64 = 0
+    while i < nused
+      vact[uvars[i]] = vact[uvars[i]] >> 40
+      i = i + 1
+    ACTINC = (ACTINC >> 40) + 1
+  if hpos[v] >= 0
+    hup(hpos[v])
+  0
+
+# a clause from lits[0 .. n-1] in the scratch table; 0 when it is empty
+lits = {}
+UNSATNOW: i64 = 0
+addclause: i64 = (n: i64)
+  if n == 0
+    UNSATNOW = 1
+    return 0
+  if n == 1
+    x: i64 = litval(lits[0])
+    if x == 2
+      UNSATNOW = 1
+    if x == 0
+      assign(lits[0], 0)
+    return 0
+  ncl = ncl + 1
+  cst[ncl] = ncls
+  cln[ncl] = n
+  i: i64 = 0
+  while i < n
+    cls[ncls] = lits[i]
+    ncls = ncls + 1
+    i = i + 1
+  addwatch(lits[0], ncl)
+  addwatch(lits[1], ncl)
+  ncl
+
+# propagate; the conflicting clause, or 0
+propagate: i64 = ()
+  while qhead < ntrail
+    p: i64 = trail[qhead] ~ 1
+    qhead = qhead + 1
+    prev: i64 = 0
+    w: i64 = wfirst[p]
+    while w != 0
+      nx: i64 = wnext[w]
+      c: i64 = wcl[w]
+      s: i64 = cst[c]
+      if cls[s] == p
+        cls[s] = cls[s + 1]
+        cls[s + 1] = p
+      keep: i64 = 1
+      if litval(cls[s]) != 1
+        j: i64 = 2
+        found: i64 = 0
+        while j < cln[c] and found == 0
+          if litval(cls[s + j]) != 2
+            found = 1
+          else
+            j = j + 1
+        if found == 1
+          cls[s + 1] = cls[s + j]
+          cls[s + j] = p
+          keep = 0
+          wnext[w] = wfirst[cls[s + 1]]
+          wfirst[cls[s + 1]] = w
+          if prev == 0
+            wfirst[p] = nx
+          else
+            wnext[prev] = nx
+        else
+          if litval(cls[s]) == 2
+            qhead = ntrail
+            return c
+          assign(cls[s], c)
+      if keep == 1
+        prev = w
+      w = nx
+  0
+
+backjump: i64 = (lv: i64)
+  if dlev <= lv
+    return 0
+  i: i64 = ntrail - 1
+  while i >= tlim[lv]
+    v: i64 = trail[i] >> 1
+    vph[v] = vval[v]
+    vval[v] = 0
+    hinsert(v)
+    i = i - 1
+  ntrail = tlim[lv]
+  qhead = ntrail
+  dlev = lv
+  0
+
+# 1UIP learning; returns the backjump level, learned clause in lits[0..LN-1]
+LN: i64 = 0
+analyze: i64 = (confl: i64)
+  seenep = seenep + 1
+  LN = 1
+  pathc: i64 = 0
+  p: i64 = 0 - 1
+  idx: i64 = ntrail - 1
+  c: i64 = confl
+  go: i64 = 1
+  while go == 1
+    s: i64 = cst[c]
+    j: i64 = 0
+    if p >= 0
+      j = 1
+    while j < cln[c]
+      q: i64 = cls[s + j]
+      v: i64 = q >> 1
+      if vseen[v] != seenep and vlev[v] > 0
+        vseen[v] = seenep
+        bump(v)
+        if vlev[v] >= dlev
+          pathc = pathc + 1
+        else
+          lits[LN] = q
+          LN = LN + 1
+      j = j + 1
+    while vseen[trail[idx] >> 1] != seenep
+      idx = idx - 1
+    p = trail[idx]
+    idx = idx - 1
+    c = vrea[p >> 1]
+    pathc = pathc - 1
+    if pathc <= 0
+      go = 0
+    else
+      # the reason clause has p as its first literal
+      s2: i64 = cst[c]
+      if cls[s2] != p
+        k: i64 = 1
+        while cls[s2 + k] != p
+          k = k + 1
+        cls[s2 + k] = cls[s2]
+        cls[s2] = p
+  lits[0] = p ~ 1
+  bl: i64 = 0
+  if LN > 1
+    mi: i64 = 1
+    i: i64 = 2
+    while i < LN
+      if vlev[lits[i] >> 1] > vlev[lits[mi] >> 1]
+        mi = i
+      i = i + 1
+    t: i64 = lits[1]
+    lits[1] = lits[mi]
+    lits[mi] = t
+    bl = vlev[lits[1] >> 1]
+  ACTINC = ACTINC + (ACTINC >> 4) + 1
+  bl
+
+# reason clauses keep the implied literal first: reorder before assigning
+# 1 unsat, 0 sat, 2 out of budget
+solve: i64 = (budget: i64)
+  if UNSATNOW == 1
+    return 1
+  if propagate() != 0
+    return 1
+  confl: i64 = 0
+  nconf: i64 = 0
+  while 1 == 1
+    confl = propagate()
+    if confl != 0
+      nconf = nconf + 1
+      if dlev == 0
+        return 1
+      if nconf > budget
+        return 2
+      bl: i64 = analyze(confl)
+      backjump(bl)
+      if LN == 1
+        assign(lits[0], 0)
+      else
+        c: i64 = addclause(LN)
+        assign(lits[0], c)
+    else
+      v: i64 = 0
+      while nheap > 0 and v == 0
+        x: i64 = hpop()
+        if vval[x] == 0
+          v = x
+      if v == 0
+        return 0
+      tlim[dlev] = ntrail
+      dlev = dlev + 1
+      if vph[v] == 1
+        assign(2 * v, 0)
+      else
+        assign(2 * v + 1, 0)
+  0
+
+# Tseitin clauses for the cone of the roots, then solve with every root true
+roots = {}
+nroots: i64 = 0
+dstk = {}
+SATCONF: i64 = 200000
+SATCALLS: i64 = 0
+SATUNSAT: i64 = 0
+
+usevar: i64 = (v: i64)
+  if usep[v] != qep
+    usep[v] = qep
+    uvars[nused] = v
+    nused = nused + 1
+    vval[v] = 0
+    vact[v] = 0
+    vph[v] = 2
+    hpos[v] = 0 - 1
+    wfirst[2 * v] = 0
+    wfirst[2 * v + 1] = 0
+  0
+
+# 1 proved (no case where every root holds), 0 a case exists, 2 budget
+satcheck: i64 = ()
+  SATCALLS = SATCALLS + 1
+  ncl = 0
+  ncls = 0
+  nw = 0
+  ntrail = 0
+  qhead = 0
+  dlev = 0
+  nused = 0
+  nheap = 0
+  UNSATNOW = 0
+  ACTINC = 1
+  i: i64 = 0
+  while i < nroots
+    if roots[i] == 0
+      SATUNSAT = SATUNSAT + 1
+      return 1
+    i = i + 1
+  # cone of the roots
+  dn: i64 = 0
+  i = 0
+  while i < nroots
+    if roots[i] > 1
+      dstk[dn] = roots[i] >> 1
+      dn = dn + 1
+    i = i + 1
+  while dn > 0
+    dn = dn - 1
+    g: i64 = dstk[dn]
+    if usep[g] != qep
+      usevar(g)
+      if gk[g] == 2
+        dstk[dn] = ga[g] >> 1
+        dn = dn + 1
+        dstk[dn] = gb[g] >> 1
+        dn = dn + 1
+  i = 0
+  while i < nused
+    g2: i64 = uvars[i]
+    if gk[g2] == 2
+      o: i64 = 2 * g2
+      lits[0] = o ~ 1
+      lits[1] = ga[g2]
+      addclause(2)
+      lits[0] = o ~ 1
+      lits[1] = gb[g2]
+      addclause(2)
+      lits[0] = o
+      lits[1] = ga[g2] ~ 1
+      lits[2] = gb[g2] ~ 1
+      addclause(3)
+    i = i + 1
+  i = 0
+  while i < nroots
+    if roots[i] != 1
+      lits[0] = roots[i]
+      addclause(1)
+    i = i + 1
+  i = 0
+  while i < nused
+    hinsert(uvars[i])
+    i = i + 1
+  r: i64 = solve(SATCONF)
+  if r == 1
+    SATUNSAT = SATUNSAT + 1
+    return 1
+  if r == 0
+    return 0
+  2
+
+# the rule in the solver, in the current case: lhs != rhs together with
+# every premise the case leaves open. 1 proved, 0 a counterexample to the
+# rule as stated (nothing dropped), 2 not decided here
+prlo = {}
+prhi = {}
+satrule: i64 = (lhs: i64, rhs: i64)
+  qep = qep + 1
+  anext = 1
+  nbits = 0
+  ABIG = 0
+  BOK = 1
+  OK = 1
+  SATMODE = 1
+  cidx = 0
+  a: i64 = build(lhs)
+  b: i64 = build(rhs)
+  SATMODE = 0
+  if OK == 0
+    return 2
+  ba: i64 = blast(a)
+  bb: i64 = blast(b)
+  if BOK == 0 or ABIG == 1
+    return 2
+  nroots = 0
+  roots[nroots] = bveq(ba, bb) ~ 1
+  nroots = nroots + 1
+  i: i64 = 0
+  while i < npr
+    k: i64 = prk[i]
+    r: i64 = 1
+    if k == P_range
+      v: i64 = blast(atom(prh[i]))
+      lo: i64 = bvconst(prlo[i])
+      hi: i64 = bvconst(prhi[i])
+      r = andl(bvslt(v, lo) ~ 1, bvslt(hi, v) ~ 1)
+    else
+      p: i64 = find(pra[i])
+      if pfix[p] == 0 and k != P_eqp and k != P_andzero
+        x: i64 = blast(pnode(p))
+        sg: i64 = bits[x + 63] ~ 1
+        if k == P_pow2
+          r = andl(andl(sg, bvanyset(x)), bveq(bvbit(x, bvsub(x, bvconst(1)), 0), bvconst(0)))
+        if k == P_pos
+          r = andl(sg, bvanyset(x))
+        if k == P_shift
+          r = andl(sg, bvslt(x, bvconst(63)))
+        if k == P_lowmask
+          r = andl(sg, bveq(bvbit(x, bvadd(x, bvconst(1), 0), 0), bvconst(0)))
+    roots[nroots] = r
+    nroots = nroots + 1
+    i = i + 1
+  # every fresh k of a log2 template
+  i = 0
+  while i < np
+    if klog[i] != 0
+      kv: i64 = blast(atom(klog[i]))
+      xv: i64 = blast(pnode(i))
+      roots[nroots] = andl(andl(bits[kv + 63] ~ 1, bvslt(kv, bvconst(63))), bveq(xv, bvshift(bvconst(1), kv, 0)))
+      nroots = nroots + 1
+    i = i + 1
+  if ABIG == 1
+    return 2
+  r2: i64 = satcheck()
+  if r2 == 1
+    return 1
+  if r2 == 0
+    return 0
+  2
+
+# parameters read only as a shift amount: the term depends on them only
+# through their low 6 bits (shifts take the amount mod 64), so the 64
+# values 0..63 cover every value they can take
+pns = {}
+shwalk: i64 = (j: i64, sh: i64)
+  if jt[j] == 3 or jt[j] == 4
+    t: i64 = jtext(j)
+    if tkind[t] == 3 and sh == 0
+      pns[find(param(t))] = 1
+    return 0
+  h: i64 = jfirst[j]
+  op: i64 = jtext(h)
+  if op == T_lit
+    c: i64 = cho[cidx]
+    cidx = cidx + 1
+    f: i64 = jfirst[c]
+    if jtext(f) != N_lit
+      if sh == 0 or jtext(f) != N_id
+        pns[find(param(jtext(jnext[f])))] = 1
+    return 0
+  k: i64 = jnext[h]
+  i: i64 = 0
+  while k != 0
+    s2: i64 = 0
+    if i == 1 and (op == T_shl or op == T_shr)
+      s2 = 1
+    shwalk(k, s2)
+    k = jnext[k]
+    i = i + 1
+  0
+
+
+# ---- main
+src = stdin:read()
+srclen = src:len()
+T_add = fresh("+")
+T_sub = fresh("-")
+T_neg = fresh("neg")
+T_mul = fresh("*")
+T_shl = fresh("<<")
+T_shr = fresh(">>")
+T_not = fresh("~")
+T_or = fresh("|")
+T_xor = fresh("^")
+T_and = fresh("&")
+T_mod = fresh("%")
+T_div = fresh("//")
+T_idx = fresh("idx")
+T_call = fresh("call")
+T_ite = fresh("ite")
+T_lt = fresh("lt")
+T_le = fresh("le")
+T_eq = fresh("eq")
+T_ne = fresh("ne")
+T_ult = fresh("ult")
+T_lit = fresh("#lit")
+P_pow2 = fresh("pow2")
+P_pos = fresh("pos")
+P_shift = fresh("shift")
+P_eqp = fresh("eqp")
+P_andzero = fresh("andzero")
+P_lowmask = fresh("lowmask")
+P_range = fresh("range")
+N_id = fresh("id")
+N_dec = fresh("dec")
+N_inc = fresh("inc")
+N_neg = fresh("neg")
+N_not = fresh("not")
+N_w64 = fresh("w64")
+N_w32 = fresh("w32")
+N_log2 = fresh("log2")
+N_pow2of = fresh("pow2of")
+N_lowmask = fresh("lowmask")
+N_lit = fresh("lit")
+MINI = 1 << 63
+MAXI = MINI - 1
+UNIT = tup1(10)
+ZERO = tup1(11)
+MINUS1 = const(0 - 1)
+
+# every number a case can need, appended to src in one piece
+m_i: i64 = 0
+while m_i < 64
+  addall(1 << m_i)
+  addall((1 << m_i) - 1)
+  addall(m_i)
+  m_i = m_i + 1
+m_base: i64 = srclen
+src = src .. extra
+srclen = src:len()
+m_i = 1
+while m_i <= numn
+  numt[m_i] = text(m_base + numo[m_i], numl[m_i])
+  m_i = m_i + 1
+
+pos = 1
+m_s: i64 = jval()
+m_e: i64 = jfirst[jget(m_s, "entries")]
+m_rules: i64 = 0
+m_proved: i64 = 0
+m_sym: i64 = 0
+m_cases: i64 = 0
+m_cut: i64 = 0
+m_satsym: i64 = 0
+m_satcase: i64 = 0
+m_refuted: i64 = 0
+m_fam: i64 = fresh("term")
+CAP: i64 = 4096
+dv = {}
+cur = {}
+ord = {}
+while m_e != 0
+  if jtext(jget(m_e, "family")) == m_fam
+    m_rules = m_rules + 1
+    m_r: i64 = jget(m_e, "rule")
+    m_lhs: i64 = jget(m_r, "lhs")
+    m_rhs: i64 = jget(m_r, "rhs")
+    m_ch: i64 = jget(m_r, "choice")
+    m_pr: i64 = jget(m_r, "premises")
+    rep_ep = rep_ep + 1
+    np = 0
+    m_i = 0
+    while m_i < 64
+      klog[m_i] = 0
+      m_i = m_i + 1
+    scan(m_lhs)
+    scan(m_rhs)
+    m_n: i64 = 0
+    m_c: i64 = 0
+    if m_ch != 0
+      m_c = jfirst[m_ch]
+    while m_c != 0
+      cho[m_n] = m_c
+      m_n = m_n + 1
+      m_ff: i64 = jfirst[m_c]
+      if jtext(m_ff) != N_lit
+        param(jtext(jnext[m_ff]))
+      m_c = jnext[m_c]
+    # premises: eqp merges, domains, andzero masks
+    npr = 0
+    m_c = 0
+    if m_pr != 0
+      m_c = jfirst[m_pr]
+    while m_c != 0
+      m_ff = jfirst[m_c]
+      m_k: i64 = jtext(m_ff)
+      prk[npr] = m_k
+      if m_k == P_range
+        prh[npr] = jtext(jnext[m_ff])
+        prlo[npr] = tval[jtext(jnext[jnext[m_ff]])]
+        prhi[npr] = tval[jtext(jnext[jnext[jnext[m_ff]]])]
+      if m_k != P_range
+        pra[npr] = param(jtext(jnext[m_ff]))
+        if m_k == P_eqp or m_k == P_andzero
+          prb[npr] = param(jtext(jnext[jnext[m_ff]]))
+      npr = npr + 1
+      m_c = jnext[m_c]
+    m_i = 0
+    while m_i < npr
+      if prk[m_i] == P_eqp
+        m_a: i64 = find(pra[m_i])
+        m_b: i64 = find(prb[m_i])
+        if m_a != m_b
+          if m_a < m_b
+            prep[m_b] = m_a
+          else
+            prep[m_a] = m_b
+      m_i = m_i + 1
+    m_i = 0
+    while m_i < npr
+      m_a = find(pra[m_i])
+      m_d: i64 = 0
+      if prk[m_i] == P_pow2
+        m_d = 1
+      if prk[m_i] == P_lowmask
+        m_d = 2
+      if prk[m_i] == P_shift
+        m_d = 3
+      if m_d != 0 and pdom[m_a] == 0
+        pdom[m_a] = m_d
+      m_i = m_i + 1
+    m_i = 0
+    while m_i < np
+      pns[m_i] = 0
+      m_i = m_i + 1
+    cidx = 0
+    shwalk(m_lhs, 0)
+    shwalk(m_rhs, 0)
+    m_i = 0
+    while m_i < np
+      if find(m_i) == m_i and pdom[m_i] == 0 and pns[m_i] == 0
+        pdom[m_i] = 4
+      if find(m_i) == m_i and pdom[m_i] != 0
+        mkdom(m_i, pdom[m_i])
+      m_i = m_i + 1
+    # 1. every parameter symbolic, andzero as masks
+    naz = 0
+    m_i = 0
+    while m_i < npr
+      if prk[m_i] == P_andzero
+        aza[naz] = pra[m_i]
+        azb[naz] = prb[m_i]
+        naz = naz + 1
+      m_i = m_i + 1
+    m_ok: i64 = 0
+    m_rr: i64 = 0
+    OK = 1
+    cidx = 0
+    m_kl: i64 = key(build(m_lhs))
+    m_kr: i64 = key(build(m_rhs))
+    if OK == 1 and m_kl != 0 and m_kl == m_kr
+      m_ok = 1
+      m_sym = m_sym + 1
+    # 2. split the finite parameters, smallest first, up to CAP cases;
+    # a case the normal form leaves open goes to the solver
+    m_nd: i64 = 0
+    if m_ok == 0
+      m_prod: i64 = 1
+      m_i = 0
+      while m_i < np
+        pfix[m_i] = 2
+        m_i = m_i + 1
+      m_more: i64 = 1
+      while m_more == 1
+        m_best: i64 = 0 - 1
+        m_i = 0
+        while m_i < np
+          if find(m_i) == m_i and pdom[m_i] != 0 and pfix[m_i] == 2
+            if m_best < 0 or dcnt[m_i] < dcnt[m_best]
+              m_best = m_i
+          m_i = m_i + 1
+        if m_best < 0
+          m_more = 0
+        else
+          pfix[m_best] = 0
+          if dcnt[m_best] > 0 and m_prod * dcnt[m_best] <= CAP
+            m_prod = m_prod * dcnt[m_best]
+            ord[m_nd] = m_best
+            cur[m_nd] = 0
+            m_nd = m_nd + 1
+          else
+            m_cut = m_cut + 1
+      m_i = 0
+      while m_i < np
+        pfix[m_i] = 0
+        m_i = m_i + 1
+      if m_nd > 0
+        m_ok = 1
+        m_cov: i64 = 0
+        m_done: i64 = 0
+        while m_done == 0 and m_ok == 1
+          m_i = 0
+          while m_i < m_nd
+            pfix[ord[m_i]] = 1
+            pval[ord[m_i]] = dvals[ord[m_i] * 64 + cur[m_i]]
+            m_i = m_i + 1
+          m_in: i64 = 1
+          m_i = 0
+          while m_i < npr
+            if holds(m_i) == 0
+              m_in = 0
+            m_i = m_i + 1
+          if m_in == 1
+            m_cases = m_cases + 1
+            m_cov = m_cov + 1
+            OK = 1
+            cidx = 0
+            m_kl = key(build(m_lhs))
+            m_kr = key(build(m_rhs))
+            if OK == 0 or m_kl == 0 or m_kl != m_kr
+              m_cv: i64 = satrule(m_lhs, m_rhs)
+              if m_cv == 1
+                m_satcase = m_satcase + 1
+              else
+                m_ok = 0
+                if m_cv == 0
+                  m_rr = 1
+          # next case
+          m_i = 0
+          m_carry: i64 = 1
+          while m_i < m_nd and m_carry == 1
+            cur[m_i] = cur[m_i] + 1
+            if cur[m_i] < dcnt[ord[m_i]]
+              m_carry = 0
+            else
+              cur[m_i] = 0
+              m_i = m_i + 1
+          if m_carry == 1
+            m_done = 1
+        if m_cov == 0
+          m_ok = 0
+        m_i = 0
+        while m_i < np
+          pfix[m_i] = 0
+          m_i = m_i + 1
+    # 3. nothing to split: the solver, every parameter symbolic
+    if m_ok == 0 and m_nd == 0
+      m_sv: i64 = satrule(m_lhs, m_rhs)
+      if m_sv == 1
+        m_ok = 1
+        m_satsym = m_satsym + 1
+      if m_sv == 0
+        m_rr = 1
+    if m_ok == 1
+      m_proved = m_proved + 1
+      stdout:write("P")
+    else
+      if m_rr == 1
+        m_refuted = m_refuted + 1
+        stdout:write("R")
+      else
+        stdout:write("N")
+  m_e = jnext[m_e]
+stdout:write("\n")
+print("rules {m_rules} proved {m_proved} nf_symbolic {m_sym} sat_symbolic {m_satsym} cases {m_cases} sat_cases {m_satcase} refuted {m_refuted} capped {m_cut} sat_calls {SATCALLS} gates {anext} terms {nn} tuples {ntu}")
+0
