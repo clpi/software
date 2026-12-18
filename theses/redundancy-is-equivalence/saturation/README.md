@@ -21,16 +21,34 @@ again. Routes are appended, never replaced: when rules are appended,
 only the equalities whose runs visited an operator one of the new rules
 can match are searched again, and their new routes join the old.
 
-On the 73 sealed rewrites: 843 routes (730 derivations, 64 by normal
+On the 73 sealed rewrites: 854 routes (740 derivations, 65 by normal
 form, 49 by the solver; the solver count moves by one between runs, as a
-20 s timeout does with load). The frontier holds 146 of them. Every
+20 s timeout does with load). The frontier holds 145 of them. Every
 weighting and every lexicographic order tried (200 of each per equality,
 29,200 selections) picks from the frontier exactly what it picks from
 all routes, at about 13 microseconds per equality. Appending the 288
 completion rules to the 135 corpus rules re-searches the 69 equalities
-they can touch; the routes then equal a cold search with all 423 rules
-plus the old routes, and the best route under a fixed weighting improves
-for 8 of the 73.
+they can touch; the saved routes then equal a cold search with all 423
+rules plus the old routes, and the best route under a fixed weighting
+improves for 3 of the 73.
+
+**One route store for term rewrites and Lean theorems**
+(`exact/route_store.py`, `results/route_store/`). The same store and
+selector also hold the Lean theorems' proof routes that the idol-theorems
+route search recorded (2,585 theorems, 4,480 routes from 9 methods,
+copied in from its receipts at commit 890397d, sha256 recorded). An axis
+is a name with an order: a number, or a set where a subset is better (the
+axioms a Lean proof uses), so "only the gates' three axioms" or "no
+axioms at all" is a bound like any other. Routes arrive one at a time and
+only the frontier is kept; in the methods' own order and in 20 random
+orders the kept frontier equals the frontier of all routes, for every
+theorem and every rewrite. 1,039,170 Lean selections (weights, orders and
+the two axiom bounds) and 29,200 term selections agree with full search,
+at about 15 and 47 microseconds per equality. The Lean frontier holds
+3,197 distinct costs; counted with routes that tie a frontier cost it is
+3,685, exactly the count idol-theorems reports, so two separate
+implementations agree. 563 theorems have an axiom-free route, and for 37
+of them the current proof uses an axiom it does not need.
 
 What this does not show: here every strategy reaches the same target
 (the store is confluent on this code), and derivations differ only in
@@ -38,9 +56,10 @@ certificate size and order, not in step count, so the real choice is
 between a replayed derivation (trusts only the rules, larger), the
 normal form, and the solver (trusts Z3, about 100 ms to check). No route
 on these frontiers is out of reach of positive weights, so the
-lexicographic and bounded selections are not needed yet. Lean proofs are
-not a route kind here: the Lean toolchain cannot be fetched in this
-container.
+lexicographic and bounded selections are not needed yet. Lean routes come
+from idol-theorems' recorded receipts: the Lean toolchain cannot be
+fetched in this container, so they are selected here but not re-checked
+here.
 
 **Compiler misses on real code** (`exact/corpus_cc.py`,
 `results/corpus/corpus.json`). Discovery over abstract terms found 585
@@ -55,22 +74,34 @@ llvm-mca under both, then proved for every input of its domain, then
 timed inlined in a loop over the same inputs, with the loop sums
 compared.
 
-Of 3,301 subterms, 2,384 have equal forms; 21 candidates are smaller
-under both compilers, 10 also faster under llvm-mca, and 3 are proved
-(23 the solver cannot decide in 60 s, 1 refuted). Gcc and clang at `-O2`
-already find nearly everything within three operators on this code. The
-three they miss, all in C:
+Inputs: idol-lib at 8e2a093 (Idol and C), and the C in clpi/software
+(05bdb65), clpi/idol-eyes (48ca231) and
+clpi/software-redundant-compute-expands (c9e388c). Of 3,301 subterms,
+2,384 have equal forms; 21 candidates are smaller
+under both compilers, 11 also faster under llvm-mca, and 4 are proved
+(30 the solver cannot decide in 60 s, 1 refuted). llvm-mca reads each
+function whole, every block up to its end, scored as one straight line
+(an upper bound when it branches). One library ran out of memory during
+enumeration and is left out (1 subterm). Gcc and clang at `-O2` already
+find nearly everything within three operators on this code. The four
+they miss:
 
-- `base45`: `(b0*256 + b1) % 2025 % 45` with byte inputs is `(b1 + (b0 << 8)) % 45` (45
-  divides 2025). Gcc 20 to 15 instructions, clang 20 to 7; timed, gcc
-  1.41 to 0.94 ns per element, clang 1.20 to 0.72.
-- `bloom`: sign-extending a 32-bit `n` and a masked bit and adding is `n +
-  (v & 1)` for an `int32` `n`. Gcc 0.39 to 0.30 ns; clang unchanged.
-- `half`: `(int32)((b >> 23) & 255)` for a `uint32` `b` is `(b >> 23) & 255`.
-  Gcc 0.23 to 0.18 ns; clang unchanged.
+- `base45` (C): `(b0*256 + b1) % 2025 % 45` with byte inputs is
+  `(b1 + (b0 << 8)) % 45` (45 divides 2025). Gcc 20 to 15 instructions,
+  clang 20 to 7; timed, gcc 1.44 to 0.97 ns per element, clang 1.30 to
+  0.78.
+- `bloom` (C): sign-extending a 32-bit `n` and a masked bit and adding is
+  `n + (v & 1)` for an `int32` `n`. Gcc 0.41 to 0.32 ns; clang unchanged
+  (0.356 to 0.361).
+- `weekday` (Idol, `date.id`): `(z+4) - ((z+4)//7)*7` is `(z+4) % 7 & 7`
+  under floored division. Clang 1.29 to 1.07 ns; gcc is slower, 5.35 to
+  5.58, though it compiles to fewer instructions and llvm-mca scores it
+  faster. Not a win under gcc.
+- `half` (C): `(int32)((b >> 23) & 255)` for a `uint32` `b` is
+  `(b >> 23) & 255`. Gcc 0.27 to 0.19 ns; clang unchanged.
 
-Across the three, gcc goes 2.03 to 1.42 ns per element and clang 1.68 to
-1.21; the loop sums agree for all three under both compilers.
+Across the four, gcc goes 7.47 to 7.07 ns per element and clang 3.10 to
+2.37; the loop sums agree for all four under both compilers.
 
 ## This round: rules no compiler has, a store that stops where it can, rebuilt from scratch
 

@@ -2,28 +2,28 @@
  "equalities": 73,
  "rules": 423,
  "strategies": 10,
- "routes": 843,
+ "routes": 854,
  "routes_by_kind": {
-  "derivation": 730,
-  "normal form": 64,
+  "derivation": 740,
+  "normal form": 65,
   "solver": 49
  },
- "distinct_targets": 73,
- "equalities_with_2plus_targets": 0,
- "frontier_routes": 146,
+ "distinct_targets": 74,
+ "equalities_with_2plus_targets": 1,
+ "frontier_routes": 145,
  "frontier_unsupported_by_weights": 0,
  "unsupported_reached_by_lexicographic": 0,
  "reselection_agrees_with_full_search": "29200/29200",
- "reselect_us_per_equality": 12.88,
+ "reselect_us_per_equality": 12.74,
  "retroactive": {
   "rules_old": 135,
   "rules_appended": 288,
   "equalities_touched": 69,
   "equal_to_cold": true,
-  "best_route_improved": 8,
-  "cold_s": 310.4,
-  "retroactive_s": 322.1
+  "best_route_improved": 3,
+  "cold_s": 307.1,
+  "retroactive_s": 319.9
  },
- "wall_s": 632.9
+ "wall_s": 627.5
 }
 EXIT 0

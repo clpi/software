@@ -3,48 +3,48 @@
   "components": 1795,
   "subterms": 3301,
   "libraries": 655,
-  "libraries_out_of_memory": 2,
-  "subterms_in_those": 2,
+  "libraries_out_of_memory": 1,
+  "subterms_in_those": 1,
   "subterms_with_candidates": 2384,
   "candidates": 16705,
-  "enumerate_s": 948.6,
+  "enumerate_s": 1086.4,
   "compiled_subterms": 2384,
-  "compile_s": 110.9,
+  "compile_s": 131.4,
   "fewer_instructions_both": 21,
-  "faster_mca_both": 10,
+  "faster_mca_both": 11,
   "proofs": {
    "nf": 0,
-   "solver": 3,
+   "solver": 4,
    "differ": 1,
-   "unknown": 23
+   "unknown": 30
   },
-  "misses": 3,
-  "miss_sites": 3,
+  "misses": 4,
+  "miss_sites": 4,
   "misses_by_language": {
-   "idol": 0,
+   "idol": 1,
    "c": 3
   },
-  "select_prove_s": 1385.5,
+  "select_prove_s": 1857.3,
   "timing": {
    "gcc": {
-    "sums_agree": 3,
-    "of": 3,
+    "sums_agree": 4,
+    "of": 4,
     "faster_3pct": 3,
-    "slower_3pct": 0,
-    "ns_per_element_before": 2.025,
-    "ns_per_element_after": 1.417
+    "slower_3pct": 1,
+    "ns_per_element_before": 7.466,
+    "ns_per_element_after": 7.066
    },
    "clang": {
-    "sums_agree": 3,
-    "of": 3,
-    "faster_3pct": 1,
+    "sums_agree": 4,
+    "of": 4,
+    "faster_3pct": 2,
     "slower_3pct": 0,
-    "ns_per_element_before": 1.684,
-    "ns_per_element_after": 1.21
+    "ns_per_element_before": 3.103,
+    "ns_per_element_after": 2.371
    }
   },
-  "bench_s": 0.3,
-  "wall_s": 2445.3,
+  "bench_s": 0.4,
+  "wall_s": 3075.5,
   "compilers": {
    "gcc": "gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
    "clang": "Ubuntu clang version 18.1.3 (1ubuntu1)"
@@ -83,13 +83,13 @@
     2.0
    ],
    "gcc_ns": [
-    1.4112,
-    0.9367
+    1.4354,
+    0.9726
    ],
    "gcc_same_sum": true,
    "clang_ns": [
-    1.1966,
-    0.722
+    1.2977,
+    0.7847
    ],
    "clang_same_sum": true
   },
@@ -125,13 +125,54 @@
     0.5
    ],
    "gcc_ns": [
-    0.387,
-    0.3018
+    0.411,
+    0.3205
    ],
    "gcc_same_sum": true,
    "clang_ns": [
-    0.3381,
-    0.3385
+    0.3556,
+    0.3611
+   ],
+   "clang_same_sum": true
+  },
+  {
+   "i": 1454,
+   "before": "(- (+ z 4) (* (// (+ z 4) 7) 7))",
+   "after": "(& 7 (% (+ z 4) 7))",
+   "domains": {
+    "z": "i64"
+   },
+   "sites": [
+    "idol idol-lib-8e2a093/date/date.id:weekday:return"
+   ],
+   "proof": "solver",
+   "params": "int64_t v_x0",
+   "c_before": "((int64_t)((uint64_t)(((int64_t)((uint64_t)(v_x0) + (uint64_t)(((int64_t)4ULL))))) - (uint64_t)(((int64_t)((uint64_t)(QT(((int64_t)((uint64_t)(v_x0) + (uint64_t)(((int64_t)4ULL)))), ((int64_t)7ULL))) * (uint64_t)(((int64_t)7ULL)))))))",
+   "c_after": "((((int64_t)7ULL)) & (RM(((int64_t)((uint64_t)(v_x0) + (uint64_t)(((int64_t)4ULL)))), ((int64_t)7ULL))))",
+   "gcc_ins": [
+    24,
+    22
+   ],
+   "clang_ins": [
+    19,
+    16
+   ],
+   "gcc_mca": [
+    3.2,
+    3.0
+   ],
+   "clang_mca": [
+    5.0,
+    4.0
+   ],
+   "gcc_ns": [
+    5.3454,
+    5.5837
+   ],
+   "gcc_same_sum": true,
+   "clang_ns": [
+    1.2912,
+    1.067
    ],
    "clang_same_sum": true
   },
@@ -166,13 +207,13 @@
     0.5
    ],
    "gcc_ns": [
-    0.2264,
-    0.1781
+    0.2738,
+    0.1887
    ],
    "gcc_same_sum": true,
    "clang_ns": [
-    0.1492,
-    0.1491
+    0.158,
+    0.1582
    ],
    "clang_same_sum": true
   }

@@ -96,6 +96,11 @@ python3 exact/cmp_cc.py results/store/store_sealed.json results/store/cc_store.j
 # weighting, and searched again retroactively when rules are appended
 mkdir -p results/routes
 python3 exact/routes.py results results/routes/routes.json > results/routes/run.log
+# one append-only route store over these and the Lean theorems' routes
+# (clpi/idol-theorems receipts/routes at 890397d, copied in, sha256 pinned)
+mkdir -p results/route_store
+python3 exact/route_store.py results/route_store/lean-routes-idol-theorems-890397d.jsonl.gz \
+  results/routes/routes.json results/route_store/route_store.json > results/route_store/run.log
 # proved rewrites of real corpus subterms that gcc and clang both miss, timed
 mkdir -p results/corpus
 python3 exact/corpus_cc.py results/corpus/corpus.json "$IDOL_LIB" $C_ROOTS > results/corpus/run.log

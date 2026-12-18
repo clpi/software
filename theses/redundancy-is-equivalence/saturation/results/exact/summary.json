@@ -1558,7 +1558,7 @@
   {
    "gate": "discovery: every rule gcc and clang both miss is proved again here at 64 bits, both compilers give its left side more instructions and a slower llvm-mca score, and the store took them",
    "pass": true,
-   "detail": "43232 proved of 43475 candidates; 585 misses (585 re-proved), 491 not derived by the others; store: 86 generalized rules, fired in 6 sealed rewrites"
+   "detail": "43232 proved of 43475 candidates; 585 misses (585 re-proved), 491 not derived by the others; store: 86 generalized rules; 6 verified sealed rewrites used them; 4 distinct discovered rules fired in 86 derivation steps"
   },
   {
    "gate": "rule store rewrites compiled with gcc and clang -O2: of this run's rewrites, agree on random inputs, none kept larger",
@@ -1573,7 +1573,7 @@
   {
    "gate": "compiler misses on real code: each is proved, smaller and faster (llvm-mca) under both gcc and clang -O2, and its timed loop sums agree with the original's",
    "pass": true,
-   "detail": "2384 subterms with equal forms, 16705 candidates; 21 smaller under both, 10 faster, 3 proved (23 undecided); ns/element gcc 2.025 -> 1.417, clang 1.684 -> 1.21"
+   "detail": "2384 subterms with equal forms, 16705 candidates; 21 smaller under both, 11 faster, 4 proved (30 undecided); ns/element gcc 7.466 -> 7.066, clang 3.103 -> 2.371"
   },
   {
    "gate": "proof routes: results present",
@@ -1583,7 +1583,17 @@
   {
    "gate": "proof routes: every reweighting and every lexicographic order selects from the frontier what it selects from all routes, and appending rules retroactively gives the cold search's routes plus the old",
    "pass": true,
-   "detail": "73 equalities, 843 routes {'derivation': 730, 'normal form': 64, 'solver': 49}, frontier 146; 29200/29200 selections agree; 288 rules appended touch 69, best route improved for 8"
+   "detail": "73 equalities, 854 routes {'derivation': 740, 'normal form': 65, 'solver': 49}, frontier 145; 29200/29200 selections agree; 288 rules appended touch 69, best route improved for 3"
+  },
+  {
+   "gate": "route store: results present",
+   "pass": true,
+   "detail": "route_store.json"
+  },
+  {
+   "gate": "route store: Lean and term routes in one store; every arrival order kept only frontiers and ended equal to the cold frontier; every selection from the frontier equals the one over all routes; the Lean frontier count matches idol-theorems' own",
+   "pass": true,
+   "detail": "lean 2585 theorems, 4480 routes, frontier 3197 (3685 with ties); term 73, 854 routes, frontier 145"
   },
   {
    "gate": "rewrites: every cheaper form comes from a proven class",

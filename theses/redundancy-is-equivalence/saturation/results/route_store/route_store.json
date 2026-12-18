@@ -1,0 +1,56 @@
+{
+ "inputs": {
+  "lean_routes": "results/route_store/lean-routes-idol-theorems-890397d.jsonl.gz",
+  "lean_sha256": "b924651f674da31785799e6db1cee83aaa8f0d040680e2edfb7df1ad17f224f7",
+  "term_routes": "results/routes/routes.json",
+  "term_sha256": "31ff68a08cd3efd977ee9f56442803a35bb617146cbbaddff6c1ddf8ed6fd5d8"
+ },
+ "lean": {
+  "axes": [
+   "steps:num",
+   "bytes:num",
+   "lines:num",
+   "heartbeats:num",
+   "term_nodes:num",
+   "axioms:set"
+  ],
+  "equalities": 2585,
+  "routes": 4480,
+  "frontier_routes": 3197,
+  "frontier_routes_with_cost_ties": 3685,
+  "methods": 9,
+  "arrival_orders_equal_to_cold": "21/21",
+  "append_all_ms": 20.4,
+  "selections_agree": "1039170/1039170",
+  "reselect_us_per_equality": 14.92,
+  "bounded_selections": {
+   "gate_axioms": 2585,
+   "no_axioms": 563,
+   "current_uses_axioms_but_free_route_exists": 37
+  },
+  "frontier_reported_by_idol_theorems": 3685,
+  "frontier_matches_idol_theorems": true
+ },
+ "term": {
+  "axes": [
+   "cycles:num",
+   "steps:num",
+   "rules:num",
+   "check_ms:num",
+   "bytes:num",
+   "trust:num"
+  ],
+  "equalities": 73,
+  "routes": 854,
+  "frontier_routes": 145,
+  "frontier_routes_with_cost_ties": 627,
+  "methods": 12,
+  "arrival_orders_equal_to_cold": "21/21",
+  "append_all_ms": 3.4,
+  "selections_agree": "29200/29200",
+  "reselect_us_per_equality": 46.64,
+  "bounded_selections": {}
+ },
+ "wall_s": 17.4,
+ "ok": true
+}
