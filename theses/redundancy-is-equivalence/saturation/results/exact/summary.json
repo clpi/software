@@ -1618,7 +1618,7 @@
   {
    "gate": "CLEAR: Idol's exact normal form never disagrees with exact/nf.py where both decide, and says equal where only it decides only on pairs proved another way",
    "pass": true,
-   "detail": "23932 pairs, 23835 same verdict, 0 conflicts; Idol alone decides 97 (14 equal), Python alone 0; 0.71 s against 29.26 s"
+   "detail": "23932 pairs, 23835 same verdict, 0 conflicts; Idol alone decides 97 (14 equal), Python alone 0; 0.91 s against 23.67 s"
   },
   {
    "gate": "CLEAR: Idol's normal form agrees with exact/nf.py on random pairs near the 64-bit edge (moduli up to 2^63 - 1)",
@@ -1628,7 +1628,7 @@
   {
    "gate": "CLEAR: Idol proves every store rule with its own normal form and CDCL solver, no z3",
    "pass": true,
-   "detail": "423/423 rules in 12.68 s (rules 423 skipped 0 proved 423 nf_symbolic 9 sat_symbolic 80 cases 82656 sat_cases 47166 refuted 0 capped 3 sat_calls 47246 gates 20553 terms 310129 tuples 879367)"
+   "detail": "423/423 rules in 12.02 s (rules 423 skipped 0 proved 423 nf_symbolic 9 sat_symbolic 80 cases 82656 sat_cases 47166 refuted 0 capped 3 sat_calls 47246 gates 20553 terms 310129 tuples 879367)"
   },
   {
    "gate": "CLEAR: Idol's rule prover proves no mutant z3 refutes, and refutes none z3 proves",
@@ -1638,12 +1638,17 @@
   {
    "gate": "CLEAR: Idol rewrites every component as exact/store.py does, derivation for derivation, under all nine strategies, and reproduces the recorded sealed rewrites and totals",
    "pass": true,
-   "detail": "1795 components (796 sealed): 0 differing; sealed cycles 6529 -> 4471, 73 rewrites, 1357 steps; 11905 range probes, 0 differing; 5.15 s against 401.6 s"
+   "detail": "1795 components (796 sealed): 0 differing; sealed cycles 6529 -> 4471, 73 rewrites, 1357 steps; 11905 range probes, 0 differing; 6.43 s against 457.24 s"
   },
   {
    "gate": "CLEAR: Idol's learner makes learn()'s tries one for one, and learns every round-0 rule the store recorded",
    "pass": true,
    "detail": "enumeration: 4233 tries, 35 rules (34 recorded, 1 more); discovered: 4980 tries, 86 rules (86 recorded, 0 more)"
+  },
+  {
+   "gate": "CLEAR: Idol's completion finds the recorded overlaps, probes, diverging probes and steps exactly, learns every rule completion recorded, and leaves the recorded divergence with the completed store",
+   "pass": true,
+   "detail": "2953 overlaps, 1569 probes, 1205 diverging, 1309 steps (recorded 2953/1569/1205/1309); 288/288 recorded rules learned, 1 more; diverging after 777 (recorded 777); 127.1 s against 826.8 s"
   },
   {
    "gate": "rewrites: every cheaper form comes from a proven class",

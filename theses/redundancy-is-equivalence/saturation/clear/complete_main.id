@@ -1,0 +1,655 @@
+
+# ------------------------------------------------------------ main
+# CLEAR completion: exact/store.py's critical_probes, divergence_steps and
+# diverging, in Idol. Joined after replay.id's library part,
+# clear/ranges.id and clear/rewrite.id by clear/run.sh.
+#
+# stdin: results/store/store.json, then a JSON object
+#   {"base": B, "rules": R, "seed": 0, "cap": 2000}
+# The store's first B term rules are the rules completion starts from (the
+# store at its corpus fixpoint); the first R are the rules divergence is
+# measured with (R = B before completion, or every rule after it).
+#
+# Every critical overlap of the B rules: a rule's left side unified with
+# an operator node of another's (or its own, below the root). Each is
+# instantiated as store.py does, drawing constants with Python's own
+# generator (MT19937 seeded as random.Random(seed), choice by rejection
+# sampling on getrandbits), under no domains, then u32, then u16, and kept
+# when both rules fire on it (two per overlap). The probes are rewritten
+# under store.py's nine strategies over the R rules (orders from
+# random.Random(seed) too); a probe whose normal forms differ in cost
+# diverges. For each diverging probe, the smallest subterm that diverges
+# gives steps from each costlier normal form to the cheapest, as
+# divergence_steps writes them (up to cap).
+#
+# prints: a JSON object {"overlap": [steps]} for clear/learn_main.id, then
+# a line "COMPLETION rule_overlaps N overlap_probes P diverging D steps S"
+
+# ------------------------------------------------------------ MT19937
+# Python's random module: genrand_uint32, init_by_array, getrandbits,
+# _randbelow; one generator per base offset g (state in mts[g + i])
+mts = {}
+mtix = {}
+U32: i64 = 4294967295
+
+mtinit: i64 = (g: i64, s: i64)
+  mts[g] = s & U32
+  i: i64 = 1
+  while i < 624
+    pv: i64 = mts[g + i - 1]
+    mts[g + i] = (1812433253 * (pv ~ (pv >> 30)) + i) & U32
+    i = i + 1
+  mtix[g] = 624
+  0
+
+# random.Random(seed) for a seed below 2^32: init_by_array([seed])
+mtseed: i64 = (g: i64, seed: i64)
+  mtinit(g, 19650218)
+  i: i64 = 1
+  j: i64 = 0
+  k: i64 = 624
+  while k > 0
+    pv: i64 = mts[g + i - 1]
+    mts[g + i] = ((mts[g + i] ~ ((pv ~ (pv >> 30)) * 1664525)) + seed + j) & U32
+    i = i + 1
+    j = j + 1
+    if i >= 624
+      mts[g] = mts[g + 623]
+      i = 1
+    if j >= 1
+      j = 0
+    k = k - 1
+  k = 623
+  while k > 0
+    pv2: i64 = mts[g + i - 1]
+    mts[g + i] = ((mts[g + i] ~ ((pv2 ~ (pv2 >> 30)) * 1566083941)) - i) & U32
+    i = i + 1
+    if i >= 624
+      mts[g] = mts[g + 623]
+      i = 1
+    k = k - 1
+  mts[g] = 2147483648
+  mtix[g] = 624
+  0
+
+mtnext: i64 = (g: i64)
+  if mtix[g] >= 624
+    kk: i64 = 0
+    while kk < 624
+      y: i64 = (mts[g + kk] & 2147483648) | (mts[g + ((kk + 1) % 624)] & 2147483647)
+      v: i64 = mts[g + ((kk + 397) % 624)] ~ (y >> 1)
+      if (y & 1) == 1
+        v = v ~ 2567483615
+      mts[g + kk] = v
+      kk = kk + 1
+    mtix[g] = 0
+  y2: i64 = mts[g + mtix[g]]
+  mtix[g] = mtix[g] + 1
+  y2 = y2 ~ (y2 >> 11)
+  y2 = y2 ~ ((y2 << 7) & 2636928640)
+  y2 = y2 ~ ((y2 << 15) & 4022730752)
+  y2 = y2 ~ (y2 >> 18)
+  y2 & U32
+
+# _randbelow(n), 0 < n < 2^32
+mtbelow: i64 = (g: i64, n: i64)
+  k: i64 = bbits1(n)
+  r: i64 = mtnext(g) >> (32 - k)
+  while r >= n
+    r = mtnext(g) >> (32 - k)
+  r
+
+# ------------------------------------------------------------ orders
+# store.strategies(rules, seed): the rules in order, reversed, and two
+# shuffles (random.Random(seed).shuffle of a copy, twice)
+shuf = {}
+
+orders: i64 = (nrule: i64, seed: i64)
+  mtseed(700000, seed)
+  i: i64 = 1
+  while i <= nrule
+    addorder(0, i)
+    addorder(1, nrule + 1 - i)
+    i = i + 1
+  o: i64 = 2
+  while o < 4
+    i = 0
+    while i < nrule
+      shuf[i] = i + 1
+      i = i + 1
+    i = nrule - 1
+    while i >= 1
+      j: i64 = mtbelow(700000, i + 1)
+      tq: i64 = shuf[i]
+      shuf[i] = shuf[j]
+      shuf[j] = tq
+      i = i - 1
+    i = 0
+    while i < nrule
+      addorder(o, shuf[i])
+      i = i + 1
+    o = o + 1
+  0
+
+# ------------------------------------------------------------ canon
+# commutative children in sexpr order, as store.py canon
+cstrlt: i64 = (a: str, b: str)
+  la: i64 = a:len()
+  lb: i64 = b:len()
+  i: i64 = 1
+  while i <= la and i <= lb
+    if a:byte(i) != b:byte(i)
+      if a:byte(i) < b:byte(i)
+        return 1
+      return 0
+    i = i + 1
+  if la < lb
+    return 1
+  0
+
+canon: i64 = (t: i64)
+  if nk[t] == 0
+    return t
+  bb: i64 = sp
+  i: i64 = 0
+  while i < nk[t]
+    push(canon(kid(t, i)))
+    i = i + 1
+  if comm(nop[t]) == 1 and nk[t] == 2
+    if cstrlt(show(stk[bb + 1]), show(stk[bb])) == 1
+      tq: i64 = stk[bb]
+      stk[bb] = stk[bb + 1]
+      stk[bb + 1] = tq
+  r: i64 = mk(nop[t], bb, nk[t])
+  sp = bb
+  r
+
+# ------------------------------------------------------------ unification
+# a substitution: hole text -> node, valid while sbe[hole] == sep
+sbv = {}
+sbe = {}
+sep: i64 = 0
+
+walk: i64 = (x: i64)
+  while nk[x] == 0 and sbe[nop[x]] == sep
+    x = sbv[nop[x]]
+  x
+
+occurs: i64 = (v: i64, t: i64)
+  t = walk(t)
+  if t == v
+    return 1
+  i: i64 = 0
+  while i < nk[t]
+    if occurs(v, kid(t, i)) == 1
+      return 1
+    i = i + 1
+  0
+
+bind: i64 = (x: i64, y: i64)
+  sbe[nop[x]] = sep
+  sbv[nop[x]] = y
+  1
+
+unify: i64 = (a: i64, b: i64)
+  a = walk(a)
+  b = walk(b)
+  if a == b
+    return 1
+  f: i64 = 0
+  while f < 2
+    x: i64 = a
+    y: i64 = b
+    if f == 1
+      x = b
+      y = a
+    if nk[x] == 0 and tkind[nop[x]] == 2
+      if occurs(x, y) == 1
+        return 0
+      return bind(x, y)
+    f = f + 1
+  f = 0
+  while f < 2
+    x2: i64 = a
+    y2: i64 = b
+    if f == 1
+      x2 = b
+      y2 = a
+    if nk[x2] == 0 and tkind[nop[x2]] == 3
+      if isconst(y2) == 1
+        return bind(x2, y2)
+      return 0
+    f = f + 1
+  if nk[a] == 0 or nk[b] == 0 or nop[a] != nop[b] or nk[a] != nk[b]
+    return 0
+  i: i64 = 0
+  while i < nk[a]
+    if unify(kid(a, i), kid(b, i)) == 0
+      return 0
+    i = i + 1
+  1
+
+apply: i64 = (t: i64)
+  t = walk(t)
+  if nk[t] == 0
+    return t
+  bb: i64 = sp
+  i: i64 = 0
+  while i < nk[t]
+    push(apply(kid(t, i)))
+    i = i + 1
+  r: i64 = mk(nop[t], bb, nk[t])
+  sp = bb
+  r
+
+# holes renamed with a tag after their first character (?0 -> ?b0)
+rename: i64 = (t: i64)
+  if nk[t] == 0
+    if tkind[nop[t]] == 2 or tkind[nop[t]] == 3
+      nm: str = src:sub(tofs[nop[t]], tofs[nop[t]] + tlen[nop[t]] - 1)
+      return atom(fresh(nm:sub(1, 1) .. "b" .. nm:sub(2, nm:len())))
+    return t
+  bb: i64 = sp
+  i: i64 = 0
+  while i < nk[t]
+    push(rename(kid(t, i)))
+    i = i + 1
+  r: i64 = mk(nop[t], bb, nk[t])
+  sp = bb
+  r
+
+# holes of a term in first-appearance order
+hl = {}
+nhl: i64 = 0
+
+holesof: i64 = (t: i64)
+  if nk[t] == 0
+    if tkind[nop[t]] == 2 or tkind[nop[t]] == 3
+      i: i64 = 0
+      while i < nhl
+        if hl[i] == t
+          return 0
+        i = i + 1
+      hl[nhl] = t
+      nhl = nhl + 1
+    return 0
+  j: i64 = 0
+  while j < nk[t]
+    holesof(kid(t, j))
+    j = j + 1
+  0
+
+# operator positions of a left side, preorder (paths into pos tables)
+pnode = {}
+ppo = {}
+ppl = {}
+ppath = {}
+npos: i64 = 0
+npp: i64 = 0
+cpath = {}
+cdep: i64 = 0
+
+positions: i64 = (t: i64)
+  if nk[t] == 0 or nop[t] == T_lit
+    return 0
+  pnode[npos] = t
+  ppo[npos] = npp
+  ppl[npos] = cdep
+  i: i64 = 0
+  while i < cdep
+    ppath[npp] = cpath[i]
+    npp = npp + 1
+    i = i + 1
+  npos = npos + 1
+  j: i64 = 0
+  while j < nk[t]
+    cpath[cdep] = j + 1
+    cdep = cdep + 1
+    positions(kid(t, j))
+    cdep = cdep - 1
+    j = j + 1
+  0
+
+atpos: i64 = (t: i64, q: i64)
+  i: i64 = 0
+  while i < ppl[q]
+    t = kid(t, ppath[ppo[q] + i] - 1)
+    i = i + 1
+  t
+
+# ------------------------------------------------------------ probes
+prt = {}
+prd = {}
+nprobe: i64 = 0
+seen = {}
+CPC = {}
+D_u32t: i64 = 0
+D_u16t: i64 = 0
+noverlap: i64 = 0
+
+setpdoms: i64 = (dk: i64, on: i64)
+  i: i64 = 0
+  while i < nhl
+    if tkind[nop[hl[i]]] == 2
+      v: i64 = 0
+      if on == 1
+        v = dk
+      dmap[nop[hlname[i]]] = v
+    i = i + 1
+  0
+
+hlname = {}
+
+probes: i64 = (nbase: i64, seed: i64)
+  mtseed(800000, seed)
+  r1: i64 = 1
+  while r1 <= nbase
+    npos = 0
+    npp = 0
+    cdep = 0
+    positions(rlhs[r1])
+    r2: i64 = 1
+    while r2 <= nbase
+      l2r: i64 = rename(rlhs[r2])
+      q: i64 = 0
+      while q < npos
+        if r1 != r2 or ppl[q] != 0
+          sep = sep + 1
+          if unify(pnode[q], l2r) == 1
+            o: i64 = apply(rlhs[r1])
+            nhl = 0
+            holesof(o)
+            # names x0, x1, ... for the term holes, in order
+            k: i64 = 0
+            i: i64 = 0
+            while i < nhl
+              if tkind[nop[hl[i]]] == 2
+                hlname[i] = atom(fresh("x{k}"))
+                k = k + 1
+              i = i + 1
+            noverlap = noverlap + 1
+            got: i64 = 0
+            dk: i64 = 0
+            while dk < 3 and got < 2
+              dcode: i64 = 0
+              if dk == 1
+                dcode = 3
+              if dk == 2
+                dcode = 2
+              setpdoms(dcode, 1)
+              tr: i64 = 0
+              while tr < 120 and got < 2
+                sep = sep + 1
+                i = 0
+                while i < nhl
+                  if tkind[nop[hl[i]]] == 2
+                    bind(hl[i], hlname[i])
+                  else
+                    bind(hl[i], CPC[mtbelow(800000, 20)])
+                  i = i + 1
+                t0: i64 = apply(o)
+                t1: i64 = orient(t0)
+                c1: i64 = canon(t1)
+                if seen[c1] != 1
+                  if use2(r1, t1) != 0
+                    if use2(r2, orient(atpos(t0, q))) != 0
+                      seen[c1] = 1
+                      prt[nprobe] = t1
+                      prd[nprobe] = dcode
+                      nprobe = nprobe + 1
+                      got = got + 1
+                tr = tr + 1
+              setpdoms(dcode, 0)
+              dk = dk + 1
+        q = q + 1
+      r2 = r2 + 1
+    r1 = r1 + 1
+  0
+
+# ------------------------------------------------------------ divergence
+# the nine costs of a term's normal forms; sets nfmin, nfmax and the
+# normal forms nfv[0..8] (strategy order: bu-best, then per order bu, td)
+nfv = {}
+nfmin: i64 = 0
+nfmax: i64 = 0
+
+nforms: i64 = (t: i64)
+  nfv[0] = canon(normbu(t, 0, 0))
+  k: i64 = 0
+  while k < 4
+    nfv[1 + 2 * k] = canon(normbu(t, k, 1))
+    nfv[2 + 2 * k] = canon(normtd(t, k))
+    k = k + 1
+  nfmin = costof(nfv[0])
+  nfmax = nfmin
+  k = 1
+  while k < 9
+    if costof(nfv[k]) < nfmin
+      nfmin = costof(nfv[k])
+    if costof(nfv[k]) > nfmax
+      nfmax = costof(nfv[k])
+    k = k + 1
+  0
+
+# probe doms: every variable x_k read through dom code d
+setvdoms: i64 = (t: i64, d: i64)
+  if nk[t] == 0
+    if tkind[nop[t]] == 0
+      dmap[nop[t]] = d
+    return 0
+  i: i64 = 0
+  while i < nk[t]
+    setvdoms(kid(t, i), d)
+    i = i + 1
+  0
+
+# subterms (operator nodes) of a term, once each
+sbt = {}
+nsbt: i64 = 0
+sbs = {}
+sbep: i64 = 0
+
+subts: i64 = (t: i64)
+  if nk[t] == 0 or sbs[t] == sbep
+    return 0
+  if isop(nop[t]) == 1
+    sbs[t] = sbep
+    sbt[nsbt] = t
+    nsbt = nsbt + 1
+  i: i64 = 0
+  if nop[t] == T_idx or nop[t] == T_call or nop[t] == T_pycall or nop[t] == T_pyidx
+    i = 1
+  while i < nk[t]
+    subts(kid(t, i))
+    i = i + 1
+  0
+
+stp_a = {}
+stp_b = {}
+stp_d = {}
+stp_p = {}
+nstep: i64 = 0
+ndiv: i64 = 0
+lsx = {}
+
+divsteps: i64 = (cap: i64)
+  p: i64 = 0
+  while p < nprobe and nstep < cap
+    cepoch = cepoch + 1
+    setvdoms(prt[p], prd[p])
+    nforms(prt[p])
+    if nfmin != nfmax
+      ndiv = ndiv + 1
+      # localize: the cheapest diverging subterm (ties in sexpr order)
+      sbep = sbep + 1
+      nsbt = 0
+      subts(prt[p])
+      i: i64 = 1
+      while i < nsbt
+        j: i64 = i
+        while j > 0 and (costof(sbt[j]) < costof(sbt[j - 1]) or (costof(sbt[j]) == costof(sbt[j - 1]) and cstrlt(show(sbt[j]), show(sbt[j - 1])) == 1))
+          tq: i64 = sbt[j]
+          sbt[j] = sbt[j - 1]
+          sbt[j - 1] = tq
+          j = j - 1
+        i = i + 1
+      loc: i64 = 0 - 1
+      i = 0
+      while i < nsbt and loc < 0
+        nforms(sbt[i])
+        if nfmin != nfmax
+          loc = i
+        i = i + 1
+      if loc >= 0
+        ch: i64 = nfv[0]
+        k: i64 = 1
+        while k < 9
+          if costof(nfv[k]) < costof(ch) or (costof(nfv[k]) == costof(ch) and cstrlt(show(nfv[k]), show(ch)) == 1)
+            ch = nfv[k]
+          k = k + 1
+        # each distinct costlier normal form, in strategy order
+        k = 0
+        while k < 9
+          dup: i64 = 0
+          m: i64 = 0
+          while m < k
+            if nfv[m] == nfv[k]
+              dup = 1
+            m = m + 1
+          if dup == 0 and costof(nfv[k]) > costof(ch)
+            stp_a[nstep] = nfv[k]
+            stp_b[nstep] = ch
+            stp_d[nstep] = prd[p]
+            stp_p[nstep] = p
+            nstep = nstep + 1
+          k = k + 1
+    setvdoms(prt[p], 0)
+    p = p + 1
+  0
+
+diverging: i64 = ()
+  nd: i64 = 0
+  p: i64 = 0
+  while p < nprobe
+    cepoch = cepoch + 1
+    setvdoms(prt[p], prd[p])
+    nforms(prt[p])
+    if nfmin != nfmax
+      nd = nd + 1
+    setvdoms(prt[p], 0)
+    p = p + 1
+  nd
+
+# the step's domains as JSON: every variable of a under the probe's domain
+dnames: str = (t: i64, d: str, acc: str)
+  if nk[t] == 0
+    if tkind[nop[t]] == 0 and sbs[t] != sbep
+      sbs[t] = sbep
+      if acc != ""
+        acc = acc .. ", "
+      acc = acc .. "\"" .. src:sub(tofs[nop[t]], tofs[nop[t]] + tlen[nop[t]] - 1) .. "\": \"" .. d .. "\""
+    return acc
+  i: i64 = 0
+  while i < nk[t]
+    acc = dnames(kid(t, i), d, acc)
+    i = i + 1
+  acc
+
+# ------------------------------------------------------------ run
+src = stdin:read()
+srclen = src:len()
+T_neg = fresh("neg")
+T_not = fresh("~")
+T_add = fresh("+")
+T_mul = fresh("*")
+T_and = fresh("&")
+T_or = fresh("|")
+T_xor = fresh("^")
+T_sub = fresh("-")
+T_shl = fresh("<<")
+T_shr = fresh(">>")
+T_div = fresh("//")
+T_mod = fresh("%")
+T_idx = fresh("idx")
+T_call = fresh("call")
+T_pycall = fresh("pycall")
+T_pyidx = fresh("pyidx")
+T_lit = fresh("#lit")
+T_orient = fresh("orient")
+T_term = fresh("term")
+T_pow2 = fresh("pow2")
+T_pos = fresh("pos")
+T_shift = fresh("shift")
+T_eqp = fresh("eqp")
+T_andzero = fresh("andzero")
+T_lowmask = fresh("lowmask")
+T_range = fresh("range")
+T_id = fresh("id")
+T_dec = fresh("dec")
+T_log2 = fresh("log2")
+T_pow2of = fresh("pow2of")
+T_inc = fresh("inc")
+T_tneg = T_neg
+T_tnot = fresh("not")
+T_w64 = fresh("w64")
+T_w32 = fresh("w32")
+T_tlow = T_lowmask
+T_litc = fresh("lit")
+T_pymod = fresh("py%")
+T_pydiv = fresh("py//")
+T_pyshr = fresh("py>>")
+T_pyite = fresh("pyite")
+T_cmp1 = fresh("pycmp<")
+T_cmp2 = fresh("pycmp<=")
+T_cmp3 = fresh("pycmp>")
+T_cmp4 = fresh("pycmp>=")
+T_cmp5 = fresh("pycmp==")
+T_cmp6 = fresh("pycmp!=")
+c_i: i64 = 0
+c_vals: str = "1 2 3 4 5 7 8 15 16 24 31 32 63 64 255 256 65535 2147483648 4294967295 -1 "
+c_o: i64 = 1
+while c_i < 20
+  c_e: i64 = c_o
+  while c_vals:byte(c_e) != 32
+    c_e = c_e + 1
+  CPC[c_i] = atom(fresh(c_vals:sub(c_o, c_e - 1)))
+  c_o = c_e + 1
+  c_i = c_i + 1
+
+pos = 1
+c_store: i64 = jval()
+c_ctl: i64 = jval()
+c_base: i64 = tval[jtext(jget(c_ctl, "base"))]
+c_nr: i64 = tval[jtext(jget(c_ctl, "rules"))]
+c_seed: i64 = tval[jtext(jget(c_ctl, "seed"))]
+c_cap: i64 = tval[jtext(jget(c_ctl, "cap"))]
+c_e2: i64 = jfirst[jget(c_store, "entries")]
+while c_e2 != 0 and nr < c_nr
+  if jtext(jget(c_e2, "family")) == T_term
+    addrule(c_e2)
+  c_e2 = jnext[c_e2]
+orders(c_nr, c_seed)
+probes(c_base, c_seed)
+c_div: i64 = 0
+if c_nr == c_base
+  divsteps(c_cap)
+  stdout:write("\{\"overlap\": [\n")
+  c_s: i64 = 0
+  while c_s < nstep
+    if c_s > 0
+      stdout:write(",\n")
+    c_dn: str = ""
+    if stp_d[c_s] != 0
+      sbep = sbep + 1
+      c_dname: str = "u32"
+      if stp_d[c_s] == 2
+        c_dname = "u16"
+      c_dn = dnames(prt[stp_p[c_s]], c_dname, "")
+    stdout:write("\{\"a\": \"" .. show(stp_a[c_s]) .. "\", \"b\": \"" .. show(stp_b[c_s]) .. "\", \"doms\": \{" .. c_dn .. "\}, \"site\": \"overlap\"\}")
+    c_s = c_s + 1
+  stdout:write("\n]\}\n")
+  c_div = diverging()
+else
+  c_div = diverging()
+print("COMPLETION rule_overlaps {noverlap} overlap_probes {nprobe} diverging {c_div} steps {nstep} rules {nr}")
+0

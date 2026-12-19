@@ -57,6 +57,8 @@ store normalizes both sides.
 Usage: python3 store.py SYNTH.json OUT_DIR IDOL_LIB ROOT ... [-- UNKNOWN.jsonl]
 """
 
+import ctypes
+import gc
 import hashlib
 import json
 import os
@@ -618,6 +620,7 @@ def main():
 
     completion = _complete(store, entries)
     print(json.dumps({"completion": completion}), flush=True)
+    _release()
     return _finish(store, entries, rounds, disc_ids, sealed_before, completion, held, unk, out_dir, t0, resumed)
 
 
@@ -683,6 +686,17 @@ def _complete(store, entries):
                   "seconds": round(time.time() - t1, 1)}
 
     return completion
+
+
+def _release():
+    """Hand memory the rounds no longer need back before the last stage:
+    the rule index cache, then the C allocator's free pages."""
+    _INDEX.clear()
+    gc.collect()
+    try:
+        ctypes.CDLL("libc.so.6").malloc_trim(0)
+    except OSError:
+        pass
 
 
 def _finish(store, entries, rounds, disc_ids, sealed_before, completion, held, unk, out_dir, t0, resumed):

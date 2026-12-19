@@ -3,8 +3,8 @@
  "sealed": 796,
  "idol_exit": 0,
  "idol_totals": "T components 1795 sealed_cycles_before 6529 sealed_cycles_bu_best 4471 sealed_order_dependent 0 sealed_rewritten 73 sealed_steps 1357 sealed_orient_steps 594 learning_cycles_before 16988 learning_cycles_bu_best 7913 learning_order_dependent 0 derive_vs_bu_mismatch 0 range_premises_checked 0 rules 423 nodes 24043",
- "idol_seconds": 5.15,
- "python_seconds": 401.6,
+ "idol_seconds": 6.43,
+ "python_seconds": 457.24,
  "differences": {
   "derivation": 0,
   "final": 0,
