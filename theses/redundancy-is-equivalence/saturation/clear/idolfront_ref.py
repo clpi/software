@@ -31,7 +31,7 @@ def show(t):
     if isinstance(t, list):
         return "(list" + "".join(" " + show(x) for x in t) + ")" if t else "list"
     if len(t) == 1:
-        return t[0]
+        return "{}" if t[0] == "newtable" else t[0]
     return "(" + t[0] + "".join(" " + show(x) for x in t[1:]) + ")"
 
 

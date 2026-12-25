@@ -137,7 +137,7 @@ hextext: i64 = (o: i64, l: i64)
         d = c - 55
     v = v * 16 + d
     i = i + 1
-  fresh("{v}")
+  vfresh("{v}")
 
 ilex: i64 = (o: i64, l: i64)
   e: i64 = o + l
@@ -430,14 +430,14 @@ postfix: i64 = ()
         a = atom(t0)
         if ti < ntk and tk[ti] == 4 and tt[ti] == T_dot
           # a.b.c: the token texts joined by dots
-          s0: str = src:sub(tofs[t0], tofs[t0] + tlen[t0] - 1)
+          s0: str = tstr(t0)
           while ti < ntk and tk[ti] == 4 and tt[ti] == T_dot
             ti = ti + 1
             x: i64 = take(0)
             if UNS == 1
               return 0
-            s0 = s0 .. "." .. src:sub(tofs[x], tofs[x] + tlen[x] - 1)
-          a = atom(fresh(s0))
+            s0 = s0 .. "." .. tstr(x)
+          a = atom(vfresh(s0))
       else
         UNS = 1
         return 0
@@ -476,7 +476,7 @@ postfix: i64 = ()
           if UNS == 1
             return 0
           b1: i64 = sp
-          push(atom(fresh(":" .. src:sub(tofs[m], tofs[m] + tlen[m] - 1))))
+          push(atom(vfresh(":" .. tstr(m))))
           push(a)
           args(b1)
           if UNS == 1
@@ -796,7 +796,7 @@ iblock: i64 = (i0: i64, ind: i64)
 
 # ------------------------------------------------------------ files
 prtext: str = (t: i64)
-  src:sub(tofs[t], tofs[t] + tlen[t] - 1)
+  tstr(t)
 
 show: str = (n: i64)
   if nk[n] == 0
@@ -884,77 +884,83 @@ emitdef: i64 = (rel: str, no: i64, nlen: i64, ps: str)
   print("D\t" .. rel .. ":" .. nm .. "\t" .. ps .. "\t" .. sb)
   0
 
+# ---------------------------------------------------------------- texts
+# the operator, keyword and statement texts, interned once (after src is read)
+fronttexts: i64 = ()
+  T_neg = vfresh("neg")
+  T_not = vfresh("~")
+  T_add = vfresh("+")
+  T_mul = vfresh("*")
+  T_and = vfresh("&")
+  T_or = vfresh("|")
+  T_xor = vfresh("^")
+  T_sub = vfresh("-")
+  T_shl = vfresh("<<")
+  T_shr = vfresh(">>")
+  T_div = vfresh("//")
+  T_mod = vfresh("%")
+  T_idx = vfresh("idx")
+  T_call = vfresh("call")
+  T_list = vfresh("list")
+  T_assign = vfresh("assign")
+  T_store = vfresh("store")
+  T_loop = vfresh("loop")
+  T_if = vfresh("if")
+  T_return = vfresh("return")
+  T_expr = vfresh("expr")
+  T_stop = vfresh("stop")
+  T_newtable = vfresh("{}")
+  T_ite = vfresh("ite")
+  T_ne = vfresh("ne")
+  T_eq = vfresh("eq")
+  T_lt = vfresh("lt")
+  T_le = vfresh("le")
+  T_pow = vfresh("pow")
+  T_zero = vfresh("0")
+  T_one = vfresh("1")
+  T_dot = vfresh(".")
+  T_dsl = T_div
+  T_lsh = T_shl
+  T_rsh = T_shr
+  T_lte = vfresh("<=")
+  T_gte = vfresh(">=")
+  T_eqq = vfresh("==")
+  T_neq = vfresh("!=")
+  T_cat = vfresh("..")
+  T_plus = T_add
+  T_minus = T_sub
+  T_star = T_mul
+  T_pct = T_mod
+  T_bar = T_or
+  T_tilde = T_not
+  T_amp = T_and
+  T_hat = vfresh("^")
+  T_lt1 = vfresh("<")
+  T_gt1 = vfresh(">")
+  T_lp = vfresh("(")
+  T_rp = vfresh(")")
+  T_lb = vfresh("[")
+  T_rb = vfresh("]")
+  T_comma = vfresh(",")
+  T_colon = vfresh(":")
+  K_and = vfresh("and")
+  K_or = vfresh("or")
+  K_not = vfresh("not")
+  K_true = vfresh("true")
+  K_false = vfresh("false")
+  K_nil = vfresh("nil")
+  K_while = vfresh("while")
+  K_if = T_if
+  K_else = vfresh("else")
+  K_elif = vfresh("elif")
+  K_for = vfresh("for")
+  K_return = T_return
+  0
+
+# ---------------------------------------------------------------- driver
 src = stdin:read()
 srclen = src:len()
-T_neg = fresh("neg")
-T_not = fresh("~")
-T_add = fresh("+")
-T_mul = fresh("*")
-T_and = fresh("&")
-T_or = fresh("|")
-T_xor = fresh("^")
-T_sub = fresh("-")
-T_shl = fresh("<<")
-T_shr = fresh(">>")
-T_div = fresh("//")
-T_mod = fresh("%")
-T_idx = fresh("idx")
-T_call = fresh("call")
-T_list = fresh("list")
-T_assign = fresh("assign")
-T_store = fresh("store")
-T_loop = fresh("loop")
-T_if = fresh("if")
-T_return = fresh("return")
-T_expr = fresh("expr")
-T_stop = fresh("stop")
-T_newtable = fresh("newtable")
-T_ite = fresh("ite")
-T_ne = fresh("ne")
-T_eq = fresh("eq")
-T_lt = fresh("lt")
-T_le = fresh("le")
-T_pow = fresh("pow")
-T_zero = fresh("0")
-T_one = fresh("1")
-T_dot = fresh(".")
-T_dsl = T_div
-T_lsh = T_shl
-T_rsh = T_shr
-T_lte = fresh("<=")
-T_gte = fresh(">=")
-T_eqq = fresh("==")
-T_neq = fresh("!=")
-T_cat = fresh("..")
-T_plus = T_add
-T_minus = T_sub
-T_star = T_mul
-T_pct = T_mod
-T_bar = T_or
-T_tilde = T_not
-T_amp = T_and
-T_hat = fresh("^")
-T_lt1 = fresh("<")
-T_gt1 = fresh(">")
-T_lp = fresh("(")
-T_rp = fresh(")")
-T_lb = fresh("[")
-T_rb = fresh("]")
-T_comma = fresh(",")
-T_colon = fresh(":")
-K_and = fresh("and")
-K_or = fresh("or")
-K_not = fresh("not")
-K_true = fresh("true")
-K_false = fresh("false")
-K_nil = fresh("nil")
-K_while = fresh("while")
-K_if = T_if
-K_else = fresh("else")
-K_elif = fresh("elif")
-K_for = fresh("for")
-K_return = T_return
-
+fronttexts()
 ndefs: i64 = 0
 g_p: i64 = 1
 while g_p <= srclen

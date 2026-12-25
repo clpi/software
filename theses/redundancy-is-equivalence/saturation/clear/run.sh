@@ -68,5 +68,13 @@ FRONT_ID="$(mktemp --suffix=.id)"
 sed '/^# --* main$/,$d' clear/replay.id > "$FRONT_ID"
 cat clear/idolfront_main.id >> "$FRONT_ID"
 python3 clear/idolfront_check.py "$IDOL_BIN" "$FRONT_ID" "${IDOL_LIB:?set IDOL_LIB to the idol-lib checkout at 8e2a093}" results/clear/idolfront_check.json > /dev/null
-rm -f "$PROVE_ID" "$STORE_ID" "$LEARN_ID" "$COMPLETE_ID" "$SYNTH_ID" "$FRONT_ID"
+# the front end's symbolic execution and table pass: idolunits_main.id
+# joined after replay.id's library and idolfront_main.id's parser (cut
+# at its driver)
+UNITS_ID="$(mktemp --suffix=.id)"
+sed '/^# --* main$/,$d' clear/replay.id > "$UNITS_ID"
+sed '/^# --* driver$/,$d' clear/idolfront_main.id >> "$UNITS_ID"
+cat clear/idolunits_main.id >> "$UNITS_ID"
+python3 clear/idolunits_check.py "$IDOL_BIN" "$UNITS_ID" "$IDOL_LIB" results/clear/idolunits_check.json > /dev/null
+rm -f "$PROVE_ID" "$STORE_ID" "$LEARN_ID" "$COMPLETE_ID" "$SYNTH_ID" "$FRONT_ID" "$UNITS_ID"
 tail -1 results/clear/replay.txt

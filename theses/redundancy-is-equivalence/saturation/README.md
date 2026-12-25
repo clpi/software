@@ -3,6 +3,70 @@
 Everything here is stated inside the finite resolved bound: a finite
 set of terms, a finite rule set, finite witness points, finite fuel.
 
+## This round: the Idol-language front end entirely in Idol
+
+The components the rest of CLEAR reads for Idol code now come from Idol:
+parsing (last round), and now everything after it.
+
+- **Symbolic execution in Idol** (`clear/idolunits_main.id`, about 2,300
+  lines, joined after `clear/replay.id`'s library and
+  `clear/idolfront_main.id`'s parser). It takes every step
+  `exact/units.py` takes from a parsed definition to its components, in
+  the same order: pure helpers found in three rounds and inlined (at most
+  7 deep, refused when they store, end in a loop atom or do not return);
+  assignments substituted; ifs merged into `ite`, an if that returns part
+  way into the `ite` of the two results, and the bit-select form of
+  `ite`; loops made units of their own with their state and inputs;
+  loops a constant decides unrolled (up to 64 steps and a 60,000-node
+  tree); arrays a counted loop fills or rings read through their
+  schedule; calls to the file's other definitions named by a crc32 of the
+  definition's parsed form (Python's `repr`, reproduced byte for byte);
+  array reads made read inputs named by a crc32 of their text; and the
+  size filters. On all 384 files of idol-lib at 8e2a093 every component
+  is identical, character for character: 1,228 of 1,228, with the same
+  549 loop ids (`clear/idolunits_check.py`; Idol 2.5 s, Python 1.0 s).
+- **The constant-table pass in Idol**: `exact/tables.py`'s concrete
+  interpreter (tables as values, calls, its 3,000,000-step budget), its
+  generator search (a unit term of one input that reproduces a whole
+  table at every index) and `nf.zrange`'s range check, with exact big
+  integers (Python's are unbounded; Idol's are 30-bit limbs). 8 tables, 2
+  generators (crc32's and crc32c's), 5 reads rewritten, as in Python.
+- **The Idol half of comps.json is Idol's output.** Its 1,175 Idol rows,
+  the input of the store, learning, completion and residual search, are
+  exactly the rows the Idol program prints. comps.json was written with
+  the C units in the table pass's candidate pool too, so this also shows
+  no C unit changed an Idol component.
+- **Fuzz**: 300 random files per seed of the shapes the front end treats
+  apart (pure and impure helpers, ifs that return part way, constant,
+  data, fill and ring loops, nested loops, bit selects, tables with and
+  without a generator, reads inside and outside a table's range, a
+  top-level call that fails, one that runs out of the budget). Seeds
+  20261225, 7 and 99: every component identical (6,014, 5,876 and 5,649,
+  with 3,292, 3,358 and 3,226 loop ids; 139, 130 and 129 tables, of which
+  11, 5 and 11 have no generator).
+- **A front-end bug the port found.** `units.fold` turned a term with no
+  free names into the number `sem.ev` gives it, and `sem.ev` gives a call
+  one made-up interpretation. So a call with constant arguments became a
+  constant that is not its value: C's `%` is `(call cmod a b)`, and
+  `(call cmod 0 4)` became 9121. It happened 65 times in the C front end
+  on idol-lib, none of which reached a component. Fixed in both (a call
+  stays a call); all 2,035 components of the three languages are the same
+  before and after, so nothing downstream changes.
+- `clear/replay.id`'s library gains texts kept outside the input string
+  (`vfresh`, `tstr`): `fresh` copies the whole input for every new text,
+  which a front end making thousands of names cannot afford. Every CLEAR
+  program is rerun with it.
+
+Every CLEAR check is rerun (`clear/run.sh`, 1,466 s, idol `6c5e9fbf`):
+all unchanged but for timings, and `exact/gate_exact.py` is ALL PASS with
+89 gates.
+
+Not in Idol yet: the C front end (it runs gcc's preprocessor, then
+pycparser, whose parse errors drive a retry loop that names unknown
+types, then its own execution with C's integer types), the Python front
+end (CPython's own parser), the compiler baseline, and z3's runs that the
+checks compare against.
+
 ## This round: the whole-component recheck and the Idol parser in Idol
 
 - **The whole-component recheck runs in Idol.** `exact/synth.py` keeps a

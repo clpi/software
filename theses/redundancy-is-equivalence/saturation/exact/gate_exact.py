@@ -389,7 +389,7 @@ def main(d):
     cl = os.path.join(d, "clear")
     gate("CLEAR (Idol-native): results present", all(os.path.exists(os.path.join(cl, f)) for f in
          ("replay.txt", "controls.json", "routes_check.json", "nf_check.json", "nf_fuzz.json", "prove_check.json",
-          "store_check.json", "learn_check.json", "complete_check.json", "synth_check.json", "synth_ref.txt", "idolfront_check.json", "comps.json",
+          "store_check.json", "learn_check.json", "complete_check.json", "synth_check.json", "synth_ref.txt", "idolfront_check.json", "idolunits_check.json", "comps.json",
           "learn_steps.json", "compiler.txt")), "results/clear")
     if os.path.exists(os.path.join(cl, "replay.txt")) and os.path.exists(os.path.join(d, "store", "store_sealed.json")):
         line = open(os.path.join(cl, "replay.txt")).read().split()
@@ -491,6 +491,18 @@ def main(d):
              f"{F['corpus']['files']} files, {F['corpus']['same']}/{F['corpus']['python']} definitions identical "
              f"(Idol {F['corpus']['idol_seconds']} s); fuzz seed {F['fuzz']['seed']}: "
              f"{F['fuzz']['same']}/{F['fuzz']['python']} identical")
+        U = json.load(open(os.path.join(cl, "idolunits_check.json")))
+        Uf = U["fuzz"]
+        gate("CLEAR: Idol's front end runs every Idol definition as exact/units.py does (inlining, loops, "
+             "unrolling, schedules, qualified calls, the table pass, read inputs), and every fuzzed file; "
+             "the Idol half of comps.json is its output",
+             U["ok"] and U["identical"] == U["python_components"] == U["idol_components"] > 0
+             and U["comps_json_idol_rows_reproduced"] == U["comps_json_idol_rows"] > 0
+             and Uf["ok"] and Uf["identical"] == Uf["python_components"] == Uf["idol_components"] > 0,
+             f"{U['identical']}/{U['python_components']} components identical, {U['python_tables']}, "
+             f"{U['comps_json_idol_rows_reproduced']}/{U['comps_json_idol_rows']} comps.json rows "
+             f"(Idol {U['idol_seconds']} s, Python {U['python_seconds']} s); fuzz seed {Uf['seed']}: "
+             f"{Uf['identical']}/{Uf['python_components']} identical over {Uf['files']} files, {Uf['python_tables']}")
     rw = os.path.join(d, "rewrite.json")
     if os.path.exists(rw):
         R = json.load(open(rw))
