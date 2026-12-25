@@ -3,6 +3,50 @@
 Everything here is stated inside the finite resolved bound: a finite
 set of terms, a finite rule set, finite witness points, finite fuel.
 
+## This round: the whole-component recheck and the Idol parser in Idol
+
+- **The whole-component recheck runs in Idol.** `exact/synth.py` keeps a
+  rewrite only when the whole component, before against after, is proved
+  (normal form or z3, 20 s); the previous round left that step in Python.
+  Now `clear/synth_main.id` hands every rewritten component to Idol's
+  prover (inputs masked to their domains, as synth.py masks them) and
+  also replays the rewrite's certificate: every logged step is a
+  candidate Idol's prover proved for every value of its inputs, and
+  applying them in order to the component must give the rewritten one,
+  which proves the whole rewrite by congruence. All 606 certificates
+  replay. Idol's prover proves 589 of the 606 components whole, refutes
+  none, and leaves 17 (SHA-1, SHA-256, MD5 and murmur3 round loops,
+  which z3 settles in its 20 s; at 2 million conflicts a call Idol's CDCL
+  had not finished the 17 after 35 minutes). Idol keeps all 606: the 602 synth.py keeps,
+  identical, and 4 more synth.py drops because z3 gave up on them (the
+  two `color` hsl conversions, jaro score, murmur3 hash.loop1:h), which
+  Idol's prover proves whole. Cycles 23,517 to 17,457 (synth.py 17,530).
+- **Uninterpreted calls in Idol's solver** (`clear/prove_main.id`). A
+  call to a function the component does not define was left undecided;
+  now each application is a fresh value tied to every other application
+  of the same function by Ackermann's constraints (equal arguments give
+  equal results), which is what z3's uninterpreted functions mean. That
+  took Idol's whole-component proofs from 552 to 589. The store's 460
+  rules, the learning and the completion checks are rerun with it and
+  unchanged.
+- **The Idol-language front end's parser in Idol**
+  (`clear/idolfront_main.id`): idol_defs, iblock and iparse from
+  `exact/units.py` (definitions, indentation blocks, while, for, if and
+  else, return, assignments and table stores, and the expression grammar
+  with Lua 5.3 precedence, hex and zero-padded numbers, dotted names,
+  method calls and powers, and every case that stops a statement).
+  `clear/idolfront_check.py` compares it with Python on all 384 `.id`
+  files of idol-lib at 8e2a093: all 1,134 definitions identical (Idol
+  0.97 s), and on 1,187 fuzzed definitions built from the grammar's
+  corner cases (seed 20261225): all identical. The symbolic execution
+  that turns parsed definitions into components (inlining, loops,
+  unrolling, array schedules, tables) is still Python, so the
+  components the store reads still come from Python.
+
+Not in Idol yet: that symbolic execution, the C and Python front ends
+(which need a C preprocessor and parser, and Python's own parser), the
+compiler baseline, and z3's runs that the checks compare against.
+
 ## This round: the residual search in Idol, and the store rerun with the prover fix
 
 The last part of the enumeration round that still ran only in Python,

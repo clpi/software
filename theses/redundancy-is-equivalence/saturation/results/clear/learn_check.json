@@ -21,9 +21,9 @@
     "S": 473
    },
    "seconds": {
-    "python_tries": 0.3,
-    "idol_tries": 1.12,
-    "idol_prove": 13.5
+    "python_tries": 0.2,
+    "idol_tries": 1.15,
+    "idol_prove": 15.2
    },
    "rules": {
     "recorded": 35,
@@ -57,8 +57,8 @@
    },
    "seconds": {
     "python_tries": 0.1,
-    "idol_tries": 0.9,
-    "idol_prove": 125.5
+    "idol_tries": 0.72,
+    "idol_prove": 134.9
    },
    "rules": {
     "recorded": 86,

@@ -739,6 +739,10 @@ vmemo = {}
 vmep = {}
 BOK: i64 = 1
 
+apnode = {}
+apres = {}
+nap: i64 = 0
+
 blast: i64 = (t: i64)
   if bmep[t] == qep
     return bmemo[t]
@@ -760,6 +764,19 @@ blast2: i64 = (t: i64)
       vmemo[x] = bvinput()
     return vmemo[x]
   h: i64 = nop[t]
+  if h == T_call
+    # an uninterpreted call: a fresh value, tied to every other application
+    # of the same function by Ackermann's constraints in satrule (equal
+    # arguments give equal results), as z3's uninterpreted function does
+    j: i64 = 1
+    while j < nk[t]
+      blast(kid(t, j))
+      j = j + 1
+    rc: i64 = bvinput()
+    apnode[nap] = t
+    apres[nap] = rc
+    nap = nap + 1
+    return rc
   if nk[t] == 1
     a: i64 = blast(kid(t, 0))
     if h == T_neg
@@ -1247,6 +1264,7 @@ satrule: i64 = (lhs: i64, rhs: i64)
   SATMODE = 0
   if OK == 0
     return 2
+  nap = 0
   ba: i64 = blast(a)
   bb: i64 = blast(b)
   if BOK == 0 or ABIG == 1
@@ -1254,6 +1272,23 @@ satrule: i64 = (lhs: i64, rhs: i64)
   nroots = 0
   roots[nroots] = bveq(ba, bb) ~ 1
   nroots = nroots + 1
+  # Ackermann: two applications of one function to equal arguments are equal
+  i1: i64 = 0
+  while i1 < nap
+    i2: i64 = i1 + 1
+    while i2 < nap
+      x1: i64 = apnode[i1]
+      x2: i64 = apnode[i2]
+      if nop[kid(x1, 0)] == nop[kid(x2, 0)] and nk[x1] == nk[x2]
+        e: i64 = 1
+        j: i64 = 1
+        while j < nk[x1]
+          e = andl(e, bveq(blast(kid(x1, j)), blast(kid(x2, j))))
+          j = j + 1
+        roots[nroots] = orl(e ~ 1, bveq(apres[i1], apres[i2]))
+        nroots = nroots + 1
+      i2 = i2 + 1
+    i1 = i1 + 1
   i: i64 = 0
   while i < npr
     k: i64 = prk[i]

@@ -1405,6 +1405,20 @@ jsonof: str = (n: i64)
 
 nrules: i64 = 0
 
+# a whole component as the prover's JSON, each variable masked to its
+# domain as exact/synth.py's masked_inputs does (names stay symbolic)
+jsonw: str = (n: i64)
+  if nk[n] == 0
+    if dst[nop[n]] == cep
+      return maskj(dval[nop[n]], "\"" .. show(n) .. "\"")
+    return "\"" .. show(n) .. "\""
+  s0: str = "[\"" .. src:sub(tofs[nop[n]], tofs[nop[n]] + tlen[nop[n]] - 1) .. "\""
+  i: i64 = 0
+  while i < nk[n]
+    s0 = s0 .. ", " .. jsonw(kid(n, i))
+    i = i + 1
+  s0 .. "]"
+
 addprove: i64 = (q: i64, t: i64)
   pep = pep + 1
   pjob = q
@@ -1575,6 +1589,46 @@ rw: i64 = (t: i64)
     pending = pending + 1
   t2
 
+# the rewrite's certificate, checked again: starting from the component,
+# replace each logged subterm by its proved candidate, in log order; the
+# result must be the rewritten component. Every logged step is a candidate
+# Idol's prover proved for every value of its inputs (masked to their
+# domains), so the chain proves the whole rewrite by congruence.
+rep: i64 = (n: i64, f: i64, t: i64)
+  if n == f
+    return t
+  if nk[n] == 0
+    return n
+  b: i64 = sp
+  ch: i64 = 0
+  i: i64 = 0
+  while i < nk[n]
+    x: i64 = rep(kid(n, i), f, t)
+    if x != kid(n, i)
+      ch = 1
+    push(x)
+    i = i + 1
+  r: i64 = n
+  if ch == 1
+    r = mk(nop[n], b, nk[n])
+  sp = b
+  r
+
+chain: i64 = (t0: i64, t2: i64)
+  cur: i64 = t0
+  i: i64 = 0
+  while i < nlog
+    q: i64 = plan(logf[i])
+    if q < 0 or jcand[q] != logt[i] or ikv[jks[q]] != 1
+      return 0
+    # a subterm met twice is logged twice: its first step already
+    # replaced every copy
+    cur = rep(cur, logf[i], logt[i])
+    i = i + 1
+  if cur == t2
+    return 1
+  0
+
 # ------------------------------------------------------------ run
 src = stdin:read()
 srclen = src:len()
@@ -1708,6 +1762,10 @@ while g_c != 0
     g_o1: i64 = ucost(g_t0)
     g_o2: i64 = ucost(g_t2)
     print("W\t" .. g_st .. "\t{g_c1}\t{g_c2}\t{g_o1}\t{g_o2}\t" .. show(g_t0) .. "\t" .. show(g_t2))
+    # the whole component, before against after, for the prover (the
+    # whole-component recheck synth.py's main makes before it keeps a rewrite)
+    print("Q\t\{\"family\": \"term\", \"id\": \"w{g_nw}\", \"site\": \"" .. g_st .. "\", \"rule\": \{\"lhs\": " .. jsonw(g_t0) .. ", \"rhs\": " .. jsonw(g_t2) .. ", \"premises\": []}}")
+    print("C\t" .. g_st .. "\t{chain(g_t0, g_t2)}")
     g_li: i64 = 0
     while g_li < nlog
       print("L\t" .. g_st .. "\t" .. show(logf[g_li]) .. "\t" .. show(logt[g_li]))
