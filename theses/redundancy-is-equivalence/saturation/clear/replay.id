@@ -42,12 +42,23 @@ tval = {}
 mix: i64 = (h: i64, b: i64)
   (h ~ b) * 1099511628211
 
+# a text made by vfresh lives in vbytes, at offsets from VBASE on: no
+# copy of src is made for it (fresh appends to src, copying all of it)
+vbytes = {}
+vlen: i64 = 0
+VBASE: i64 = 4611686018427387904
+
+tbyte: i64 = (i: i64)
+  if i >= VBASE
+    return vbytes[i - VBASE]
+  src:byte(i)
+
 same: i64 = (a: i64, al: i64, b: i64, bl: i64)
   if al != bl
     return 0
   i: i64 = 0
   while i < al
-    if src:byte(a + i) != src:byte(b + i)
+    if tbyte(a + i) != tbyte(b + i)
       return 0
     i = i + 1
   1
@@ -56,20 +67,20 @@ same: i64 = (a: i64, al: i64, b: i64, bl: i64)
 classify: i64 = (t: i64)
   o: i64 = tofs[t]
   l: i64 = tlen[t]
-  c: i64 = src:byte(o)
+  c: i64 = tbyte(o)
   if c == 63
     return 2
   if c == 36
     return 3
   i: i64 = o
-  while i < o + l and src:byte(i) == 45
+  while i < o + l and tbyte(i) == 45
     i = i + 1
   if i >= o + l
     return 0
   neg: i64 = i - o
   v: i64 = 0
   while i < o + l
-    d: i64 = src:byte(i)
+    d: i64 = tbyte(i)
     if d < 48 or d > 57
       return 0
     v = v * 10 + d - 48
@@ -117,6 +128,52 @@ fresh: i64 = (s: str)
   src = src .. s
   srclen = src:len()
   text(o, l)
+
+# fresh without touching src: the bytes go to vbytes
+vfresh: i64 = (s: str)
+  l: i64 = s:len()
+  h: i64 = 1469598103934665603
+  i: i64 = 1
+  while i <= l
+    h = mix(h, s:byte(i))
+    i = i + 1
+  q: i64 = h & tmask
+  while ttab[q + 1] != 0
+    t: i64 = ttab[q + 1]
+    if th[t] == h and tlen[t] == l
+      k: i64 = 0
+      ok: i64 = 1
+      while k < l and ok == 1
+        if tbyte(tofs[t] + k) != s:byte(k + 1)
+          ok = 0
+        k = k + 1
+      if ok == 1
+        return t
+    q = (q + 1) & tmask
+  o: i64 = VBASE + vlen
+  k2: i64 = 1
+  while k2 <= l
+    vbytes[vlen] = s:byte(k2)
+    vlen = vlen + 1
+    k2 = k2 + 1
+  nt = nt + 1
+  tofs[nt] = o
+  tlen[nt] = l
+  th[nt] = h
+  ttab[q + 1] = nt
+  tkind[nt] = classify(nt)
+  nt
+
+# a text as a string
+tstr: str = (t: i64)
+  if tofs[t] < VBASE
+    return src:sub(tofs[t], tofs[t] + tlen[t] - 1)
+  s0: str = ""
+  i: i64 = 0
+  while i < tlen[t]
+    s0 = s0 .. (vbytes[tofs[t] - VBASE + i]):char()
+    i = i + 1
+  s0
 
 # ------------------------------------------------------------ terms
 # hash-consed: equal terms are the same node, so equality is one compare

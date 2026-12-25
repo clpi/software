@@ -266,9 +266,20 @@ UNROLL = 64        # iterations a constant-bound loop is unrolled to
 TREE = 60000       # largest unrolled term, counted as a tree (its DAG is far smaller)
 
 
+def has_call(t):
+    if isinstance(t, str):
+        return False
+    if t[0] in ("call", "pycall"):
+        return True
+    return any(has_call(x) for x in t[1:])
+
+
 def fold(t, lang):
-    """A term with no free names is the constant it evaluates to."""
-    if isinstance(t, str) or names(t, set()):
+    """A term with no free names is the constant it evaluates to. A call
+    is opaque even with constant arguments: sem.ev's value for it is one
+    interpretation of an uninterpreted function, not the function's value
+    (C's % is (call cmod a b): (call cmod 0 4) is 0, not ev's 9121)."""
+    if isinstance(t, str) or names(t, set()) or has_call(t):
         return t
     from sem import ev, evz
     try:
