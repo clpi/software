@@ -25,8 +25,8 @@
  "equal_by_idol_only": 14,
  "equal_by_idol_only_on_unproved_pairs": 0,
  "decided_by_python_only": 0,
- "idol_seconds": 0.91,
- "python_seconds": 23.67,
+ "idol_seconds": 0.74,
+ "python_seconds": 0.5,
  "first_mismatches": [
   6572,
   11215,

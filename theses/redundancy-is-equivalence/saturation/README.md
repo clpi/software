@@ -3,6 +3,100 @@
 Everything here is stated inside the finite resolved bound: a finite
 set of terms, a finite rule set, finite witness points, finite fuel.
 
+## This round: the residual search in Idol, and the store rerun with the prover fix
+
+The last part of the enumeration round that still ran only in Python,
+the residual search on what the rules leave, now runs in Idol, and the
+store is rerun from scratch with the `exact/rules.py` split fix the
+previous round found. Every check below is in `clear/run.sh` and the
+gate (`exact/gate_exact.py`: ALL PASS, 87 gates), with idol
+`6c5e9fbf` (sha256 `e5da4a8a...14c5`, `results/clear/compiler.txt`).
+
+- **Residual search in Idol** (`clear/synth_main.id`, 1,500 lines, after
+  `clear/replay.id`'s library and `clear/ranges.id`). It builds the
+  enumeration libraries exactly as `exact/synth.py` does: the same
+  sample inputs (Python's MT19937 and `randint`, reproduced), the same
+  64-bit semantics, the same two hash tables per behaviour (checked
+  equal), the same per-level ordering by (hash, hash, cost, row), and
+  looks every residual subterm up. `clear/synth_ref.py` runs the Python
+  side of the same plan (`results/clear/synth_ref.txt`). On all 2,952
+  subterms Idol finds the same candidate, or none, as Python: 0
+  differing. Idol 349 s, Python 1,531 s (the Python run shared the
+  machine with other jobs, so its time is an upper bound).
+- **Proofs and rewriting in Idol too.** `clear/synth_check.py` loops
+  Idol's search, Idol's prover (its own normal form and CDCL solver, no
+  z3, 20,000 conflicts a call) and Idol's rewriting until nothing new is
+  found (11 passes: 1,205, 556, 236, 105, 45, 19, 9, 5, 3, 1, 0 new
+  candidates). It finds all 1,765 candidates `synth.json` records, each
+  identical. Idol proves 1,721 of them (137 by trying every value: a
+  candidate whose inputs are all 8- or 16-bit variables, up to 2^24
+  values, is decided by evaluating it on each), refutes 9 and leaves 35.
+  It proves none that z3 refutes and refutes none z3 proves. Its
+  rewriting gives all 602 recorded rewrites identically, and 4 more
+  Python's whole-function recheck rejects (Idol has no whole recheck
+  yet): `color` bench/realize hsl, jaro score and murmur3 hash.loop1:h.
+  Cycles 23,517 to 17,460.
+- **Idol's solver divides by any constant** (`clear/prove_main.id`,
+  `bvdivc`): floored `//` and `%` by a constant that is not a power of
+  two were left undecided before; they are now bit-blasted (restoring
+  division and sign fixes). 1,500 random `(// a d)` and `(% a d)` rules
+  against Python's floored semantics with wrapping: every verdict right.
+- **The residual search fits in memory** (`exact/synth.py`). A library
+  kept every behaviour key of its last level; the 19-leaf one held 4.2 GB
+  and the store rerun ran out at 13.6 GB. It now keeps terms only for
+  the keys some subterm asks for, and counts every behaviour without
+  keeping it: 1.3 GB for that library, 3.3 GB for the largest (26
+  leaves). A test (`library_wanted`) checks the two give the same
+  answers, and a rerun of `synth.py` gives every rewrite as committed.
+  `synth.json` gains a `candidates` list (all 2,202, before proof); its
+  stats now count each library once (1,001, was 2,026 counting
+  rebuilds).
+- **The store's last stage fits in memory.** The rerun was killed at
+  12.7 GB in its last stage. Stage marks (`stage`, RSS and seconds on
+  stderr) put it in the loop-matching feedback, and running each of the
+  609 loop pairs alone under a 2.5 GB watchdog found 2 (CRC-style loops,
+  23 KB terms) where `exact/nf.py` built atom keys far past its 200,000
+  character limit before checking it. The limit is now checked as each
+  key is built: both pairs give no key in 0.01 s at 48 MB (they did not
+  have one before either: the final key would have been over the limit).
+  Python's normal form still agrees with Idol's on all 23,932 recorded
+  pairs and 6,000 random ones.
+- **The store can resume before its last stage.** With `STORE_STAGE`
+  set, `store.py` writes its state after completion as plain JSON (no
+  pickle), and `--finish-from FILE` runs the last stage alone. The rerun
+  saved it after 1 h 51 min; the last stage then ran alone in 26 min,
+  peak 0.7 GB. `store_run.json` records 8,230 s for the whole run.
+
+**The store, rerun with the split fix and deterministic orders.**
+`store_sealed.json` is byte for byte as committed. The rules change:
+round 0 learns 35 + 86 rules (was 34 + 86: the rule z3 wrongly refuted
+now gets in), the corpus fixpoint has 136 rules (was 135), completion
+finds 2,979 overlaps, 1,603 probes, 1,226 diverging, 1,335 steps, adds
+324 rules (136 to 460, was 288 to 423) and leaves 746 diverging (was
+777). Loop matching feedback: 6 proved, 21 refuted, 582 undecided (was
+5, 20, 584; the solver's 20 s timeout moves these by a few between
+runs). Routes: 144 frontier routes (was 145); appending the 324
+completion rules improves the best route for 12 of the 73 equalities
+(was 3); 29,200 and 1,039,170 selections agree. Every number in the
+rounds below that counts store rules (423, 288, 135, 2,953 and the
+like) is from the earlier store; the gate checks these new ones.
+
+**Idol now matches the store exactly.** On the new store Idol's learner
+gives learn()'s 35 and 86 rules in the same order, with no extra rule.
+Idol's completion gives the same counts and all 324 rules in the same
+order (store.py now breaks ties by cost, then text, as Idol does), plus
+one more z3 cannot settle: `(- (^ (- ?0 (* ?0 ?0)) $0) (- ?0 (* ?0
+?0))) -> (- (#t id $0) (<< (#t dec $0) (#t id $0)))` under pow2 and
+lowmask on $0 ($0 can only be 1, and x - x^2 is always even, so both
+sides are 1); z3 says unknown at 3 s and 8 s. Idol proves all 460 store
+rules in 13.1 s, replays all 73 certificates, and rewrites all 1,795
+components as store.py does (6.3 s against 540 s). Idol's completion
+takes 118 s, store.py's 778 s.
+
+Not in Idol yet: the front ends (the Idol, C and Python parsers in
+`exact/units.py`), the compilers' baseline, z3's own runs that the
+checks compare against, and the whole-function recheck after rewriting.
+
 ## This round: the store's search in Idol (rewriting, rule learning and completion)
 
 The store search (`exact/store.py`) rewrites components with its rules

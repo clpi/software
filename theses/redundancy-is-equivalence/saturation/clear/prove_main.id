@@ -5,7 +5,8 @@
 # Idol's own exact normal form and no solver, where exact/rules.py used
 # z3 over 64-bit vectors.
 #
-# stdin: results/store/store.json. For each term rule, lhs -> rhs under its
+# stdin: results/store/store.json (or any {"entries": [...]}, with an
+# optional "conflicts" budget per solver call). For each term rule, lhs -> rhs under its
 # premises, it prints P (proved for every value of every hole and
 # parameter that meets the premises), R (refuted: the solver found values
 # meeting every premise where the two sides differ) or N (not decided
@@ -614,6 +615,79 @@ bvshift: i64 = (a: i64, s: i64, kind: i64)
     k = k + 1
   x
 
+bvneg: i64 = (a: i64)
+  bvadd(bvnot(a), bvconst(0), 1)
+
+bvmux: i64 = (c: i64, x: i64, y: i64)
+  r: i64 = bvnew()
+  i: i64 = 0
+  while i < 64
+    bits[r + i] = mux(c, bits[x + i], bits[y + i])
+    i = i + 1
+  r
+
+# floored division (want 1) or remainder (want 0) of a by a constant
+# d other than 0, as sem.ev: |a| divided by |d| unsigned (a shift and a
+# mask for a power of two, else restoring division), signs applied to
+# the truncated quotient and remainder, then a nonzero remainder whose
+# sign differs from d's moves the quotient down one and the remainder
+# up by d. d = -1 gives -a (wrapping) and 0.
+bvdivc: i64 = (a: i64, d: i64, want: i64)
+  sa: i64 = bits[a + 63]
+  ua: i64 = bvmux(sa, bvneg(a), a)
+  dd: i64 = d
+  if d < 0
+    dd = 0 - d
+  uq: i64 = bvnew()
+  ur: i64 = bvnew()
+  i: i64 = 0
+  if (dd & (dd - 1)) == 0
+    k: i64 = 0
+    while k < 63 and (1 << k) != dd
+      k = k + 1
+    while i < 64
+      bits[uq + i] = 0
+      if i + k < 64
+        bits[uq + i] = bits[ua + i + k]
+      bits[ur + i] = 0
+      if i < k
+        bits[ur + i] = bits[ua + i]
+      i = i + 1
+  else
+    dv: i64 = bvconst(dd)
+    r: i64 = bvconst(0)
+    i = 63
+    while i >= 0
+      r2: i64 = bvnew()
+      bits[r2] = bits[ua + i]
+      j: i64 = 1
+      while j < 64
+        bits[r2 + j] = bits[r + j - 1]
+        j = j + 1
+      df: i64 = bvsub(r2, dv)
+      ge: i64 = CARRY
+      bits[uq + i] = ge
+      r = bvmux(ge, df, r2)
+      i = i - 1
+    i = 0
+    while i < 64
+      bits[ur + i] = bits[r + i]
+      i = i + 1
+  # truncated: the quotient negative when the signs differ, the
+  # remainder with a's sign
+  neg: i64 = sa
+  if d < 0
+    neg = sa ~ 1
+  tq: i64 = bvmux(neg, bvneg(uq), uq)
+  tr: i64 = bvmux(sa, bvneg(ur), ur)
+  wrong: i64 = bits[tr + 63]
+  if d < 0
+    wrong = bits[tr + 63] ~ 1
+  fix: i64 = andl(bvanyset(tr), wrong)
+  if want == 1
+    return bvmux(fix, bvsub(tq, bvconst(1)), tq)
+  bvmux(fix, bvadd(tr, bvconst(d), 0), tr)
+
 bvanyset: i64 = (a: i64)
   r: i64 = 0
   i: i64 = 0
@@ -737,7 +811,8 @@ blast2: i64 = (t: i64)
     bvsub(a2, b2)
     return bvbool(CARRY ~ 1)
   if h == T_div or h == T_mod
-    # a constant divisor 2^k (k >= 0) or 0; anything else is not done here
+    # a constant divisor: 2^k (k >= 0) by a shift or a mask, 0, or any
+    # other by bvdivc; a divisor that is not constant is not done here
     dv2: i64 = bvval(b2)
     if CONSTOK == 0
       BOK = 0
@@ -751,8 +826,9 @@ blast2: i64 = (t: i64)
       if h == T_div
         return bvshift(a2, bvconst(k), 1)
       return bvbit(a2, bvconst(dv2 - 1), 0)
-    BOK = 0
-    return bvconst(0)
+    if h == T_div
+      return bvdivc(a2, dv2, 1)
+    return bvdivc(a2, dv2, 0)
   BOK = 0
   bvconst(0)
 
@@ -1319,6 +1395,10 @@ while m_i <= numn
 pos = 1
 m_s: i64 = jval()
 m_e: i64 = jfirst[jget(m_s, "entries")]
+# an optional "conflicts": the solver's budget per call (default 200,000)
+m_bj: i64 = jget(m_s, "conflicts")
+if m_bj != 0
+  SATCONF = tval[jtext(m_bj)]
 m_rules: i64 = 0
 m_proved: i64 = 0
 m_sym: i64 = 0

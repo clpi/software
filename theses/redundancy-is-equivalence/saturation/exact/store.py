@@ -55,6 +55,8 @@ matching: component pairs the matcher could not prove, retried after the
 store normalizes both sides.
 
 Usage: python3 store.py SYNTH.json OUT_DIR IDOL_LIB ROOT ... [-- UNKNOWN.jsonl]
+With STORE_STAGE=FILE set, the state before the last stage is written
+there as JSON; --finish-from FILE runs that last stage alone from it.
 """
 
 import ctypes
@@ -302,7 +304,9 @@ def normal_forms(t, doms, strats):
 def localize(t, doms, strats):
     """The smallest subterm whose normal forms differ in cost, with them."""
     best = None
-    for s in sorted(subterms(t, set()), key=lambda x: cost(x)):
+    # ties in sexpr order: subterms() is a set, so cost alone left the
+    # pick to string hashing (PYTHONHASHSEED); clear/complete_main.id does the same
+    for s in sorted(subterms(t, set()), key=lambda x: (cost(x), sexpr(x))):
         if isinstance(s, str) or s[0] not in OPS:
             continue
         nfs = normal_forms(s, doms, strats)
@@ -386,7 +390,7 @@ def divergence_steps(items, strats, cap=400):
             continue
         s, lnfs = loc
         cheap = min(lnfs.values(), key=lambda x: (cost(x), sexpr(x)))
-        for x in set(lnfs.values()):
+        for x in dict.fromkeys(lnfs.values()):   # strategy order, not set order
             if cost(x) > cost(cheap):
                 steps.append({"a": x, "b": cheap, "doms": d, "site": site})
         if len(steps) >= cap:
@@ -564,6 +568,11 @@ def main():
             sys.exit("--discovered needs a file")
         disc = args[i + 1]
         args = args[:i] + args[i + 2:]
+    stage = None
+    if "--finish-from" in args:
+        i = args.index("--finish-from")
+        stage = args[i + 1]
+        args = args[:i] + args[i + 2:]
     synth_p, out_dir, idol = args[:3]
     roots = args[3:]
     os.makedirs(out_dir, exist_ok=True)
@@ -589,6 +598,11 @@ def main():
             if st.get("proof") in ("nf", "solver"):
                 steps0.append({"a": parse(st["from"]), "b": parse(st["to"]), "doms": d, "site": r["site"]})
 
+    if stage:
+        store, entries, rounds, disc_ids, sealed_before, completion, before = _load_stage(stage)
+        t0 -= before  # wall_s then covers the run that saved the stage too
+        return _finish(store, entries, rounds, disc_ids, sealed_before, completion, held, unk, out_dir, t0,
+                       "completion")
     store, entries, rounds, disc_ids, sealed_before = _stage0(steps0, held, disc, t0)
     resumed = None
 
@@ -620,8 +634,45 @@ def main():
 
     completion = _complete(store, entries)
     print(json.dumps({"completion": completion}), flush=True)
+    if os.environ.get("STORE_STAGE"):
+        _save_stage(os.environ["STORE_STAGE"], store, entries, rounds, disc_ids, sealed_before, completion,
+                    time.time() - t0)
     _release()
     return _finish(store, entries, rounds, disc_ids, sealed_before, completion, held, unk, out_dir, t0, resumed)
+
+
+# The state before the last stage, as plain JSON (no code can run from it),
+# so the last stage can be run again alone with --finish-from.
+def _tup(x):
+    return tuple(_tup(y) for y in x) if isinstance(x, list) else x
+
+
+def _save_stage(path, store, entries, rounds, disc_ids, sealed_before, completion, seconds):
+    rules = [{k: v for k, v in r.items() if not k.startswith("_")} for r in store.values()]
+    with open(path, "w") as f:
+        json.dump({"rules": rules, "entries": entries, "rounds": rounds, "disc_ids": sorted(disc_ids),
+                   "sealed_before": sealed_before, "completion": completion, "seconds": round(seconds, 1)}, f)
+
+
+def _load_stage(path):
+    S = json.load(open(path))
+    store = {}
+    for r in S["rules"]:
+        for k in ("lhs", "rhs", "choice", "premises"):
+            r[k] = _tup(r[k])
+        store[rule_key(r)] = r
+    return (store, S["entries"], S["rounds"], set(S["disc_ids"]), S["sealed_before"], S["completion"],
+            S.get("seconds", 0))
+
+
+def _mark(stage, t0):
+    """A line on stderr: the stage reached, the process's RSS and time."""
+    try:
+        rss = int(open("/proc/self/statm").read().split()[1]) * os.sysconf("SC_PAGE_SIZE") >> 20
+    except OSError:
+        rss = -1
+    print(json.dumps({"stage": stage, "rss_mb": rss, "seconds": round(time.time() - t0, 1)}), file=sys.stderr,
+          flush=True)
 
 
 def _stage0(steps0, held, disc, t0):
@@ -700,9 +751,11 @@ def _release():
 
 
 def _finish(store, entries, rounds, disc_ids, sealed_before, completion, held, unk, out_dir, t0, resumed):
+    _mark("finish", t0)
     final = list(store.values())
     strats = strategies(final, seed=99)
     sealed_after = measure(held, final, strats)
+    _mark("measured", t0)
 
     # every rewritten sealed component, proved whole against its original
     # every rewritten sealed component, proved whole against its original:
@@ -737,6 +790,7 @@ def _finish(store, entries, rounds, disc_ids, sealed_before, completion, held, u
             checked["rejected"] += 1
         c_after += cost(t)
 
+    _mark("sealed rewrites checked", t0)
     # rules then enumeration on the sealed half, every output checked whole
     t2 = time.time()
     sy = Synth()
@@ -745,6 +799,7 @@ def _finish(store, entries, rounds, disc_ids, sealed_before, completion, held, u
     for _, x, d in pre:
         jobs += [(y, d) for y in subterms(x, set())]
     sy.prepare(jobs)
+    _mark("enumeration prepared", t0)
     c_rs, rs_chk = 0, {"checked": 0, "rejected": 0}
     for t, x, d in pre:
         y = sy.rewrite(x, d, [])
@@ -763,6 +818,7 @@ def _finish(store, entries, rounds, disc_ids, sealed_before, completion, held, u
                     y = t
         c_rs += min(cost(t), cost(y))
     rs_s = time.time() - t2
+    _mark("rules then enumeration", t0)
 
     # the store fed back into loop matching
     feed = None
@@ -785,6 +841,7 @@ def _finish(store, entries, rounds, disc_ids, sealed_before, completion, held, u
             else:
                 feed["still_unknown"] += 1
 
+    _mark("loop feedback", t0)
     comp_dir = os.path.normpath(os.path.join(HERE, "..", "..", "composition"))
     entries += pc_entries(comp_dir)
     entries += unit_entries(os.path.join(HERE, "..", "results", "loops", "loops.json"))

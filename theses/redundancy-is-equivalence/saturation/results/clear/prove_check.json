@@ -1,30 +1,30 @@
 {
- "rules": 423,
+ "rules": 460,
  "idol_exit": 0,
- "idol_summary": "rules 423 skipped 0 proved 423 nf_symbolic 9 sat_symbolic 80 cases 82656 sat_cases 47166 refuted 0 capped 3 sat_calls 47246 gates 20553 terms 310129 tuples 879367",
- "idol_seconds": 12.02,
- "proved": 423,
+ "idol_summary": "rules 460 skipped 0 proved 460 nf_symbolic 9 sat_symbolic 84 cases 97304 sat_cases 58334 refuted 0 capped 6 sat_calls 58418 gates 693 terms 379654 tuples 1028484",
+ "idol_seconds": 13.13,
+ "proved": 460,
  "not_proved": [],
- "mutants": 405,
+ "mutants": 444,
  "mutant_kinds": {
-  "hole": 67,
+  "hole": 59,
   "operator": 116,
-  "premise": 113,
+  "premise": 131,
   "regression": 2,
-  "template": 107
+  "template": 136
  },
  "mutant_idol_exit": 0,
- "mutant_idol_summary": "rules 405 skipped 0 proved 45 nf_symbolic 0 sat_symbolic 3 cases 10012 sat_cases 877 refuted 357 capped 3 sat_calls 1237 gates 68 terms 37600 tuples 50340",
- "mutant_idol_seconds": 17.95,
- "mutant_z3_seconds": 25.58,
+ "mutant_idol_summary": "rules 444 skipped 0 proved 53 nf_symbolic 1 sat_symbolic 3 cases 8441 sat_cases 1557 refuted 389 capped 5 sat_calls 1949 gates 68 terms 28261 tuples 34583",
+ "mutant_idol_seconds": 24.27,
+ "mutant_z3_seconds": 18.27,
  "verdicts": {
-  "idol R / z3 refuted": 357,
-  "idol N / z3 refuted": 3,
-  "idol P / z3 proved": 45
+  "idol R / z3 refuted": 389,
+  "idol N / z3 refuted": 2,
+  "idol P / z3 proved": 53
  },
- "z3_refuted": 360,
- "z3_refuted_idol_rejects": 360,
- "z3_refuted_idol_refutes": 357,
+ "z3_refuted": 391,
+ "z3_refuted_idol_rejects": 391,
+ "z3_refuted_idol_refutes": 389,
  "idol_refutes_z3_proves": [],
  "false_proofs": [],
  "ok": true

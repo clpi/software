@@ -4,16 +4,16 @@
   "1": {
    "equalities": 73,
    "routes": 854,
-   "frontier": 145,
-   "with_ties": 627,
+   "frontier": 144,
+   "with_ties": 577,
    "arrivals_equal_cold": 73,
    "selections_agree": [
     67160,
     67160
    ],
    "orders": 52560,
-   "sum_weights": -3735742465758528105,
-   "sum_orders": -482295588634806100,
+   "sum_weights": -222932930744706913,
+   "sum_orders": -5632003860943263252,
    "gate_axioms": [
     0,
     0
@@ -51,10 +51,10 @@
   "1": {
    "equalities": 73,
    "routes": 854,
-   "frontier": 145,
-   "with_ties": 627,
-   "sum_weights": -3735742465758528105,
-   "sum_orders": -482295588634806100,
+   "frontier": 144,
+   "with_ties": 577,
+   "sum_weights": -222932930744706913,
+   "sum_orders": -5632003860943263252,
    "gate_axioms": [
     0,
     0

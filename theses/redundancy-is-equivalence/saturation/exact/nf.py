@@ -80,6 +80,8 @@ def const(c):
 
 
 def atom(key):
+    if len(key) > KEYMAX:
+        raise TooBig  # a key past KEYMAX makes no key (as key_of), checked as it is built
     return {((key, 1),): 1}
 
 

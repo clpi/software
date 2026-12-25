@@ -5,9 +5,9 @@
    "source": "enumeration steps",
    "steps": 8638,
    "groups": 115,
-   "rules_added": 34,
-   "rules_total": 34,
-   "seconds": 671.3
+   "rules_added": 35,
+   "rules_total": 35,
+   "seconds": 805.8
   },
   {
    "round": 0,
@@ -15,8 +15,8 @@
    "steps": 585,
    "groups": 273,
    "rules_added": 86,
-   "rules_total": 120,
-   "seconds": 240.8,
+   "rules_total": 121,
+   "seconds": 226.6,
    "discovery": {
     "K": 3,
     "vars": [
@@ -59,57 +59,57 @@
   },
   {
    "round": 1,
-   "order_dependent_learning_components": 7,
+   "order_dependent_learning_components": 8,
    "divergence_steps": 7,
    "residual_steps": 3437,
    "rules_added": 14,
-   "rules_total": 134,
+   "rules_total": 135,
    "added_from": {
     "divergence": 3,
     "residual search": 11
    },
-   "seconds": 1857.6
+   "seconds": 1729.0
   },
   {
    "round": 2,
-   "order_dependent_learning_components": 1,
+   "order_dependent_learning_components": 2,
    "divergence_steps": 1,
    "residual_steps": 2252,
    "rules_added": 1,
-   "rules_total": 135,
+   "rules_total": 136,
    "added_from": {
     "divergence": 1,
     "residual search": 0
    },
-   "seconds": 1899.9
+   "seconds": 1618.1
   },
   {
    "round": 3,
-   "order_dependent_learning_components": 0,
+   "order_dependent_learning_components": 1,
    "divergence_steps": 0,
    "residual_steps": 2252,
    "rules_added": 0,
-   "rules_total": 135,
+   "rules_total": 136,
    "added_from": {
     "divergence": 0,
     "residual search": 0
    },
-   "seconds": 1808.5
+   "seconds": 1505.1
   }
  ],
  "completion": {
-  "rules_before": 135,
-  "rule_overlaps": 2953,
-  "overlap_probes": 1569,
-  "diverging_before": 1205,
-  "overlap_steps": 1309,
-  "rules_added": 288,
-  "rules_after": 423,
-  "diverging_after": 777,
-  "seconds": 826.8
+  "rules_before": 136,
+  "rule_overlaps": 2979,
+  "overlap_probes": 1603,
+  "diverging_before": 1226,
+  "overlap_steps": 1335,
+  "rules_added": 324,
+  "rules_after": 460,
+  "diverging_after": 746,
+  "seconds": 777.9
  },
  "families": {
-  "term": 423,
+  "term": 460,
   "pc": 12,
   "unit": 372
  },
@@ -140,7 +140,7 @@
  "sealed_final_cycles_checked": 4471,
  "sealed_rules_then_enumeration": {
   "cycles_after": 3611,
-  "seconds": 1228.9,
+  "seconds": 1043.3,
   "whole_checks": {
    "checked": 268,
    "rejected": 0
@@ -148,9 +148,9 @@
  },
  "loop_matching_feedback": {
   "pairs": 609,
-  "proved_after_store": 5,
-  "differ_after_store": 20,
-  "still_unknown": 584,
+  "proved_after_store": 6,
+  "differ_after_store": 21,
+  "still_unknown": 582,
   "examples": [
    {
     "a": "(% (+ (& d 4294967295) (% (+ (+ (+ (+ (% (^ (^ (% (| (>> (& e 4294967295) 6) (<< (& e 4294967295) (- 32 6))) 4294967296) (% (| (>> (& e 4294967295) 11) (<< (& e 4294967295) (- 32 11))) 4294967296)) (%",
@@ -185,6 +185,6 @@
   "steps": 86,
   "rules_that_fired": 4
  },
- "wall_s": 9061.9,
- "resumed_after_stage": null
+ "wall_s": 8230.0,
+ "resumed_after_stage": "completion"
 }

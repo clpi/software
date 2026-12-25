@@ -1,23 +1,23 @@
 {
- "base_rules": 135,
+ "base_rules": 136,
  "recorded": {
-  "rules_before": 135,
-  "rule_overlaps": 2953,
-  "overlap_probes": 1569,
-  "diverging_before": 1205,
-  "overlap_steps": 1309,
-  "rules_added": 288,
-  "rules_after": 423,
-  "diverging_after": 777,
-  "seconds": 826.8
+  "rules_before": 136,
+  "rule_overlaps": 2979,
+  "overlap_probes": 1603,
+  "diverging_before": 1226,
+  "overlap_steps": 1335,
+  "rules_added": 324,
+  "rules_after": 460,
+  "diverging_after": 746,
+  "seconds": 777.9
  },
  "idol": {
-  "rule_overlaps": 2953,
-  "overlap_probes": 1569,
-  "diverging_before": 1205,
-  "overlap_steps": 1309,
-  "rules_added": 289,
-  "diverging_after_with_recorded_rules": 777
+  "rule_overlaps": 2979,
+  "overlap_probes": 1603,
+  "diverging_before": 1226,
+  "overlap_steps": 1335,
+  "rules_added": 325,
+  "diverging_after_with_recorded_rules": 746
  },
  "idol_exits": [
   0,
@@ -26,20 +26,20 @@
   0,
   0
  ],
- "prover_summary": "rules 11182 skipped 2681 proved 289 nf_symbolic 3 sat_symbolic 48 cases 117056 sat_cases 49980 refuted 10893 capped 236 sat_calls 60921 gates 2948 terms 338004 tuples 950002",
- "learner_summary": "GROUPS 537 FAILED 248 RULES 289 STEPS 1309 VERDICTS_READ 13863 OF 13863",
- "recorded_rules_learned": 288,
- "recorded_rules": 288,
+ "prover_summary": "rules 11186 skipped 3203 proved 325 nf_symbolic 3 sat_symbolic 52 cases 131222 sat_cases 60839 refuted 10861 capped 217 sat_calls 71752 gates 693 terms 397551 tuples 1060724",
+ "learner_summary": "GROUPS 548 FAILED 223 RULES 325 STEPS 1335 VERDICTS_READ 14389 OF 14389",
+ "recorded_rules_learned": 324,
+ "recorded_rules": 324,
  "idol_only_rules": [
-  "(- (^ (- ?0 (* ?0 ?0)) $0) (- ?0 (* ?0 ?0))) -> (| (neg (#t dec $0)) (#t id $0)) if [('pow2', '$0'), ('lowmask', '$0')]"
+  "(- (^ (- ?0 (* ?0 ?0)) $0) (- ?0 (* ?0 ?0))) -> (- (#t id $0) (<< (#t dec $0) (#t id $0))) if [('pow2', '$0'), ('lowmask', '$0')]"
  ],
- "same_order_on_recorded_rules": false,
+ "same_order_on_recorded_rules": true,
  "seconds": {
-  "probes_and_steps": 9.3,
-  "tries": 1.0,
-  "prove": 104.4,
-  "pick": 1.0,
-  "measure_after": 11.4
+  "probes_and_steps": 9.0,
+  "tries": 0.7,
+  "prove": 99.6,
+  "pick": 0.6,
+  "measure_after": 8.1
  },
  "counts_match": true,
  "ok": true
