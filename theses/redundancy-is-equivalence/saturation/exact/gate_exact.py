@@ -389,7 +389,8 @@ def main(d):
     cl = os.path.join(d, "clear")
     gate("CLEAR (Idol-native): results present", all(os.path.exists(os.path.join(cl, f)) for f in
          ("replay.txt", "controls.json", "routes_check.json", "nf_check.json", "nf_fuzz.json", "prove_check.json",
-          "store_check.json", "learn_check.json", "complete_check.json", "comps.json", "learn_steps.json", "compiler.txt")), "results/clear")
+          "store_check.json", "learn_check.json", "complete_check.json", "synth_check.json", "synth_ref.txt", "comps.json",
+          "learn_steps.json", "compiler.txt")), "results/clear")
     if os.path.exists(os.path.join(cl, "replay.txt")) and os.path.exists(os.path.join(d, "store", "store_sealed.json")):
         line = open(os.path.join(cl, "replay.txt")).read().split()
         kv = {line[i]: line[i + 1] for i in range(0, len(line) - 1, 2)}
@@ -462,6 +463,24 @@ def main(d):
              f"{R['overlap_steps']}); {K['recorded_rules_learned']}/{K['recorded_rules']} recorded rules learned, "
              f"{len(K['idol_only_rules'])} more; diverging after {I['diverging_after_with_recorded_rules']} "
              f"(recorded {R['diverging_after']}); {round(sum(K['seconds'].values()), 1)} s against {R['seconds']} s")
+    if os.path.exists(os.path.join(cl, "synth_check.json")):
+        Y = json.load(open(os.path.join(cl, "synth_check.json")))
+        Yr, Yp, Yi = Y["reference"], Y["proofs"], Y["idol"]
+        Yw = Y["rewrites"]
+        gate("CLEAR: Idol's residual search finds exact/synth.py's candidate (or none) for every subterm and every "
+             "candidate synth.json recorded; Idol's prover proves none exact() refutes and refutes none it proves; "
+             "Idol's rewriting gives every recorded rewrite",
+             Y["ok"] and Yr["same_set"] and Yr["differing_count"] == 0 and Y["hash_tables_match"]
+             and Y["recorded"]["same_candidate"] == Y["recorded"]["found_by_idol"] == Y["recorded"]["candidates"] > 0
+             and Yp["idol_proves_exact_refutes"] == 0 and Yp["idol_refutes_exact_proves"] == 0
+             and Yw["same_as_recorded"] == Yw["recorded"] > 0,
+             f"{Yr['subterms']} subterms, 0 differing; {Yi.get('libraries')} libraries, {Yi.get('candidates')} candidates "
+             f"(all {Y['recorded']['candidates']} recorded ones equal) in {Y['idol_search_seconds']} s over "
+             f"{len(Y['passes'])} passes; Idol proves {Yp['proved_by_idol']} ({Yp['proved_on_every_value']} on every value), "
+             f"refutes {Yp['refuted_by_idol']}, leaves {Yp['undecided_by_idol']} "
+             f"({Y['conflicts_per_solver_call']} conflicts a call) in {Y['idol_prove_seconds']} s; "
+             f"{Yw['same_as_recorded']}/{Yw['recorded']} recorded rewrites identical, cycles "
+             f"{Yi.get('cycles_before')} -> {Yi.get('cycles_after')}")
     rw = os.path.join(d, "rewrite.json")
     if os.path.exists(rw):
         R = json.load(open(rw))

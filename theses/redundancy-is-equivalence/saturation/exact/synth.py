@@ -43,9 +43,15 @@ K = 3                                   # operators in an enumerated term
 NS = 64                                 # samples per behaviour
 # libraries kept built at once. A library is rebuilt the same from its
 # inputs and constants (fixed seed), so this changes time, never output.
-# One at a time (with store.py's _release) keeps the store's last stage at
-# a 7.0 GB peak; with three, the store rerun of Dec 18 ran out at 14 GB.
+# One at a time, evicted before the next is built, and with only the
+# looked-up keys of its last level kept (Library's wanted): the store rerun
+# of Dec 25 ran out at 13.6 GB keeping every key of a 19-leaf library.
 MAX_LIBS = 1
+# rows evaluated in one block of the last level. Only time and memory: a
+# key keeps the first of its cheapest terms in build order, wherever the
+# blocks are cut. Lower levels are never cut: their new terms are kept in
+# the hash order of their block, which the next level is built in.
+BLOCK = int(os.environ.get("SYNTH_BLOCK", 100_000))
 UN = ("neg", "~")
 COMM = ("+", "*", "&", "|", "^")
 NONC = ("-",)
@@ -197,9 +203,18 @@ class Library:
     """Every term of at most K operators over the inputs and constants,
     one per behaviour, cheapest first. Built a level at a time with whole
     blocks of terms evaluated at once; a term is kept as (op, child, child)
-    references and rebuilt only when it is looked up."""
+    references and rebuilt only when it is looked up.
 
-    def __init__(self, inputs, consts):
+    wanted: the behaviour keys that will be looked up, or None for all.
+    Every level below the last is kept whole (the next level is built from
+    it); the last level, nearly all of a library (5.2 of 5.3 million keys
+    for three inputs and sixteen constants), keeps a term only for a wanted
+    key and only counts the rest. A wanted key's entry is the one keeping
+    every key gives: the same cheapest term, the same ties."""
+
+    def __init__(self, inputs, consts, wanted=None):
+        self.wanted = wanted
+        self._wh1 = None if wanted is None else np.array(sorted({k[0] for k in wanted}), dtype=np.int64)
         self.best = {}       # key -> (cost, ref)
         self.desc = {}       # ref -> (op, refs...) or leaf name
         self.vals, self.costs, self.refs = [], [], []
@@ -214,19 +229,23 @@ class Library:
         for k in range(1, K + 1):
             blocks = []
             V, C, Rf = self.vals[k - 1], self.costs[k - 1], self.refs[k - 1]
+            # every block is evaluated only when reached (built up front, the
+            # shifts and divisions of the level below by every constant took
+            # a 19-leaf library's peak from 1.3 GB to 2.6 GB)
             for op in UN:
-                blocks.append((apply(op, V), C + LAT.get(op, 1), [(op, r) for r in Rf]))
+                blocks.append((lambda V=V, op=op: apply(op, V), C + LAT.get(op, 1), [(op, r) for r in Rf]))
             for c, cv in cs.items():
                 ops = (SHIFT if 0 < c < 64 else ()) + (DIV if c > 1 else ())
                 for op in ops:
-                    blocks.append((apply(op, V, cv[None, :]), C + LAT.get(op, 1), [(op, r, ("leaf", str(c))) for r in Rf]))
+                    blocks.append((lambda V=V, op=op, cv=cv: apply(op, V, cv[None, :]), C + LAT.get(op, 1),
+                                   [(op, r, ("leaf", str(c))) for r in Rf]))
             for i in range(k):
                 j = k - 1 - i
                 A, CA, RA = self.vals[i], self.costs[i], self.refs[i]
                 B, CB, RB = self.vals[j], self.costs[j], self.refs[j]
                 if len(A) == 0 or len(B) == 0:
                     continue
-                step = max(1, 400_000 // len(B))  # rows per block, to bound memory
+                step = max(1, BLOCK // len(B)) if k == K else len(A)  # rows per block
                 for op in COMM + NONC:
                     if op in COMM and j < i:
                         continue
@@ -236,6 +255,8 @@ class Library:
                         cc = (CA[a0:a0 + step, None] + CB[None, :] + LAT.get(op, 1)).reshape(-1)
                         blocks.append((m, cc, (op, RA[a0:a0 + step], RB)))
             self.level_blocks(blocks, keep=k < K)
+        if self.wanted is None:
+            self.nterms = len(self.best)     # behaviours, one term each
 
     def level(self, V, C, refs):
         keep_v, keep_c, keep_r = [], [], []
@@ -257,9 +278,14 @@ class Library:
     def level_blocks(self, blocks, keep=True):
         """keep: whether this level's values are needed to build the next."""
         keep_v, keep_c, keep_r = [], [], []
+        only = self.wanted is not None and not keep
+        if only:
+            pair = np.dtype((np.void, 16))
+            below = np.array(list(self.best), dtype=np.int64).reshape(-1, 2)
+            seen, nseen = [below.view(pair).ravel()], len(below)
         for m, cc, refs in blocks:
             if callable(m):
-                m = m()          # binary blocks are evaluated only when reached
+                m = m()          # blocks are evaluated only when reached
             if len(m) == 0:
                 continue
             h1, h2 = hrows(m)
@@ -268,8 +294,19 @@ class Library:
             h1o, h2o = h1[order], h2[order]
             first = np.ones(len(order), dtype=bool)
             first[1:] = (h1o[1:] != h1o[:-1]) | (h2o[1:] != h2o[:-1])
-            for n in order[first]:
+            pick = order[first]
+            if only:
+                # count every behaviour; keep terms only for wanted keys
+                seen.append(np.stack([h1o[first], h2o[first]], axis=1).view(pair).ravel())
+                nseen += len(pick)
+                if nseen > 1 << 24:
+                    seen = [np.unique(np.concatenate(seen))]
+                    nseen = len(seen[0])
+                pick = pick[np.isin(h1[pick], self._wh1)]
+            for n in pick:
                 key = (int(h1[n]), int(h2[n]))
+                if only and key not in self.wanted:
+                    continue
                 c = int(cc[n])
                 old = self.best.get(key)
                 if old is not None and old[0] <= c:
@@ -284,6 +321,8 @@ class Library:
                     keep_v.append(m[n])
                     keep_c.append(c)
                     keep_r.append(r)
+        if only:
+            self.nterms = len(np.unique(np.concatenate(seen)))
         self.vals.append(np.array(keep_v).reshape(-1, NS))
         self.costs.append(np.array(keep_c, dtype=np.int64))
         self.refs.append(keep_r)
@@ -326,6 +365,8 @@ def masked_inputs(t, doms):
 class Synth:
     def __init__(self):
         self.libs = collections.OrderedDict()  # the few most recent libraries
+        self.built = set()  # libraries counted in stats, each once
+        self.found = []     # every candidate, before its proof
         self.proved = {}   # (subterm, doms) -> (candidate or None, how)
         self.stats = {"subterms": 0, "candidates": 0, "nf": 0, "solver": 0, "differ": 0,
                       "unknown": 0, "libraries": 0, "library_terms": 0}
@@ -350,30 +391,45 @@ class Synth:
         lk = (tuple(sorted(idoms.items())), consts)
         return lk, ins, names, c0
 
-    def library(self, lk):
+    @staticmethod
+    def inputs(lk):
+        rng = random.Random(0x5EED)
+        return {n: samples(d, rng) for n, d in lk[0]}
+
+    @staticmethod
+    def behaviour(s, plan, vals):
+        lk, ins, names, c0 = plan
+        return hkey(evaluate(s, {x: vals[names[x]] for x in ins}, {}))
+
+    def library(self, lk, wanted):
+        """The library for lk holding at least the wanted keys. One built
+        for other keys is built again (time, never output)."""
         lib = self.libs.get(lk)
-        if lib is not None:
+        if lib is not None and wanted <= lib.wanted:
             self.libs.move_to_end(lk)
             return lib
-        rng = random.Random(0x5EED)
-        vals = {n: samples(d, rng) for n, d in lk[0]}
-        lib = Library(vals, list(lk[1]))
+        self.libs.pop(lk, None)
+        while len(self.libs) >= MAX_LIBS:      # never two built at once
+            self.libs.popitem(last=False)
+        vals = self.inputs(lk)
+        lib = Library(vals, list(lk[1]), wanted=set(wanted))
         lib.inputs = vals
         self.libs[lk] = lib
-        while len(self.libs) > MAX_LIBS:
-            self.libs.popitem(last=False)
-        self.stats["libraries"] += 1
-        self.stats["library_terms"] += len(lib.best)
+        if lk not in self.built:
+            self.built.add(lk)
+            self.stats["libraries"] += 1
+            self.stats["library_terms"] += lib.nterms
         return lib
 
-    def resolve(self, key, s, doms, plan):
+    def resolve(self, key, s, doms, plan, hk=None):
         self.stats["subterms"] += 1
         res = (None, None)
         if plan is not None:
             lk, ins, names, c0 = plan
-            lib = self.library(lk)
-            v = evaluate(s, {x: lib.inputs[names[x]] for x in ins}, {})
-            hit = lib.get(hkey(v))
+            if hk is None:
+                hk = self.behaviour(s, plan, self.inputs(lk))
+            lib = self.library(lk, {hk})
+            hit = lib.get(hk)
             if hit is not None:
                 cand = replace(hit[1], {n: x for x, n in names.items()})
                 if cost(cand) < c0:
@@ -381,6 +437,8 @@ class Synth:
                     d = {x: doms.get(x, "i64") for x in ins if isinstance(x, str)}
                     how = exact(masked_inputs(s, d), masked_inputs(cand, d), 10000)
                     self.stats[how] += 1
+                    self.found.append({"subterm": sexpr(s), "doms": {x: v for x, v in sorted(d.items()) if v != "i64"},
+                                       "candidate": sexpr(cand), "proof": how})
                     if how in ("nf", "solver"):
                         res = (cand, how)
         self.proved[key] = res
@@ -401,8 +459,11 @@ class Synth:
                 continue
             groups.setdefault(pl[0], {})[key] = (s, doms, pl)
         for lk in sorted(groups, key=repr):
+            vals = self.inputs(lk)
+            hks = {key: self.behaviour(s, pl, vals) for key, (s, doms, pl) in groups[lk].items()}
+            self.library(lk, set(hks.values()))
             for key, (s, doms, pl) in groups[lk].items():
-                self.resolve(key, s, doms, pl)
+                self.resolve(key, s, doms, pl, hks[key])
 
     def best_for(self, s, doms):
         key = (s, tuple(sorted(doms.items())))
@@ -515,7 +576,10 @@ def main():
                                      for k, v in by_lang.items()},
                      "whole_proofs": whole, "concrete_disagreements": recheck_bad,
                      **sy.stats, "wall_s": round(time.time() - t0, 2)},
-           "rewrites": rows}
+           "rewrites": rows,
+           # every candidate the search found, before and with its proof:
+           # what clear/synth_main.id's search must find again
+           "candidates": sorted(sy.found, key=lambda c: (c["subterm"], sorted(c["doms"].items())))}
     json.dump(res, open(out, "w"), indent=1)
     print(json.dumps(res["stats"]))
 

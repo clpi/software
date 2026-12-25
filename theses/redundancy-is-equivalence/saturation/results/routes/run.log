@@ -1,6 +1,6 @@
 {
  "equalities": 73,
- "rules": 423,
+ "rules": 460,
  "strategies": 10,
  "routes": 854,
  "routes_by_kind": {
@@ -10,20 +10,20 @@
  },
  "distinct_targets": 74,
  "equalities_with_2plus_targets": 1,
- "frontier_routes": 145,
+ "frontier_routes": 144,
  "frontier_unsupported_by_weights": 0,
  "unsupported_reached_by_lexicographic": 0,
  "reselection_agrees_with_full_search": "29200/29200",
- "reselect_us_per_equality": 12.74,
+ "reselect_us_per_equality": 19.05,
  "retroactive": {
-  "rules_old": 135,
-  "rules_appended": 288,
+  "rules_old": 136,
+  "rules_appended": 324,
   "equalities_touched": 69,
   "equal_to_cold": true,
-  "best_route_improved": 3,
-  "cold_s": 307.1,
-  "retroactive_s": 319.9
+  "best_route_improved": 12,
+  "cold_s": 324.5,
+  "retroactive_s": 372.5
  },
- "wall_s": 627.5
+ "wall_s": 697.6
 }
 EXIT 0

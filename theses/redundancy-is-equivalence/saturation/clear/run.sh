@@ -1,7 +1,7 @@
 #!/bin/sh
 # CLEAR: the store's certificates, the proof-route selections, the
 # exact normal form, the proofs of the store's rules, and the store's
-# rewriting, rule learning and completion, natively in Idol, by the compiler Idol builds from its own seed (no Zig,
+# rewriting, rule learning, completion and residual search, natively in Idol, by the compiler Idol builds from its own seed (no Zig,
 # no Python in the compiler). The Python checkers run beside it and the
 # gate requires the two to agree; the Lean code is untouched.
 #
@@ -9,7 +9,7 @@
 #
 # IDOL_BIN is the compiler from `sh gate/driverrelease.sh --kit DIR` in a
 # clpi/idol checkout (DIR/idol). Needs results/store, results/routes and
-# results/clear/comps.json and learn_steps.json.
+# results/clear/comps.json, learn_steps.json and synth_ref.txt.
 set -eu
 HERE="$(cd "$(dirname "$0")" && pwd)"
 cd "$HERE/.."
@@ -54,5 +54,14 @@ python3 clear/learn_check.py "$IDOL_BIN" "$LEARN_ID" "$PROVE_ID" results results
 # probes and their steps (complete_main.id), then rules learned from those
 # steps by learn_main.id and the prover, and divergence measured again
 python3 clear/complete_check.py "$IDOL_BIN" "$COMPLETE_ID" "$LEARN_ID" "$PROVE_ID" results results/clear/complete_check.json > /dev/null
-rm -f "$PROVE_ID" "$STORE_ID" "$LEARN_ID" "$COMPLETE_ID"
+# the residual search: exact/synth.py's enumeration (samples drawn with
+# Python's generator, libraries built and looked up as synth.py does) on
+# every subterm of every component, then each candidate proved by the
+# rule prover above. Its reference, results/clear/synth_ref.txt, is
+# synth.py's own plan, library and lookup (clear/synth_ref.py).
+SYNTH_ID="$(mktemp --suffix=.id)"
+sed '/^# --* main$/,$d' clear/replay.id > "$SYNTH_ID"
+cat clear/ranges.id clear/synth_main.id >> "$SYNTH_ID"
+python3 clear/synth_check.py "$IDOL_BIN" "$SYNTH_ID" "$PROVE_ID" results results/clear/synth_check.json > /dev/null
+rm -f "$PROVE_ID" "$STORE_ID" "$LEARN_ID" "$COMPLETE_ID" "$SYNTH_ID"
 tail -1 results/clear/replay.txt

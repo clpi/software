@@ -3,7 +3,7 @@
   "lean_routes": "results/route_store/lean-routes-idol-theorems-890397d.jsonl.gz",
   "lean_sha256": "b924651f674da31785799e6db1cee83aaa8f0d040680e2edfb7df1ad17f224f7",
   "term_routes": "results/routes/routes.json",
-  "term_sha256": "31ff68a08cd3efd977ee9f56442803a35bb617146cbbaddff6c1ddf8ed6fd5d8"
+  "term_sha256": "ca3ba830323bf81181cc4a0ae745506965e03bf29ed9b4f3e0f85c57e923c924"
  },
  "self_check": true,
  "lean": {
@@ -21,9 +21,9 @@
   "frontier_routes_with_cost_ties": 3685,
   "methods": 9,
   "arrival_orders_equal_to_cold": "21/21",
-  "append_all_ms": 19.0,
+  "append_all_ms": 21.1,
   "selections_agree": "1039170/1039170",
-  "reselect_us_per_equality": 8.81,
+  "reselect_us_per_equality": 10.63,
   "bounded_selections": {
    "gate_axioms": 2585,
    "no_axioms": 563,
@@ -43,15 +43,15 @@
   ],
   "equalities": 73,
   "routes": 854,
-  "frontier_routes": 145,
-  "frontier_routes_with_cost_ties": 627,
+  "frontier_routes": 144,
+  "frontier_routes_with_cost_ties": 577,
   "methods": 12,
   "arrival_orders_equal_to_cold": "21/21",
-  "append_all_ms": 3.5,
+  "append_all_ms": 3.9,
   "selections_agree": "29200/29200",
-  "reselect_us_per_equality": 23.85,
+  "reselect_us_per_equality": 23.43,
   "bounded_selections": {}
  },
- "wall_s": 10.4,
+ "wall_s": 12.3,
  "ok": true
 }

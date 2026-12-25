@@ -13,31 +13,26 @@
     0
    ],
    "idol_summary": "GROUPS 115 FAILED 80 RULES 35 STEPS 8638 VERDICTS_READ 4233 OF 4233",
-   "prover_summary": "rules 3760 skipped 473 proved 35 nf_symbolic 2 sat_symbolic 8 cases 14399 sat_cases 1176 refuted 3071 capped 219 sat_calls 4255 gates 19412 terms 33918 tuples 34384",
+   "prover_summary": "rules 3760 skipped 473 proved 35 nf_symbolic 2 sat_symbolic 8 cases 14399 sat_cases 1176 refuted 3072 capped 219 sat_calls 4256 gates 19412 terms 33918 tuples 34384",
    "verdicts": {
     "P": 35,
-    "R": 3071,
-    "N": 654,
+    "R": 3072,
+    "N": 653,
     "S": 473
    },
    "seconds": {
-    "python_tries": 0.2,
-    "idol_tries": 1.17,
-    "idol_prove": 12.4
+    "python_tries": 0.3,
+    "idol_tries": 1.12,
+    "idol_prove": 13.5
    },
    "rules": {
-    "recorded": 34,
+    "recorded": 35,
     "idol": 35,
-    "same_in_order": false,
+    "same_in_order": true,
     "only_recorded": [],
-    "only_idol": [
-     [
-      1,
-      "(% (- (- ?0 ?1) $0) $1) -> (& (#t dec $1) (~ (- ?1 ?0))) if [('pow2', '$0'), ('pos', '$0'), ('shift', '$0'), ('pow2', '$1'), ('pos', '$1'), ('lowmask', '$0'), ('andzero', '$0', '$1')]"
-     ]
-    ],
+    "only_idol": [],
     "only_recorded_count": 0,
-    "only_idol_count": 1
+    "only_idol_count": 0
    }
   },
   "discovered": {
@@ -62,8 +57,8 @@
    },
    "seconds": {
     "python_tries": 0.1,
-    "idol_tries": 0.98,
-    "idol_prove": 101.9
+    "idol_tries": 0.9,
+    "idol_prove": 125.5
    },
    "rules": {
     "recorded": 86,

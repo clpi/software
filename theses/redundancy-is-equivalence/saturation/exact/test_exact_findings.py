@@ -78,9 +78,32 @@ def no_pickle():
     return not hits, f"pickle, marshal or shelve uses: {hits or 'none'}"
 
 
+def library_wanted():
+    """A library that keeps only the looked-up keys of its last level
+    (synth.Library's wanted, Dec 25) answers every one of them as the
+    library keeping every key does, and counts the same behaviours."""
+    import random
+    import synth
+    pick = random.Random(7)
+    for doms, consts in (((("x0", "u8"), ("x1", "i32")), (-1, 0, 1, 3, 7, 8)),
+                         ((("x0", "i64"), ("x1", "i64"), ("x2", "u16")), (-1, 0, 1, 2, 4, 15, 16))):
+        lk = (doms, consts)
+        vals = synth.Synth.inputs(lk)
+        whole = synth.Library(vals, list(consts))
+        keys = list(whole.best)
+        want = set(pick.sample(keys, 2000)) | {keys[0], keys[-1], (12345, 678)}
+        part = synth.Library(vals, list(consts), wanted=want)
+        bad = [k for k in want if whole.get(k) != part.get(k)]
+        if bad or whole.nterms != part.nterms:
+            return False, f"{len(bad)} keys differ, counts {whole.nterms} vs {part.nterms}"
+        if len(part.best) * 4 > len(whole.best):
+            return False, f"kept {len(part.best)} of {len(whole.best)} keys"
+    return True, "every looked-up key and the behaviour count equal on two libraries"
+
+
 if __name__ == "__main__":
     ok = True
-    for test in (sealed_rule_fire, process_results, no_pickle):
+    for test in (sealed_rule_fire, process_results, no_pickle, library_wanted):
         try:
             passed, detail = test()
         except Exception as e:

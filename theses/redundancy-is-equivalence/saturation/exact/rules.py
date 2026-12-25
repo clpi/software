@@ -383,11 +383,21 @@ def prove(lhs, rhs_sym, choice, prems, timeout=8000):
         v = prove_one(lhs, rhs_sym, choice, prems, {}, 3000)   # symbolic first: one call when it closes
         if v != "unknown":
             return v
+        covered = 0
         for vals in itertools.product(*[dom[p] for p in fin]):
-            v = prove_one(lhs, rhs_sym, choice, prems, dict(zip(fin, vals)), timeout)
+            fixed = dict(zip(fin, vals))
+            # a case outside a premise on its fixed parameters is no case:
+            # prove_one drops such premises, so checking it there refuted
+            # true rules (found by Idol's learner, clear/learn_check.py:
+            # a pow2 parameter that lowmask also confines to 1)
+            if not all(holds(pr, fixed, {}) for pr in prems
+                       if pr[0] != "range" and all(x in fixed for x in pr[1:])):
+                continue
+            covered += 1
+            v = prove_one(lhs, rhs_sym, choice, prems, fixed, timeout)
             if v != "proved":
                 return v
-        return "proved"
+        return "proved" if covered else "unknown"
     return prove_one(lhs, rhs_sym, choice, prems, {}, timeout)
 
 
