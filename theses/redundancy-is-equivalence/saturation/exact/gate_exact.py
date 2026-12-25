@@ -389,7 +389,7 @@ def main(d):
     cl = os.path.join(d, "clear")
     gate("CLEAR (Idol-native): results present", all(os.path.exists(os.path.join(cl, f)) for f in
          ("replay.txt", "controls.json", "routes_check.json", "nf_check.json", "nf_fuzz.json", "prove_check.json",
-          "store_check.json", "learn_check.json", "complete_check.json", "synth_check.json", "synth_ref.txt", "comps.json",
+          "store_check.json", "learn_check.json", "complete_check.json", "synth_check.json", "synth_ref.txt", "idolfront_check.json", "comps.json",
           "learn_steps.json", "compiler.txt")), "results/clear")
     if os.path.exists(os.path.join(cl, "replay.txt")) and os.path.exists(os.path.join(d, "store", "store_sealed.json")):
         line = open(os.path.join(cl, "replay.txt")).read().split()
@@ -473,14 +473,24 @@ def main(d):
              Y["ok"] and Yr["same_set"] and Yr["differing_count"] == 0 and Y["hash_tables_match"]
              and Y["recorded"]["same_candidate"] == Y["recorded"]["found_by_idol"] == Y["recorded"]["candidates"] > 0
              and Yp["idol_proves_exact_refutes"] == 0 and Yp["idol_refutes_exact_proves"] == 0
-             and Yw["same_as_recorded"] == Yw["recorded"] > 0,
+             and Yw["same_as_recorded"] == Yw["recorded"] > 0
+             and Yw["certificates_replayed"] == Yw["idol_cheaper_components"] and not Yw["refuted_whole"]
+             and not Yw["recorded_not_kept"],
              f"{Yr['subterms']} subterms, 0 differing; {Yi.get('libraries')} libraries, {Yi.get('candidates')} candidates "
              f"(all {Y['recorded']['candidates']} recorded ones equal) in {Y['idol_search_seconds']} s over "
              f"{len(Y['passes'])} passes; Idol proves {Yp['proved_by_idol']} ({Yp['proved_on_every_value']} on every value), "
              f"refutes {Yp['refuted_by_idol']}, leaves {Yp['undecided_by_idol']} "
              f"({Y['conflicts_per_solver_call']} conflicts a call) in {Y['idol_prove_seconds']} s; "
-             f"{Yw['same_as_recorded']}/{Yw['recorded']} recorded rewrites identical, cycles "
-             f"{Yi.get('cycles_before')} -> {Yi.get('cycles_after')}")
+             f"{Yw['same_as_recorded']}/{Yw['recorded']} recorded rewrites identical; whole components: "
+             f"{Yw['proved_whole_by_prover']} proved by Idol's prover, all {Yw['certificates_replayed']} "
+             f"certificates replay, {Yw['kept_after_whole_check']} kept (synth.py kept {Yw['recorded']}), cycles "
+             f"{Yi.get('cycles_before')} -> {Yw['cycles_after_whole_check']}")
+        F = json.load(open(os.path.join(cl, "idolfront_check.json")))
+        gate("CLEAR: Idol's front end reads every Idol definition as exact/units.py does, and every fuzzed one",
+             F["ok"] and F["corpus"]["same"] == F["corpus"]["python"] > 0 and F["fuzz"]["same"] == F["fuzz"]["python"] > 0,
+             f"{F['corpus']['files']} files, {F['corpus']['same']}/{F['corpus']['python']} definitions identical "
+             f"(Idol {F['corpus']['idol_seconds']} s); fuzz seed {F['fuzz']['seed']}: "
+             f"{F['fuzz']['same']}/{F['fuzz']['python']} identical")
     rw = os.path.join(d, "rewrite.json")
     if os.path.exists(rw):
         R = json.load(open(rw))

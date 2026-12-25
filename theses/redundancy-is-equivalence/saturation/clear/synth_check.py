@@ -25,6 +25,15 @@ against exact/synth.py.
    imports yet; each run also gets every result the earlier runs found,
    so it builds only the libraries no run built before). Every rewrite synth.json recorded must come out the
    same: component, before, after, cycles, operators and steps.
+5. The whole-component recheck: synth.py keeps a rewrite only when the
+   whole component, before against after, is proved (nf or z3). Each of
+   Idol's rewritten components goes to Idol's prover the same way, and
+   synth_main.id also replays the rewrite's certificate (each logged step
+   a candidate Idol proved, applied in order to the component, must give
+   the rewritten component: a proof by congruence). Idol keeps a rewrite
+   its prover proves whole or its certificate proves; none may be refuted
+   whole, every certificate must replay, and every recorded rewrite must
+   be kept.
 
 usage: synth_check.py IDOL SYNTH.id PROVE.id RESULTS_DIR OUT.json [CONFLICTS]
 """
@@ -155,18 +164,48 @@ def main():
     same = [s for s, r in rows.items() if s in W and W[s]["before"] == r["before"] and W[s]["after"] == r["after"]
             and W[s]["cycles"] == r["cycles"] and W[s]["ops"] == r["ops"]
             and L.get(s) == [[st["from"], st["to"]] for st in r["steps"]]]
+    # the whole-component recheck, in Idol: each rewritten component, before
+    # against after (inputs masked to their domains), goes to Idol's prover;
+    # only a proved one is kept, as synth.py keeps only an nf or solver proof
+    Q = [json.loads(ln[2:]) for ln in txt.splitlines() if ln.startswith("Q\t")]
+    t2 = time.time()
+    pr = subprocess.run([idol, "run", prove_p], input=json.dumps({"entries": Q, "conflicts": conflicts}).encode(),
+                        capture_output=True)
+    out["idol_whole_seconds"] = round(time.time() - t2, 1)
+    exits.append(pr.returncode)
+    pl = pr.stdout.decode().splitlines()
+    wv = pl[0] if pl and len(pl[0]) == len(Q) else "?" * len(Q)
+    whole = {q["site"]: v for q, v in zip(Q, wv)}
+    # the certificate: the logged steps, each a candidate Idol's prover
+    # proved, replayed from the component give the rewritten component
+    chain = {ln.split("\t")[1]: ln.split("\t")[2] == "1" for ln in txt.splitlines() if ln.startswith("C\t")}
+    kept = {s for s, v in whole.items() if v == "P" or chain.get(s)}
+    cyc_after = passes[-1].get("cycles_before", 0) - sum(W[s]["cycles"][0] - W[s]["cycles"][1] for s in kept)
     out["rewrites"] = {"recorded": len(rows), "idol_cheaper_components": len(W), "same_as_recorded": len(same),
                        "recorded_not_same": sorted(set(rows) - set(same))[:20],
-                       # synth.py drops a rewrite its whole-component recheck (nf, z3, 300 random
-                       # points) does not confirm; Idol does not recheck whole components
-                       "idol_only": sorted(set(W) - set(rows)),
+                       "whole_checked": len(Q),
+                       "whole_verdicts": {v: list(wv).count(v) for v in sorted(set(wv))},
+                       "certificates_replayed": sum(1 for v in chain.values() if v),
+                       "certificates_failed": sorted(s for s, v in chain.items() if not v),
+                       "proved_whole_by_prover": sum(1 for v in wv if v == "P"),
+                       "proved_by_certificate_only": sum(1 for s in kept if whole.get(s) != "P"),
+                       "refuted_whole": sorted(s for s, v in whole.items() if v == "R"),
+                       "kept_after_whole_check": len(kept),
+                       "kept_same_as_recorded": len(kept & set(rows)) == len(kept) == len(rows),
+                       "recorded_not_kept": sorted(set(rows) - kept),
+                       "kept_not_recorded": sorted(kept - set(rows)),
+                       "dropped": {s: whole.get(s) for s in sorted(set(W) - kept)},
+                       "cycles_after_whole_check": cyc_after,
+                       "recorded_cycles_after": S["stats"]["cycles_after"],
                        "recorded_whole_checks": S["stats"]["whole_proofs"]}
     out["exits"] = exits
     out["ok"] = (out["hash_tables_match"] and all(e == 0 for e in exits) and out["reference"]["same_set"]
                  and out["reference"]["differing_count"] == 0
                  and out["recorded"]["same_candidate"] == out["recorded"]["candidates"]
                  and out["proofs"]["unproved_left"] == 0 and not false_proofs and not missed
-                 and len(same) == len(rows) and passes[-1]["new_candidates"] == 0)
+                 and len(same) == len(rows) and passes[-1]["new_candidates"] == 0
+                 and len(wv) == len(Q) and "?" not in wv and not (set(rows) - kept)
+                 and "R" not in wv and all(chain.get(s) for s in W))
     json.dump(out, open(out_p, "w"), indent=1)
     print(json.dumps(out, indent=1))
     sys.exit(0 if out["ok"] else 1)

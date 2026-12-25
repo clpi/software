@@ -1628,7 +1628,7 @@
   {
    "gate": "CLEAR: Idol proves every store rule with its own normal form and CDCL solver, no z3",
    "pass": true,
-   "detail": "460/460 rules in 13.13 s (rules 460 skipped 0 proved 460 nf_symbolic 9 sat_symbolic 84 cases 97304 sat_cases 58334 refuted 0 capped 6 sat_calls 58418 gates 693 terms 379654 tuples 1028484)"
+   "detail": "460/460 rules in 10.78 s (rules 460 skipped 0 proved 460 nf_symbolic 9 sat_symbolic 84 cases 97304 sat_cases 58334 refuted 0 capped 6 sat_calls 58418 gates 693 terms 379654 tuples 1028484)"
   },
   {
    "gate": "CLEAR: Idol's rule prover proves no mutant z3 refutes, and refutes none z3 proves",
@@ -1648,12 +1648,17 @@
   {
    "gate": "CLEAR: Idol's completion finds the recorded overlaps, probes, diverging probes and steps exactly, learns every rule completion recorded, and leaves the recorded divergence with the completed store",
    "pass": true,
-   "detail": "2979 overlaps, 1603 probes, 1226 diverging, 1335 steps (recorded 2979/1603/1226/1335); 324/324 recorded rules learned, 1 more; diverging after 746 (recorded 746); 118.0 s against 777.9 s"
+   "detail": "2979 overlaps, 1603 probes, 1226 diverging, 1335 steps (recorded 2979/1603/1226/1335); 324/324 recorded rules learned, 1 more; diverging after 746 (recorded 746); 112.8 s against 777.9 s"
   },
   {
    "gate": "CLEAR: Idol's residual search finds exact/synth.py's candidate (or none) for every subterm and every candidate synth.json recorded; Idol's prover proves none exact() refutes and refutes none it proves; Idol's rewriting gives every recorded rewrite",
    "pass": true,
-   "detail": "2952 subterms, 0 differing; 998 libraries, 1765 candidates (all 1765 recorded ones equal) in 349.3 s over 11 passes; Idol proves 1721 (137 on every value), refutes 9, leaves 35 (20000 conflicts a call) in 421.4 s; 602/602 recorded rewrites identical, cycles 23517 -> 17460"
+   "detail": "2952 subterms, 0 differing; 998 libraries, 1765 candidates (all 1765 recorded ones equal) in 344.1 s over 11 passes; Idol proves 1721 (137 on every value), refutes 9, leaves 35 (20000 conflicts a call) in 406.1 s; 602/602 recorded rewrites identical; whole components: 589 proved by Idol's prover, all 606 certificates replay, 606 kept (synth.py kept 602), cycles 23517 -> 17457"
+  },
+  {
+   "gate": "CLEAR: Idol's front end reads every Idol definition as exact/units.py does, and every fuzzed one",
+   "pass": true,
+   "detail": "384 files, 1134/1134 definitions identical (Idol 0.97 s); fuzz seed 20261225: 1187/1187 identical"
   },
   {
    "gate": "rewrites: every cheaper form comes from a proven class",

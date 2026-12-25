@@ -1,0 +1,1019 @@
+# ---------------------------------------------------------------- main
+# The Idol-language front end, stage 1: exact/units.py's idol_defs, iblock
+# and iparse written in Idol. Joined after clear/replay.id's library (text
+# interning, hash-consed terms) as one program by clear/idolfront_check.py.
+#
+# stdin: the corpus framed by clear/idolfront_ref.py: for each file a byte
+# 1, its path, a newline, its text.
+#
+# prints, for every definition with a body: D, rel:name, the parameters
+# comma separated, and its statements as one term (show's form): every
+# statement a node (assign v e), (store a i v), (loop c body),
+# (if c then else), (return e), (expr e) or stop; a body is (list s ...).
+
+T_list: i64 = 0
+T_assign: i64 = 0
+T_store: i64 = 0
+T_loop: i64 = 0
+T_if: i64 = 0
+T_return: i64 = 0
+T_expr: i64 = 0
+T_stop: i64 = 0
+T_newtable: i64 = 0
+T_ite: i64 = 0
+T_ne: i64 = 0
+T_eq: i64 = 0
+T_lt: i64 = 0
+T_le: i64 = 0
+T_pow: i64 = 0
+T_zero: i64 = 0
+T_one: i64 = 0
+T_dot: i64 = 0
+T_dsl: i64 = 0
+T_lsh: i64 = 0
+T_rsh: i64 = 0
+T_lte: i64 = 0
+T_gte: i64 = 0
+T_eqq: i64 = 0
+T_neq: i64 = 0
+T_cat: i64 = 0
+T_plus: i64 = 0
+T_minus: i64 = 0
+T_star: i64 = 0
+T_pct: i64 = 0
+T_bar: i64 = 0
+T_tilde: i64 = 0
+T_amp: i64 = 0
+T_hat: i64 = 0
+T_lt1: i64 = 0
+T_gt1: i64 = 0
+T_lp: i64 = 0
+T_rp: i64 = 0
+T_lb: i64 = 0
+T_rb: i64 = 0
+T_comma: i64 = 0
+T_colon: i64 = 0
+K_and: i64 = 0
+K_or: i64 = 0
+K_not: i64 = 0
+K_true: i64 = 0
+K_false: i64 = 0
+K_nil: i64 = 0
+K_while: i64 = 0
+K_if: i64 = 0
+K_else: i64 = 0
+K_elif: i64 = 0
+K_for: i64 = 0
+K_return: i64 = 0
+
+# Python's str.isspace on the bytes a line can hold
+isws: i64 = (c: i64)
+  if c == 32 or (c >= 9 and c <= 13) or (c >= 28 and c <= 31)
+    return 1
+  0
+
+isdig: i64 = (c: i64)
+  if c >= 48 and c <= 57
+    return 1
+  0
+
+isalpha: i64 = (c: i64)
+  if (c >= 65 and c <= 90) or (c >= 97 and c <= 122) or c == 95
+    return 1
+  0
+
+ishex: i64 = (c: i64)
+  if isdig(c) == 1 or (c >= 97 and c <= 102) or (c >= 65 and c <= 70)
+    return 1
+  0
+
+iskw: i64 = (t: i64)
+  if t == K_and or t == K_or or t == K_not or t == K_true or t == K_false or t == K_nil
+    return 1
+  if t == K_while or t == K_if or t == K_else or t == K_elif or t == K_for or t == K_return
+    return 1
+  0
+
+# does src at o (length l) start with the text s
+starts: i64 = (o: i64, l: i64, s: str)
+  n: i64 = s:len()
+  if n > l
+    return 0
+  i: i64 = 1
+  while i <= n
+    if src:byte(o + i - 1) != s:byte(i)
+      return 0
+    i = i + 1
+  1
+
+# ------------------------------------------------------------ lexer
+# ilex on the stripped statement text src[o, o + l): token kinds 1 number,
+# 2 name, 3 keyword, 4 operator; tt the token's text (a number's as int()
+# would print it). UNS is set where ilex or the parser raises Unsupported.
+tk = {}
+tt = {}
+ntk: i64 = 0
+ti: i64 = 0
+UNS: i64 = 0
+
+numtext: i64 = (o: i64, l: i64)
+  i: i64 = o
+  while i < o + l - 1 and src:byte(i) == 48
+    i = i + 1
+  text(i, o + l - i)
+
+hextext: i64 = (o: i64, l: i64)
+  v: i64 = 0
+  i: i64 = o
+  while i < o + l
+    c: i64 = src:byte(i)
+    d: i64 = 0
+    if isdig(c) == 1
+      d = c - 48
+    else
+      if c >= 97
+        d = c - 87
+      else
+        d = c - 55
+    v = v * 16 + d
+    i = i + 1
+  fresh("{v}")
+
+ilex: i64 = (o: i64, l: i64)
+  e: i64 = o + l
+  while e > o and isws(src:byte(e - 1)) == 1
+    e = e - 1
+  ntk = 0
+  p: i64 = o
+  while p < e
+    c: i64 = src:byte(p)
+    if c == 34 or c == 39 or c == 35
+      UNS = 1
+      return 0
+    while p < e and isws(src:byte(p)) == 1
+      p = p + 1
+    if p >= e
+      UNS = 1
+      return 0
+    c = src:byte(p)
+    q: i64 = p
+    if c == 48 and p + 2 < e and src:byte(p + 1) == 120 and ishex(src:byte(p + 2)) == 1
+      q = p + 2
+      while q < e and ishex(src:byte(q)) == 1
+        q = q + 1
+      tk[ntk] = 1
+      tt[ntk] = hextext(p + 2, q - p - 2)
+    else
+      if isdig(c) == 1
+        while q < e and isdig(src:byte(q)) == 1
+          q = q + 1
+        tk[ntk] = 1
+        tt[ntk] = numtext(p, q - p)
+      else
+        if isalpha(c) == 1
+          while q < e and (isalpha(src:byte(q)) == 1 or isdig(src:byte(q)) == 1)
+            q = q + 1
+          tt[ntk] = text(p, q - p)
+          tk[ntk] = 2
+          if iskw(tt[ntk]) == 1
+            tk[ntk] = 3
+        else
+          c2: i64 = 0
+          if p + 1 < e
+            c2 = src:byte(p + 1)
+          two: i64 = 0
+          if (c == 47 and c2 == 47) or (c == 60 and c2 == 60) or (c == 62 and c2 == 62) or (c == 60 and c2 == 61)
+            two = 1
+          if (c == 62 and c2 == 61) or (c == 61 and c2 == 61) or (c == 33 and c2 == 61) or (c == 46 and c2 == 46)
+            two = 1
+          if two == 1
+            q = p + 2
+          else
+            if c == 45 or c == 43 or c == 42 or c == 37 or c == 38 or c == 124 or c == 126 or c == 94 or c == 60 or c == 62 or c == 40 or c == 41 or c == 91 or c == 93 or c == 44 or c == 46 or c == 58
+              q = p + 1
+            else
+              UNS = 1
+              return 0
+          tk[ntk] = 4
+          tt[ntk] = text(p, q - p)
+    ntk = ntk + 1
+    p = q
+  0
+
+# ------------------------------------------------------------ parser
+pk: i64 = (k: i64)
+  if ti + k < ntk
+    return tt[ti + k]
+  0
+
+pkind: i64 = (k: i64)
+  if ti + k < ntk
+    return tk[ti + k]
+  0
+
+# take: the next token's text (Unsupported at the end, or when v is given
+# and the text differs)
+take: i64 = (v: i64)
+  if ti >= ntk
+    UNS = 1
+    return 0
+  if v != 0 and tt[ti] != v
+    UNS = 1
+    return 0
+  ti = ti + 1
+  tt[ti - 1]
+
+node2: i64 = (op: i64, a: i64, b: i64)
+  b0: i64 = sp
+  push(a)
+  push(b)
+  r: i64 = mk(op, b0, 2)
+  sp = b0
+  r
+
+node1: i64 = (op: i64, a: i64)
+  b0: i64 = sp
+  push(a)
+  r: i64 = mk(op, b0, 1)
+  sp = b0
+  r
+
+node3: i64 = (op: i64, a: i64, b: i64, c: i64)
+  b0: i64 = sp
+  push(a)
+  push(b)
+  push(c)
+  r: i64 = mk(op, b0, 3)
+  sp = b0
+  r
+
+truth: i64 = (a: i64)
+  node2(T_ne, a, atom(T_zero))
+
+inlevel: i64 = (lvl: i64, t: i64)
+  r: i64 = 0
+  if lvl == 0 and t == K_or
+    r = 1
+  if lvl == 1 and t == K_and
+    r = 1
+  if lvl == 2 and (t == T_lt1 or t == T_gt1 or t == T_lte or t == T_gte or t == T_eqq or t == T_neq)
+    r = 1
+  if lvl == 3 and t == T_bar
+    r = 1
+  if lvl == 4 and t == T_tilde
+    r = 1
+  if lvl == 5 and t == T_amp
+    r = 1
+  if lvl == 6 and (t == T_lsh or t == T_rsh)
+    r = 1
+  if lvl == 7 and t == T_cat
+    r = 1
+  if lvl == 8 and (t == T_plus or t == T_minus)
+    r = 1
+  if lvl == 9 and (t == T_star or t == T_dsl or t == T_pct)
+    r = 1
+  r
+
+expr: i64 = (lvl: i64)
+  if lvl == 10
+    return unary()
+  a: i64 = expr(lvl + 1)
+  if UNS == 1
+    return 0
+  while ti < ntk and (tk[ti] == 4 or tk[ti] == 3) and inlevel(lvl, tt[ti]) == 1
+    op: i64 = take(0)
+    b: i64 = expr(lvl + 1)
+    if UNS == 1
+      return 0
+    if op == T_cat
+      UNS = 1
+      return 0
+    if op == K_and
+      a = node3(T_ite, truth(a), truth(b), atom(T_zero))
+    else
+      if op == K_or
+        a = node3(T_ite, truth(a), atom(T_one), truth(b))
+      else
+        if op == T_lt1
+          a = node2(T_lt, a, b)
+        else
+          if op == T_gt1
+            a = node2(T_lt, b, a)
+          else
+            if op == T_lte
+              a = node2(T_le, a, b)
+            else
+              if op == T_gte
+                a = node2(T_le, b, a)
+              else
+                if op == T_eqq
+                  a = node2(T_eq, a, b)
+                else
+                  if op == T_neq
+                    a = node2(T_ne, a, b)
+                  else
+                    if op == T_tilde
+                      a = node2(T_xor, a, b)
+                    else
+                      a = node2(op, a, b)
+  a
+
+unary: i64 = ()
+  if ti < ntk and tk[ti] == 4 and tt[ti] == T_minus
+    ti = ti + 1
+    x: i64 = unary()
+    if UNS == 1
+      return 0
+    return node1(T_neg, x)
+  if ti < ntk and tk[ti] == 4 and tt[ti] == T_tilde
+    ti = ti + 1
+    x2: i64 = unary()
+    if UNS == 1
+      return 0
+    return node1(T_not, x2)
+  if ti < ntk and tk[ti] == 3 and tt[ti] == K_not
+    ti = ti + 1
+    x3: i64 = unary()
+    if UNS == 1
+      return 0
+    return node2(T_eq, x3, atom(T_zero))
+  power()
+
+# is_num(b) and 0 <= int(b) <= 64
+small: i64 = (b: i64)
+  if nk[b] != 0 or tkind[nop[b]] != 1 or tlen[nop[b]] > 2
+    return -1
+  v: i64 = tval[nop[b]]
+  if v >= 0 and v <= 64
+    return v
+  -1
+
+ipow: i64 = (a: i64, b: i64)
+  k: i64 = small(b)
+  if k >= 0
+    one: i64 = atom(T_one)
+    r: i64 = one
+    i: i64 = 0
+    while i < k
+      if r == one
+        r = a
+      else
+        r = node2(T_mul, r, a)
+      i = i + 1
+    return r
+  b0: i64 = sp
+  push(atom(T_pow))
+  push(a)
+  push(b)
+  r2: i64 = mk(T_call, b0, 3)
+  sp = b0
+  r2
+
+power: i64 = ()
+  a: i64 = postfix()
+  if UNS == 1
+    return 0
+  if ti < ntk and tk[ti] == 4 and tt[ti] == T_hat
+    ti = ti + 1
+    b: i64 = unary()
+    if UNS == 1
+      return 0
+    return ipow(a, b)
+  a
+
+# a name is a leaf whose text is not a number
+isname: i64 = (a: i64)
+  if nk[a] == 0 and tkind[nop[a]] != 1
+    return 1
+  0
+
+isstrleaf: i64 = (a: i64)
+  if nk[a] == 0
+    return 1
+  0
+
+args: i64 = (b0: i64)
+  while ti < ntk and (tk[ti] != 4 or tt[ti] != T_rp)
+    x: i64 = expr(0)
+    if UNS == 1
+      return 0
+    push(x)
+    if ti < ntk and tk[ti] == 4 and tt[ti] == T_comma
+      ti = ti + 1
+  take(T_rp)
+  0
+
+postfix: i64 = ()
+  if ti >= ntk
+    UNS = 1
+    return 0
+  k0: i64 = tk[ti]
+  t0: i64 = tt[ti]
+  ti = ti + 1
+  a: i64 = 0
+  if k0 == 1
+    a = atom(t0)
+  else
+    if k0 == 3 and t0 == K_true
+      return atom(T_one)
+    if k0 == 3 and t0 == K_false
+      return atom(T_zero)
+    if k0 == 4 and t0 == T_lp
+      a = expr(0)
+      if UNS == 1
+        return 0
+      take(T_rp)
+      if UNS == 1
+        return 0
+    else
+      if k0 == 2
+        a = atom(t0)
+        if ti < ntk and tk[ti] == 4 and tt[ti] == T_dot
+          # a.b.c: the token texts joined by dots
+          s0: str = src:sub(tofs[t0], tofs[t0] + tlen[t0] - 1)
+          while ti < ntk and tk[ti] == 4 and tt[ti] == T_dot
+            ti = ti + 1
+            x: i64 = take(0)
+            if UNS == 1
+              return 0
+            s0 = s0 .. "." .. src:sub(tofs[x], tofs[x] + tlen[x] - 1)
+          a = atom(fresh(s0))
+      else
+        UNS = 1
+        return 0
+  more: i64 = 1
+  while more == 1
+    if ti < ntk and tk[ti] == 4 and tt[ti] == T_lb
+      ti = ti + 1
+      ix: i64 = expr(0)
+      if UNS == 1
+        return 0
+      take(T_rb)
+      if UNS == 1
+        return 0
+      if isname(a) == 0
+        UNS = 1
+        return 0
+      a = node2(T_idx, a, ix)
+    else
+      if ti < ntk and tk[ti] == 4 and tt[ti] == T_lp and isname(a) == 1
+        ti = ti + 1
+        b0: i64 = sp
+        push(a)
+        args(b0)
+        if UNS == 1
+          sp = b0
+          return 0
+        a = mk(T_call, b0, sp - b0)
+        sp = b0
+      else
+        if ti < ntk and tk[ti] == 4 and tt[ti] == T_colon and isstrleaf(a) == 1
+          ti = ti + 1
+          m: i64 = take(0)
+          if UNS == 1
+            return 0
+          take(T_lp)
+          if UNS == 1
+            return 0
+          b1: i64 = sp
+          push(atom(fresh(":" .. src:sub(tofs[m], tofs[m] + tlen[m] - 1))))
+          push(a)
+          args(b1)
+          if UNS == 1
+            sp = b1
+            return 0
+          a = mk(T_call, b1, sp - b1)
+          sp = b1
+        else
+          more = 0
+  a
+
+# iparse: the whole text an expression, or 0 with UNS set
+iparse: i64 = (o: i64, l: i64)
+  UNS = 0
+  ilex(o, l)
+  if UNS == 1
+    return 0
+  ti = 0
+  e: i64 = expr(0)
+  if UNS == 1
+    return 0
+  if ti < ntk
+    UNS = 1
+    return 0
+  e
+
+# ------------------------------------------------------------ lines
+# the current definition's body: indent and stripped text of each line
+lind = {}
+lo = {}
+ll = {}
+nl: i64 = 0
+gnext: i64 = 0
+
+stop: i64 = ()
+  atom(T_stop)
+
+stmt1: i64 = (op: i64, a: i64)
+  node1(op, a)
+
+# a list node from stk[b0..sp)
+mklist: i64 = (b0: i64)
+  r: i64 = mk(T_list, b0, sp - b0)
+  sp = b0
+  r
+
+# split_commas on src[o, o + l): part offsets and lengths, each stripped
+po = {}
+pl = {}
+npart: i64 = 0
+
+splitc: i64 = (o: i64, l: i64)
+  npart = 0
+  depth: i64 = 0
+  st: i64 = o
+  i: i64 = o
+  while i < o + l
+    c: i64 = src:byte(i)
+    if c == 40 or c == 91
+      depth = depth + 1
+    if c == 41 or c == 93
+      depth = depth - 1
+    if c == 44 and depth == 0
+      po[npart] = st
+      pl[npart] = i - st
+      npart = npart + 1
+      st = i + 1
+    i = i + 1
+  po[npart] = st
+  pl[npart] = o + l - st
+  npart = npart + 1
+  j: i64 = 0
+  while j < npart
+    a: i64 = po[j]
+    e: i64 = po[j] + pl[j]
+    while a < e and isws(src:byte(a)) == 1
+      a = a + 1
+    while e > a and isws(src:byte(e - 1)) == 1
+      e = e - 1
+    po[j] = a
+    pl[j] = e - a
+    j = j + 1
+  0
+
+# the indent a nested block starts at, as iblock computes it
+subind: i64 = (i: i64, ind: i64)
+  if i < nl and lind[i] > ind
+    return lind[i]
+  ind + 1
+
+# the ASG pattern: ^([A-Za-z_][A-Za-z_0-9.]*)\s*(\[(.*)\])?\s*=\s*(?!=)(.+)$
+# results: a1 name end, a3 index span (-1 when none), a4 value span
+a1e: i64 = 0
+a3o: i64 = 0
+a3l: i64 = 0
+a4o: i64 = 0
+a4l: i64 = 0
+
+# the tail \s*=\s*(?!=)(.+)$ from u on src[.., e): sets a4, 1 if it matches
+asgtail: i64 = (u: i64, e: i64)
+  while u < e and isws(src:byte(u)) == 1
+    u = u + 1
+  if u >= e or src:byte(u) != 61
+    return 0
+  w: i64 = u + 1
+  while w < e and isws(src:byte(w)) == 1
+    w = w + 1
+  if w >= e
+    return 0
+  if src:byte(w) != 61
+    a4o = w
+    a4l = e - w
+    return 1
+  if w > u + 1
+    a4o = w - 1
+    a4l = e - w + 1
+    return 1
+  0
+
+asg: i64 = (o: i64, l: i64)
+  e: i64 = o + l
+  if l == 0 or isalpha(src:byte(o)) == 0
+    return 0
+  p: i64 = o + 1
+  while p < e and (isalpha(src:byte(p)) == 1 or isdig(src:byte(p)) == 1 or src:byte(p) == 46)
+    p = p + 1
+  a1e = p
+  q: i64 = p
+  while q < e and isws(src:byte(q)) == 1
+    q = q + 1
+  if q < e and src:byte(q) == 91
+    r: i64 = e - 1
+    while r > q
+      if src:byte(r) == 93 and asgtail(r + 1, e) == 1
+        a3o = q + 1
+        a3l = r - q - 1
+        return 1
+      r = r - 1
+  a3o = -1
+  asgtail(q, e)
+
+# the FOR pattern ^for\s+([A-Za-z_]\w*)\s*=\s*(.+)$: variable and rest
+fvo: i64 = 0
+fvl: i64 = 0
+fro: i64 = 0
+frl: i64 = 0
+
+forpat: i64 = (o: i64, l: i64)
+  e: i64 = o + l
+  p: i64 = o + 3
+  if p >= e or isws(src:byte(p)) == 0
+    return 0
+  while p < e and isws(src:byte(p)) == 1
+    p = p + 1
+  if p >= e or isalpha(src:byte(p)) == 0
+    return 0
+  fvo = p
+  while p < e and (isalpha(src:byte(p)) == 1 or isdig(src:byte(p)) == 1)
+    p = p + 1
+  fvl = p - fvo
+  while p < e and isws(src:byte(p)) == 1
+    p = p + 1
+  if p >= e or src:byte(p) != 61
+    return 0
+  p = p + 1
+  # \s*(.+): greedy spaces, then at least one character (backing off a
+  # space when only spaces remain; a stripped line ends in none)
+  while p < e and isws(src:byte(p)) == 1
+    p = p + 1
+  if p >= e
+    return 0
+  fro = p
+  frl = e - p
+  1
+
+iblock: i64 = (i0: i64, ind: i64)
+  b0: i64 = sp
+  i: i64 = i0
+  while i < nl
+    li: i64 = lind[i]
+    o: i64 = lo[i]
+    l: i64 = ll[i]
+    if li < ind
+      gnext = i
+      return mklist(b0)
+    if li > ind
+      push(stop())
+      gnext = nl
+      return mklist(b0)
+    i = i + 1
+    if starts(o, l, "while ") == 1
+      body: i64 = iblock(i, subind(i, ind))
+      i = gnext
+      c: i64 = iparse(o + 6, l - 6)
+      if UNS == 1
+        push(stop())
+      else
+        push(node2(T_loop, c, body))
+    else
+      if starts(o, l, "for ") == 1
+        body2: i64 = iblock(i, subind(i, ind))
+        i = gnext
+        ok: i64 = forpat(o, l)
+        if ok == 1
+          splitc(fro, frl)
+          if npart != 2 and npart != 3
+            ok = 0
+        s1: i64 = 0
+        s2: i64 = 0
+        if ok == 1
+          v: i64 = atom(text(fvo, fvl))
+          lo1: i64 = iparse(po[0], pl[0])
+          if UNS == 1
+            ok = 0
+          hi1: i64 = 0
+          if ok == 1
+            hi1 = iparse(po[1], pl[1])
+            if UNS == 1
+              ok = 0
+          step: i64 = atom(T_one)
+          if ok == 1 and npart == 3
+            step = iparse(po[2], pl[2])
+            if UNS == 1
+              ok = 0
+          if ok == 1
+            if nk[step] != 0 or tkind[nop[step]] != 1 or tval[nop[step]] <= 0
+              ok = 0
+          if ok == 1
+            s1 = node2(T_assign, v, lo1)
+            # body + [assign v (+ v step)]
+            bb: i64 = sp
+            j: i64 = 0
+            while j < nk[body2]
+              push(kid(body2, j))
+              j = j + 1
+            push(node2(T_assign, v, node2(T_add, v, step)))
+            body3: i64 = mklist(bb)
+            s2 = node2(T_loop, node2(T_le, v, hi1), body3)
+        if ok == 1
+          push(s1)
+          push(s2)
+        else
+          push(stop())
+      else
+        if starts(o, l, "if ") == 1
+          body4: i64 = iblock(i, subind(i, ind))
+          i = gnext
+          other: i64 = 0
+          if i < nl and lind[i] == ind and ll[i] == 4 and starts(lo[i], ll[i], "else") == 1
+            other = iblock(i + 1, subind(i + 1, ind))
+            i = gnext
+          else
+            bo: i64 = sp
+            other = mklist(bo)
+          c2: i64 = iparse(o + 3, l - 3)
+          if UNS == 1
+            push(stop())
+          else
+            push(node3(T_if, c2, body4, other))
+        else
+          if starts(o, l, "return") == 1
+            ro: i64 = o + 6
+            re: i64 = o + l
+            while ro < re and isws(src:byte(ro)) == 1
+              ro = ro + 1
+            if ro >= re
+              push(stop())
+            else
+              r: i64 = iparse(ro, re - ro)
+              if UNS == 1
+                push(stop())
+              else
+                push(node1(T_return, r))
+          else
+            m: i64 = asg(o, l)
+            nm: i64 = 0
+            if m == 1
+              nm = text(o, a1e - o)
+            if m == 1 and iskw(nm) == 0
+              val: i64 = 0
+              vo: i64 = a4o
+              ve: i64 = a4o + a4l
+              while vo < ve and isws(src:byte(vo)) == 1
+                vo = vo + 1
+              while ve > vo and isws(src:byte(ve - 1)) == 1
+                ve = ve - 1
+              if ve - vo == 2 and src:byte(vo) == 123 and src:byte(vo + 1) == 125
+                val = atom(T_newtable)
+                UNS = 0
+              else
+                val = iparse(a4o, a4l)
+              if UNS == 1
+                push(stop())
+              else
+                if a3o >= 0
+                  ix: i64 = iparse(a3o, a3l)
+                  if UNS == 1
+                    push(stop())
+                  else
+                    push(node3(T_store, atom(nm), ix, val))
+                else
+                  dot: i64 = o
+                  while dot < a1e and src:byte(dot) != 46
+                    dot = dot + 1
+                  if dot < a1e
+                    push(node3(T_store, atom(text(o, dot - o)), atom(T_zero), val))
+                  else
+                    push(node2(T_assign, atom(nm), val))
+            else
+              x: i64 = iparse(o, l)
+              if UNS == 1
+                push(stop())
+              else
+                push(node1(T_expr, x))
+  gnext = i
+  mklist(b0)
+
+# ------------------------------------------------------------ files
+prtext: str = (t: i64)
+  src:sub(tofs[t], tofs[t] + tlen[t] - 1)
+
+show: str = (n: i64)
+  if nk[n] == 0
+    return prtext(nop[n])
+  s0: str = "(" .. prtext(nop[n])
+  i: i64 = 0
+  while i < nk[n]
+    s0 = s0 .. " " .. show(kid(n, i))
+    i = i + 1
+  s0 .. ")"
+
+# the IDEF pattern ^([A-Za-z_][A-Za-z_0-9]*)\s*=\s*\((.*)\)\s*$ on the raw
+# line src[o, e): sets dno/dnl (name) and dpo/dpl (inside the parens)
+dno: i64 = 0
+dnl: i64 = 0
+dpo: i64 = 0
+dpl: i64 = 0
+
+idef: i64 = (o: i64, e: i64)
+  if o >= e or isalpha(src:byte(o)) == 0
+    return 0
+  p: i64 = o + 1
+  while p < e and (isalpha(src:byte(p)) == 1 or isdig(src:byte(p)) == 1)
+    p = p + 1
+  dno = o
+  dnl = p - o
+  while p < e and isws(src:byte(p)) == 1
+    p = p + 1
+  if p >= e or src:byte(p) != 61
+    return 0
+  p = p + 1
+  while p < e and isws(src:byte(p)) == 1
+    p = p + 1
+  if p >= e or src:byte(p) != 40
+    return 0
+  q: i64 = e
+  while q > p and isws(src:byte(q - 1)) == 1
+    q = q - 1
+  if q <= p + 1 or src:byte(q - 1) != 41
+    return 0
+  dpo = p + 1
+  dpl = q - 1 - dpo
+  1
+
+# the parameters: split on commas, each up to its colon, stripped
+params: str = (o: i64, l: i64)
+  s0: str = ""
+  first: i64 = 1
+  st: i64 = o
+  i: i64 = o
+  while i <= o + l
+    if i == o + l or src:byte(i) == 44
+      a: i64 = st
+      e: i64 = i
+      nonblank: i64 = 0
+      k: i64 = a
+      while k < e
+        if isws(src:byte(k)) == 0
+          nonblank = 1
+        k = k + 1
+      if nonblank == 1
+        c: i64 = a
+        while c < e and src:byte(c) != 58
+          c = c + 1
+        e = c
+        while a < e and isws(src:byte(a)) == 1
+          a = a + 1
+        while e > a and isws(src:byte(e - 1)) == 1
+          e = e - 1
+        if first == 0
+          s0 = s0 .. ","
+        s0 = s0 .. src:sub(a, e - 1)
+        first = 0
+      st = i + 1
+    i = i + 1
+  s0
+
+# one definition, its body lines already in lind/lo/ll
+emitdef: i64 = (rel: str, no: i64, nlen: i64, ps: str)
+  if nl == 0
+    return 0
+  body: i64 = iblock(0, lind[0])
+  nm: str = src:sub(no, no + nlen - 1)
+  sb: str = show(body)
+  print("D\t" .. rel .. ":" .. nm .. "\t" .. ps .. "\t" .. sb)
+  0
+
+src = stdin:read()
+srclen = src:len()
+T_neg = fresh("neg")
+T_not = fresh("~")
+T_add = fresh("+")
+T_mul = fresh("*")
+T_and = fresh("&")
+T_or = fresh("|")
+T_xor = fresh("^")
+T_sub = fresh("-")
+T_shl = fresh("<<")
+T_shr = fresh(">>")
+T_div = fresh("//")
+T_mod = fresh("%")
+T_idx = fresh("idx")
+T_call = fresh("call")
+T_list = fresh("list")
+T_assign = fresh("assign")
+T_store = fresh("store")
+T_loop = fresh("loop")
+T_if = fresh("if")
+T_return = fresh("return")
+T_expr = fresh("expr")
+T_stop = fresh("stop")
+T_newtable = fresh("newtable")
+T_ite = fresh("ite")
+T_ne = fresh("ne")
+T_eq = fresh("eq")
+T_lt = fresh("lt")
+T_le = fresh("le")
+T_pow = fresh("pow")
+T_zero = fresh("0")
+T_one = fresh("1")
+T_dot = fresh(".")
+T_dsl = T_div
+T_lsh = T_shl
+T_rsh = T_shr
+T_lte = fresh("<=")
+T_gte = fresh(">=")
+T_eqq = fresh("==")
+T_neq = fresh("!=")
+T_cat = fresh("..")
+T_plus = T_add
+T_minus = T_sub
+T_star = T_mul
+T_pct = T_mod
+T_bar = T_or
+T_tilde = T_not
+T_amp = T_and
+T_hat = fresh("^")
+T_lt1 = fresh("<")
+T_gt1 = fresh(">")
+T_lp = fresh("(")
+T_rp = fresh(")")
+T_lb = fresh("[")
+T_rb = fresh("]")
+T_comma = fresh(",")
+T_colon = fresh(":")
+K_and = fresh("and")
+K_or = fresh("or")
+K_not = fresh("not")
+K_true = fresh("true")
+K_false = fresh("false")
+K_nil = fresh("nil")
+K_while = fresh("while")
+K_if = T_if
+K_else = fresh("else")
+K_elif = fresh("elif")
+K_for = fresh("for")
+K_return = T_return
+
+ndefs: i64 = 0
+g_p: i64 = 1
+while g_p <= srclen
+  # a file: byte 1, path, newline, text up to the next byte 1
+  g_ro: i64 = g_p + 1
+  g_q: i64 = g_ro
+  while src:byte(g_q) != 10
+    g_q = g_q + 1
+  g_rel: str = src:sub(g_ro, g_q - 1)
+  g_s: i64 = g_q + 1
+  g_e: i64 = g_s
+  while g_e <= srclen and src:byte(g_e) != 1
+    g_e = g_e + 1
+  # its lines, as text.split("\n")
+  g_indef: i64 = 0
+  g_no: i64 = 0
+  g_nlen: i64 = 0
+  g_ps: str = ""
+  nl = 0
+  g_a: i64 = g_s
+  while g_a <= g_e
+    g_b: i64 = g_a
+    while g_b < g_e and src:byte(g_b) != 10
+      g_b = g_b + 1
+    if idef(g_a, g_b) == 1
+      if g_indef == 1
+        emitdef(g_rel, g_no, g_nlen, g_ps)
+        ndefs = ndefs + 1
+      g_indef = 1
+      g_no = dno
+      g_nlen = dnl
+      g_ps = params(dpo, dpl)
+      nl = 0
+    else
+      if g_indef == 1
+        # raw.strip() and not raw.strip().startswith("#")
+        g_so: i64 = g_a
+        g_se: i64 = g_b
+        while g_so < g_se and isws(src:byte(g_so)) == 1
+          g_so = g_so + 1
+        while g_se > g_so and isws(src:byte(g_se - 1)) == 1
+          g_se = g_se - 1
+        if g_se > g_so and src:byte(g_so) != 35
+          if src:byte(g_a) != 32
+            emitdef(g_rel, g_no, g_nlen, g_ps)
+            ndefs = ndefs + 1
+            g_indef = 0
+          else
+            g_k: i64 = g_a
+            while g_k < g_b and src:byte(g_k) == 32
+              g_k = g_k + 1
+            lind[nl] = g_k - g_a
+            lo[nl] = g_so
+            ll[nl] = g_se - g_so
+            nl = nl + 1
+    g_a = g_b + 1
+  if g_indef == 1
+    emitdef(g_rel, g_no, g_nlen, g_ps)
+    ndefs = ndefs + 1
+  g_p = g_e
+print("T definitions {ndefs}")
+0

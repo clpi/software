@@ -1,0 +1,23 @@
+{
+ "corpus": {
+  "files": 384,
+  "python": 1134,
+  "idol": 1134,
+  "same": 1134,
+  "differing": [],
+  "idol_exit": 0,
+  "python_seconds": 0.21,
+  "idol_seconds": 0.97
+ },
+ "fuzz": {
+  "seed": 20261225,
+  "files": 400,
+  "python": 1187,
+  "idol": 1187,
+  "same": 1187,
+  "differing": [],
+  "idol_exit": 0,
+  "stops_in_python": 2118
+ },
+ "ok": true
+}

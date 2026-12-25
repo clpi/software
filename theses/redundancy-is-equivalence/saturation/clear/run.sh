@@ -5,11 +5,12 @@
 # no Python in the compiler). The Python checkers run beside it and the
 # gate requires the two to agree; the Lean code is untouched.
 #
-#   IDOL_BIN=/path/to/idol sh clear/run.sh
+#   IDOL_BIN=/path/to/idol IDOL_LIB=/path/to/idol-lib sh clear/run.sh
 #
 # IDOL_BIN is the compiler from `sh gate/driverrelease.sh --kit DIR` in a
 # clpi/idol checkout (DIR/idol). Needs results/store, results/routes and
-# results/clear/comps.json, learn_steps.json and synth_ref.txt.
+# results/clear/comps.json, learn_steps.json and synth_ref.txt, and
+# IDOL_LIB, the idol-lib checkout at 8e2a093 the front end reads.
 set -eu
 HERE="$(cd "$(dirname "$0")" && pwd)"
 cd "$HERE/.."
@@ -63,5 +64,9 @@ SYNTH_ID="$(mktemp --suffix=.id)"
 sed '/^# --* main$/,$d' clear/replay.id > "$SYNTH_ID"
 cat clear/ranges.id clear/synth_main.id >> "$SYNTH_ID"
 python3 clear/synth_check.py "$IDOL_BIN" "$SYNTH_ID" "$PROVE_ID" results results/clear/synth_check.json > /dev/null
-rm -f "$PROVE_ID" "$STORE_ID" "$LEARN_ID" "$COMPLETE_ID" "$SYNTH_ID"
+FRONT_ID="$(mktemp --suffix=.id)"
+sed '/^# --* main$/,$d' clear/replay.id > "$FRONT_ID"
+cat clear/idolfront_main.id >> "$FRONT_ID"
+python3 clear/idolfront_check.py "$IDOL_BIN" "$FRONT_ID" "${IDOL_LIB:?set IDOL_LIB to the idol-lib checkout at 8e2a093}" results/clear/idolfront_check.json > /dev/null
+rm -f "$PROVE_ID" "$STORE_ID" "$LEARN_ID" "$COMPLETE_ID" "$SYNTH_ID" "$FRONT_ID"
 tail -1 results/clear/replay.txt

@@ -135,8 +135,8 @@
    "cycles_after": 17460
   }
  ],
- "idol_search_seconds": 349.3,
- "idol_prove_seconds": 421.4,
+ "idol_search_seconds": 344.1,
+ "idol_prove_seconds": 406.1,
  "idol": {
   "new_candidates": 0,
   "components": 1795,
@@ -2832,17 +2832,34 @@
   "undecided_by_idol": 35,
   "unproved_left": 0
  },
+ "idol_whole_seconds": 31.5,
  "rewrites": {
   "recorded": 602,
   "idol_cheaper_components": 606,
   "same_as_recorded": 602,
   "recorded_not_same": [],
-  "idol_only": [
+  "whole_checked": 606,
+  "whole_verdicts": {
+   "N": 17,
+   "P": 589
+  },
+  "certificates_replayed": 606,
+  "certificates_failed": [],
+  "proved_whole_by_prover": 589,
+  "proved_by_certificate_only": 17,
+  "refuted_whole": [],
+  "kept_after_whole_check": 606,
+  "kept_same_as_recorded": false,
+  "recorded_not_kept": [],
+  "kept_not_recorded": [
    "c idol-lib-8e2a093/color/bench.c:hsl:return",
    "c idol-lib-8e2a093/color/realize.c:hsl:return",
    "idol idol-lib-8e2a093/jaro/jaro.id:score:return",
    "idol idol-lib-8e2a093/murmur3/murmur3.id:hash.loop1:h"
   ],
+  "dropped": {},
+  "cycles_after_whole_check": 17457,
+  "recorded_cycles_after": 17530,
   "recorded_whole_checks": {
    "nf": 193,
    "solver": 409,
@@ -2850,6 +2867,7 @@
   }
  },
  "exits": [
+  0,
   0,
   0,
   0,
