@@ -745,7 +745,7 @@ def main():
     res = {"corpus": stages(idol, prog, lib)}
     res["corpus"]["ok"] = all(res["corpus"][k]["ok"] for k in ("tokens", "trees", "rows"))
     res["fuzz"] = fuzz(idol, prog, seed, 200)
-    res["tables"] = check_tables(os.path.join(HERE, "pyfront_main.id"))
+    res["tables"] = check_tables(prog)
     res["ok"] = res["corpus"]["ok"] and res["fuzz"]["ok"] and res["tables"]["ok"]
     json.dump(res, open(outp, "w"), indent=1, ensure_ascii=False)
     c, f = res["corpus"], res["fuzz"]
