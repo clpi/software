@@ -528,13 +528,15 @@ def main(d):
              and Pc["trees"]["identical"] == Pc["trees"]["files"] > 0
              and Pc["rows"]["functions_identical"] == Pc["rows"]["functions_python"] > 0
              and Pc["rows"]["components_identical"] == Pc["rows"]["components_python"] == Pc["rows"]["components_idol"] > 0
-             and Pf["ok"] and Pf["rows"]["components_identical"] == Pf["rows"]["components_python"] > 0,
+             and Pf["ok"] and Pf["rows"]["components_identical"] == Pf["rows"]["components_python"] > 0
+             and P["tables"]["ok"],
              f"{Pc['tokens']['files']} files: {Pc['tokens']['items']} tokens, {Pc['trees']['identical']} trees, "
              f"{Pc['rows']['functions_identical']}/{Pc['rows']['functions_python']} functions, "
              f"{Pc['rows']['components_identical']}/{Pc['rows']['components_python']} components; fuzz "
              f"{Pf['files']} files: {Pf['tokens']['items']} tokens, {Pf['trees']['identical']} trees, "
              f"{Pf['rows']['functions_identical']} functions, {Pf['rows']['components_identical']}/"
-             f"{Pf['rows']['components_python']} components")
+             f"{Pf['rows']['components_python']} components; Unicode {P['tables']['unicode']} tables "
+             f"identical to unicodedata's")
     rw = os.path.join(d, "rewrite.json")
     if os.path.exists(rw):
         R = json.load(open(rw))

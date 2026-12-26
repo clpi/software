@@ -30,10 +30,10 @@
    "ok": true
   },
   "seconds": {
-   "tokens": 1.32,
-   "trees": 2.12,
-   "rows": 1.46,
-   "rows_python": 7.91
+   "tokens": 1.31,
+   "trees": 1.58,
+   "rows": 1.24,
+   "rows_python": 6.08
   },
   "ok": true
  },
@@ -41,8 +41,8 @@
   "tokens": {
    "files": 200,
    "identical": 200,
-   "items": 121193,
-   "idol_total": "T mode tokens files 200 tokens 121193 errors 0",
+   "items": 119967,
+   "idol_total": "T mode tokens files 200 tokens 119967 errors 0",
    "ok": true
   },
   "trees": {
@@ -53,29 +53,53 @@
    "ok": true
   },
   "rows": {
-   "functions_python": 767,
-   "functions_idol": 767,
-   "functions_identical": 767,
-   "components_python": 870,
-   "components_idol": 870,
-   "components_identical": 870,
-   "python_counts": "components 870 py_files 200 fn 140 loop 292 end 481",
+   "functions_python": 760,
+   "functions_idol": 760,
+   "functions_identical": 760,
+   "components_python": 781,
+   "components_idol": 781,
+   "components_identical": 781,
+   "python_counts": "components 781 py_files 200 fn 136 loop 267 end 436",
    "idol_totals": [
-    "T components 870 py_files 200 fn 140 loop 292 end 481",
+    "T components 781 py_files 200 fn 136 loop 267 end 436",
     "T mode rows files 200 tokens 0 errors 0"
    ],
    "counts_same": true,
    "ok": true
   },
   "seconds": {
-   "tokens": 1.18,
-   "trees": 1.97,
-   "rows": 4.85,
-   "rows_python": 0.44
+   "tokens": 1.0,
+   "trees": 1.75,
+   "rows": 3.13,
+   "rows_python": 0.56
   },
   "seed": 20261226,
   "files": 200,
-  "generated": 255,
+  "generated": 260,
+  "ok": true
+ },
+ "tables": {
+  "unicode": "15.1.0",
+  "pkrun": {
+   "entries": 1778,
+   "same": true
+  },
+  "pkmul": {
+   "entries": 1527,
+   "same": true
+  },
+  "pkccc": {
+   "entries": 388,
+   "same": true
+  },
+  "pkcmp": {
+   "entries": 1340,
+   "same": true
+  },
+  "pnptable": {
+   "entries": 712,
+   "same": true
+  },
   "ok": true
  },
  "ok": true

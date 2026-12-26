@@ -1673,7 +1673,7 @@
   {
    "gate": "CLEAR: Idol's Python front end tokenizes and parses every Python file as CPython does (ast.dump character for character) and runs it as exact/units.py's collect_python does (pyir, helpers, loops, unrolling, qualified calls, integer folding), and every fuzzed file",
    "pass": true,
-   "detail": "290 files: 230606 tokens, 290 trees, 1031/1031 functions, 182/182 components; fuzz 200 files: 121193 tokens, 200 trees, 767 functions, 870/870 components"
+   "detail": "290 files: 230606 tokens, 290 trees, 1031/1031 functions, 182/182 components; fuzz 200 files: 119967 tokens, 200 trees, 760 functions, 781/781 components; Unicode 15.1.0 tables identical to unicodedata's"
   },
   {
    "gate": "rewrites: every cheaper form comes from a proven class",

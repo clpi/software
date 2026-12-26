@@ -68,6 +68,29 @@ now all 200 do on each seed (seed 20261225: 65,377 tokens, 866
 functions, 788 components; seed 7: 70,307, 879 and 890; seed 99: 72,835,
 912 and 889), and the corpus is unchanged.
 
+Two review findings on that work (from PR 26) are fixed. A debug
+f-string's text (`f"{café=}"`) is read as code points, not bytes, so
+non-ASCII text in it comes out as CPython has it. And identifiers are
+kept as CPython keeps them, in NFKC form: `def f(K): return K + 1` with a
+Kelvin sign is one name `K`, a fullwidth `ｘ` is `x`, a ligature `ﬁx` is
+`fix`, combining marks are put in canonical order and composed, Hangul
+jamo compose. The program carries Unicode 15.1's tables for this
+(decompositions of the 4,516 identifier code points that have one,
+combining classes, the 1,340 primary composites), which the check
+regenerates from CPython's own unicodedata and requires equal, along with
+the printable table. The fuzz now writes such names and debug
+f-strings, and writes some functions with a parameter spelled one way
+and used another (`x` as `ｘ`), so the run stage sees them too. On seed 7
+(157 of 200 files carry such a name or f-string) the merged program gets
+38 of 200 trees and 37 of 785 components right; now all 200 and 785 are,
+and seeds 20261226 and 99 are all identical too (760 functions and 781
+components; 740 and 794). The corpus is unchanged: 290 tokens files, 290
+trees, 1,031 functions, 182 components. Placing the tables also showed a
+bug in the pinned compiler: a long global string literal corrupts other
+string literals and text reads in a large program, so the tables, the
+printable one included, are literals inside the functions that read
+them.
+
 `clear/pyfront_main.id` meets the SPEC census as a new file must (zero
 indent, tab, name, gap and `@`); like the other 13 CLEAR files it still
 uses control words, brackets and call parentheses, which the census

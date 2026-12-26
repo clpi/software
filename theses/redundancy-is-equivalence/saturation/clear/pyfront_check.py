@@ -23,7 +23,12 @@ every .py file of the pinned idol-lib and on fuzzed Python files.
    ternaries, reads, helpers pure and impure, range loops a constant
    decides and loops over data, for-in loops, while loops, stores,
    effects, early returns, nested functions and methods, names defined
-   twice) go through stages 1 to 3 in both.
+   twice) go through stages 1 to 3 in both. Names include ones CPython
+   keeps as their NFKC form, and a function's names are sometimes written
+   in another spelling with the same form (a parameter x used as ｘ).
+5. Tables: the Unicode tables pyfront_main.id carries (non-printable code
+   points; NFKC's decompositions, combining classes and composites for
+   identifiers) equal the ones this CPython's unicodedata gives.
 
 usage: pyfront_check.py IDOL PYFRONT.id IDOL_LIB OUT.json [SEED]
 PYFRONT.id is clear/replay.id's library, idolfront_main.id and
@@ -257,9 +262,96 @@ def stages(idol, prog, root):
     return res
 
 
+# ------------------------------------------------------------ tables
+# The tables pyfront_main.id carries, generated here from CPython's own
+# unicodedata (Unicode 15.1 in 3.13), and checked equal to the ones in the
+# program: pnptable, the non-printable code points (str.isprintable), and
+# the NFKC tables CPython normalizes a non-ASCII identifier with.
+def table_ranges(cps):
+    out, cps = [], sorted(cps)
+    i = 0
+    while i < len(cps):
+        j = i
+        while j + 1 < len(cps) and cps[j + 1] == cps[j] + 1:
+            j += 1
+        out.append(f"{cps[i]:x},{j - i:x};")
+        i = j + 1
+    return "".join(out)
+
+
+def ident_chars():
+    return [c for c in range(0x80, 0x110000) if ("a" + chr(c)).isidentifier()]
+
+
+def nfkc_tables():
+    import unicodedata as u
+    hangul = range(0xAC00, 0xAC00 + 11172)
+    dec = {}
+    for c in ident_chars():
+        d = u.normalize("NFKD", chr(c))
+        if d != chr(c) and c not in hangul:
+            dec[c] = [ord(x) for x in d]
+    single = {c: v[0] for c, v in dec.items() if len(v) == 1}
+    runs, cs, i = [], sorted(single), 0
+    while i < len(cs):
+        j = i
+        while j + 1 < len(cs) and cs[j + 1] == cs[j] + 1 and single[cs[j + 1]] == single[cs[j]] + 1:
+            j += 1
+        runs.append(f"{cs[i]:x},{j - i:x},{single[cs[i]]:x};")
+        i = j + 1
+    mul = "".join(f"{c:x}," + ",".join(f"{x:x}" for x in v) + ";" for c, v in sorted(dec.items()) if len(v) > 1)
+    marks = sorted(c for c in range(0x110000) if u.combining(chr(c)))
+    ccc, i = [], 0
+    while i < len(marks):
+        j = i
+        while j + 1 < len(marks) and marks[j + 1] == marks[j] + 1 and \
+                u.combining(chr(marks[j + 1])) == u.combining(chr(marks[i])):
+            j += 1
+        ccc.append(f"{marks[i]:x},{j - i:x},{u.combining(chr(marks[i])):x};")
+        i = j + 1
+    cmp = []
+    for c in range(0x110000):
+        d = u.decomposition(chr(c))
+        if d and not d.startswith("<"):
+            ab = [int(x, 16) for x in d.split()]
+            if len(ab) == 2 and u.normalize("NFC", chr(ab[0]) + chr(ab[1])) == chr(c):
+                cmp.append((ab[0], ab[1], c))
+    cmp = "".join(f"{a:x},{b:x},{c:x};" for a, b, c in sorted(cmp))
+    return {"pkrun": "".join(runs), "pkmul": mul, "pkccc": "".join(ccc), "pkcmp": cmp}
+
+
+def all_tables():
+    t = nfkc_tables()
+    t["pnptable"] = table_ranges(c for c in range(0x80, 0x110000) if not chr(c).isprintable())
+    return t
+
+
+def check_tables(prog):
+    import re
+    import unicodedata as u
+    text = open(prog, encoding="utf-8").read()
+    res = {"unicode": u.unidata_version}
+    loaded = dict(re.findall(r'^    pkfields\("([^"]*)", ([0-3])\)$', text, re.M))
+    for k, v in all_tables().items():
+        if k == "pnptable":
+            m = re.search("^    " + k + ':str = "([^"]*)"$', text, re.M)
+            got = m.group(1) if m else None
+        else:
+            got = {b: a for a, b in loaded.items()}.get(str(("pkrun", "pkmul", "pkccc", "pkcmp").index(k)))
+        res[k] = {"entries": v.count(";"), "same": got == v}
+    res["ok"] = all(x["same"] for k, x in res.items() if isinstance(x, dict))
+    return res
+
+
 # ------------------------------------------------------------ fuzz
 NAMES = ["a", "b", "c", "x", "y", "n", "acc", "total", "k", "v", "data", "out", "t", "h", "mask", "z", "w",
-         "_p", "ünï", "café", "Δ", "self"]
+         "_p", "ünï", "café", "Δ", "self",
+         # names CPython keeps as their NFKC form: compatibility letters,
+         # a ligature, combining marks to compose and to reorder, Hangul
+         # jamo, halfwidth kana with a voiced mark
+         "\u212a", "\uff58", "\ufb01x", "e\u0301", "e\u0327\u0301", "e\u0301\u0327", "\u1100\u1161\u11a8",
+         "\uff8a\uff9e", "\u212b", "\u2126", "\u1e9b\u0323", "\u00aa", "\u00b5", "\U0001d431", "\u2160",
+         "a\u0308\u0304", "\u0391\u0301"]
 INTS = ["0", "1", "2", "3", "7", "8", "31", "32", "63", "64", "255", "256", "4096", "4095", "65535",
         "0x7f", "0xFFFF_FFFF", "0o777", "0b1011", "1_000_000", "18446744073709551615", "2**64",
         "1208925819614629174706176", "340282366920938463463374607431768211455", "0xEDB88320", "00"]
@@ -274,7 +366,13 @@ STRS = ["'a'", '"b"', "'it\\'s'", '"say \\"hi\\""', "'\\n\\t\\r\\\\'", "'\\x00\\
 FSTRS = ["f'{x}'", "f'{x!r}'", "f'{x!s:>10}'", "f'{x:{w}.{n}f}'", "f'{x = }'", "f'{x=!a}'", "f'{x=:08x}'",
          "f'a{{b}}c{x}'", "f'{\"q\"}'", "f'{a if b else c}'", "f'{x:}'", "f'{x!r:}'", "rf'\\d{x}'",
          "f'''{x}\n{y}'''", "f'{f\"{x}\"}'", "F'{x[1]:%Y}'", "f''", "f'{x}' 'y' f'{z}'", "'a' f'b'",
-         "f'{ x , y }'", "f'{(lambda q: q)(x)}'", "f'{x:{\"<\"}5}'", "f'{\"\\N\"!r}' if 0 else 1"]
+         "f'{ x , y }'", "f'{(lambda q: q)(x)}'", "f'{x:{\"<\"}5}'", "f'{\"\\N\"!r}' if 0 else 1", "f'{café=}'", "f'{ \u00fcn\u00ef = !r:>9}'", "f'{\u212a=}'",
+         "f'{e\u0301 =}'"]
+
+
+RESPELL = {"a": ["\uff41", "\u00aa", "\U0001d41a"], "b": ["\uff42", "\U0001d41b"], "n": ["\uff4e", "\u207f"],
+           "x": ["\uff58", "\U0001d431"], "k": ["\uff4b"], "acc": ["\uff41cc", "a\uff43\uff43"],
+           "data": ["d\u00aata"], "h": ["\u210e", "\uff48"]}
 
 
 class PyGen:
@@ -579,7 +677,17 @@ class PyGen:
         vs = [x.strip().split("=")[0].lstrip("*") for x in ps.split(",")] + ["acc", "x", "y"]
         body = ["    " + x for x in self.istmts(vs, ind, 0)]
         body.append(p + "    return " + self.iexpr(vs))
-        return [p + f"def {name}({ps}):"] + body
+        out = [p + f"def {name}({ps}):"] + body
+        if self.r.random() < 0.3:
+            out = [self.respell(x) for x in out]
+        return out
+
+    def respell(self, line):
+        """Some names written in another spelling with the same NFKC form,
+        so a parameter and its uses differ in the source but not to CPython."""
+        import re
+        return re.sub(r"(?<![\w.'\"])(a|b|n|x|k|acc|data|h)(?!\w)",
+                      lambda m: self.pick(RESPELL[m.group(1)]) if self.r.random() < 0.5 else m.group(1), line)
 
     def module(self):
         lines = []
@@ -637,7 +745,8 @@ def main():
     res = {"corpus": stages(idol, prog, lib)}
     res["corpus"]["ok"] = all(res["corpus"][k]["ok"] for k in ("tokens", "trees", "rows"))
     res["fuzz"] = fuzz(idol, prog, seed, 200)
-    res["ok"] = res["corpus"]["ok"] and res["fuzz"]["ok"]
+    res["tables"] = check_tables(os.path.join(HERE, "pyfront_main.id"))
+    res["ok"] = res["corpus"]["ok"] and res["fuzz"]["ok"] and res["tables"]["ok"]
     json.dump(res, open(outp, "w"), indent=1, ensure_ascii=False)
     c, f = res["corpus"], res["fuzz"]
     print(f"pyfront: tokens {c['tokens']['identical']}/{c['tokens']['files']} ({c['tokens']['items']}), "
