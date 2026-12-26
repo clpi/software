@@ -68,9 +68,9 @@ def main():
 
     import synth
     src = open(os.path.join(HERE, "synth_main.id")).read()
-    tab = {(m.group(1), int(m.group(2))): int(m.group(3)) for m in re.finditer(r"(hk[12])\[(\d+)\] = (\d+)", src)}
-    out["hash_tables_match"] = (all(tab.get(("hk1", i)) == int(v) for i, v in enumerate(synth.H1))
-                                and all(tab.get(("hk2", i)) == int(v) for i, v in enumerate(synth.H2)) and len(tab) == 128)
+    tab = {(m.group(1), int(m.group(2))): int(m.group(3)) for m in re.finditer(r"(hkone|hktwo)\[(\d+)\] = (\d+)", src)}
+    out["hash_tables_match"] = (all(tab.get(("hkone", i)) == int(v) for i, v in enumerate(synth.H1))
+                                and all(tab.get(("hktwo", i)) == int(v) for i, v in enumerate(synth.H2)) and len(tab) == 128)
 
     comps = open(os.path.join(res, "clear", "comps.json"), "rb").read()
     # (subterm, doms) -> [candidate or "-", verdict or "-"], fed back to each run

@@ -1,0 +1,4633 @@
+# ---------------------------------------------------------------- cfront
+# The C front end in Idol: exact/units.py's preprocess, parse_c, CF and
+# collect_c. Joined after clear/replay.id's library, idolfront_main.id's
+# parser and idolunits_main.id's executor (each cut at its driver).
+#
+# Stage 1, preprocessing, is what units.preprocess gets from gcc -E -P:
+# the file is read as Python reads text (a carriage return, alone or
+# before a newline, ends a line); lines whose text starts with #include
+# go; CPRE's typedefs go in front; then gcc's own work: a backslash before
+# a newline joins the lines, a comment is one space, the directives
+# (#define object- and function-like, #undef, #ifdef, #ifndef, #if and
+# #elif with defined and integer arithmetic, #else, #endif) run in order,
+# and macros expand with the C standard's rules: arguments expanded
+# before they are substituted, the result rescanned with what follows,
+# and a macro never expanding inside its own expansion (hide sets). The
+# -D flags units.py passes are defined first, and gcc's predefined linux
+# and unix.
+#
+# Stage 2, parsing, is pycparser's (3.x, the "legacy" dialect) recursive
+# descent, mirrored rule for rule, with units.parse_c's retry loop: a
+# type name the left-out headers would declare stops the parse, and it is
+# declared as a 64-bit integer type and the parse tried again.
+#
+# Stage 3 is units.py's CF: C's integer types, promotions and usual
+# conversions, lowered to the statement language idolunits_main.id runs
+# (masks for the narrow types, unsigned comparisons and shifts as their
+# own operations, signed division and remainder as calls).
+#
+# Stage 4 is collect_c: per file the typedefs, global arrays and constant
+# tables, then each function lowered, the pure ones inlined into the rest,
+# every function run by idolunits_main.id's executor as language c, and
+# calls to the file's other functions qualified by their definitions.
+#
+# Stage 5 is tables.apply_c_tables and readvars: a constant array whose
+# entries a unit's term reproduces has every read rewritten to that term,
+# and a unit's read inputs take their array's type, the domains comps.json
+# carries.
+
+cpre:str = "typedef unsigned char uint8_t; typedef unsigned short uint16_t; typedef unsigned int uint32_t;\ntypedef unsigned long long uint64_t; typedef signed char int8_t; typedef short int16_t; typedef int int32_t;\ntypedef long long int64_t; typedef unsigned long size_t; typedef long ssize_t; typedef struct _F FILE;\ntypedef unsigned int uInt; typedef unsigned long uLong; typedef int bool; typedef long intptr_t;\ntypedef unsigned long uintptr_t; typedef char *va_list;\n"
+cdflags:str = "#define __attribute__(x)\n#define __inline inline\n#define __restrict\n#define restrict\n#define __extension__\n#define va_start(a,b) 0\n#define va_end(a) 0\n#define va_arg(a,t) (*(t*)0)\n#define va_copy(a,b) 0\n#define PRIu64 \"lu\"\n#define PRId64 \"ld\"\n#define PRIx64 \"lx\"\n#define PRIu32 \"u\"\n#define PRIx32 \"x\"\n#define linux 1\n#define unix 1\n"
+
+# preprocessing the front end does not model, counted (must stay 0)
+cperr:i64 = 0
+
+# punctuator texts the preprocessor compares against
+tlpar:i64 = 0
+trpar:i64 = 0
+tcomma:i64 = 0
+thash:i64 = 0
+thashtwo:i64 = 0
+tdots:i64 = 0
+tdefined:i64 = 0
+
+pptexts:i64 = ()
+    tlpar = vfresh("(")
+    trpar = vfresh(")")
+    tcomma = vfresh(",")
+    thash = vfresh("#")
+    thashtwo = vfresh("##")
+    tdots = vfresh("...")
+    tdefined = vfresh("defined")
+    0
+
+# ------------------------------------------------------------ reading
+# the file's bytes src[s, e) as Python reads them, lines split on a
+# newline, a carriage return or the pair, the #include lines dropped,
+# rejoined with newlines: into crb[0, rbn)
+crb = {}
+rbn:i64 = 0
+
+cwsp:i64 = (c:i64)
+    if c == 32 or (c >= 9 and c <= 13) or (c >= 28 and c <= 31)
+        return 1
+    0
+
+cread:i64 = (s:i64, e:i64)
+    rbn = 0
+    a:i64 = s
+    first:i64 = 1
+    going:i64 = 1
+    while going == 1
+        b:i64 = a
+        while b < e and src:byte(b) != 10 and src:byte(b) != 13
+            b = b + 1
+        k:i64 = a
+        while k < b and cwsp(src:byte(k)) == 1
+            k = k + 1
+        inc:i64 = 0
+        if b - k >= 8 and src:byte(k) == 35 and src:byte(k + 1) == 105 and src:byte(k + 2) == 110 and src:byte(k + 3) == 99
+            if src:byte(k + 4) == 108 and src:byte(k + 5) == 117 and src:byte(k + 6) == 100 and src:byte(k + 7) == 101
+                inc = 1
+        if inc == 0
+            if first == 0
+                crb[rbn] = 10
+                rbn = rbn + 1
+            j:i64 = a
+            while j < b
+                crb[rbn] = src:byte(j)
+                rbn = rbn + 1
+                j = j + 1
+            first = 0
+        if b >= e
+            going = 0
+        else
+            if src:byte(b) == 13 and b + 1 < e and src:byte(b + 1) == 10
+                a = b + 2
+            else
+                a = b + 1
+            if a > e
+                going = 0
+    0
+
+# ------------------------------------------------------------ cleaning
+# translation phases 2 and 3 on prefix then crb: a backslash, blanks and a
+# newline join two lines (gcc accepts the blanks with a warning), then a
+# comment becomes one space (a string or character literal is passed
+# whole, so a comment marker inside one is text). The result goes to
+# vbytes at cb0 (cbn bytes), where text() can intern spans of it.
+cbzero:i64 = 0
+cbn:i64 = 0
+rbtwo = {}
+
+cbput:i64 = (b:i64)
+    vbytes[vlen] = b
+    vlen = vlen + 1
+    cbn = cbn + 1
+    0
+
+cclean:i64 = (prefix:str)
+    ntwo:i64 = 0
+    i:i64 = 1
+    while i <= prefix:len()
+        rbtwo[ntwo] = prefix:byte(i)
+        ntwo = ntwo + 1
+        i = i + 1
+    j:i64 = 0
+    while j < rbn
+        c:i64 = crb[j]
+        joined:i64 = 0
+        if c == 92
+            k:i64 = j + 1
+            while k < rbn and (crb[k] == 32 or crb[k] == 9)
+                k = k + 1
+            if k < rbn and crb[k] == 10
+                j = k + 1
+                joined = 1
+        if joined == 0
+            rbtwo[ntwo] = c
+            ntwo = ntwo + 1
+            j = j + 1
+    cbzero = vbase + vlen
+    cbn = 0
+    p:i64 = 0
+    while p < ntwo
+        ctwo:i64 = rbtwo[p]
+        if ctwo == 47 and p + 1 < ntwo and rbtwo[p + 1] == 42
+            q:i64 = p + 2
+            while q + 1 < ntwo and (rbtwo[q] != 42 or rbtwo[q + 1] != 47)
+                q = q + 1
+            cbput(32)
+            p = q + 2
+        else
+            if ctwo == 47 and p + 1 < ntwo and rbtwo[p + 1] == 47
+                qtwo:i64 = p + 2
+                while qtwo < ntwo and rbtwo[qtwo] != 10
+                    qtwo = qtwo + 1
+                cbput(32)
+                p = qtwo
+            else
+                if ctwo == 34 or ctwo == 39
+                    cbput(ctwo)
+                    qthree:i64 = p + 1
+                    while qthree < ntwo and rbtwo[qthree] != ctwo and rbtwo[qthree] != 10
+                        if rbtwo[qthree] == 92 and qthree + 1 < ntwo and rbtwo[qthree + 1] != 10
+                            cbput(92)
+                            qthree = qthree + 1
+                        cbput(rbtwo[qthree])
+                        qthree = qthree + 1
+                    if qthree < ntwo and rbtwo[qthree] == ctwo
+                        cbput(ctwo)
+                        qthree = qthree + 1
+                    p = qthree
+                else
+                    cbput(ctwo)
+                    p = p + 1
+    0
+
+# ------------------------------------------------------------ lexing
+# preprocessing tokens of the cleaned text: kind lxk (1 name, 2 number,
+# 3 string, 4 character, 5 punctuator), text lxt, line lxl, offset lxo,
+# and lxf 1 when the token is the first on its line
+lxk = {}
+lxt = {}
+lxl = {}
+lxo = {}
+lxf = {}
+nlx:i64 = 0
+
+ccb:i64 = (i:i64)
+    if i >= cbn
+        return 0
+    vbytes[cbzero - vbase + i]
+
+cidch:i64 = (c:i64)
+    if (c >= 65 and c <= 90) or (c >= 97 and c <= 122) or c == 95 or (c >= 48 and c <= 57)
+        return 1
+    0
+
+cdig:i64 = (c:i64)
+    if c >= 48 and c <= 57
+        return 1
+    0
+
+# the punctuator at i: its length, longest match first (0 for none)
+cpunct:i64 = (i:i64)
+    c:i64 = ccb(i)
+    d:i64 = ccb(i + 1)
+    e:i64 = ccb(i + 2)
+    if (c == 60 and d == 60 and e == 61) or (c == 62 and d == 62 and e == 61) or (c == 46 and d == 46 and e == 46)
+        return 3
+    if d == 61 and (c == 60 or c == 62 or c == 61 or c == 33 or c == 42 or c == 47 or c == 37 or c == 43 or c == 45 or c == 38 or c == 94 or c == 124)
+        return 2
+    if (c == 45 and d == 62) or (c == 43 and d == 43) or (c == 45 and d == 45) or (c == 60 and d == 60) or (c == 62 and d == 62)
+        return 2
+    if (c == 38 and d == 38) or (c == 124 and d == 124) or (c == 35 and d == 35)
+        return 2
+    if c == 91 or c == 93 or c == 40 or c == 41 or c == 123 or c == 125 or c == 46 or c == 38 or c == 42 or c == 43 or c == 45 or c == 126 or c == 33
+        return 1
+    if c == 47 or c == 37 or c == 60 or c == 62 or c == 94 or c == 124 or c == 63 or c == 58 or c == 59 or c == 61 or c == 44 or c == 35
+        return 1
+    0
+
+clex:i64 = ()
+    nlx = 0
+    i:i64 = 0
+    bol:i64 = 1
+    line:i64 = 1
+    while i < cbn
+        c:i64 = ccb(i)
+        if c == 10
+            bol = 1
+            line = line + 1
+            i = i + 1
+        else
+            if cwsp(c) == 1
+                i = i + 1
+            else
+                j:i64 = i
+                k:i64 = 0
+                if (c >= 65 and c <= 90) or (c >= 97 and c <= 122) or c == 95
+                    while j < cbn and cidch(ccb(j)) == 1
+                        j = j + 1
+                    k = 1
+                else
+                    if cdig(c) == 1 or (c == 46 and cdig(ccb(i + 1)) == 1)
+                        j = i + 1
+                        more:i64 = 1
+                        while more == 1 and j < cbn
+                            d:i64 = ccb(j)
+                            pe:i64 = ccb(j - 1)
+                            if (d == 43 or d == 45) and (pe == 101 or pe == 69 or pe == 112 or pe == 80)
+                                j = j + 1
+                            else
+                                if cidch(d) == 1 or d == 46
+                                    j = j + 1
+                                else
+                                    more = 0
+                        k = 2
+                    else
+                        if c == 34 or c == 39
+                            j = i + 1
+                            while j < cbn and ccb(j) != c and ccb(j) != 10
+                                if ccb(j) == 92
+                                    j = j + 1
+                                j = j + 1
+                            if j < cbn and ccb(j) == c
+                                j = j + 1
+                            k = 3
+                            if c == 39
+                                k = 4
+                        else
+                            m:i64 = cpunct(i)
+                            if m == 0
+                                cperr = cperr + 1
+                                m = 1
+                            j = i + m
+                            k = 5
+                lxk[nlx] = k
+                lxt[nlx] = text(cbzero + i, j - i)
+                lxl[nlx] = line
+                lxo[nlx] = i
+                lxf[nlx] = bol
+                bol = 0
+                nlx = nlx + 1
+                i = j
+    0
+
+# ------------------------------------------------------------ macros
+# a macro m: function-like mfn (its mpc parameter texts at mp[mpb..]),
+# body tokens (kind, text) at mbk/mbt[mbb..mbb+mbn). A name maps to its
+# macro through mof while mofs holds the file's stamp and mdef is 1.
+# Macros are numbered from 0 in each file, so a hide set is a bit mask.
+mfn = {}
+mpb = {}
+mpc = {}
+mp = {}
+nmp:i64 = 0
+mbb = {}
+mbn = {}
+mbk = {}
+mbt = {}
+cmbn:i64 = 0
+mdef = {}
+nmac:i64 = 0
+mof = {}
+mofs = {}
+cfile:i64 = 0
+
+macof:i64 = (t:i64)
+    if mofs[t] == cfile
+        if mdef[mof[t]] == 1
+            return mof[t]
+    -1
+
+# #define over lexer tokens [a, b) (a the name)
+cdefine:i64 = (a:i64, b:i64)
+    if a >= b or lxk[a] != 1
+        cperr = cperr + 1
+        return 0
+    nm:i64 = lxt[a]
+    m:i64 = nmac
+    nmac = nmac + 1
+    if nmac > 62
+        cperr = cperr + 1
+    mfn[m] = 0
+    mpc[m] = 0
+    mpb[m] = nmp
+    i:i64 = a + 1
+    # function-like when ( follows the name with no blank between
+    if i < b and lxt[i] == tlpar and lxo[a] + tlen[nm] == lxo[i]
+        mfn[m] = 1
+        i = i + 1
+        while i < b and lxt[i] != trpar
+            if lxk[i] == 1
+                mp[nmp] = lxt[i]
+                nmp = nmp + 1
+                mpc[m] = mpc[m] + 1
+            else
+                if lxt[i] != tcomma
+                    cperr = cperr + 1
+            i = i + 1
+        i = i + 1
+    mbb[m] = cmbn
+    mbn[m] = 0
+    while i < b
+        if lxt[i] == thash or lxt[i] == thashtwo
+            cperr = cperr + 1
+        mbk[cmbn] = lxk[i]
+        mbt[cmbn] = lxt[i]
+        cmbn = cmbn + 1
+        mbn[m] = mbn[m] + 1
+        i = i + 1
+    mdef[m] = 1
+    if mofs[nm] == cfile
+        mdef[mof[nm]] = 0
+    mofs[nm] = cfile
+    mof[nm] = m
+    0
+
+# ------------------------------------------------------------ expansion
+# a token pool: kind qk, text qt, hide set qh, line ql; a run of it is a
+# token list. cexpand(start, n) appends the expansion of the run
+# [start, start + n) to the pool and returns its length; the expansion
+# starts at qx (tokens made while expanding come before it).
+qk = {}
+qt = {}
+qh = {}
+ql = {}
+cnq:i64 = 0
+# the expander's input, as a stack of pool indices (next token on top)
+qs = {}
+nqs:i64 = 0
+# expanded tokens gathered before they are copied back into the pool
+qo = {}
+nqo:i64 = 0
+qx:i64 = 0
+
+qadd:i64 = (k:i64, t:i64, h:i64, ln:i64)
+    qk[cnq] = k
+    qt[cnq] = t
+    qh[cnq] = h
+    ql[cnq] = ln
+    cnq = cnq + 1
+    cnq - 1
+
+hbit:i64 = (m:i64)
+    1 << m
+
+cexpand:i64 = (start:i64, n:i64)
+    base:i64 = nqs
+    i:i64 = n - 1
+    while i >= 0
+        qs[nqs] = start + i
+        nqs = nqs + 1
+        i = i - 1
+    ob:i64 = nqo
+    while nqs > base
+        nqs = nqs - 1
+        t:i64 = qs[nqs]
+        m:i64 = -1
+        if qk[t] == 1
+            m = macof(qt[t])
+        if m >= 0 and (qh[t] & hbit(m)) != 0
+            m = -1
+        if m >= 0 and mfn[m] == 0
+            hs:i64 = qh[t] | hbit(m)
+            j:i64 = mbn[m] - 1
+            while j >= 0
+                qs[nqs] = qadd(mbk[mbb[m] + j], mbt[mbb[m] + j], hs, ql[t])
+                nqs = nqs + 1
+                j = j - 1
+        else
+            if m >= 0 and nqs > base and qt[qs[nqs - 1]] == tlpar
+                cinvoke(m, t, base)
+            else
+                qo[nqo] = t
+                nqo = nqo + 1
+    cnt:i64 = nqo - ob
+    xzero:i64 = cnq
+    k:i64 = 0
+    while k < cnt
+        y:i64 = qo[ob + k]
+        qadd(qk[y], qt[y], qh[y], ql[y])
+        k = k + 1
+    nqo = ob
+    qx = xzero
+    cnt
+
+# the arguments of a call: each a run of the pool from argb, ending where
+# the next begins
+argb = {}
+nargb:i64 = 0
+xbeg = {}
+xlen = {}
+nxb:i64 = 0
+
+# function-like macro m called at token t, its ( on top of the stack:
+# the arguments are gathered (parentheses balanced), each expanded, put
+# in place of its parameter, and the body pushed back to be rescanned
+# with the hide set of the name and the closing parenthesis, plus m
+cinvoke:i64 = (m:i64, t:i64, base:i64)
+    nqs = nqs - 1
+    depth:i64 = 0
+    ab:i64 = nargb
+    argb[nargb] = cnq
+    nargb = nargb + 1
+    done:i64 = 0
+    rp:i64 = -1
+    while done == 0 and nqs > base
+        nqs = nqs - 1
+        u:i64 = qs[nqs]
+        if qk[u] == 5 and qt[u] == trpar and depth == 0
+            done = 1
+            rp = u
+        else
+            if qk[u] == 5 and qt[u] == tcomma and depth == 0
+                argb[nargb] = cnq
+                nargb = nargb + 1
+            else
+                if qk[u] == 5 and qt[u] == tlpar
+                    depth = depth + 1
+                if qk[u] == 5 and qt[u] == trpar
+                    depth = depth - 1
+                qadd(qk[u], qt[u], qh[u], ql[u])
+    if done == 0
+        cperr = cperr + 1
+        nargb = ab
+        return 0
+    argb[nargb] = cnq
+    nargb = nargb + 1
+    na:i64 = nargb - ab - 1
+    # f() with no parameters: one empty argument means none
+    if mpc[m] == 0 and na == 1 and argb[ab + 1] == argb[ab]
+        na = 0
+    if na != mpc[m]
+        cperr = cperr + 1
+        nargb = ab
+        return 0
+    xb:i64 = nxb
+    nxb = nxb + na
+    a:i64 = 0
+    while a < na
+        st:i64 = argb[ab + a]
+        xlen[xb + a] = cexpand(st, argb[ab + a + 1] - st)
+        xbeg[xb + a] = qx
+        a = a + 1
+    hs:i64 = (qh[t] & qh[rp]) | hbit(m)
+    j:i64 = mbn[m] - 1
+    while j >= 0
+        bk:i64 = mbk[mbb[m] + j]
+        bt:i64 = mbt[mbb[m] + j]
+        pi:i64 = -1
+        if bk == 1
+            r:i64 = 0
+            while r < mpc[m]
+                if mp[mpb[m] + r] == bt
+                    pi = r
+                r = r + 1
+        if pi >= 0
+            w:i64 = xlen[xb + pi] - 1
+            while w >= 0
+                y:i64 = xbeg[xb + pi] + w
+                qs[nqs] = qadd(qk[y], qt[y], qh[y] | hs, ql[t])
+                nqs = nqs + 1
+                w = w - 1
+        else
+            qs[nqs] = qadd(bk, bt, hs, ql[t])
+            nqs = nqs + 1
+        j = j - 1
+    nxb = xb
+    nargb = ab
+    0
+
+# ------------------------------------------------------------ #if
+# a constant expression over ek/et[ip, ie) after defined and expansion;
+# a name left is 0, as in gcc
+ek = {}
+et = {}
+ip:i64 = 0
+ie:i64 = 0
+
+cnumval:i64 = (t:i64)
+    o:i64 = tofs[t]
+    e:i64 = o + tlen[t]
+    while e > o and (tbyte(e - 1) == 117 or tbyte(e - 1) == 85 or tbyte(e - 1) == 108 or tbyte(e - 1) == 76)
+        e = e - 1
+    v:i64 = 0
+    base:i64 = 10
+    i:i64 = o
+    if e - o > 1 and tbyte(o) == 48
+        base = 8
+        i = o + 1
+        if tbyte(o + 1) == 120 or tbyte(o + 1) == 88
+            base = 16
+            i = o + 2
+    while i < e
+        d:i64 = tbyte(i)
+        x:i64 = d - 48
+        if d >= 97
+            x = d - 87
+        else
+            if d >= 65
+                x = d - 55
+        v = v * base + x
+        i = i + 1
+    v
+
+eis:i64 = (s:str)
+    if ip < ie and et[ip] == vfresh(s)
+        return 1
+    0
+
+eprim:i64 = ()
+    if ip >= ie
+        cperr = cperr + 1
+        return 0
+    if eis("(") == 1
+        ip = ip + 1
+        v:i64 = econd()
+        ip = ip + 1
+        return v
+    if eis("!") == 1
+        ip = ip + 1
+        if eprim() == 0
+            return 1
+        return 0
+    if eis("-") == 1
+        ip = ip + 1
+        return 0 - eprim()
+    if eis("~") == 1
+        ip = ip + 1
+        return eprim() ~ -1
+    if eis("+") == 1
+        ip = ip + 1
+        return eprim()
+    ip = ip + 1
+    if ek[ip - 1] == 2
+        return cnumval(et[ip - 1])
+    0
+
+ebinop:i64 = (lvl:i64)
+    if lvl == 0 and eis("||") == 1
+        return 1
+    if lvl == 1 and eis("&&") == 1
+        return 2
+    if lvl == 2 and eis("|") == 1
+        return 3
+    if lvl == 3 and eis("^") == 1
+        return 4
+    if lvl == 4 and eis("&") == 1
+        return 5
+    if lvl == 5 and eis("==") == 1
+        return 6
+    if lvl == 5 and eis("!=") == 1
+        return 7
+    if lvl == 6 and eis("<") == 1
+        return 8
+    if lvl == 6 and eis(">") == 1
+        return 9
+    if lvl == 6 and eis("<=") == 1
+        return 10
+    if lvl == 6 and eis(">=") == 1
+        return 11
+    if lvl == 7 and eis("<<") == 1
+        return 12
+    if lvl == 7 and eis(">>") == 1
+        return 13
+    if lvl == 8 and eis("+") == 1
+        return 14
+    if lvl == 8 and eis("-") == 1
+        return 15
+    if lvl == 9 and eis("*") == 1
+        return 16
+    if lvl == 9 and eis("/") == 1
+        return 17
+    if lvl == 9 and eis("%") == 1
+        return 18
+    0
+
+eapply:i64 = (op:i64, a:i64, b:i64)
+    if op == 1
+        if a != 0 or b != 0
+            return 1
+        return 0
+    if op == 2
+        if a != 0 and b != 0
+            return 1
+        return 0
+    if op == 3
+        return a | b
+    if op == 4
+        return a ~ b
+    if op == 5
+        return a & b
+    if op == 6
+        if a == b
+            return 1
+        return 0
+    if op == 7
+        if a != b
+            return 1
+        return 0
+    if op == 8
+        if a < b
+            return 1
+        return 0
+    if op == 9
+        if a > b
+            return 1
+        return 0
+    if op == 10
+        if a <= b
+            return 1
+        return 0
+    if op == 11
+        if a >= b
+            return 1
+        return 0
+    if op == 12
+        return a << (b & 63)
+    if op == 13
+        return a >> (b & 63)
+    if op == 14
+        return a + b
+    if op == 15
+        return a - b
+    if op == 16
+        return a * b
+    if b == 0
+        cperr = cperr + 1
+        return 0
+    # C division truncates toward zero
+    qv:i64 = a // b
+    if qv < 0 and qv * b != a
+        qv = qv + 1
+    if op == 17
+        return qv
+    a - qv * b
+
+ebin:i64 = (lvl:i64)
+    if lvl == 10
+        return eprim()
+    a:i64 = ebin(lvl + 1)
+    going:i64 = 1
+    while going == 1 and ip < ie
+        op:i64 = ebinop(lvl)
+        if op == 0
+            going = 0
+        else
+            ip = ip + 1
+            b:i64 = ebin(lvl + 1)
+            a = eapply(op, a, b)
+    a
+
+econd:i64 = ()
+    c:i64 = ebin(0)
+    if eis("?") == 1
+        ip = ip + 1
+        a:i64 = econd()
+        ip = ip + 1
+        b:i64 = econd()
+        if c != 0
+            return a
+        return b
+    c
+
+# #if or #elif over lexer tokens [a, b)
+cif:i64 = (a:i64, b:i64)
+    qzero:i64 = cnq
+    i:i64 = a
+    while i < b
+        if lxk[i] == 1 and lxt[i] == tdefined
+            j:i64 = i + 1
+            par:i64 = 0
+            if j < b and lxt[j] == tlpar
+                par = 1
+                j = j + 1
+            v:i64 = 0
+            if j < b
+                if macof(lxt[j]) >= 0
+                    v = 1
+            qadd(2, vfresh("{v}"), 0, 0)
+            i = j + 1 + par
+        else
+            qadd(lxk[i], lxt[i], 0, 0)
+            i = i + 1
+    oc:i64 = cexpand(qzero, cnq - qzero)
+    ob:i64 = qx
+    k:i64 = 0
+    while k < oc
+        ek[k] = qk[ob + k]
+        et[k] = qt[ob + k]
+        k = k + 1
+    ip = 0
+    ie = oc
+    r:i64 = econd()
+    cnq = qzero
+    r
+
+# ------------------------------------------------------------ one file
+# the preprocessed tokens: kind pok, text pot, line pol, in [0, nout)
+pok = {}
+pot = {}
+pol = {}
+nout:i64 = 0
+# conditional stack: whether the level is live, whether a branch was taken
+cst = {}
+ctk = {}
+ncs:i64 = 0
+
+clive:i64 = ()
+    i:i64 = 0
+    while i < ncs
+        if cst[i] == 0
+            return 0
+        i = i + 1
+    1
+
+# the pending text run, from pool index qrun: expanded and emitted
+cflush:i64 = (qrun:i64)
+    n:i64 = cnq - qrun
+    if n == 0
+        return 0
+    c:i64 = cexpand(qrun, n)
+    ob:i64 = qx
+    k:i64 = 0
+    while k < c
+        pok[nout] = qk[ob + k]
+        pot[nout] = qt[ob + k]
+        pol[nout] = ql[ob + k]
+        nout = nout + 1
+        k = k + 1
+    cnq = qrun
+    0
+
+cdirective:i64 = (i:i64, j:i64)
+    d:str = tstr(lxt[i + 1])
+    live:i64 = clive()
+    known:i64 = 0
+    if d == "define"
+        known = 1
+        if live == 1
+            cdefine(i + 2, j)
+    if d == "undef"
+        known = 1
+        if live == 1 and i + 2 < j
+            if mofs[lxt[i + 2]] == cfile
+                mdef[mof[lxt[i + 2]]] = 0
+    if d == "ifdef" or d == "ifndef"
+        known = 1
+        v:i64 = 0
+        if i + 2 < j
+            if macof(lxt[i + 2]) >= 0
+                v = 1
+        if d == "ifndef"
+            v = 1 - v
+        cst[ncs] = v
+        ctk[ncs] = v
+        ncs = ncs + 1
+    if d == "if"
+        known = 1
+        vtwo:i64 = 0
+        if live == 1
+            if cif(i + 2, j) != 0
+                vtwo = 1
+        cst[ncs] = vtwo
+        ctk[ncs] = vtwo
+        ncs = ncs + 1
+    if d == "elif"
+        known = 1
+        if ncs == 0
+            cperr = cperr + 1
+        else
+            ncs = ncs - 1
+            vthree:i64 = 0
+            if ctk[ncs] == 0 and clive() == 1
+                if cif(i + 2, j) != 0
+                    vthree = 1
+            cst[ncs] = vthree
+            if vthree == 1
+                ctk[ncs] = 1
+            ncs = ncs + 1
+    if d == "else"
+        known = 1
+        if ncs == 0
+            cperr = cperr + 1
+        else
+            cst[ncs - 1] = 1 - ctk[ncs - 1]
+            ctk[ncs - 1] = 1
+    if d == "endif"
+        known = 1
+        if ncs == 0
+            cperr = cperr + 1
+        else
+            ncs = ncs - 1
+    if known == 0 and live == 1
+        cperr = cperr + 1
+    0
+
+# the lexer's tokens: directives run, text expanded, into pok/pot/pol
+cpp:i64 = ()
+    ncs = 0
+    qrun:i64 = cnq
+    i:i64 = 0
+    while i < nlx
+        if lxf[i] == 1 and lxk[i] == 5 and lxt[i] == thash
+            cflush(qrun)
+            j:i64 = i + 1
+            while j < nlx and lxf[j] == 0
+                j = j + 1
+            if i + 1 < j
+                cdirective(i, j)
+            i = j
+        else
+            if clive() == 1
+                qadd(lxk[i], lxt[i], 0, lxl[i])
+            i = i + 1
+    cflush(qrun)
+    if ncs != 0
+        cperr = cperr + 1
+    0
+
+# one file, its bytes src[s, e): the flags' macros, then the file
+cpreprocess:i64 = (s:i64, e:i64)
+    cfile = cfile + 1
+    nmac = 0
+    nmp = 0
+    cmbn = 0
+    cnq = 0
+    nqs = 0
+    nqo = 0
+    nout = 0
+    # the -D flags, as directives of their own
+    rbn = 0
+    i:i64 = 1
+    while i <= cdflags:len()
+        crb[rbn] = cdflags:byte(i)
+        rbn = rbn + 1
+        i = i + 1
+    cclean("")
+    clex()
+    cpp()
+    nout = 0
+    cread(s, e)
+    cclean(cpre)
+    clex()
+    cpp()
+    0
+
+# ---------------------------------------------------------------- parse
+# Stage 2: pycparser 3's recursive descent parser, the parts the C
+# corpus reaches, with the same tree and the same first error. The
+# tokens are the preprocessed file's, after any typedefs the retry loop
+# of units.parse_c has added in front (see cparsefile).
+#
+# Parser token codes: 0 end, 1 a name (2 when a typedef name in scope),
+# 3 integer, 4 floating, 5 character and 6 string constants, 10-56 the
+# keywords, 100-147 the punctuators.
+ywt = {}
+ywk = {}
+kwc = {}
+pcc = {}
+prec = {}
+
+kwdef:i64 = (s:str, c:i64)
+    kwc[vfresh(s)] = c
+    0
+
+pcdef:i64 = (s:str, c:i64)
+    pcc[vfresh(s)] = c
+    0
+
+parsetexts:i64 = ()
+    kwdef("auto", 10)
+    kwdef("break", 11)
+    kwdef("case", 12)
+    kwdef("char", 13)
+    kwdef("const", 14)
+    kwdef("continue", 15)
+    kwdef("default", 16)
+    kwdef("do", 17)
+    kwdef("double", 18)
+    kwdef("else", 19)
+    kwdef("enum", 20)
+    kwdef("extern", 21)
+    kwdef("float", 22)
+    kwdef("for", 23)
+    kwdef("goto", 24)
+    kwdef("if", 25)
+    kwdef("inline", 26)
+    kwdef("int", 27)
+    kwdef("long", 28)
+    kwdef("register", 29)
+    kwdef("offsetof", 30)
+    kwdef("restrict", 31)
+    kwdef("return", 32)
+    kwdef("short", 33)
+    kwdef("signed", 34)
+    kwdef("sizeof", 35)
+    kwdef("static", 36)
+    kwdef("struct", 37)
+    kwdef("switch", 38)
+    kwdef("typedef", 39)
+    kwdef("union", 40)
+    kwdef("unsigned", 41)
+    kwdef("void", 42)
+    kwdef("volatile", 43)
+    kwdef("while", 44)
+    kwdef("__builtin_va_arg", 45)
+    kwdef("__int128", 46)
+    kwdef("_Bool", 47)
+    kwdef("_Complex", 48)
+    kwdef("_Generic", 49)
+    kwdef("_Noreturn", 50)
+    kwdef("_Thread_local", 51)
+    kwdef("_Static_assert", 52)
+    kwdef("_Atomic", 53)
+    kwdef("_Alignof", 54)
+    kwdef("_Alignas", 55)
+    kwdef("_Pragma", 56)
+    pcdef("(", 100)
+    pcdef(")", 101)
+    pcdef("[", 102)
+    pcdef("]", 103)
+    pcdef("\{", 104)
+    pcdef("}", 105)
+    pcdef(";", 106)
+    pcdef(",", 107)
+    pcdef(".", 108)
+    pcdef("->", 109)
+    pcdef("...", 110)
+    pcdef("?", 111)
+    pcdef(":", 112)
+    pcdef("=", 113)
+    pcdef("*=", 114)
+    pcdef("/=", 115)
+    pcdef("%=", 116)
+    pcdef("+=", 117)
+    pcdef("-=", 118)
+    pcdef("<<=", 119)
+    pcdef(">>=", 120)
+    pcdef("&=", 121)
+    pcdef("^=", 122)
+    pcdef("|=", 123)
+    pcdef("||", 124)
+    pcdef("&&", 125)
+    pcdef("|", 126)
+    pcdef("^", 127)
+    pcdef("&", 128)
+    pcdef("==", 129)
+    pcdef("!=", 130)
+    pcdef("<", 131)
+    pcdef(">", 132)
+    pcdef("<=", 133)
+    pcdef(">=", 134)
+    pcdef("<<", 135)
+    pcdef(">>", 136)
+    pcdef("+", 137)
+    pcdef("-", 138)
+    pcdef("*", 139)
+    pcdef("/", 140)
+    pcdef("%", 141)
+    pcdef("++", 142)
+    pcdef("--", 143)
+    pcdef("~", 144)
+    pcdef("!", 145)
+    pcdef("#", 146)
+    pcdef("##", 147)
+    i:i64 = 0
+    while i < 150
+        prec[i] = -1
+        i = i + 1
+    prec[124] = 0
+    prec[125] = 1
+    prec[126] = 2
+    prec[127] = 3
+    prec[128] = 4
+    prec[129] = 5
+    prec[130] = 5
+    prec[131] = 6
+    prec[132] = 6
+    prec[133] = 6
+    prec[134] = 6
+    prec[135] = 7
+    prec[136] = 7
+    prec[137] = 8
+    prec[138] = 8
+    prec[139] = 9
+    prec[140] = 9
+    prec[141] = 9
+    astexts()
+    0
+
+# ------------------------------------------------------------ tree
+# node ops of the tree (texts), and the none leaf
+canone:i64 = 0
+caid:i64 = 0
+caconst:i64 = 0
+cabin:i64 = 0
+caun:i64 = 0
+catern:i64 = 0
+cacast:i64 = 0
+cacall:i64 = 0
+caaref:i64 = 0
+casref:i64 = 0
+caassign:i64 = 0
+caelist:i64 = 0
+cainit:i64 = 0
+canamed:i64 = 0
+cacomplit:i64 = 0
+catypename:i64 = 0
+cacomp:i64 = 0
+cadecl:i64 = 0
+catypedef:i64 = 0
+cadecllist:i64 = 0
+caif:i64 = 0
+cafor:i64 = 0
+cawhile:i64 = 0
+cadowhile:i64 = 0
+caswitch:i64 = 0
+cacase:i64 = 0
+cadefault:i64 = 0
+calabel:i64 = 0
+cagoto:i64 = 0
+cabreak:i64 = 0
+cacontinue:i64 = 0
+caret:i64 = 0
+caempty:i64 = 0
+cafuncdef:i64 = 0
+catd:i64 = 0
+cait:i64 = 0
+casu:i64 = 0
+captr:i64 = 0
+caarr:i64 = 0
+cafn:i64 = 0
+caparams:i64 = 0
+caellipsis:i64 = 0
+cadcl:i64 = 0
+camods:i64 = 0
+cacflag:i64 = 0
+cadash:i64 = 0
+cafile:i64 = 0
+
+astexts:i64 = ()
+    canone = atom(vfresh("-"))
+    cadash = vfresh("-")
+    caid = vfresh("id")
+    caconst = vfresh("const")
+    cabin = vfresh("bin")
+    caun = vfresh("un")
+    catern = vfresh("tern")
+    cacast = vfresh("cast")
+    cacall = vfresh("call")
+    caaref = vfresh("aref")
+    casref = vfresh("sref")
+    caassign = vfresh("assign")
+    caelist = vfresh("elist")
+    cainit = vfresh("init")
+    canamed = vfresh("named")
+    cacomplit = vfresh("complit")
+    catypename = vfresh("typename")
+    cacomp = vfresh("comp")
+    cadecl = vfresh("decl")
+    catypedef = vfresh("typedef")
+    cadecllist = vfresh("decllist")
+    caif = vfresh("if")
+    cafor = vfresh("for")
+    cawhile = vfresh("while")
+    cadowhile = vfresh("dowhile")
+    caswitch = vfresh("switch")
+    cacase = vfresh("case")
+    cadefault = vfresh("default")
+    calabel = vfresh("label")
+    cagoto = vfresh("goto")
+    cabreak = vfresh("<break>")
+    cacontinue = vfresh("<continue>")
+    caret = vfresh("ret")
+    caempty = vfresh("<empty>")
+    cafuncdef = vfresh("funcdef")
+    catd = vfresh("td")
+    cait = vfresh("it")
+    casu = vfresh("<su>")
+    captr = vfresh("ptr")
+    caarr = vfresh("arr")
+    cafn = vfresh("fn")
+    caparams = vfresh("params")
+    caellipsis = vfresh("<ellipsis>")
+    cadcl = vfresh("dcl")
+    camods = vfresh("mods")
+    cacflag = atom(vfresh("<const>"))
+    cafile = vfresh("file")
+    nomods = cmk(camods, sp)
+    0
+
+# a node of n kids from the stack top
+cmk:i64 = (op:i64, bzerox:i64)
+    r:i64 = mk(op, bzerox, sp - bzerox)
+    sp = bzerox
+    r
+
+cnone:i64 = (op:i64, a:i64)
+    push(a)
+    cmk(op, sp - 1)
+
+cntwo:i64 = (op:i64, a:i64, b:i64)
+    push(a)
+    push(b)
+    cmk(op, sp - 2)
+
+cnthree:i64 = (op:i64, a:i64, b:i64, c:i64)
+    push(a)
+    push(b)
+    push(c)
+    cmk(op, sp - 3)
+
+cnfour:i64 = (op:i64, a:i64, b:i64, c:i64, d:i64)
+    push(a)
+    push(b)
+    push(c)
+    push(d)
+    cmk(op, sp - 4)
+
+# ------------------------------------------------------------ tokens
+# the parse's tokens: text yt, static code ys (1 for any name), line yl
+yt = {}
+ys = {}
+yl = {}
+ny:i64 = 0
+yc:i64 = 0
+# the first error: its token, and its kind (1 "before: tok" with a
+# position, 2 a position and another message, 3 no position)
+perr:i64 = 0
+perrtok:i64 = 0
+perrkind:i64 = 0
+# constructs the front end does not model, counted (must stay 0)
+cpunk:i64 = 0
+
+ycode:i64 = (k:i64, t:i64)
+    if k == 1
+        if kwc[t] > 0
+            return kwc[t]
+        return 1
+    if k == 2
+        o:i64 = tofs[t]
+        l:i64 = tlen[t]
+        hex:i64 = 0
+        if l > 1 and tbyte(o) == 48 and (tbyte(o + 1) == 120 or tbyte(o + 1) == 88)
+            hex = 1
+        i:i64 = o
+        while i < o + l
+            c:i64 = tbyte(i)
+            if c == 46
+                return 4
+            if hex == 0 and (c == 101 or c == 69)
+                return 4
+            if hex == 1 and (c == 112 or c == 80)
+                return 4
+            i = i + 1
+        return 3
+    if k == 3
+        return 6
+    if k == 4
+        return 5
+    if pcc[t] == 0
+        cpunk = cpunk + 1
+    pcc[t]
+
+yadd:i64 = (k:i64, t:i64, ln:i64)
+    yt[ny] = t
+    ys[ny] = ycode(k, t)
+    yl[ny] = ln
+    ny = ny + 1
+    0
+
+perror:i64 = (kind:i64, tok:i64)
+    if perr == 0
+        perr = 1
+        perrkind = kind
+        perrtok = tok
+    0
+
+# ------------------------------------------------------------ scope
+# pycparser's scope stack: entry e names scn[e], 1 a typedef name scv[e],
+# its scope depth scd[e], the entry it shadows scp[e]; a name's newest
+# entry is shd[name] while shs[name] holds this parse's stamp
+scn = {}
+scv = {}
+scd = {}
+scp = {}
+shd = {}
+shs = {}
+csstart = {}
+nsc:i64 = 0
+sdepth:i64 = 0
+sstamp:i64 = 0
+
+shead:i64 = (t:i64)
+    if shs[t] == sstamp
+        return shd[t]
+    0
+
+istype:i64 = (t:i64)
+    e:i64 = shead(t)
+    if e == 0
+        return 0
+    scv[e]
+
+spush:i64 = ()
+    sdepth = sdepth + 1
+    csstart[sdepth] = nsc
+    0
+
+spop:i64 = ()
+    while nsc > csstart[sdepth]
+        shd[scn[nsc]] = scp[nsc]
+        nsc = nsc - 1
+    sdepth = sdepth - 1
+    0
+
+sset:i64 = (t:i64, v:i64)
+    e:i64 = shead(t)
+    if e > 0 and scd[e] == sdepth
+        scv[e] = v
+        return 0
+    nsc = nsc + 1
+    scn[nsc] = t
+    scv[nsc] = v
+    scd[nsc] = sdepth
+    scp[nsc] = e
+    shd[t] = nsc
+    shs[t] = sstamp
+    0
+
+addtypedef:i64 = (t:i64, coord:i64)
+    e:i64 = shead(t)
+    if e > 0 and scd[e] == sdepth and scv[e] == 0
+        perror(2, coord)
+        return 0
+    sset(t, 1)
+
+addident:i64 = (t:i64, coord:i64)
+    e:i64 = shead(t)
+    if e > 0 and scd[e] == sdepth and scv[e] == 1
+        perror(2, coord)
+        return 0
+    sset(t, 0)
+
+# ------------------------------------------------------------ cursor
+# the type of the k-thn next token (1-based), 0 at the end or after an
+# error; a name is 2 when it is a typedef name in scope
+ptype:i64 = (k:i64)
+    if perr == 1
+        return 0
+    i:i64 = yc + k - 1
+    if i >= ny
+        return 0
+    c:i64 = ys[i]
+    if c == 1
+        if istype(yt[i]) == 1
+            return 2
+    c
+
+padv:i64 = ()
+    if perr == 1
+        return yc
+    if yc >= ny
+        perror(3, yc)
+        return yc
+    yc = yc + 1
+    yc - 1
+
+paccept:i64 = (c:i64)
+    if ptype(1) == c and c != 0
+        padv()
+        return 1
+    0
+
+pexpect:i64 = (c:i64)
+    if perr == 1
+        return yc
+    t:i64 = padv()
+    if perr == 0 and ptypezero(t) != c
+        perror(1, t)
+    t
+
+# the type of token i, classified now
+ptypezero:i64 = (i:i64)
+    if i >= ny
+        return 0
+    c:i64 = ys[i]
+    if c == 1
+        if istype(yt[i]) == 1
+            return 2
+    c
+
+isqual:i64 = (c:i64)
+    if c == 14 or c == 31 or c == 43 or c == 53
+        return 1
+    0
+
+isstorage:i64 = (c:i64)
+    if c == 10 or c == 29 or c == 36 or c == 21 or c == 39 or c == 51
+        return 1
+    0
+
+isfuncspec:i64 = (c:i64)
+    if c == 26 or c == 50
+        return 1
+    0
+
+issimple:i64 = (c:i64)
+    if c == 42 or c == 47 or c == 13 or c == 33 or c == 27 or c == 28 or c == 22 or c == 18 or c == 48 or c == 34 or c == 41 or c == 46
+        return 1
+    0
+
+isdeclstart:i64 = (c:i64)
+    if isstorage(c) == 1 or isfuncspec(c) == 1 or isqual(c) == 1 or issimple(c) == 1
+        return 1
+    if c == 2 or c == 37 or c == 40 or c == 20 or c == 55
+        return 1
+    0
+
+isexprstart:i64 = (c:i64)
+    if c == 1 or c == 100 or c == 142 or c == 143 or c == 137 or c == 138 or c == 139 or c == 128 or c == 144 or c == 145
+        return 1
+    if c == 35 or c == 54 or c == 49 or c == 30 or c == 45 or c == 3 or c == 4 or c == 5 or c == 6
+        return 1
+    0
+
+isstmtstart:i64 = (c:i64)
+    if c == 104 or c == 25 or c == 38 or c == 44 or c == 17 or c == 23 or c == 24 or c == 11 or c == 15 or c == 32 or c == 12 or c == 16 or c == 106
+        return 1
+    isexprstart(c)
+
+isassignop:i64 = (c:i64)
+    if c >= 113 and c <= 123
+        return 1
+    0
+
+# ------------------------------------------------------------ specifiers
+# a specifier record: const among its qualifiers spq, typedef among its
+# storage sps, its type specifiers a list (sth first, stl last entry,
+# spn count), the coordinate of its first specifier spf, whether it saw
+# a type spsaw. A type entry is the token's text, or -1 for a struct,
+# union or enum, with its token stk2 and the next entry stn.
+spq = {}
+sps = {}
+sth = {}
+stl = {}
+spn = {}
+spf = {}
+spsaw = {}
+nspec:i64 = 0
+ste = {}
+stok = {}
+stn = {}
+nste:i64 = 0
+
+specnew:i64 = (first:i64)
+    nspec = nspec + 1
+    spq[nspec] = 0
+    sps[nspec] = 0
+    sth[nspec] = 0
+    stl[nspec] = 0
+    spn[nspec] = 0
+    spf[nspec] = first
+    spsaw[nspec] = 0
+    nspec
+
+specaddtype:i64 = (s:i64, t:i64, tok:i64)
+    nste = nste + 1
+    ste[nste] = t
+    stok[nste] = tok
+    stn[nste] = 0
+    if sth[s] == 0
+        sth[s] = nste
+    else
+        stn[stl[s]] = nste
+    stl[s] = nste
+    spn[s] = spn[s] + 1
+    spsaw[s] = 1
+    0
+
+# _parse_specifiers: returns the record, or 0 for no specifier
+pspecs:i64 = (allowsf:i64)
+    s:i64 = 0
+    going:i64 = 1
+    while going == 1
+        c:i64 = ptype(1)
+        if c == 0
+            going = 0
+        else
+            if c == 2 and s > 0 and spsaw[s] == 1
+                going = 0
+            else
+                if c == 53 and ptype(2) == 100
+                    cpunk = cpunk + 1
+                    going = 0
+                else
+                    if isqual(c) == 1
+                        if s == 0
+                            s = specnew(yc)
+                        if c == 14
+                            spq[s] = 1
+                        padv()
+                    else
+                        if allowsf == 1 and isstorage(c) == 1
+                            if s == 0
+                                s = specnew(yc)
+                            if c == 39
+                                sps[s] = 1
+                            padv()
+                        else
+                            if allowsf == 1 and isfuncspec(c) == 1
+                                if s == 0
+                                    s = specnew(yc)
+                                padv()
+                            else
+                                if issimple(c) == 1 or c == 2
+                                    if s == 0
+                                        s = specnew(yc)
+                                    tq:i64 = padv()
+                                    specaddtype(s, yt[tq], tq)
+                                else
+                                    if c == 37 or c == 40 or c == 20
+                                        if s == 0
+                                            s = specnew(yc)
+                                        tktwo:i64 = yc
+                                        if c == 20
+                                            penum()
+                                        else
+                                            pstruct()
+                                        specaddtype(s, -1, tktwo)
+                                    else
+                                        if c == 55
+                                            cpunk = cpunk + 1
+                                        going = 0
+    s
+
+pdeclspecs:i64 = (allownotype:i64)
+    first:i64 = yc
+    s:i64 = pspecs(1)
+    if s == 0
+        perror(3, first)
+        return specnew(first)
+    if spsaw[s] == 0 and allownotype == 0
+        perror(2, spf[s])
+    s
+
+pspecqual:i64 = ()
+    first:i64 = yc
+    s:i64 = pspecs(0)
+    if s == 0
+        perror(3, first)
+        return specnew(first)
+    if spsaw[s] == 0
+        perror(2, spf[s])
+    s
+
+# the base type of a declaration from its specifiers (_fix_decl_name_type):
+# casu for one struct, union or enum, else IdentifierType of the names;
+# outerfn is 1 when the declarator is a function (no type means int)
+pfixbase:i64 = (s:i64, outerfn:i64, coord:i64)
+    e:i64 = sth[s]
+    while e != 0
+        if ste[e] == -1
+            if spn[s] > 1
+                perror(2, stok[e])
+            return atom(casu)
+        e = stn[e]
+    if spn[s] == 0
+        if outerfn == 0
+            perror(2, coord)
+        return cnone(cait, atom(vfresh("int")))
+    nm:str = ""
+    e = sth[s]
+    while e != 0
+        if e != sth[s]
+            nm = nm .. " "
+        nm = nm .. tstr(ste[e])
+        e = stn[e]
+    cnone(cait, atom(vfresh(nm)))
+
+# ------------------------------------------------------------ declarators
+# a declarator: cn2(cadcl, name atom or canone, mods), mods a camods
+# node of modifiers outermost first: atom(captr), atom(caarr) or
+# cn1(cafn, parameter list or canone). Its coordinate goes to dlco.
+dlco:i64 = 0
+nomods:i64 = 0
+
+pcatmods:i64 = (a:i64, b:i64)
+    bzerox:i64 = sp
+    i:i64 = 0
+    while i < nk[a]
+        push(kid(a, i))
+        i = i + 1
+    j:i64 = 0
+    while j < nk[b]
+        push(kid(b, j))
+        j = j + 1
+    cmk(camods, bzerox)
+
+pmodsone:i64 = (m:i64)
+    cnone(camods, m)
+
+pmodsn:i64 = (m:i64, n:i64)
+    bzerox:i64 = sp
+    i:i64 = 0
+    while i < n
+        push(m)
+        i = i + 1
+    cmk(camods, bzerox)
+
+# a declarator with modifier m appended at its inner end
+pmodify:i64 = (d:i64, m:i64)
+    cntwo(cadcl, kid(d, 0), pcatmods(kid(d, 1), m))
+
+# _parse_pointer: the number of stars (their qualifiers skipped); the
+# last star's token goes to pstar
+pstar:i64 = 0
+
+ppointer:i64 = ()
+    n:i64 = 0
+    while ptype(1) == 139
+        pstar = padv()
+        n = n + 1
+        while isqual(ptype(1)) == 1
+            padv()
+    n
+
+# _scan_declarator_name_info: (name type, saw paren), without consuming
+sni:i64 = 0
+snp:i64 = 0
+
+pscanname:i64 = ()
+    while paccept(139) == 1
+        while isqual(ptype(1)) == 1
+            padv()
+    c:i64 = ptype(1)
+    if c == 0
+        sni = 0
+        return 0
+    if c == 1 or c == 2
+        padv()
+        sni = c
+        return 0
+    if c == 100
+        snp = 1
+        padv()
+        pscanname()
+        inner:i64 = sni
+        depth:i64 = 1
+        going:i64 = 1
+        while going == 1
+            ctwo:i64 = ptype(1)
+            if ctwo == 0
+                sni = 0
+                return 0
+            if ctwo == 100
+                depth = depth + 1
+                padv()
+            else
+                if ctwo == 101
+                    depth = depth - 1
+                    padv()
+                    if depth == 0
+                        going = 0
+                else
+                    padv()
+        sni = inner
+        return 0
+    sni = 0
+    0
+
+ppeekname:i64 = ()
+    m:i64 = yc
+    sni = 0
+    snp = 0
+    pscanname()
+    yc = m
+    sni
+
+pdeclkind:i64 = (kind:i64, allowparen:i64)
+    n:i64 = 0
+    st:i64 = 0
+    if ptype(1) == 139
+        n = ppointer()
+        st = pstar
+    d:i64 = pdirect(kind, allowparen)
+    if n > 0
+        plain:i64 = 0
+        if nk[kid(d, 1)] == 0
+            plain = 1
+        d = pmodify(d, pmodsn(atom(captr), n))
+        if plain == 1
+            dlco = st
+    d
+
+pdirect:i64 = (kind:i64, allowparen:i64)
+    d:i64 = 0
+    co:i64 = 0
+    if allowparen == 1 and paccept(100) == 1
+        d = pdeclkind(kind, 1)
+        co = dlco
+        pexpect(101)
+    else
+        tq:i64 = 0
+        if kind == 1
+            tq = pexpect(1)
+        else
+            tq = pexpect(2)
+        d = cntwo(cadcl, atom(yt[tq]), nomods)
+        co = tq
+    d = psuffixes(d)
+    dlco = co
+    d
+
+psuffixes:i64 = (d:i64)
+    going:i64 = 1
+    while going == 1
+        c:i64 = ptype(1)
+        if c == 102
+            parraysuffix()
+            d = pmodify(d, pmodsone(atom(caarr)))
+        else
+            if c == 100
+                plist:i64 = pfuncsuffix()
+                d = pmodify(d, pmodsone(cnone(cafn, plist)))
+            else
+                going = 0
+    d
+
+parraysuffix:i64 = ()
+    pexpect(102)
+    if paccept(36) == 1
+        while isqual(ptype(1)) == 1
+            padv()
+        passign()
+        pexpect(103)
+        return 0
+    if isqual(ptype(1)) == 1
+        while isqual(ptype(1)) == 1
+            padv()
+        if paccept(36) == 1
+            passign()
+            pexpect(103)
+            return 0
+        if paccept(139) == 1
+            pexpect(103)
+            return 0
+        if isexprstart(ptype(1)) == 1
+            passign()
+        pexpect(103)
+        return 0
+    if paccept(139) == 1
+        pexpect(103)
+        return 0
+    if isexprstart(ptype(1)) == 1
+        passign()
+    pexpect(103)
+    0
+
+# the function suffix: its parameter list or canone
+pfuncsuffix:i64 = ()
+    pexpect(100)
+    if paccept(101) == 1
+        return canone
+    plist:i64 = 0
+    if isdeclstart(ptype(1)) == 1 or ptype(1) == 110
+        plist = pparamtypelist()
+    else
+        plist = pidentlist()
+    pexpect(101)
+    plist
+
+# _parse_any_declarator: the declarator or 0 for none; anamed 1 when named
+anamed:i64 = 0
+
+panydecl:i64 = (allowabs:i64, typeidparen:i64)
+    m:i64 = ppeekname()
+    sawp:i64 = snp
+    if m == 0 or (typeidparen == 1 and m == 2 and sawp == 1)
+        if allowabs == 0
+            if ptype(1) == 0
+                perror(3, yc)
+            else
+                perror(2, yc)
+        anamed = 0
+        return pabsopt()
+    d:i64 = 0
+    if m == 2
+        if typeidparen == 1
+            d = pdeclkind(2, 0)
+        else
+            d = pdeclkind(2, 1)
+    else
+        d = pdeclkind(1, 1)
+    anamed = 1
+    d
+
+pdeclarator:i64 = ()
+    panydecl(0, 0)
+
+pabsopt:i64 = ()
+    if ptype(1) == 139
+        n:i64 = ppointer()
+        d:i64 = cntwo(cadcl, canone, nomods)
+        if ptype(1) == 100 or ptype(1) == 102
+            d = pdirabs()
+        return pmodify(d, pmodsn(atom(captr), n))
+    if ptype(1) == 100 or ptype(1) == 102
+        return pdirabs()
+    0
+
+pdirabs:i64 = ()
+    d:i64 = 0
+    if paccept(100) == 1
+        c:i64 = ptype(1)
+        if isdeclstart(c) == 1 or c == 101 or c == 110
+            plist:i64 = canone
+            if ptype(1) != 101
+                plist = pparamtypelist()
+            pexpect(101)
+            d = cntwo(cadcl, canone, pmodsone(cnone(cafn, plist)))
+        else
+            d = pabsopt()
+            pexpect(101)
+            if d == 0
+                d = cntwo(cadcl, canone, nomods)
+    else
+        if ptype(1) == 102
+            parraysuffix()
+            d = cntwo(cadcl, canone, pmodsone(atom(caarr)))
+        else
+            perror(3, yc)
+            d = cntwo(cadcl, canone, nomods)
+    psuffixes(d)
+
+# the full type of declarator d over base b: modifiers innermost first
+ptypeof:i64 = (d:i64, b:i64)
+    t:i64 = cnone(catd, b)
+    if d == 0
+        return t
+    ms:i64 = kid(d, 1)
+    i:i64 = nk[ms] - 1
+    while i >= 0
+        m:i64 = kid(ms, i)
+        if nk[m] == 0 and nop[m] == captr
+            t = cnone(captr, t)
+        else
+            if nk[m] == 0
+                t = cnone(caarr, t)
+            else
+                t = cntwo(cafn, t, kid(m, 0))
+        i = i - 1
+    t
+
+# whether declarator d is a function at its top
+pouterfn:i64 = (d:i64)
+    if d == 0
+        return 0
+    ms:i64 = kid(d, 1)
+    if nk[ms] > 0 and nk[kid(ms, 0)] > 0
+        return 1
+    0
+
+# ------------------------------------------------------------ parameters
+pparamtypelist:i64 = ()
+    if ptype(1) == 110
+        perror(2, yc)
+        padv()
+        return canone
+    bzerox:i64 = sp
+    push(pparamdecl())
+    while ptype(1) == 107 and ptype(2) != 110
+        padv()
+        push(pparamdecl())
+    if ptype(1) == 107 and ptype(2) == 110
+        padv()
+        padv()
+        push(atom(caellipsis))
+    cmk(caparams, bzerox)
+
+pparamdecl:i64 = ()
+    s:i64 = pdeclspecs(1)
+    if sps[s] == 1
+        perror(2, spf[s])
+    if spn[s] == 0
+        specaddtype(s, vfresh("int"), spf[s])
+    c:i64 = ptype(1)
+    if c == 139 or c == 100 or c == 1 or c == 2
+        d:i64 = panydecl(1, 1)
+        if anamed == 1
+            return pbuildone(s, d, canone, 0)
+        return pparamtypename(s, d)
+    dtwo:i64 = pabsopt()
+    pparamtypename(s, dtwo)
+
+pparamtypename:i64 = (s:i64, d:i64)
+    if spn[s] > 1 and ste[stl[s]] != -1
+        if istype(ste[stl[s]]) == 1
+            cpunk = cpunk + 1
+    cnone(catypename, ptypeof(d, pfixbase(s, pouterfn(d), spf[s])))
+
+pidentlist:i64 = ()
+    bzerox:i64 = sp
+    tq:i64 = pexpect(1)
+    push(cnone(caid, atom(yt[tq])))
+    while paccept(107) == 1
+        tktwo:i64 = pexpect(1)
+        push(cnone(caid, atom(yt[tktwo])))
+    cmk(caparams, bzerox)
+
+ptypename:i64 = ()
+    s:i64 = pspecqual()
+    d:i64 = pabsopt()
+    cnone(catypename, ptypeof(d, pfixbase(s, pouterfn(d), spf[s])))
+
+# ------------------------------------------------------------ declarations
+# one declaration of spec s with declarator d (coordinate dlco when it
+# was parsed: passed in co), initializer init: a Typedef or a Decl node
+pbuild:i64 = (s:i64, d:i64, init:i64, ns:i64, co:i64)
+    name:i64 = kid(d, 0)
+    t:i64 = ptypeof(d, pfixbase(s, pouterfn(d), co))
+    r:i64 = 0
+    if sps[s] == 1
+        r = cntwo(catypedef, name, t)
+    else
+        cf:i64 = canone
+        if spq[s] == 1
+            cf = cacflag
+        r = cnfour(cadecl, name, cf, t, init)
+    if ns == 1 and name != canone
+        if sps[s] == 1
+            addtypedef(nop[name], co)
+        else
+            addident(nop[name], co)
+    r
+
+pbuildone:i64 = (s:i64, d:i64, init:i64, ns:i64)
+    pbuild(s, d, init, ns, dlco)
+
+# the declarators of one declaration, pushed: decl dld, init dli, coord
+# dlc, from dlb
+dld = {}
+dli = {}
+dlc = {}
+ndl:i64 = 0
+
+pinitdecl:i64 = (idonly:i64)
+    d:i64 = 0
+    if idonly == 1
+        d = pdeclkind(1, 1)
+    else
+        d = pdeclarator()
+    dld[ndl] = d
+    dlc[ndl] = dlco
+    dli[ndl] = canone
+    k:i64 = ndl
+    ndl = ndl + 1
+    if paccept(113) == 1
+        dli[k] = pinitializer()
+    0
+
+pinitdecls:i64 = (idonly:i64)
+    pinitdecl(idonly)
+    while paccept(107) == 1
+        pinitdecl(idonly)
+    0
+
+# build the declarators [b, ndl) of spec s, pushing each declaration
+pbuildall:i64 = (s:i64, b:i64, ns:i64)
+    i:i64 = b
+    while i < ndl
+        if dld[i] == 0
+            perror(2, spf[s])
+        else
+            push(pbuild(s, dld[i], dli[i], ns, dlc[i]))
+        i = i + 1
+    ndl = b
+    0
+
+# decl_body_with_spec, pushing the declarations
+pdeclbody:i64 = (s:i64)
+    b:i64 = ndl
+    have:i64 = 0
+    c:i64 = ptype(1)
+    if spsaw[s] == 1
+        if c == 139 or c == 100 or c == 1 or c == 2
+            pinitdecls(0)
+            have = 1
+    else
+        if c == 139 or c == 100 or c == 1
+            pinitdecls(1)
+            have = 1
+    if have == 1
+        pbuildall(s, b, 1)
+        return 0
+    if spn[s] == 1 and ste[sth[s]] == -1
+        cf:i64 = canone
+        if spq[s] == 1
+            cf = cacflag
+        push(cnfour(cadecl, canone, cf, atom(casu), canone))
+        return 0
+    # the declarator lost to a typedef name: pycparser's repair
+    if spn[s] < 2 or ste[stl[s]] == -1
+        perror(2, stok[sth[s]])
+        return 0
+    if istype(ste[stl[s]]) == 0
+        perror(2, stok[sth[s]])
+        return 0
+    cpunk = cpunk + 1
+    0
+
+# a declaration in a block or a for: pushes its declarations
+pdeclaration:i64 = ()
+    if ptype(1) == 52
+        cpunk = cpunk + 1
+    s:i64 = pdeclspecs(1)
+    pdeclbody(s)
+    pexpect(106)
+    0
+
+# ------------------------------------------------------------ struct, enum
+pstruct:i64 = ()
+    tq:i64 = padv()
+    c:i64 = ptype(1)
+    if c == 1 or c == 2
+        padv()
+        if ptype(1) == 104
+            padv()
+            if paccept(105) == 1
+                return 0
+            pstructdecls()
+            pexpect(105)
+        return 0
+    if c == 104
+        padv()
+        if paccept(105) == 1
+            return 0
+        pstructdecls()
+        pexpect(105)
+        return 0
+    perror(2, tq)
+    0
+
+pstructdecls:i64 = ()
+    c:i64 = ptype(1)
+    while c != 0 and c != 105
+        pstructdecl()
+        c = ptype(1)
+    0
+
+pstructdecl:i64 = ()
+    if ptype(1) == 52
+        cpunk = cpunk + 1
+    if ptype(1) == 106
+        padv()
+        return 0
+    bzerox:i64 = sp
+    s:i64 = pspecqual()
+    b:i64 = ndl
+    c:i64 = ptype(1)
+    if c == 139 or c == 100 or c == 1 or c == 2 or c == 112
+        pstructdeclor()
+        while paccept(107) == 1
+            pstructdeclor()
+        pbuildall(s, b, 0)
+    else
+        if spn[s] != 1
+            # the declarator lost to a typedef name: pycparser's repair
+            if spn[s] < 2 or ste[stl[s]] == -1
+                perror(2, stok[sth[s]])
+            else
+                if istype(ste[stl[s]]) == 0
+                    perror(2, stok[sth[s]])
+                else
+                    cpunk = cpunk + 1
+    pexpect(106)
+    sp = bzerox
+    0
+
+pstructdeclor:i64 = ()
+    if paccept(112) == 1
+        pcondexpr()
+        dld[ndl] = cntwo(cadcl, canone, nomods)
+        dlc[ndl] = yc
+        dli[ndl] = canone
+        ndl = ndl + 1
+        return 0
+    d:i64 = pdeclarator()
+    co:i64 = dlco
+    if paccept(112) == 1
+        pcondexpr()
+    dld[ndl] = d
+    dlc[ndl] = co
+    dli[ndl] = canone
+    ndl = ndl + 1
+    0
+
+penum:i64 = ()
+    pexpect(20)
+    hasname:i64 = 0
+    if ptype(1) == 1 or ptype(1) == 2
+        padv()
+        hasname = 1
+    if ptype(1) == 112
+        if isdeclstart(ptype(2)) == 1
+            perror(2, yc)
+    if hasname == 0 or ptype(1) == 104
+        pexpect(104)
+        penumerator()
+        going:i64 = 1
+        while going == 1
+            if paccept(107) == 0
+                going = 0
+            else
+                if ptype(1) == 105
+                    going = 0
+                else
+                    penumerator()
+        pexpect(105)
+    0
+
+penumerator:i64 = ()
+    tq:i64 = pexpect(1)
+    if paccept(113) == 1
+        pcondexpr()
+    if perr == 0
+        addident(yt[tq], tq)
+    0
+
+# ------------------------------------------------------------ external
+# the translation unit: each external declaration's nodes pushed
+punit:i64 = ()
+    while ptype(1) != 0
+        pexternal()
+    0
+
+pexternal:i64 = ()
+    c:i64 = ptype(1)
+    if c == 0
+        return 0
+    if c == 146
+        perror(2, yc)
+        return 0
+    if paccept(106) == 1
+        return 0
+    if c == 52
+        cpunk = cpunk + 1
+    if isdeclstart(c) == 0
+        d:i64 = pdeclkind(1, 1)
+        co:i64 = dlco
+        if ptype(1) != 104
+            perror(2, co)
+            return 0
+        s:i64 = specnew(co)
+        specaddtype(s, vfresh("int"), co)
+        pfuncdef(s, d, co)
+        return 0
+    stwo:i64 = pdeclspecs(1)
+    if ppeekname() != 1
+        pdeclbody(stwo)
+        pexpect(106)
+        return 0
+    dtwo:i64 = pdeclkind(1, 1)
+    cotwo:i64 = dlco
+    if ptype(1) == 104 or isdeclstart(ptype(1)) == 1
+        if spn[stwo] == 0
+            specaddtype(stwo, vfresh("int"), spf[stwo])
+        pfuncdef(stwo, dtwo, cotwo)
+        return 0
+    b:i64 = ndl
+    dld[ndl] = dtwo
+    dlc[ndl] = cotwo
+    dli[ndl] = canone
+    ndl = ndl + 1
+    if paccept(113) == 1
+        dli[b] = pinitializer()
+    while paccept(107) == 1
+        pinitdecl(0)
+    pbuildall(stwo, b, 1)
+    pexpect(106)
+    0
+
+pfuncdef:i64 = (s:i64, d:i64, co:i64)
+    spush()
+    if pouterfn(d) == 1
+        plist:i64 = kid(kid(kid(d, 1), 0), 0)
+        if plist != canone
+            i:i64 = 0
+            while i < nk[plist]
+                p:i64 = kid(plist, i)
+                if nk[p] > 0
+                    if nop[p] == cadecl and kid(p, 0) != canone
+                        addident(nop[kid(p, 0)], co)
+                    if nop[p] == caid
+                        addident(nop[kid(p, 0)], co)
+                i = i + 1
+    if isdeclstart(ptype(1)) == 1
+        cpunk = cpunk + 1
+    if ptype(1) != 104
+        perror(2, co)
+        spop()
+        return 0
+    body:i64 = pcompound(0)
+    spop()
+    if sps[s] == 1
+        perror(2, co)
+    dn:i64 = pbuild(s, d, canone, 1, co)
+    push(cntwo(cafuncdef, dn, body))
+    0
+
+# ------------------------------------------------------------ statements
+pcompound:i64 = (newscope:i64)
+    pexpect(104)
+    if newscope == 1
+        spush()
+    bzerox:i64 = sp
+    if paccept(105) == 0
+        c:i64 = ptype(1)
+        while c != 105 and c != 0
+            pblockitem()
+            c = ptype(1)
+        pexpect(105)
+    r:i64 = cmk(cacomp, bzerox)
+    if newscope == 1
+        spop()
+    r
+
+# one block item, pushed (a declaration pushes each of its declarations)
+pblockitem:i64 = ()
+    if ptype(1) == 52
+        cpunk = cpunk + 1
+    if isdeclstart(ptype(1)) == 1
+        pdeclaration()
+        return 0
+    push(pstatement())
+    0
+
+pstatement:i64 = ()
+    c:i64 = ptype(1)
+    if c == 12 or c == 16
+        return plabeled()
+    if c == 1 and ptype(2) == 112
+        return plabeled()
+    if c == 104
+        return pcompound(1)
+    if c == 25 or c == 38
+        return pselection()
+    if c == 44 or c == 17 or c == 23
+        return piteration()
+    if c == 24 or c == 11 or c == 15 or c == 32
+        return pjump()
+    pexprstmt()
+
+plabelbody:i64 = (tq:i64)
+    if isstmtstart(ptype(1)) == 1
+        return pstatement()
+    atom(caempty)
+
+plabeled:i64 = ()
+    c:i64 = ptype(1)
+    if c == 1
+        tq:i64 = padv()
+        pexpect(112)
+        st:i64 = plabelbody(tq)
+        return cntwo(calabel, atom(yt[tq]), st)
+    if c == 12
+        tktwo:i64 = padv()
+        e:i64 = pcondexpr()
+        pexpect(112)
+        sttwo:i64 = plabelbody(tktwo)
+        return cntwo(cacase, e, sttwo)
+    tkthree:i64 = padv()
+    pexpect(112)
+    stthree:i64 = plabelbody(tkthree)
+    cnone(cadefault, stthree)
+
+pselection:i64 = ()
+    tq:i64 = padv()
+    pexpect(100)
+    cond:i64 = pexpr()
+    pexpect(101)
+    thn:i64 = pstatement()
+    if ys[tq] == 25
+        el:i64 = canone
+        if paccept(19) == 1
+            el = pstatement()
+        return cnthree(caif, cond, thn, el)
+    cntwo(caswitch, cond, thn)
+
+pexpropt:i64 = ()
+    if isexprstart(ptype(1)) == 1
+        return pexpr()
+    canone
+
+piteration:i64 = ()
+    tq:i64 = padv()
+    c:i64 = ys[tq]
+    if c == 44
+        pexpect(100)
+        cond:i64 = pexpr()
+        pexpect(101)
+        st:i64 = pstatement()
+        return cntwo(cawhile, cond, st)
+    if c == 17
+        sttwo:i64 = pstatement()
+        pexpect(44)
+        pexpect(100)
+        condtwo:i64 = pexpr()
+        pexpect(101)
+        pexpect(106)
+        return cntwo(cadowhile, condtwo, sttwo)
+    pexpect(100)
+    if ptype(1) == 52 or isdeclstart(ptype(1)) == 1
+        spush()
+        bzerox:i64 = sp
+        pdeclaration()
+        init:i64 = cmk(cadecllist, bzerox)
+        condthree:i64 = pexpropt()
+        pexpect(106)
+        nxe:i64 = pexpropt()
+        pexpect(101)
+        stthree:i64 = pstatement()
+        spop()
+        return cnfour(cafor, init, condthree, nxe, stthree)
+    inittwo:i64 = pexpropt()
+    pexpect(106)
+    condfour:i64 = pexpropt()
+    pexpect(106)
+    nxtwo:i64 = pexpropt()
+    pexpect(101)
+    stfour:i64 = pstatement()
+    cnfour(cafor, inittwo, condfour, nxtwo, stfour)
+
+pjump:i64 = ()
+    tq:i64 = padv()
+    c:i64 = ys[tq]
+    if c == 24
+        nametk:i64 = pexpect(1)
+        pexpect(106)
+        return cnone(cagoto, atom(yt[nametk]))
+    if c == 11
+        pexpect(106)
+        return atom(cabreak)
+    if c == 15
+        pexpect(106)
+        return atom(cacontinue)
+    if paccept(106) == 1
+        return cnone(caret, canone)
+    e:i64 = pexpr()
+    pexpect(106)
+    cnone(caret, e)
+
+pexprstmt:i64 = ()
+    e:i64 = pexpropt()
+    pexpect(106)
+    if e == canone
+        return atom(caempty)
+    e
+
+# ------------------------------------------------------------ expressions
+pexpr:i64 = ()
+    e:i64 = passign()
+    if paccept(107) == 0
+        return e
+    bzerox:i64 = sp
+    push(e)
+    push(passign())
+    while paccept(107) == 1
+        push(passign())
+    cmk(caelist, bzerox)
+
+passign:i64 = ()
+    e:i64 = pcondexpr()
+    if isassignop(ptype(1)) == 1
+        tq:i64 = padv()
+        r:i64 = passign()
+        return cnthree(caassign, atom(yt[tq]), e, r)
+    e
+
+pcondexpr:i64 = ()
+    e:i64 = pbinary(0, 0)
+    if paccept(111) == 1
+        a:i64 = pexpr()
+        pexpect(112)
+        b:i64 = pcondexpr()
+        return cnthree(catern, e, a, b)
+    e
+
+pbinary:i64 = (minprec:i64, lhszero:i64)
+    lhs:i64 = lhszero
+    if lhs == 0
+        lhs = pcast()
+    going:i64 = 1
+    while going == 1
+        c:i64 = ptype(1)
+        if c == 0 or c >= 150
+            going = 0
+        else
+            pr:i64 = prec[c]
+            if pr < 0 or pr < minprec
+                going = 0
+            else
+                tq:i64 = padv()
+                rhs:i64 = pcast()
+                inner:i64 = 1
+                while inner == 1
+                    ctwo:i64 = ptype(1)
+                    if ctwo == 0 or ctwo >= 150
+                        inner = 0
+                    else
+                        if prec[ctwo] > pr
+                            rhs = pbinary(prec[ctwo], rhs)
+                        else
+                            inner = 0
+                lhs = cnthree(cabin, atom(yt[tq]), lhs, rhs)
+    lhs
+
+# _try_parse_paren_type_name: the type name, or 0 (cursor unmoved);
+# pmark holds the cursor before the parenthesis
+pmark:i64 = 0
+
+pparentype:i64 = ()
+    if ptype(1) != 100
+        return 0
+    m:i64 = yc
+    padv()
+    if isdeclstart(ptype(1)) == 0
+        yc = m
+        return 0
+    if isstorage(ptype(1)) == 1
+        perror(2, yc)
+        return 0
+    t:i64 = ptypename()
+    if paccept(101) == 0
+        yc = m
+        return 0
+    pmark = m
+    t
+
+pcast:i64 = ()
+    mzero:i64 = yc
+    t:i64 = pparentype()
+    if t != 0
+        m:i64 = pmark
+        if ptype(1) == 104
+            yc = m
+        else
+            e:i64 = pcast()
+            return cntwo(cacast, t, e)
+    punary()
+
+punary:i64 = ()
+    c:i64 = ptype(1)
+    if c == 142 or c == 143
+        tq:i64 = padv()
+        e:i64 = punary()
+        return cntwo(caun, atom(yt[tq]), e)
+    if c == 128 or c == 139 or c == 137 or c == 138 or c == 144 or c == 145
+        tktwo:i64 = padv()
+        etwo:i64 = pcast()
+        return cntwo(caun, atom(yt[tktwo]), etwo)
+    if c == 35
+        tkthree:i64 = padv()
+        t:i64 = pparentype()
+        if t != 0
+            m:i64 = pmark
+            if ptype(1) != 104
+                return cntwo(caun, atom(yt[tkthree]), t)
+            yc = m
+        ethree:i64 = punary()
+        return cntwo(caun, atom(yt[tkthree]), ethree)
+    if c == 54
+        tkfour:i64 = padv()
+        pexpect(100)
+        ttwo:i64 = ptypename()
+        pexpect(101)
+        return cntwo(caun, atom(yt[tkfour]), ttwo)
+    ppostfix()
+
+ppostfix:i64 = ()
+    e:i64 = 0
+    t:i64 = pparentype()
+    if t != 0
+        m:i64 = pmark
+        if ptype(1) == 104
+            init:i64 = pinitializer()
+            e = cntwo(cacomplit, t, init)
+        else
+            yc = m
+    if e == 0
+        e = pprimary()
+    going:i64 = 1
+    while going == 1
+        c:i64 = ptype(1)
+        if c == 102
+            padv()
+            sub:i64 = pexpr()
+            pexpect(103)
+            e = cntwo(caaref, e, sub)
+        else
+            if c == 100
+                padv()
+                argl:i64 = canone
+                if ptype(1) == 101
+                    padv()
+                else
+                    argl = pargs()
+                    pexpect(101)
+                e = cntwo(cacall, e, argl)
+            else
+                if c == 108 or c == 109
+                    ot:i64 = padv()
+                    nametk:i64 = padv()
+                    cthree:i64 = ptypezero(nametk)
+                    if cthree != 1 and cthree != 2
+                        perror(2, nametk)
+                    e = cnthree(casref, e, atom(yt[ot]), cnone(caid, atom(yt[nametk])))
+                else
+                    if c == 142 or c == 143
+                        pt:i64 = padv()
+                        e = cntwo(caun, atom(vfresh("p" .. tstr(yt[pt]))), e)
+                    else
+                        going = 0
+    e
+
+pargs:i64 = ()
+    bzerox:i64 = sp
+    push(passign())
+    while paccept(107) == 1
+        push(passign())
+    cmk(caelist, bzerox)
+
+pprimary:i64 = ()
+    c:i64 = ptype(1)
+    if c == 1
+        tq:i64 = pexpect(1)
+        return cnone(caid, atom(yt[tq]))
+    if c == 3 or c == 4 or c == 5
+        return pconstant()
+    if c == 6
+        padv()
+        while ptype(1) == 6
+            padv()
+        return cntwo(caconst, atom(vfresh("string")), atom(vfresh("s")))
+    if c == 100
+        padv()
+        e:i64 = 0
+        if ptype(1) == 104
+            cpunk = cpunk + 1
+            e = pcompound(1)
+        else
+            e = pexpr()
+        pexpect(101)
+        return e
+    if c == 49 or c == 45 or c == 30
+        cpunk = cpunk + 1
+    perror(3, yc)
+    canone
+
+pconstant:i64 = ()
+    tq:i64 = padv()
+    c:i64 = ys[tq]
+    t:i64 = yt[tq]
+    o:i64 = tofs[t]
+    l:i64 = tlen[t]
+    if c == 3
+        uc:i64 = 0
+        lc:i64 = 0
+        i:i64 = l - 3
+        if i < 0
+            i = 0
+        while i < l
+            b:i64 = tbyte(o + i)
+            if b == 108 or b == 76
+                lc = lc + 1
+            if b == 117 or b == 85
+                uc = uc + 1
+            i = i + 1
+        if uc > 1 or lc > 2
+            perror(3, tq)
+        ty:str = ""
+        k:i64 = 0
+        while k < uc
+            ty = ty .. "unsigned "
+            k = k + 1
+        k = 0
+        while k < lc
+            ty = ty .. "long "
+            k = k + 1
+        return cntwo(caconst, atom(vfresh(ty .. "int")), atom(t))
+    if c == 4
+        last:i64 = tbyte(o + l - 1)
+        ft:str = "double"
+        if last == 102 or last == 70
+            ft = "float"
+        if last == 108 or last == 76
+            ft = "long double"
+        return cntwo(caconst, atom(vfresh(ft)), atom(t))
+    cntwo(caconst, atom(vfresh("char")), atom(t))
+
+# ------------------------------------------------------------ initializers
+pinitializer:i64 = ()
+    if paccept(104) == 1
+        bzerox:i64 = sp
+        if paccept(105) == 1
+            return cmk(cainit, bzerox)
+        push(pinititem())
+        going:i64 = 1
+        while going == 1
+            if paccept(107) == 0
+                going = 0
+            else
+                if ptype(1) == 105
+                    going = 0
+                else
+                    push(pinititem())
+        r:i64 = cmk(cainit, bzerox)
+        paccept(107)
+        pexpect(105)
+        return r
+    passign()
+
+pinititem:i64 = ()
+    named:i64 = 0
+    if ptype(1) == 102 or ptype(1) == 108
+        named = 1
+        while ptype(1) == 102 or ptype(1) == 108
+            if paccept(102) == 1
+                pcondexpr()
+                pexpect(103)
+            else
+                padv()
+                nametk:i64 = padv()
+                c:i64 = ptypezero(nametk)
+                if c != 1 and c != 2
+                    perror(2, nametk)
+        pexpect(113)
+    e:i64 = pinitializer()
+    if named == 1
+        return cnone(canamed, e)
+    e
+
+# ------------------------------------------------------------ the retry loop
+# units.parse_c: parse; on an error, name the type pycparser stopped at
+# (a typedef of long, or unsigned long when the name says so) and parse
+# again with those typedefs in front, up to 12 times. The name is the
+# last word on the error's line before it (for a "before:" error), else
+# the word at it; for an error with no position, every unknown type a
+# parameter list names (all long, in sorted order).
+xname = {}
+xuns = {}
+nx:i64 = 0
+ckw = {}
+
+ckwdef:i64 = ()
+    ckw[vfresh("int")] = 1
+    ckw[vfresh("long")] = 1
+    ckw[vfresh("short")] = 1
+    ckw[vfresh("char")] = 1
+    ckw[vfresh("unsigned")] = 1
+    ckw[vfresh("signed")] = 1
+    ckw[vfresh("void")] = 1
+    ckw[vfresh("const")] = 1
+    ckw[vfresh("static")] = 1
+    ckw[vfresh("struct")] = 1
+    ckw[vfresh("union")] = 1
+    ckw[vfresh("enum")] = 1
+    ckw[vfresh("return")] = 1
+    ckw[vfresh("if")] = 1
+    ckw[vfresh("else")] = 1
+    ckw[vfresh("for")] = 1
+    ckw[vfresh("while")] = 1
+    ckw[vfresh("do")] = 1
+    ckw[vfresh("sizeof")] = 1
+    ckw[vfresh("typedef")] = 1
+    ckw[vfresh("extern")] = 1
+    ckw[vfresh("volatile")] = 1
+    ckw[vfresh("inline")] = 1
+    ckw[vfresh("float")] = 1
+    ckw[vfresh("double")] = 1
+    ckw[vfresh("register")] = 1
+    ckw[vfresh("auto")] = 1
+    ckw[vfresh("switch")] = 1
+    ckw[vfresh("case")] = 1
+    ckw[vfresh("default")] = 1
+    ckw[vfresh("break")] = 1
+    ckw[vfresh("continue")] = 1
+    0
+
+ciswordzero:i64 = (c:i64)
+    if (c >= 65 and c <= 90) or (c >= 97 and c <= 122) or c == 95
+        return 1
+    0
+
+# the last word ([A-Za-z_]\w*) of text t, or 0
+clastword:i64 = (t:i64)
+    o:i64 = tofs[t]
+    l:i64 = tlen[t]
+    i:i64 = 0
+    best:i64 = 0
+    while i < l
+        if ciswordzero(tbyte(o + i)) == 1
+            j:i64 = i
+            while j < l and cidch(tbyte(o + j)) == 1
+                j = j + 1
+            best = text(o + i, j - i)
+            i = j
+        else
+            if cidch(tbyte(o + i)) == 1
+                while i < l and cidch(tbyte(o + i)) == 1
+                    i = i + 1
+            else
+                i = i + 1
+    best
+
+xhas:i64 = (t:i64)
+    i:i64 = 0
+    while i < nx
+        if xname[i] == t
+            return 1
+        i = i + 1
+    0
+
+# a candidate name is usable: not a keyword units.py lists, not added yet
+xok:i64 = (t:i64)
+    if t == 0
+        return 0
+    if ckw[t] == 1 or xhas(t) == 1
+        return 0
+    1
+
+# the unsigned rule: a name starting with u or holding uint, size or hash
+xunsigned:i64 = (t:i64)
+    s:str = tstr(t)
+    low:str = ""
+    i:i64 = 1
+    while i <= s:len()
+        c:i64 = s:byte(i)
+        if c >= 65 and c <= 90
+            c = c + 32
+        low = low .. c:char()
+        i = i + 1
+    if low:byte(1) == 117
+        return 1
+    if xsub(low, "uint") == 1 or xsub(low, "size") == 1 or xsub(low, "hash") == 1
+        return 1
+    0
+
+xsub:i64 = (s:str, w:str)
+    i:i64 = 1
+    while i + w:len() - 1 <= s:len()
+        if s:sub(i, i + w:len() - 1) == w
+            return 1
+        i = i + 1
+    0
+
+# the positioned error's name, or 0
+xpositioned:i64 = ()
+    t:i64 = perrtok
+    if t >= ny
+        return 0
+    if perrkind == 1
+        j:i64 = t - 1
+        bw:i64 = 0
+        while j >= nxtok and yl[j] == yl[t] and bw == 0
+            w:i64 = clastword(yt[j])
+            if w != 0
+                bw = w
+            j = j - 1
+        if xok(bw) == 1
+            return bw
+    if ciswordzero(tbyte(tofs[yt[t]])) == 1
+        if xok(yt[t]) == 1
+            return yt[t]
+    0
+
+# the typedef names units.py sees in the text: the word right before the
+# first ; after each typedef (its regex), with its keyword list
+xknown = {}
+xks:i64 = 0
+
+pkword:i64 = (i:i64)
+    if pok[i] == 1
+        return 1
+    0
+
+# the no-position rule: each name a parameter-list pattern finds
+# ([(,] [const] NAME (*+ NAME2 | *+ | NAME2) then , ) or [), less the
+# known ones; returns how many were added
+xunknown:i64 = ()
+    xks = xks + 1
+    i:i64 = 0
+    while i < nout
+        if pot[i] == vfresh("typedef")
+            j:i64 = i + 1
+            while j < nout and pot[j] != vfresh(";")
+                j = j + 1
+            if j < nout and j > i + 1 and pkword(j - 1) == 1
+                xknown[pot[j - 1]] = xks
+        i = i + 1
+    nnew:i64 = 0
+    i = 0
+    while i < nout
+        if pot[i] == tlpar or pot[i] == tcomma
+            none:i64 = xmatch(i + 1, 1)
+            if none == 0
+                none = xmatch(i + 1, 0)
+            if none != 0
+                if xknown[none] != xks and ckw[none] != 1 and xhas(none) == 0 and xnewhas(none, nnew) == 0
+                    xnew[nnew] = none
+                    nnew = nnew + 1
+        i = i + 1
+    # sorted, as Python sorts strings
+    a:i64 = 1
+    while a < nnew
+        b:i64 = a
+        while b > 0 and tbefore(xnew[b], xnew[b - 1]) == 1
+            tmp:i64 = xnew[b]
+            xnew[b] = xnew[b - 1]
+            xnew[b - 1] = tmp
+            b = b - 1
+        a = a + 1
+    k:i64 = 0
+    while k < nnew
+        xname[nx] = xnew[k]
+        xuns[nx] = 0
+        nx = nx + 1
+        k = k + 1
+    nnew
+
+xnew = {}
+
+# text a sorts before text b (bytewise, as Python compares ASCII)
+tbefore:i64 = (a:i64, b:i64)
+    i:i64 = 0
+    while i < tlen[a] and i < tlen[b]
+        x:i64 = tbyte(tofs[a] + i)
+        y:i64 = tbyte(tofs[b] + i)
+        if x != y
+            if x < y
+                return 1
+            return 0
+        i = i + 1
+    if tlen[a] < tlen[b]
+        return 1
+    0
+
+xnewhas:i64 = (t:i64, n:i64)
+    i:i64 = 0
+    while i < n
+        if xnew[i] == t
+            return 1
+        i = i + 1
+    0
+
+# the pattern from token i: NAME, or 0 (withconst: try const first)
+xmatch:i64 = (i:i64, withconst:i64)
+    j:i64 = i
+    if withconst == 1
+        if j < nout and pot[j] == vfresh("const")
+            j = j + 1
+        else
+            return 0
+    if j >= nout or pkword(j) == 0
+        return 0
+    nm:i64 = pot[j]
+    k:i64 = j + 1
+    if k < nout and pot[k] == vfresh("*")
+        while k < nout and pot[k] == vfresh("*")
+            k = k + 1
+        if k < nout and pkword(k) == 1 and xlook(k + 1) == 1
+            return nm
+        if xlook(k) == 1
+            return nm
+        return 0
+    if k < nout and pkword(k) == 1 and xlook(k + 1) == 1
+        return nm
+    0
+
+xlook:i64 = (k:i64)
+    if k < nout
+        if pot[k] == tcomma or pot[k] == trpar or pot[k] == vfresh("[")
+            return 1
+    0
+
+# one attempt: the extras then the file's tokens; the tree in pfile
+pfile:i64 = 0
+nxtok:i64 = 0
+
+pattempt:i64 = ()
+    ny = 0
+    i:i64 = 0
+    while i < nx
+        yadd(1, vfresh("typedef"), 0)
+        if xuns[i] == 1
+            yadd(1, vfresh("unsigned"), 0)
+        yadd(1, vfresh("long"), 0)
+        yadd(1, xname[i], 0)
+        yadd(5, vfresh(";"), 0)
+        i = i + 1
+    nxtok = ny
+    k:i64 = 0
+    while k < nout
+        yadd(pok[k], pot[k], pol[k])
+        k = k + 1
+    yc = 0
+    perr = 0
+    sstamp = sstamp + 1
+    nsc = 0
+    sdepth = 0
+    csstart[0] = 0
+    ndl = 0
+    bzerox:i64 = sp
+    punit()
+    pfile = cmk(cafile, bzerox)
+    perr
+
+# units.parse_c on the preprocessed tokens: 1 when parsed (pfile, with
+# nx typedefs added), 0 when the file is given up
+cparse:i64 = ()
+    nx = 0
+    n:i64 = 0
+    while n < 12
+        if pattempt() == 0
+            return 1
+        if perrkind == 3
+            if xunknown() == 0
+                return 0
+        else
+            w:i64 = xpositioned()
+            if w == 0
+                return 0
+            xname[nx] = w
+            xuns[nx] = xunsigned(w)
+            nx = nx + 1
+        n = n + 1
+    0
+
+# ------------------------------------------------------------ tree printer
+# the tree in the form clear/cfront_check.py's pycparser printer writes
+cwdots:i64 = (t:i64)
+    i:i64 = 0
+    while i < tlen[t]
+        c:i64 = tbyte(tofs[t] + i)
+        if c == 32
+            c = 46
+        stdout:write(c:char())
+        i = i + 1
+    0
+
+cwtree:i64 = (n:i64)
+    if nk[n] == 0
+        t:i64 = nop[n]
+        if t == cabreak
+            stdout:write("(break)")
+            return 0
+        if t == cacontinue
+            stdout:write("(continue)")
+            return 0
+        if t == caempty
+            stdout:write("(empty)")
+            return 0
+        if t == casu
+            stdout:write("(su)")
+            return 0
+        if t == caellipsis
+            stdout:write("ellipsis")
+            return 0
+        if n == cacflag
+            stdout:write("c")
+            return 0
+        stdout:write(tstr(t))
+        return 0
+    op:i64 = nop[n]
+    if op == cait
+        stdout:write("(it ")
+        cwdots(nop[kid(n, 0)])
+        stdout:write(")")
+        return 0
+    if op == caconst
+        stdout:write("(const ")
+        cwdots(nop[kid(n, 0)])
+        stdout:write(" " .. tstr(nop[kid(n, 1)]) .. ")")
+        return 0
+    if op == cacast or op == cacomplit
+        stdout:write("(" .. tstr(op) .. " ")
+        cwtree(kid(kid(n, 0), 0))
+        stdout:write(" ")
+        cwtree(kid(n, 1))
+        stdout:write(")")
+        return 0
+    if op == caswitch
+        stdout:write("(switch ")
+        cwtree(kid(n, 0))
+        stdout:write(")")
+        return 0
+    stdout:write("(" .. tstr(op))
+    i:i64 = 0
+    while i < nk[n]
+        stdout:write(" ")
+        cwtree(kid(n, i))
+        i = i + 1
+    stdout:write(")")
+    0
+
+# ---------------------------------------------------------------- lower
+# Stage 3: units.py's class CF, one C function to the statement language
+# idolunits_main.id executes. C's integer types are 1 i8, 2 u8, 3 i16,
+# 4 u16, 5 i32, 6 u32, 7 i64, 8 u64 (0 none). A construct CF does not
+# model raises Unsupported: here cfu is set and the term is 0.
+cfu:i64 = 0
+cft:i64 = 0
+ctyp = {}
+ctyname = {}
+cmthirtytwo:i64 = 0
+ctwopthirtyone:i64 = 0
+
+ctdef:i64 = (s:str, c:i64)
+    ctyp[vfresh(s)] = c
+    0
+
+lowertexts:i64 = ()
+    ctdef("char", 1)
+    ctdef("signed char", 1)
+    ctdef("unsigned char", 2)
+    ctdef("short", 3)
+    ctdef("unsigned short", 4)
+    ctdef("int", 5)
+    ctdef("signed", 5)
+    ctdef("unsigned", 6)
+    ctdef("unsigned int", 6)
+    ctdef("long", 7)
+    ctdef("unsigned long", 8)
+    ctdef("long long", 7)
+    ctdef("unsigned long long", 8)
+    ctdef("uint8_t", 2)
+    ctdef("uint16_t", 4)
+    ctdef("uint32_t", 6)
+    ctdef("uint64_t", 8)
+    ctdef("int8_t", 1)
+    ctdef("int16_t", 3)
+    ctdef("int32_t", 5)
+    ctdef("int64_t", 7)
+    ctdef("size_t", 8)
+    ctdef("_Bool", 2)
+    ctdef("bool", 2)
+    ctyname[1] = vfresh("i8")
+    ctyname[2] = vfresh("u8")
+    ctyname[3] = vfresh("i16")
+    ctyname[4] = vfresh("u16")
+    ctyname[5] = vfresh("i32")
+    ctyname[6] = vfresh("u32")
+    ctyname[7] = vfresh("i64")
+    ctyname[8] = vfresh("u64")
+    cmthirtytwo = atom(vfresh("4294967295"))
+    ctwopthirtyone = atom(vfresh("2147483648"))
+    0
+
+crank:i64 = (t:i64)
+    (t + 1) // 2
+
+cbits:i64 = (t:i64)
+    if t <= 2
+        return 8
+    if t <= 4
+        return 16
+    if t <= 6
+        return 32
+    64
+
+cuns:i64 = (t:i64)
+    if t % 2 == 0
+        return 1
+    0
+
+cpromote:i64 = (t:i64)
+    if crank(t) < 3
+        return 5
+    t
+
+carith:i64 = (azero:i64, bzerox:i64)
+    a:i64 = cpromote(azero)
+    b:i64 = cpromote(bzerox)
+    if crank(a) != crank(b)
+        if crank(a) > crank(b)
+            return a
+        return b
+    if cuns(a) == 1
+        return a
+    b
+
+# the file's typedef names, CF's td: name text to its names text
+tdv = {}
+tds = {}
+
+# Python's str.replace of every w in s by r
+creplace:str = (s:str, w:str, r:str)
+    out:str = ""
+    i:i64 = 1
+    n:i64 = s:len()
+    m:i64 = w:len()
+    while i <= n
+        if i + m - 1 <= n and s:sub(i, i + m - 1) == w
+            out = out .. r
+            i = i + m
+        else
+            out = out .. s:sub(i, i)
+            i = i + 1
+    out
+
+# ctype of a type node: its integer type, or Unsupported
+cctype:i64 = (n:i64)
+    if nk[n] == 0 or nop[n] != catd
+        cfu = 1
+        return 0
+    b:i64 = kid(n, 0)
+    if nk[b] == 0
+        cfu = 1
+        return 0
+    nm:i64 = nop[kid(b, 0)]
+    if tds[nm] == cfile
+        nm = tdv[nm]
+    s:str = creplace(creplace(creplace(tstr(nm), "long int", "long"), "short int", "short"), "unsigned long long int", "unsigned long long")
+    c:i64 = ctyp[vfresh(s)]
+    if c == 0
+        cfu = 1
+        return 0
+    c
+
+# decltype: 1 scalar, 2 arr, 3 ptr (cfu on Unsupported); its type in cft
+cdecltype:i64 = (t:i64)
+    if nk[t] > 0 and nop[t] == caarr
+        cft = cctype(kid(t, 0))
+        return 2
+    if nk[t] > 0 and nop[t] == captr
+        cft = cctype(kid(t, 0))
+        if cfu == 1
+            cfu = 0
+            cft = 0
+            return 3
+        return 2
+    cft = cctype(t)
+    1
+
+cnumatom:i64 = (v:i64)
+    atom(vfresh("{v}"))
+
+cmask:i64 = (t:i64, d:i64)
+    if d == 2 or d == 4 or d == 6
+        w:i64 = cbits(d)
+        m:i64 = (1 << w) - 1
+        return nodetwo(tand, t, cnumatom(m))
+    if d == 5
+        return nodetwo(tsub, nodetwo(txor, nodetwo(tand, t, cmthirtytwo), ctwopthirtyone), ctwopthirtyone)
+    if d == 1 or d == 3
+        wtwo:i64 = cbits(d)
+        return nodetwo(tsub, nodetwo(txor, nodetwo(tand, t, cnumatom((1 << wtwo) - 1)), cnumatom(1 << (wtwo - 1))), cnumatom(1 << (wtwo - 1)))
+    t
+
+cconv:i64 = (term:i64, frm:i64, to:i64)
+    if to == 0 or frm == to
+        return term
+    bf:i64 = cbits(frm)
+    bt:i64 = cbits(to)
+    if cuns(frm) == 1 and bf < bt
+        return term
+    if cuns(to) == 1 and bt < 64
+        return cmask(term, to)
+    if (to == 1 or to == 3 or to == 5) and notonec(frm, bf, bt) == 1
+        return cmask(term, to)
+    term
+
+# not (frm signed and its width no more than to's)
+notonec:i64 = (frm:i64, bf:i64, bt:i64)
+    if cuns(frm) == 0 and bf <= bt
+        return 0
+    1
+
+# the function's variables (vt) and arrays: per function stamp cffn
+vtt = {}
+vts = {}
+vtl = {}
+nvtl:i64 = 0
+art = {}
+ars = {}
+gart = {}
+gars = {}
+cffn:i64 = 0
+cfret:i64 = 0
+
+cvt:i64 = (t:i64)
+    if vts[t] == cffn
+        return vtt[t]
+    0
+
+cvtset:i64 = (t:i64, ty:i64)
+    if vts[t] != cffn
+        vtl[nvtl] = t
+        nvtl = nvtl + 1
+    vts[t] = cffn
+    vtt[t] = ty
+    0
+
+carr:i64 = (t:i64)
+    if ars[t] == cffn
+        return art[t]
+    if gars[t] == cfile
+        return gart[t]
+    0
+
+# every array a function sets (parameters and locals), in order, on one
+# pool: cap name, cat type; a function's run starts at cfab0
+cap = {}
+cat = {}
+ncap:i64 = 0
+cfabzero:i64 = 0
+
+carrset:i64 = (t:i64, ty:i64)
+    ars[t] = cffn
+    art[t] = ty
+    cap[ncap] = t
+    cat[ncap] = ty
+    ncap = ncap + 1
+    0
+
+# helpers that inline, for CF's typing: their return types
+cinls = {}
+cinlt = {}
+
+# the term of a variable read
+cvread:i64 = (t:i64)
+    ty:i64 = cvt(t)
+    if ty == 0
+        cfu = 1
+        return 0
+    cft = ty
+    if ty == 7 or ty == 8
+        return atom(t)
+    cmask(atom(t), ty)
+
+# an unsigned 64-bit value as Python prints it
+cudec:str = (v:i64)
+    if v >= 0
+        return "{v}"
+    q:i64 = (v >> 1) & 9223372036854775807
+    q = q // 5
+    r:i64 = v - q * 10
+    cudec(q) .. "{r}"
+
+# a constant node's term (type in cft)
+cconst:i64 = (n:i64)
+    ty:i64 = nop[kid(n, 0)]
+    val:i64 = nop[kid(n, 1)]
+    ts:str = tstr(ty)
+    l:i64 = ts:len()
+    if l >= 3 and ts:sub(l - 2, l) == "int"
+        o:i64 = tofs[val]
+        e:i64 = o + tlen[val]
+        while e > o and (tbyte(e - 1) == 117 or tbyte(e - 1) == 85 or tbyte(e - 1) == 108 or tbyte(e - 1) == 76)
+            e = e - 1
+        hasu:i64 = 0
+        hasl:i64 = 0
+        k:i64 = e
+        while k < o + tlen[val]
+            if tbyte(k) == 117 or tbyte(k) == 85
+                hasu = 1
+            if tbyte(k) == 108 or tbyte(k) == 76
+                hasl = 1
+            k = k + 1
+        v:i64 = 0
+        big:i64 = 0
+        i:i64 = o
+        base:i64 = 10
+        if e - o > 1 and tbyte(o) == 48
+            base = 8
+            i = o + 1
+            if tbyte(o + 1) == 120 or tbyte(o + 1) == 88
+                base = 16
+                i = o + 2
+        while i < e
+            d:i64 = tbyte(i)
+            x:i64 = d - 48
+            if d >= 97
+                x = d - 87
+            else
+                if d >= 65
+                    x = d - 55
+            if x >= base
+                cfu = 1
+                return 0
+            # past 2^63 (as an unsigned value): kept wrapped, flagged
+            if v < 0 or v > (9223372036854775807 - x) // base
+                big = 1
+            v = v * base + x
+            i = i + 1
+        t:i64 = 5
+        if hasl == 1 and hasu == 1
+            t = 8
+        else
+            if hasl == 1
+                t = 7
+            else
+                if hasu == 1
+                    t = 6
+        if t == 5 and (big == 1 or v >= 2147483648)
+            t = 6
+            if big == 1 or v >= 4294967296
+                t = 7
+        if t == 6 and (big == 1 or v >= 4294967296)
+            t = 8
+        cft = t
+        if big == 1
+            return atom(vfresh(cudec(v)))
+        return cnumatom(v)
+    if ty == vfresh("char")
+        if tlen[val] == 3
+            cft = 5
+            return cnumatom(tbyte(tofs[val] + 1))
+    cfu = 1
+    0
+
+cisid:i64 = (n:i64)
+    if nk[n] > 0 and nop[n] == caid
+        return 1
+    0
+
+cidname:i64 = (n:i64)
+    nop[kid(n, 0)]
+
+cisnumterm:i64 = (t:i64)
+    if nk[t] == 0 and tkind[nop[t]] == 1
+        return 1
+    0
+
+# the expression's term, its type in cft
+cexpr:i64 = (n:i64)
+    if cfu == 1
+        return 0
+    if nk[n] == 0
+        cfu = 1
+        return 0
+    op:i64 = nop[n]
+    if op == caconst
+        return cconst(n)
+    if op == caid
+        return cvread(cidname(n))
+    if op == cacast
+        a:i64 = cexpr(kid(n, 1))
+        ta:i64 = cft
+        if cfu == 1
+            return 0
+        to:i64 = cctype(kid(kid(n, 0), 0))
+        if cfu == 1
+            return 0
+        cft = to
+        return cconv(a, ta, to)
+    if op == caaref and cisid(kid(n, 0)) == 1
+        an:i64 = cidname(kid(n, 0))
+        et:i64 = carr(an)
+        if et != 0
+            ix:i64 = cexpr(kid(n, 1))
+            if cfu == 1
+                return 0
+            cft = et
+            r:i64 = nodetwo(tidxx, atom(an), ix)
+            if et == 7 or et == 8
+                return r
+            return cmask(r, et)
+    if op == catern
+        c:i64 = cexpr(kid(n, 0))
+        tatwo:i64 = cexpr(kid(n, 1))
+        tya:i64 = cft
+        tbtwo:i64 = cexpr(kid(n, 2))
+        tyb:i64 = cft
+        if cfu == 1
+            return 0
+        t:i64 = carith(tya, tyb)
+        cft = t
+        return nodethree(tite, nodetwo(tne, c, utzero()), cconv(tatwo, tya, t), cconv(tbtwo, tyb, t))
+    if op == caun
+        return ceun(n)
+    if op == cabin
+        return cebin(n)
+    if op == cacall and cisid(kid(n, 0)) == 1
+        fn:i64 = cidname(kid(n, 0))
+        bzerox:i64 = sp
+        push(atom(fn))
+        argl:i64 = kid(n, 1)
+        if argl != canone
+            j:i64 = 0
+            while j < nk[argl]
+                x:i64 = cexpr(kid(argl, j))
+                if cfu == 1
+                    sp = bzerox
+                    return 0
+                push(x)
+                j = j + 1
+        rtwo:i64 = cmk(tcall, bzerox)
+        if cinls[fn] == cfile
+            cft = cinlt[fn]
+        else
+            cft = 7
+        return rtwo
+    if op == casref and cisid(kid(n, 0)) == 1 and cisid(kid(n, 2)) == 1
+        cft = 7
+        return atom(vfresh(tstr(cidname(kid(n, 0))) .. "." .. tstr(cidname(kid(n, 2)))))
+    cfu = 1
+    0
+
+utzero:i64 = ()
+    atom(tzero)
+
+ceun:i64 = (n:i64)
+    o:str = tstr(nop[kid(n, 0)])
+    e:i64 = kid(n, 1)
+    if o == "*" and cisid(e) == 1
+        et:i64 = carr(cidname(e))
+        if et != 0
+            cft = et
+            return cmask(nodetwo(tidxx, atom(cidname(e)), utzero()), et)
+    if o == "-" or o == "~" or o == "!" or o == "+"
+        a:i64 = cexpr(e)
+        if cfu == 1
+            return 0
+        t:i64 = cpromote(cft)
+        cft = t
+        if o == "+"
+            return a
+        if o == "!"
+            cft = 5
+            return nodetwo(teq, a, utzero())
+        r:i64 = 0
+        if o == "-"
+            r = nodeone(tneg, a)
+        else
+            r = nodeone(tnot, a)
+        if t == 6
+            return cmask(r, t)
+        return r
+    cfu = 1
+    0
+
+cebin:i64 = (n:i64)
+    o:str = tstr(nop[kid(n, 0)])
+    a:i64 = cexpr(kid(n, 1))
+    ta:i64 = cft
+    b:i64 = cexpr(kid(n, 2))
+    tb:i64 = cft
+    if cfu == 1
+        return 0
+    if o == "&&" or o == "||"
+        ca:i64 = nodetwo(tne, a, utzero())
+        cbtwo:i64 = nodetwo(tne, b, utzero())
+        cft = 5
+        if o == "&&"
+            return nodethree(tite, ca, cbtwo, utzero())
+        return nodethree(tite, ca, atom(tone), cbtwo)
+    if o == "<<" or o == ">>"
+        t:i64 = cpromote(ta)
+        cft = t
+        if o == "<<"
+            r:i64 = nodetwo(tshl, a, b)
+            if t == 6
+                return cmask(r, t)
+            return r
+        if t == 8
+            if cisnumterm(b) == 1
+                cbv:i64 = tval[nop[b]]
+                if cbv > 0 and cbv < 64
+                    return nodetwo(tand, nodetwo(tshr, a, b), cnumatom((1 << (64 - cbv)) - 1))
+                if cbv == 0
+                    return a
+            return nodethree(tcall, atom(vfresh("lshr64")), a, b)
+        return nodetwo(tshr, a, b)
+    ttwo:i64 = carith(ta, tb)
+    a = cconv(a, ta, ttwo)
+    b = cconv(b, tb, ttwo)
+    cft = ttwo
+    if o == "<" or o == ">" or o == "<=" or o == ">=" or o == "==" or o == "!="
+        x:i64 = a
+        y:i64 = b
+        if o == ">" or o == ">="
+            x = b
+            y = a
+        cft = 5
+        if o == "<" or o == ">"
+            if ttwo == 8
+                return nodetwo(xult, x, y)
+            return nodetwo(tltx, x, y)
+        if o == "<=" or o == ">="
+            if ttwo == 8
+                return nodetwo(tsub, atom(tone), nodetwo(xult, y, x))
+            return nodetwo(tle, x, y)
+        if o == "=="
+            return nodetwo(teq, x, y)
+        return nodetwo(tne, x, y)
+    if o == "/" or o == "%"
+        if cuns(ttwo) == 1 and ttwo != 8
+            if o == "/"
+                return nodetwo(tdiv, a, b)
+            return nodetwo(tmod, a, b)
+        if o == "/"
+            return nodethree(tcall, atom(vfresh("cdiv")), a, b)
+        return nodethree(tcall, atom(vfresh("cmod")), a, b)
+    rtwo:i64 = 0
+    if o == "+"
+        rtwo = nodetwo(tadd, a, b)
+    if o == "-"
+        rtwo = nodetwo(tsub, a, b)
+    if o == "*"
+        rtwo = nodetwo(tmul, a, b)
+    if o == "&"
+        rtwo = nodetwo(tand, a, b)
+    if o == "|"
+        rtwo = nodetwo(tor, a, b)
+    if o == "^"
+        rtwo = nodetwo(txor, a, b)
+    if rtwo == 0
+        cfu = 1
+        return 0
+    if ttwo == 6
+        return cmask(rtwo, ttwo)
+    rtwo
+
+# ------------------------------------------------------------ statements
+# CF.s: the statements of node n pushed on the stack. Unsupported inside
+# a statement makes that statement stop (cfu cleared again).
+cstop:i64 = ()
+    push(atom(tstop))
+    0
+
+cs:i64 = (n:i64)
+    if n == canone
+        return 0
+    if nop[n] == cacomp
+        i:i64 = 0
+        while i < nk[n]
+            cs(kid(n, i))
+            i = i + 1
+        return 0
+    bzerox:i64 = sp
+    csone(n)
+    if cfu == 1
+        sp = bzerox
+        cfu = 0
+        cstop()
+    0
+
+# a statement list from node n
+cslist:i64 = (n:i64)
+    bzerox:i64 = sp
+    cs(n)
+    cmk(tlistx, bzerox)
+
+# whether stop occurs among statements stk[b, sp), ifs and loops included
+cstopin:i64 = (b:i64)
+    i:i64 = b
+    while i < sp
+        if cstopany(stk[i]) == 1
+            return 1
+        i = i + 1
+    0
+
+cstopany:i64 = (s:i64)
+    if nk[s] == 0
+        return 1
+    if nop[s] == tif
+        if cstoplist(kid(s, 1)) == 1 or cstoplist(kid(s, 2)) == 1
+            return 1
+    if nop[s] == tloop
+        return cstoplist(kid(s, 1))
+    0
+
+cstoplist:i64 = (l:i64)
+    i:i64 = 0
+    while i < nk[l]
+        if cstopany(kid(l, i)) == 1
+            return 1
+        i = i + 1
+    0
+
+cassignto:i64 = (nm:i64, v:i64, vt:i64)
+    t:i64 = cvt(nm)
+    if t == 0
+        cfu = 1
+        return 0
+    push(nodetwo(tassign, atom(nm), cconv(v, vt, t)))
+    0
+
+csone:i64 = (n:i64)
+    if nk[n] == 0
+        if nop[n] == caempty
+            return 0
+        cstop()
+        return 0
+    op:i64 = nop[n]
+    if op == cadecl
+        nm:i64 = kid(n, 0)
+        kind:i64 = cdecltype(kid(n, 2))
+        if cfu == 1
+            return 0
+        if kind == 2
+            carrset(nop[nm], cft)
+            if kid(n, 3) != canone
+                push(nodethree(tstore, nm, utzero(), utzero()))
+            return 0
+        if kind == 3
+            return 0
+        cvtset(nop[nm], cft)
+        if kid(n, 3) != canone
+            v:i64 = cexpr(kid(n, 3))
+            if cfu == 1
+                return 0
+            cassignto(nop[nm], v, cft)
+        return 0
+    if op == cadecllist
+        i:i64 = 0
+        while i < nk[n]
+            cs(kid(n, i))
+            i = i + 1
+        return 0
+    if op == caassign
+        o:str = tstr(nop[kid(n, 0)])
+        lv:i64 = kid(n, 1)
+        vtwo:i64 = cexpr(kid(n, 2))
+        vttwo:i64 = cft
+        if cfu == 1
+            return 0
+        if o != "="
+            vtwo = cexpr(cnthree(cabin, atom(vfresh(o:sub(1, o:len() - 1))), lv, kid(n, 2)))
+            vttwo = cft
+            if cfu == 1
+                return 0
+        if cisid(lv) == 1
+            cassignto(cidname(lv), vtwo, vttwo)
+            return 0
+        if nk[lv] > 0 and nop[lv] == caaref and cisid(kid(lv, 0)) == 1
+            a:i64 = cidname(kid(lv, 0))
+            ix:i64 = cexpr(kid(lv, 1))
+            val:i64 = vtwo
+            if cfu == 1
+                cfu = 0
+                ix = utzero()
+            else
+                et:i64 = carr(a)
+                if et != 0
+                    val = cconv(vtwo, vttwo, et)
+            push(nodethree(tstore, atom(a), ix, val))
+            return 0
+        if nk[lv] > 0 and nop[lv] == caun and cisid(kid(lv, 1)) == 1
+            push(nodethree(tstore, atom(cidname(kid(lv, 1))), utzero(), vtwo))
+            return 0
+        cstop()
+        return 0
+    if op == caun
+        uo:str = tstr(nop[kid(n, 0)])
+        if uo == "p++" or uo == "++" or uo == "p--" or uo == "--"
+            ex:i64 = kid(n, 1)
+            if cisid(ex) == 1
+                so:str = "-"
+                if uo == "p++" or uo == "++"
+                    so = "+"
+                one:i64 = cntwo(caconst, atom(vfresh("int")), atom(tone))
+                vthree:i64 = cexpr(cnthree(cabin, atom(vfresh(so)), ex, one))
+                if cfu == 1
+                    return 0
+                cassignto(cidname(ex), vthree, cft)
+                return 0
+            if nk[ex] > 0 and nop[ex] == caaref and cisid(kid(ex, 0)) == 1
+                push(nodethree(tstore, atom(cidname(kid(ex, 0))), utzero(), utzero()))
+                return 0
+        cstop()
+        return 0
+    if op == caif
+        c:i64 = cexpr(kid(n, 0))
+        if cfu == 1
+            return 0
+        thl:i64 = cslist(kid(n, 1))
+        ell:i64 = cslist(kid(n, 2))
+        push(nodethree(tif, nodetwo(tne, c, utzero()), thl, ell))
+        return 0
+    if op == cafor
+        if kid(n, 0) != canone
+            cs(kid(n, 0))
+        if kid(n, 1) == canone
+            cstop()
+            return 0
+        ctwo:i64 = cexpr(kid(n, 1))
+        if cfu == 1
+            return 0
+        bonex:i64 = sp
+        cs(kid(n, 3))
+        if kid(n, 2) != canone
+            cs(kid(n, 2))
+        if cstopin(bonex) == 1
+            sp = bonex
+            cstop()
+            return 0
+        body:i64 = cmk(tlistx, bonex)
+        push(nodetwo(tloop, nodetwo(tne, ctwo, utzero()), body))
+        return 0
+    if op == cawhile
+        cthree:i64 = cexpr(kid(n, 0))
+        if cfu == 1
+            return 0
+        btwo:i64 = sp
+        cs(kid(n, 1))
+        if cstopin(btwo) == 1
+            sp = btwo
+            cstop()
+            return 0
+        bodytwo:i64 = cmk(tlistx, btwo)
+        push(nodetwo(tloop, nodetwo(tne, cthree, utzero()), bodytwo))
+        return 0
+    if op == caret
+        if kid(n, 0) == canone
+            cstop()
+            return 0
+        vfour:i64 = cexpr(kid(n, 0))
+        if cfu == 1
+            return 0
+        push(nodeone(treturn, cconv(vfour, cft, cfret)))
+        return 0
+    if op == cacall
+        bthree:i64 = sp
+        fnm:i64 = vfresh("?")
+        if cisid(kid(n, 0)) == 1
+            fnm = cidname(kid(n, 0))
+        push(atom(fnm))
+        al:i64 = kid(n, 1)
+        if al != canone
+            j:i64 = 0
+            while j < nk[al]
+                x:i64 = kid(al, j)
+                if cisid(x) == 1
+                    push(atom(cidname(x)))
+                else
+                    if nk[x] > 0 and nop[x] == caun and cisid(kid(x, 1)) == 1
+                        push(atom(cidname(kid(x, 1))))
+                j = j + 1
+        r:i64 = cmk(xeffect, bthree)
+        push(r)
+        return 0
+    cstop()
+    0
+
+# ------------------------------------------------------------ one file
+# units.collect_c for one parsed file (pfile): typedef names, global
+# arrays and constant tables, then each function lowered in order (a
+# pure one becomes an inline helper), then each emitted as units of
+# language c, its calls to the file's other functions qualified.
+# the functions kept: name fname, parameters fps (a list of name atoms),
+# statements fst, and snapshots of their variables (fvb..) and arrays
+fname = {}
+fps = {}
+fst = {}
+fvb = {}
+fvn = {}
+fab = {}
+fan = {}
+fvk = {}
+fvt = {}
+nfv:i64 = 0
+nfn:i64 = 0
+# per unit: its types (utb, utn into the same pool), and the function
+# whose arrays readvars types reads by (ufa, 0 for none)
+utb = {}
+utn = {}
+ufa = {}
+# constant tables of the file: name ctn, values from ctb (ctl entries)
+ctn = {}
+ctb = {}
+ctl = {}
+nct:i64 = 0
+ctv = {}
+nctv:i64 = 0
+# printing the lowered statements (1 for the S lines)
+cprints:i64 = 0
+
+# const_init: the integer entries of an initializer list into ctv, or -1
+cconstinit:i64 = (init:i64)
+    if init == canone or nop[init] != cainit or nk[init] == 0
+        return -1
+    b:i64 = nctv
+    i:i64 = 0
+    while i < nk[init]
+        e:i64 = kid(init, i)
+        neg:i64 = 0
+        if nk[e] > 0 and nop[e] == caun and tstr(nop[kid(e, 0)]) == "-"
+            neg = 1
+            e = kid(e, 1)
+        if nk[e] == 0 or nop[e] != caconst
+            nctv = b
+            return -1
+        ty:str = tstr(nop[kid(e, 0)])
+        if ty != "int" and ty != "unsigned int" and ty != "long" and ty != "unsigned long" and ty != "long long" and ty != "unsigned long long"
+            nctv = b
+            return -1
+        v:i64 = cbasezero(nop[kid(e, 1)])
+        if cbzerobad == 1
+            nctv = b
+            return -1
+        if neg == 1
+            v = 0 - v
+        ctv[nctv] = v
+        # past an i64: no generator's value can equal it
+        ctbig[nctv] = cbzerobig
+        cbigs = cbigs + cbzerobig
+        nctv = nctv + 1
+        i = i + 1
+    b
+
+# Python's int(s.rstrip("uUlL"), 0); cb0bad 1 where it raises, cb0big 1
+# where the value is past 2^63 - 1 (kept wrapped)
+cbzerobad:i64 = 0
+cbzerobig:i64 = 0
+cbigs:i64 = 0
+
+cbasezero:i64 = (t:i64)
+    cbzerobad = 0
+    cbzerobig = 0
+    o:i64 = tofs[t]
+    e:i64 = o + tlen[t]
+    while e > o and (tbyte(e - 1) == 117 or tbyte(e - 1) == 85 or tbyte(e - 1) == 108 or tbyte(e - 1) == 76)
+        e = e - 1
+    if e == o
+        cbzerobad = 1
+        return 0
+    base:i64 = 10
+    i:i64 = o
+    if e - o > 1 and tbyte(o) == 48
+        c:i64 = tbyte(o + 1)
+        if c == 120 or c == 88
+            base = 16
+            i = o + 2
+        else
+            if c == 111 or c == 79
+                base = 8
+                i = o + 2
+            else
+                if c == 98 or c == 66
+                    base = 2
+                    i = o + 2
+                else
+                    # a decimal with a leading zero: Python refuses it
+                    k:i64 = o
+                    while k < e and tbyte(k) == 48
+                        k = k + 1
+                    if k < e
+                        cbzerobad = 1
+                        return 0
+                    return 0
+    if i >= e
+        cbzerobad = 1
+        return 0
+    v:i64 = 0
+    while i < e
+        d:i64 = tbyte(i)
+        x:i64 = 99
+        if d >= 48 and d <= 57
+            x = d - 48
+        if d >= 97 and d <= 122
+            x = d - 87
+        if d >= 65 and d <= 90
+            x = d - 55
+        if x >= base
+            cbzerobad = 1
+            return 0
+        if v < 0 or v > (9223372036854775807 - x) // base
+            cbzerobig = 1
+        v = v * base + x
+        i = i + 1
+    v
+
+# the list of parameter names of function type t, or -1 when CF refuses
+# one (vt and arrays set for the kept ones)
+cparams:i64 = (t:i64)
+    bzerox:i64 = sp
+    plist:i64 = kid(t, 1)
+    if plist != canone
+        i:i64 = 0
+        while i < nk[plist]
+            p:i64 = kid(plist, i)
+            if nk[p] > 0 and nop[p] == cadecl
+                kind:i64 = cdecltype(kid(p, 2))
+                if cfu == 1
+                    cfu = 0
+                    sp = bzerox
+                    return -1
+                if kind == 2
+                    carrset(nop[kid(p, 0)], cft)
+                if kind == 1
+                    cvtset(nop[kid(p, 0)], cft)
+                push(kid(p, 0))
+            i = i + 1
+    cmk(tlistx, bzerox)
+
+# a file's arrays (cgp name, cgt type), its constant tables, and per C
+# file (cfx index): its units [cfus, cfue), tables [cftb, cftb + cftn)
+cgp = {}
+cgt = {}
+ncgp:i64 = 0
+ctbig = {}
+cfrel = {}
+cfus = {}
+cfue = {}
+cftb = {}
+cftn = {}
+ncf:i64 = 0
+# per function k: the file's arrays at [fgb, fgb + fgn)
+fgb = {}
+fgn = {}
+
+ccollect:i64 = (rel:str)
+    ufilex = ufilex + 1
+    nfn = 0
+    tzerox:i64 = nct
+    gzero:i64 = ncgp
+    # the declarations first: units.py lowers the functions after the loop
+    i:i64 = 0
+    while i < nk[pfile]
+        x:i64 = kid(pfile, i)
+        op:i64 = nop[x]
+        if op == catypedef
+            t:i64 = kid(x, 1)
+            if nop[t] == catd and nk[kid(t, 0)] > 0
+                tdv[nop[kid(x, 0)]] = nop[kid(kid(t, 0), 0)]
+                tds[nop[kid(x, 0)]] = cfile
+        if op == cadecl and nk[kid(x, 2)] > 0 and nop[kid(x, 2)] == caarr
+            nm:i64 = nop[kid(x, 0)]
+            et:i64 = cctype(kid(kid(x, 2), 0))
+            if cfu == 1
+                cfu = 0
+            else
+                gart[nm] = et
+                gars[nm] = cfile
+                cgp[ncgp] = nm
+                cgt[ncgp] = et
+                ncgp = ncgp + 1
+            vb:i64 = cconstinit(kid(x, 3))
+            if vb >= 0 and kid(x, 1) == cacflag
+                # a dict: a later table of the same name replaces it
+                q:i64 = tzerox
+                found:i64 = -1
+                while q < nct
+                    if ctn[q] == nm
+                        found = q
+                    q = q + 1
+                if found < 0
+                    found = nct
+                    nct = nct + 1
+                ctn[found] = nm
+                ctb[found] = vb
+                ctl[found] = nctv - vb
+        i = i + 1
+    itwo:i64 = 0
+    while itwo < nk[pfile]
+        xtwo:i64 = kid(pfile, itwo)
+        if nop[xtwo] == cafuncdef
+            clowerfn(rel, xtwo, gzero)
+        itwo = itwo + 1
+    # the tables in name order (tables.py's sorted(tabs.items()))
+    a:i64 = tzerox + 1
+    while a < nct
+        nmtwo:i64 = ctn[a]
+        btwo:i64 = ctb[a]
+        ltwo:i64 = ctl[a]
+        j:i64 = a - 1
+        while j >= tzerox and tless(nmtwo, ctn[j]) == 1
+            ctn[j + 1] = ctn[j]
+            ctb[j + 1] = ctb[j]
+            ctl[j + 1] = ctl[j]
+            j = j - 1
+        ctn[j + 1] = nmtwo
+        ctb[j + 1] = btwo
+        ctl[j + 1] = ltwo
+        a = a + 1
+    cfrel[ncf] = vfresh(rel)
+    cftb[ncf] = tzerox
+    cftn[ncf] = nct - tzerox
+    0
+
+clowerfn:i64 = (rel:str, f:i64, gzero:i64)
+    d:i64 = kid(f, 0)
+    nm:i64 = nop[kid(d, 0)]
+    t:i64 = kid(d, 2)
+    cffn = cffn + 1
+    nvtl = 0
+    cfabzero = ncap
+    cfret = cctype(kid(t, 0))
+    if cfu == 1
+        cfu = 0
+        cfret = 0
+    ps:i64 = cparams(t)
+    if ps == -1
+        return 0
+    st:i64 = cslist(kid(f, 1))
+    k:i64 = nfn
+    nfn = nfn + 1
+    fname[k] = nm
+    fps[k] = ps
+    fst[k] = st
+    fvb[k] = nfv
+    j:i64 = 0
+    while j < nvtl
+        fvk[nfv] = vtl[j]
+        fvt[nfv] = vtt[vtl[j]]
+        nfv = nfv + 1
+        j = j + 1
+    fvn[k] = nfv - fvb[k]
+    fab[k] = cfabzero
+    fan[k] = ncap - cfabzero
+    fgb[k] = gzero
+    fgn[k] = ncgp - gzero
+    if cfret != 0 and unoeffects(st) == 1 and ureturns(st) == 1
+        cinls[nm] = cfile
+        cinlt[nm] = cfret
+        inlf[nm] = ufilex
+        inlst[nm] = st
+        inlps[nm] = ps
+    if cprints == 1
+        stdout:write("S\t" .. rel .. ":" .. tstr(nm) .. "\t")
+        jtwo:i64 = 0
+        while jtwo < nk[ps]
+            if jtwo > 0
+                stdout:write(",")
+            stdout:write(tstr(nop[kid(ps, jtwo)]))
+            jtwo = jtwo + 1
+        stdout:write("\t")
+        cshowlist(st)
+        stdout:write("\n")
+    0
+
+# ------------------------------------------------------------ emit
+# collect_c's emission: each function run as language c, the pure ones
+# inlined; a unit's types are its function's scalar parameters, else
+# (a loop, or no scalar parameter) every variable and the arrays; then
+# calls to the file's other functions qualified by their definitions
+upk = {}
+upt = {}
+nup:i64 = 0
+
+# the type of parameter p in function k's variables (0 when none)
+cftype:i64 = (k:i64, p:i64)
+    r:i64 = 0
+    i:i64 = fvb[k]
+    while i < fvb[k] + fvn[k]
+        if fvk[i] == p
+            r = fvt[i]
+        i = i + 1
+    r
+
+csettypes:i64 = (u:i64, k:i64, gk:i64)
+    utb[u] = nup
+    ufa[u] = 0
+    if ukind[u] == 1
+        ps:i64 = fps[k]
+        j:i64 = 0
+        while j < nk[ps]
+            ty:i64 = cftype(k, nop[kid(ps, j)])
+            if ty != 0
+                upk[nup] = nop[kid(ps, j)]
+                upt[nup] = ty
+                nup = nup + 1
+            j = j + 1
+    if nup == utb[u]
+        i:i64 = fvb[k]
+        while i < fvb[k] + fvn[k]
+            upk[nup] = fvk[i]
+            upt[nup] = fvt[i]
+            nup = nup + 1
+            i = i + 1
+        ufa[u] = gk + 1
+    utn[u] = nup - utb[u]
+    0
+
+# the type of array a for the units of function fk (a number over all
+# files, 0 when none): its own arrays, the last first, then the file's
+gfab = {}
+gfan = {}
+gfgb = {}
+gfgn = {}
+ngfn:i64 = 0
+
+cfarr:i64 = (fk:i64, a:i64)
+    i:i64 = gfab[fk] + gfan[fk] - 1
+    while i >= gfab[fk]
+        if cap[i] == a
+            return cat[i]
+        i = i - 1
+    itwo:i64 = gfgb[fk] + gfgn[fk] - 1
+    while itwo >= gfgb[fk]
+        if cgp[itwo] == a
+            return cgt[itwo]
+        itwo = itwo - 1
+    0
+
+# the first C unit (units before it are Idol's)
+gcunitzero:i64 = 1000000000
+
+cemit:i64 = (rel:str)
+    ulang = 3
+    ulangname = "c"
+    uhinl = 0
+    start:i64 = nunit
+    if gcunitzero > start
+        gcunitzero = start
+    k:i64 = 0
+    while k < nfn
+        gk:i64 = ngfn
+        gfab[gk] = fab[k]
+        gfan[gk] = fan[k]
+        gfgb[gk] = fgb[k]
+        gfgn[gk] = fgn[k]
+        ngfn = ngfn + 1
+        nzero:i64 = nunit
+        emitfn(vfresh(rel .. ":" .. tstr(fname[k])), fps[k], fst[k])
+        u:i64 = nzero
+        while u < nunit
+            csettypes(u, k, gk)
+            u = u + 1
+        k = k + 1
+    ulang = 1
+    ulangname = "idol"
+    uhinl = 1
+    ktwo:i64 = 0
+    while ktwo < nfn
+        if cinls[fname[ktwo]] != cfile
+            h:i64 = cdefhash(fps[ktwo], fst[ktwo])
+            qualf[fname[ktwo]] = ufilex
+            qualt[fname[ktwo]] = vfresh(tstr(fname[ktwo]) .. "@" .. hexw(h, 8))
+        ktwo = ktwo + 1
+    utwo:i64 = start
+    while utwo < nunit
+        j:i64 = 0
+        while j < ucc[utwo]
+            cterm[ucb[utwo] + j] = uqual(cterm[ucb[utwo] + j])
+            j = j + 1
+        if uguard[utwo] != 0
+            uguard[utwo] = uqual(uguard[utwo])
+        utwo = utwo + 1
+    cfus[ncf] = start
+    cfue[ncf] = nunit
+    ncf = ncf + 1
+    0
+
+# defhash for a C function: crc32 of repr((params, stmts)), as
+# idolunits_main.id's udefhash, with C's effect statement
+# ('effect', name, [args])
+ccrclist:i64 = (l:i64)
+    crcs("[")
+    j:i64 = 0
+    while j < nk[l]
+        if j > 0
+            crcs(", ")
+        ccrcstmt(kid(l, j))
+        j = j + 1
+    crcs("]")
+    0
+
+ccrcstmt:i64 = (s:i64)
+    if nk[s] == 0
+        crcs("('stop',)")
+        return 0
+    op:i64 = nop[s]
+    crcs("(")
+    crcq(op)
+    crcs(", ")
+    if op == tassign or op == tstore
+        crcq(nop[kid(s, 0)])
+        j:i64 = 1
+        while j < nk[s]
+            crcs(", ")
+            crcexpr(kid(s, j))
+            j = j + 1
+    if op == tloop
+        crcexpr(kid(s, 0))
+        crcs(", ")
+        ccrclist(kid(s, 1))
+    if op == tif
+        crcexpr(kid(s, 0))
+        crcs(", ")
+        ccrclist(kid(s, 1))
+        crcs(", ")
+        ccrclist(kid(s, 2))
+    if op == treturn
+        crcexpr(kid(s, 0))
+    if op == xeffect
+        crcq(nop[kid(s, 0)])
+        crcs(", [")
+        a:i64 = 1
+        while a < nk[s]
+            if a > 1
+                crcs(", ")
+            crcq(nop[kid(s, a)])
+            a = a + 1
+        crcs("]")
+    crcs(")")
+    0
+
+cdefhash:i64 = (ps:i64, body:i64)
+    crcstart()
+    crcs("([")
+    j:i64 = 0
+    while j < nk[ps]
+        if j > 0
+            crcs(", ")
+        crcq(nop[kid(ps, j)])
+        j = j + 1
+    crcs("], ")
+    ccrclist(body)
+    crcs(")")
+    crcend()
+
+# ------------------------------------------------------------ C tables
+# tables.apply_c_tables: a constant array of 8 entries or more whose
+# entry j is f(j) for a candidate f (the first candidate, offsets 1 then
+# 0, that fits every entry, and only when that is offset 1); every read
+# of it is then f of the read's index, inside the table or not
+crws:i64 = 0
+crwst = {}
+crwv = {}
+ccs:i64 = 0
+ccst = {}
+ccv = {}
+# per table: its generator's candidate (cgc, -1 for none)
+cgc = {}
+creads = {}
+
+# entries [b, b + n) against f(i - off), i = 1..n: 1 fits, 0 not, -1 raised
+cgenok:i64 = (f:i64, v:i64, off:i64, b:i64, n:i64)
+    i:i64 = 1
+    while i <= n
+        y:i64 = uevi(f, v, i - off)
+        if evb == 1
+            return -1
+        if ctbig[b + i - 1] == 1 or ctv[b + i - 1] != y
+            return 0
+        i = i + 1
+    1
+
+crw:i64 = (t:i64)
+    if nk[t] == 0
+        return t
+    if crwst[t] == crws
+        return crwv[t]
+    op:i64 = nop[t]
+    r:i64 = 0
+    if op == tidxx and gtab[nop[kid(t, 0)]] == crws
+        nm:i64 = nop[kid(t, 0)]
+        e:i64 = crw(kid(t, 1))
+        svs = svs + 1
+        r = usubvar(gf[nm], gv[nm], e)
+    else
+        bzerox:i64 = sp
+        j:i64 = 0
+        if op == tidxx or op == tcall
+            push(kid(t, 0))
+            j = 1
+        while j < nk[t]
+            push(crw(kid(t, j)))
+            j = j + 1
+        r = mk(op, bzerox, nk[t])
+        sp = bzerox
+    crwst[t] = crws
+    crwv[t] = r
+    r
+
+# the reads of table nm in t, counted as a tree
+ccount:i64 = (t:i64, nm:i64)
+    if nk[t] == 0
+        return 0
+    if ccst[t] == ccs
+        return ccv[t]
+    r:i64 = 0
+    j:i64 = 0
+    if nop[t] == tidxx or nop[t] == tcall
+        j = 1
+        if nop[t] == tidxx and nop[kid(t, 0)] == nm
+            r = 1
+    while j < nk[t]
+        r = r + ccount(kid(t, j), nm)
+        j = j + 1
+    ccst[t] = ccs
+    ccv[t] = r
+    r
+
+ctablepass:i64 = ()
+    f:i64 = 0
+    while f < ncf
+        if cfue[f] > cfus[f] and cftn[f] > 0
+            crws = rws + 1
+            rws = crws
+            ng:i64 = 0
+            q:i64 = cftb[f]
+            while q < cftb[f] + cftn[f]
+                cgc[q] = -1
+                creads[q] = 0
+                n:i64 = ctl[q]
+                if n >= 8
+                    ntabsseen = ntabsseen + 1
+                    c:i64 = 0
+                    got:i64 = 0
+                    while c < ncd and got == 0
+                        off:i64 = 1
+                        while off >= 0
+                            g:i64 = cgenok(cdt[c], cdv[c], off, ctb[q], n)
+                            if g == 1
+                                got = 1
+                                if off == 1
+                                    cgc[q] = c
+                                    gtab[ctn[q]] = crws
+                                    gf[ctn[q]] = cdt[c]
+                                    gv[ctn[q]] = cdv[c]
+                                    ng = ng + 1
+                                    ngens = ngens + 1
+                                off = -1
+                            else
+                                if g == -1
+                                    off = -1
+                                else
+                                    off = off - 1
+                        c = c + 1
+                q = q + 1
+            if ng > 0
+                # the reads each table has, before any is rewritten
+                qtwo:i64 = cftb[f]
+                while qtwo < cftb[f] + cftn[f]
+                    if cgc[qtwo] >= 0
+                        ccs = ccs + 1
+                        u:i64 = cfus[f]
+                        while u < cfue[f]
+                            k:i64 = 0
+                            while k < ucc[u]
+                                creads[qtwo] = creads[qtwo] + ccount(cterm[ucb[u] + k], ctn[qtwo])
+                                k = k + 1
+                            if uguard[u] != 0
+                                creads[qtwo] = creads[qtwo] + ccount(uguard[u], ctn[qtwo])
+                            u = u + 1
+                        nreads = nreads + creads[qtwo]
+                    qtwo = qtwo + 1
+                utwo:i64 = cfus[f]
+                while utwo < cfue[f]
+                    ktwo:i64 = 0
+                    while ktwo < ucc[utwo]
+                        cterm[ucb[utwo] + ktwo] = crw(cterm[ucb[utwo] + ktwo])
+                        ktwo = ktwo + 1
+                    if uguard[utwo] != 0
+                        uguard[utwo] = crw(uguard[utwo])
+                    utwo = utwo + 1
+        f = f + 1
+    0
+
+# the log line of every C table looked at: file, table, entries, the
+# generator's site (None), the reads rewritten
+# each candidate's site: the first unit component with its term, found
+# before any table pass rewrites a term (as tables.candidates keeps it)
+cdof = {}
+cdu = {}
+cdk = {}
+
+cdsites:i64 = ()
+    c:i64 = 0
+    while c < ncd
+        cdof[cdt[c]] = c + 1
+        cdu[c] = -1
+        c = c + 1
+    u:i64 = 0
+    while u < nunit
+        k:i64 = 0
+        while k < ucc[u]
+            x:i64 = cdof[cterm[ucb[u] + k]]
+            if x > 0 and cdu[x - 1] < 0
+                cdu[x - 1] = u
+                cdk[x - 1] = k
+            k = k + 1
+        u = u + 1
+    0
+
+ctablelog:i64 = ()
+    f:i64 = 0
+    while f < ncf
+        if cfue[f] > cfus[f]
+            q:i64 = cftb[f]
+            while q < cftb[f] + cftn[f]
+                if ctl[q] >= 8
+                    site:str = "None"
+                    if cgc[q] >= 0
+                        c:i64 = cgc[q]
+                        u:i64 = cdu[c]
+                        site = cdlang(u) .. " " .. tstr(usite[u]) .. ":" .. tstr(cname[ucb[u] + cdk[c]])
+                    stdout:write("G\t" .. tstr(cfrel[f]) .. "\t" .. tstr(ctn[q]) .. "\t{ctl[q]}\t" .. site .. "\t{creads[q]}\n")
+                q = q + 1
+        f = f + 1
+    0
+
+cdlang:str = (u:i64)
+    if u >= gcunitzero
+        return "c"
+    "idol"
+
+# ------------------------------------------------------------ reads
+# readvars' types: every read input of a unit with arrays takes its
+# array's type; rtk/rtt the unit's read types, ordered as found
+rsk = {}
+rtst = {}
+rss:i64 = 0
+rtk = {}
+rtt = {}
+nrt:i64 = 0
+
+# every read in a term (before readvars, reads inside an index too) and
+# its read input, as readvars records them
+creadtypes:i64 = (t:i64, fk:i64)
+    if nk[t] == 0
+        return 0
+    if rtst[t] == rss
+        return 0
+    rtst[t] = rss
+    j:i64 = 0
+    if nop[t] == tidxx
+        x:i64 = nop[ureads(t)]
+        if rsk[x] != rss
+            rsk[x] = rss
+            ty:i64 = cfarr(fk, nop[kid(t, 0)])
+            if ty != 0
+                rtk[nrt] = x
+                rtt[nrt] = ty
+                nrt = nrt + 1
+        j = 1
+    if nop[t] == tcall
+        j = 1
+    while j < nk[t]
+        creadtypes(kid(t, j), fk)
+        j = j + 1
+    0
+
+# a C unit's domains: its types and read types other than i64, by name
+cdoms:i64 = (u:i64, rzero:i64)
+    bzerox:i64 = ntb
+    i:i64 = utb[u]
+    while i < utb[u] + utn[u]
+        if upt[i] != 7
+            tbuf[ntb] = upk[i]
+            tbv[ntb] = upt[i]
+            ntb = ntb + 1
+        i = i + 1
+    itwo:i64 = rzero
+    while itwo < nrt
+        if rtt[itwo] != 7
+            tbuf[ntb] = rtk[itwo]
+            tbv[ntb] = rtt[itwo]
+            ntb = ntb + 1
+        itwo = itwo + 1
+    # tsort moves the keys only: sort the pairs by key here
+    a:i64 = bzerox + 1
+    while a < ntb
+        x:i64 = tbuf[a]
+        y:i64 = tbv[a]
+        j:i64 = a - 1
+        while j >= bzerox and tless(x, tbuf[j]) == 1
+            tbuf[j + 1] = tbuf[j]
+            tbv[j + 1] = tbv[j]
+            j = j - 1
+        tbuf[j + 1] = x
+        tbv[j + 1] = y
+        a = a + 1
+    k:i64 = bzerox
+    while k < ntb
+        if k > bzerox
+            stdout:write(" ")
+        stdout:write(tstr(tbuf[k]) .. "=" .. tstr(ctyname[tbv[k]]))
+        k = k + 1
+    ntb = bzerox
+    0
+
+tbv = {}
+ntb:i64 = 1000000
+
+# the statement printer of clear/cfront_ref.py
+cshowlist:i64 = (l:i64)
+    stdout:write("(list")
+    i:i64 = 0
+    while i < nk[l]
+        stdout:write(" ")
+        cshow(kid(l, i))
+        i = i + 1
+    stdout:write(")")
+    0
+
+cshow:i64 = (s:i64)
+    if nk[s] == 0
+        stdout:write("stop")
+        return 0
+    op:i64 = nop[s]
+    if op == tif
+        stdout:write("(if ")
+        uwrite(kid(s, 0))
+        stdout:write(" ")
+        cshowlist(kid(s, 1))
+        stdout:write(" ")
+        cshowlist(kid(s, 2))
+        stdout:write(")")
+        return 0
+    if op == tloop
+        stdout:write("(loop ")
+        uwrite(kid(s, 0))
+        stdout:write(" ")
+        cshowlist(kid(s, 1))
+        stdout:write(")")
+        return 0
+    stdout:write("(" .. tstr(op))
+    i:i64 = 0
+    while i < nk[s]
+        stdout:write(" ")
+        uwrite(kid(s, i))
+        i = i + 1
+    stdout:write(")")
+    0
+
+# ------------------------------------------------------------ frames
+# the C frame at p: its path in grel, its text src[gcs, gce)
+grel:str = ""
+gcs:i64 = 0
+gce:i64 = 0
+
+gframe:i64 = (p:i64)
+    q:i64 = p + 1
+    while src:byte(q) != 10
+        q = q + 1
+    grel = src:sub(p + 1, q - 1)
+    gcs = q + 1
+    gce = gcs
+    while gce <= srclen and src:byte(gce) != 1
+        gce = gce + 1
+    if grel:sub(grel:len() - 1, grel:len()) == ".c"
+        return 1
+    0
+
+# ------------------------------------------------------------ driver
+# stdin: a mode line, then frames (\1 path \n text) of every .id file and
+# then every .c file of the library. Mode pp prints each C file's tokens
+# after preprocessing, ast its tree, rows the front ends' output: the C
+# functions after lowering (S), the loop id the C files start at (L), the
+# C constant tables (G), every component (U, a C one with its domains)
+# and the counts (T).
+src = stdin:read()
+srclen = src:len()
+fronttexts()
+unittexts()
+crcinit()
+blosixtyfour = bz(umin)
+bhisixtyfour = bz(umin - 1)
+pptexts()
+parsetexts()
+ckwdef()
+lowertexts()
+gp:i64 = 1
+while src:byte(gp) != 10
+    gp = gp + 1
+gmode:str = src:sub(1, gp - 1)
+gp = gp + 1
+gstart:i64 = gp
+if gmode == "rows"
+    cprints = 1
+
+# pass 1: every file's units, the Idol ones first (their loops take the
+# first ids), then the C ones
+ufst = {}
+ufen = {}
+gnf:i64 = 0
+gcfiles:i64 = 0
+gcparsed:i64 = 0
+gcfail:i64 = 0
+gtoks:i64 = 0
+gcfn:i64 = 0
+gcloop:i64 = 0
+gcloopzero:i64 = -1
+while gp <= srclen
+    if gframe(gp) == 1
+        if gcloopzero < 0
+            gcloopzero = uloopid
+        gcfiles = gcfiles + 1
+        cpreprocess(gcs, gce)
+        if gmode == "pp"
+            stdout:write("F " .. grel .. "\n")
+            gkzero:i64 = 0
+            while gkzero < nout
+                stdout:write(tstr(pot[gkzero]) .. "\n")
+                gkzero = gkzero + 1
+            gtoks = gtoks + nout
+        else
+            if cparse() == 1
+                gcparsed = gcparsed + 1
+                if gmode == "ast"
+                    stdout:write("F " .. grel .. "\n")
+                    gkone:i64 = 0
+                    while gkone < nk[pfile]
+                        cwtree(kid(pfile, gkone))
+                        stdout:write("\n")
+                        gkone = gkone + 1
+                else
+                    ccollect(grel)
+                    cemit(grel)
+            else
+                gcfail = gcfail + 1
+                if gmode == "ast"
+                    stdout:write("F " .. grel .. "\nFAIL\n")
+        gp = gce
+    else
+        if gmode == "rows"
+            gnextx:i64 = uparse(gp)
+            ufst[gnf] = nunit
+            ufile(frel)
+            ufen[gnf] = nunit
+            gnf = gnf + 1
+            gp = gnextx
+        else
+            gp = gce
+if gcloopzero < 0
+    gcloopzero = uloopid
+
+if gmode == "rows"
+    print("L {gcloopzero}")
+    # pass 2: the constant tables, with candidates from every unit; the
+    # C tables first (tables.apply_tables), then the Idol ones
+    ucands()
+    cdsites()
+    ctablepass()
+    ctablelog()
+    gfx:i64 = 0
+    gp = gstart
+    while gp <= srclen
+        if gframe(gp) == 1
+            gp = gce
+        else
+            gnexttwo:i64 = uparse(gp)
+            if ufen[gfx] > ufst[gfx]
+                utables(ufst[gfx], ufen[gfx], fts, fte)
+            gfx = gfx + 1
+            gp = gnexttwo
+    # read inputs (a C unit's reads take their array's type), the size
+    # filters, and the rows
+    grows:i64 = 0
+    gunits:i64 = 0
+    gu:i64 = 0
+    while gu < nunit
+        grzero:i64 = nrt
+        rss = rss + 1
+        if gu >= gcunitzero and ufa[gu] != 0
+            gk:i64 = 0
+            while gk < ucc[gu]
+                creadtypes(cterm[ucb[gu] + gk], ufa[gu] - 1)
+                gk = gk + 1
+            if uguard[gu] != 0
+                creadtypes(uguard[gu], ufa[gu] - 1)
+        gkept:i64 = 0
+        gktwo:i64 = 0
+        while gktwo < ucc[gu]
+            gt:i64 = ureads(cterm[ucb[gu] + gktwo])
+            dss = dss + 1
+            if udsize(gt) <= 400 and utsize(gt) <= utree and (ukind[gu] == 2 or nk[gt] > 0)
+                stdout:write("U\t" .. cdlang(gu) .. " " .. tstr(usite[gu]) .. ":" .. tstr(cname[ucb[gu] + gktwo]) .. "\t")
+                uwrite(gt)
+                if gu >= gcunitzero
+                    stdout:write("\t")
+                    cdoms(gu, grzero)
+                stdout:write("\n")
+                grows = grows + 1
+                gkept = 1
+            gktwo = gktwo + 1
+        gunits = gunits + gkept
+        if gkept == 1 and gu >= gcunitzero
+            if ukind[gu] == 1
+                gcfn = gcfn + 1
+            else
+                gcloop = gcloop + 1
+        gu = gu + 1
+    print("T units {gunits} components {grows} loops {uloopid} tables {ntabsseen} generators {ngens} reads {nreads} calldepth {idmax} toodeep {ideep}")
+print("T mode " .. gmode .. " c_files {gcfiles} parsed {gcparsed} failed {gcfail} tokens {gtoks} fn {gcfn} loop {gcloop} end {uloopid} pperr {cperr} unmodelled {cpunk} bigentries {cbigs}")

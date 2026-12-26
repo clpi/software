@@ -3,258 +3,258 @@
 # part and clear/ranges.id, before a program's main (clear/run.sh).
 
 # the forced value of rule r on term u, or 0 (replay.id's use, with range)
-rangeused: i64 = 0
+rangeused:i64 = 0
 
-use2: i64 = (r: i64, u: i64)
-  cr = r
-  if rcert[r] == 0
-    return 0
-  nb = 0
-  nl = 0
-  over = 0
-  b0: i64 = copyb(0)
-  i: i64 = 0
-  while i < rnh[r]
-    bv[b0 * 32 + i] = 0
-    i = i + 1
-  l: i64 = go(rlhs[r], u, b0)
-  if over == 1 or lcnt[l] == 0
-    return 0
-  b: i64 = lit[l * 256]
-  j: i64 = 1
-  while j < lcnt[l]
-    if sameb(b, lit[l * 256 + j]) == 0
-      return 0
-    j = j + 1
-  q: i64 = 0
-  while q < rnp[r]
-    if rpname[r * 32 + q] == T_range
-      rangeused = rangeused + 1
-      pc: i64 = bv[b * 32 + slot(r, rpa[r * 32 + q])]
-      if rangeok(pc, tval[rpb[r * 32 + q]], tval[rpc[r * 32 + q]]) == 0
+usetwo:i64 = (r:i64, u:i64)
+    cr = r
+    if rcert[r] == 0
         return 0
-    else
-      if holds(b, q) == 0
+    nb = 0
+    nl = 0
+    over = 0
+    bzerox:i64 = copyb(0)
+    i:i64 = 0
+    while i < rnh[r]
+        bv[bzerox * 32 + i] = 0
+        i = i + 1
+    l:i64 = go(rlhs[r], u, bzerox)
+    if over == 1 or lcnt[l] == 0
         return 0
-    q = q + 1
-  ci = 0
-  bad = 0
-  v: i64 = build(rrhs[r], b)
-  if bad == 1
-    return 0
-  v
+    b:i64 = lit[l * 256]
+    j:i64 = 1
+    while j < lcnt[l]
+        if sameb(b, lit[l * 256 + j]) == 0
+            return 0
+        j = j + 1
+    q:i64 = 0
+    while q < rnp[r]
+        if rpname[r * 32 + q] == trange
+            rangeused = rangeused + 1
+            pc:i64 = bv[b * 32 + slot(r, rpa[r * 32 + q])]
+            if rangeok(pc, tval[rpb[r * 32 + q]], tval[rpc[r * 32 + q]]) == 0
+                return 0
+        else
+            if holds(b, q) == 0
+                return 0
+        q = q + 1
+    ci = 0
+    bad = 0
+    v:i64 = build(rrhs[r], b)
+    if bad == 1
+        return 0
+    v
 
 # ------------------------------------------------------------ rule lists
 # per order (0..3) and root operator, the rules in that order
 olist = {}
 ocnt = {}
 opslot = {}
-nopslot: i64 = 0
+nopslot:i64 = 0
 costc = {}
 
-costof: i64 = (n: i64)
-  if costc[n] == 0
-    costc[n] = cost(n) + 1
-  costc[n] - 1
+costof:i64 = (n:i64)
+    if costc[n] == 0
+        costc[n] = cost(n) + 1
+    costc[n] - 1
 
-slotof: i64 = (op: i64)
-  if opslot[op] == 0
-    nopslot = nopslot + 1
-    opslot[op] = nopslot
-  opslot[op]
+slotof:i64 = (op:i64)
+    if opslot[op] == 0
+        nopslot = nopslot + 1
+        opslot[op] = nopslot
+    opslot[op]
 
-addorder: i64 = (o: i64, r: i64)
-  if nk[rlhs[r]] == 0
-    return 0
-  k: i64 = o * 64 + slotof(nop[rlhs[r]])
-  olist[k * 1024 + ocnt[k]] = r
-  ocnt[k] = ocnt[k] + 1
-  0
+addorder:i64 = (o:i64, r:i64)
+    if nk[rlhs[r]] == 0
+        return 0
+    k:i64 = o * 64 + slotof(nop[rlhs[r]])
+    olist[k * 1024 + ocnt[k]] = r
+    ocnt[k] = ocnt[k] + 1
+    0
 
-isidx: i64 = (op: i64)
-  if op == T_idx or op == T_call
-    return 1
-  0
+isidx:i64 = (op:i64)
+    if op == tidxx or op == tcall
+        return 1
+    0
 
 # fire: the rewrite at this node under order o; pick 1 first, 0 cheapest.
 # Sets fw (rule) and fs (1 when the rule met the swapped node).
-fw: i64 = 0
-fs: i64 = 0
+fw:i64 = 0
+fs:i64 = 0
 
-fire2: i64 = (t: i64, o: i64, pick: i64)
-  fw = 0
-  fs = 0
-  if nk[t] == 0 or isop(nop[t]) == 0
-    return 0
-  if opslot[nop[t]] == 0
-    return 0
-  k: i64 = o * 64 + opslot[nop[t]]
-  ct: i64 = costof(t)
-  sw: i64 = swapped(t)
-  best: i64 = 0
-  bc: i64 = 0
-  bw: i64 = 0
-  bs: i64 = 0
-  j: i64 = 0
-  while j < ocnt[k]
-    r: i64 = olist[k * 1024 + j]
-    f: i64 = 0
-    while f < 2
-      u: i64 = t
-      if f == 1
-        u = sw
-      if u != 0
-        v: i64 = use2(r, u)
-        if v != 0
-          cv: i64 = costof(v)
-          if cv < ct
-            if pick == 1
-              fw = r
-              fs = f
-              return orient(v)
-            if best == 0 or cv < bc
-              best = v
-              bc = cv
-              bw = r
-              bs = f
-      f = f + 1
-    j = j + 1
-  if best == 0
-    return 0
-  fw = bw
-  fs = bs
-  orient(best)
+firetwo:i64 = (t:i64, o:i64, pick:i64)
+    fw = 0
+    fs = 0
+    if nk[t] == 0 or isop(nop[t]) == 0
+        return 0
+    if opslot[nop[t]] == 0
+        return 0
+    k:i64 = o * 64 + opslot[nop[t]]
+    ct:i64 = costof(t)
+    sw:i64 = swapped(t)
+    best:i64 = 0
+    bc:i64 = 0
+    bw:i64 = 0
+    bs:i64 = 0
+    j:i64 = 0
+    while j < ocnt[k]
+        r:i64 = olist[k * 1024 + j]
+        f:i64 = 0
+        while f < 2
+            u:i64 = t
+            if f == 1
+                u = sw
+            if u != 0
+                v:i64 = usetwo(r, u)
+                if v != 0
+                    cv:i64 = costof(v)
+                    if cv < ct
+                        if pick == 1
+                            fw = r
+                            fs = f
+                            return orient(v)
+                        if best == 0 or cv < bc
+                            best = v
+                            bc = cv
+                            bw = r
+                            bs = f
+            f = f + 1
+        j = j + 1
+    if best == 0
+        return 0
+    fw = bw
+    fs = bs
+    orient(best)
 
 # memo per component: key node * 16 + mode, mode = order * 2 + pick
 # (bu) or 8 + order (td)
 memv = {}
 meme = {}
-cepoch: i64 = 0
+cepoch:i64 = 0
 
-normbu: i64 = (t: i64, o: i64, pick: i64)
-  if nk[t] == 0
-    return t
-  mkey: i64 = t * 16 + o * 2 + pick
-  if meme[mkey] == cepoch
-    return memv[mkey]
-  bb: i64 = sp
-  i: i64 = 0
-  while i < nk[t]
-    if i == 0 and isidx(nop[t]) == 1
-      push(kid(t, 0))
-    else
-      push(normbu(kid(t, i), o, pick))
-    i = i + 1
-  t2: i64 = mk(nop[t], bb, nk[t])
-  sp = bb
-  res: i64 = t2
-  if isidx(nop[t]) == 0
-    t2 = orientnode(t2)
-    rr: i64 = fire2(t2, o, pick)
-    res = t2
-    if rr != 0
-      res = normbu(rr, o, pick)
-  meme[mkey] = cepoch
-  memv[mkey] = res
-  res
-
-normtd: i64 = (t: i64, o: i64)
-  if nk[t] == 0
-    return t
-  mkey: i64 = t * 16 + 8 + o
-  if meme[mkey] == cepoch
-    return memv[mkey]
-  res: i64 = 0
-  rr: i64 = fire2(t, o, 1)
-  if rr != 0
-    res = normtd(rr, o)
-  else
-    bb: i64 = sp
-    i: i64 = 0
+normbu:i64 = (t:i64, o:i64, pick:i64)
+    if nk[t] == 0
+        return t
+    mkey:i64 = t * 16 + o * 2 + pick
+    if meme[mkey] == cepoch
+        return memv[mkey]
+    bb:i64 = sp
+    i:i64 = 0
     while i < nk[t]
-      if i == 0 and isidx(nop[t]) == 1
-        push(kid(t, 0))
-      else
-        push(normtd(kid(t, i), o))
-      i = i + 1
-    t2: i64 = mk(nop[t], bb, nk[t])
+        if i == 0 and isidx(nop[t]) == 1
+            push(kid(t, 0))
+        else
+            push(normbu(kid(t, i), o, pick))
+        i = i + 1
+    ttwo:i64 = mk(nop[t], bb, nk[t])
     sp = bb
+    res:i64 = ttwo
     if isidx(nop[t]) == 0
-      t2 = orientnode(t2)
-    res = t2
-    if isidx(nop[t]) == 0 and t2 != t
-      r2: i64 = fire2(t2, o, 1)
-      if r2 != 0
-        res = normtd(r2, o)
-  meme[mkey] = cepoch
-  memv[mkey] = res
-  res
+        ttwo = orientnode(ttwo)
+        rr:i64 = firetwo(ttwo, o, pick)
+        res = ttwo
+        if rr != 0
+            res = normbu(rr, o, pick)
+    meme[mkey] = cepoch
+    memv[mkey] = res
+    res
+
+normtd:i64 = (t:i64, o:i64)
+    if nk[t] == 0
+        return t
+    mkey:i64 = t * 16 + 8 + o
+    if meme[mkey] == cepoch
+        return memv[mkey]
+    res:i64 = 0
+    rr:i64 = firetwo(t, o, 1)
+    if rr != 0
+        res = normtd(rr, o)
+    else
+        bb:i64 = sp
+        i:i64 = 0
+        while i < nk[t]
+            if i == 0 and isidx(nop[t]) == 1
+                push(kid(t, 0))
+            else
+                push(normtd(kid(t, i), o))
+            i = i + 1
+        ttwo:i64 = mk(nop[t], bb, nk[t])
+        sp = bb
+        if isidx(nop[t]) == 0
+            ttwo = orientnode(ttwo)
+        res = ttwo
+        if isidx(nop[t]) == 0 and ttwo != t
+            rtwo:i64 = firetwo(ttwo, o, 1)
+            if rtwo != 0
+                res = normtd(rtwo, o)
+    meme[mkey] = cepoch
+    memv[mkey] = res
+    res
 
 # derive: normbu cheapest under the store's order, logging every step
 dpath = {}
-ddep: i64 = 0
+ddep:i64 = 0
 lgo = {}
 lgl = {}
 lgr = {}
 lgs = {}
 lgp = {}
-nlg: i64 = 0
-nlgp: i64 = 0
+nlg:i64 = 0
+nlgp:i64 = 0
 
-logstep: i64 = (r: i64, sw: i64)
-  lgo[nlg] = nlgp
-  lgl[nlg] = ddep
-  lgr[nlg] = r
-  lgs[nlg] = sw
-  i: i64 = 0
-  while i < ddep
-    lgp[nlgp] = dpath[i]
-    nlgp = nlgp + 1
-    i = i + 1
-  nlg = nlg + 1
-  0
+logstep:i64 = (r:i64, sw:i64)
+    lgo[nlg] = nlgp
+    lgl[nlg] = ddep
+    lgr[nlg] = r
+    lgs[nlg] = sw
+    i:i64 = 0
+    while i < ddep
+        lgp[nlgp] = dpath[i]
+        nlgp = nlgp + 1
+        i = i + 1
+    nlg = nlg + 1
+    0
 
-derive2: i64 = (t: i64)
-  if nk[t] == 0
-    return t
-  bb: i64 = sp
-  i: i64 = 0
-  while i < nk[t]
-    if i == 0 and isidx(nop[t]) == 1
-      push(kid(t, 0))
-    else
-      dpath[ddep] = i + 1
-      ddep = ddep + 1
-      push(derive2(kid(t, i)))
-      ddep = ddep - 1
-    i = i + 1
-  t2: i64 = mk(nop[t], bb, nk[t])
-  sp = bb
-  if isidx(nop[t]) == 1
-    return t2
-  o2: i64 = orientnode(t2)
-  if o2 != t2
-    logstep(0, 0)
-    t2 = o2
-  rr: i64 = fire2(t2, 0, 0)
-  if rr == 0
-    return t2
-  logstep(fw, fs)
-  derive2(rr)
+derivetwo:i64 = (t:i64)
+    if nk[t] == 0
+        return t
+    bb:i64 = sp
+    i:i64 = 0
+    while i < nk[t]
+        if i == 0 and isidx(nop[t]) == 1
+            push(kid(t, 0))
+        else
+            dpath[ddep] = i + 1
+            ddep = ddep + 1
+            push(derivetwo(kid(t, i)))
+            ddep = ddep - 1
+        i = i + 1
+    ttwo:i64 = mk(nop[t], bb, nk[t])
+    sp = bb
+    if isidx(nop[t]) == 1
+        return ttwo
+    otwo:i64 = orientnode(ttwo)
+    if otwo != ttwo
+        logstep(0, 0)
+        ttwo = otwo
+    rr:i64 = firetwo(ttwo, 0, 0)
+    if rr == 0
+        return ttwo
+    logstep(fw, fs)
+    derivetwo(rr)
 
 # ------------------------------------------------------------ printing
-show: str = (n: i64)
-  if nk[n] == 0
-    return src:sub(tofs[nop[n]], tofs[nop[n]] + tlen[nop[n]] - 1)
-  s0: str = "(" .. src:sub(tofs[nop[n]], tofs[nop[n]] + tlen[nop[n]] - 1)
-  i: i64 = 0
-  while i < nk[n]
-    s0 = s0 .. " " .. show(kid(n, i))
-    i = i + 1
-  s0 .. ")"
+show:str = (n:i64)
+    if nk[n] == 0
+        return src:sub(tofs[nop[n]], tofs[nop[n]] + tlen[nop[n]] - 1)
+    szero:str = "(" .. src:sub(tofs[nop[n]], tofs[nop[n]] + tlen[nop[n]] - 1)
+    i:i64 = 0
+    while i < nk[n]
+        szero = szero .. " " .. show(kid(n, i))
+        i = i + 1
+    szero .. ")"
 
-ruletext: str = (r: i64)
-  if r == 0
-    return "orient"
-  src:sub(tofs[rid[r]], tofs[rid[r]] + tlen[rid[r]] - 1)
+ruletext:str = (r:i64)
+    if r == 0
+        return "orient"
+    src:sub(tofs[rid[r]], tofs[rid[r]] + tlen[rid[r]] - 1)
 

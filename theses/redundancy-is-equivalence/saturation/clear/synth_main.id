@@ -55,976 +55,976 @@
 # ------------------------------------------------------------ hash keys
 # synth.hrows: H1 and H2 of np.random.default_rng(12345), as synth.py
 # draws them (clear/synth_check.py checks the two tables against it)
-hk1 = {}
-hk2 = {}
+hkone = {}
+hktwo = {}
 
-inithk: i64 = ()
-  hk1[0] = 2096804712593481937
-  hk1[1] = 2921580012919480945
-  hk1[2] = 7354398262316660717
-  hk1[3] = 6237348419996972169
-  hk1[4] = 3607348892368485767
-  hk1[5] = 3069666675758614435
-  hk1[6] = 5518424227241521871
-  hk1[7] = 1722318865822139697
-  hk1[8] = 6205079283989499671
-  hk1[9] = 8686598211760444927
-  hk1[10] = 2289662582583415921
-  hk1[11] = 8751883882117978951
-  hk1[12] = 6154179266868175339
-  hk1[13] = 884502337550833959
-  hk1[14] = 4075251621705454483
-  hk1[15] = 8176334099158704265
-  hk1[16] = 6432873107818339123
-  hk1[17] = 3011180685256163043
-  hk1[18] = 6769292498718720009
-  hk1[19] = 2030386593312507735
-  hk1[20] = 752577071074804833
-  hk1[21] = 1474776615771680161
-  hk1[22] = 3136870535640366893
-  hk1[23] = 4290649525591782891
-  hk1[24] = 2457300262367192489
-  hk1[25] = 7524209267674325265
-  hk1[26] = 1782826065053645555
-  hk1[27] = 1194141456850210541
-  hk1[28] = 845458106164803441
-  hk1[29] = 5520815479392667775
-  hk1[30] = 7883602579531162645
-  hk1[31] = 5548976537415642907
-  hk1[32] = 8596075388775741157
-  hk1[33] = 6684928138729682879
-  hk1[34] = 7937184957123832261
-  hk1[35] = 8571628291841865259
-  hk1[36] = 5037676763091484257
-  hk1[37] = 8648506547613410991
-  hk1[38] = 4565457925103375791
-  hk1[39] = 2525111915818890291
-  hk1[40] = 4166923097369101573
-  hk1[41] = 6133901409503233923
-  hk1[42] = 3051930155318690653
-  hk1[43] = 8332892422979517315
-  hk1[44] = 2371090759643090599
-  hk1[45] = 3134363186445868481
-  hk1[46] = 2387501198687998555
-  hk1[47] = 3278415123716589893
-  hk1[48] = 46322852366346817
-  hk1[49] = 5797853574288821619
-  hk1[50] = 2604520767356179531
-  hk1[51] = 627998091277169927
-  hk1[52] = 5689243140348231175
-  hk1[53] = 1626323251843150897
-  hk1[54] = 2807487339024487225
-  hk1[55] = 4066463082852867775
-  hk1[56] = 1385372072427839295
-  hk1[57] = 2010038981805755369
-  hk1[58] = 4374950792121625603
-  hk1[59] = 4393727177184391107
-  hk1[60] = 2354102955119403469
-  hk1[61] = 2744555173375899691
-  hk1[62] = 2573939869295897555
-  hk1[63] = 2403419021877873445
-  hk2[0] = 4452689775492681435
-  hk2[1] = 1955161516283945131
-  hk2[2] = 4571385385963771661
-  hk2[3] = 2271359826426008233
-  hk2[4] = 7733637450151439381
-  hk2[5] = 1661411447664696575
-  hk2[6] = 7951988230504706459
-  hk2[7] = 1644522113771832823
-  hk2[8] = 6922429699773347403
-  hk2[9] = 5636590843842233607
-  hk2[10] = 1929114700527901125
-  hk2[11] = 7008586040572194797
-  hk2[12] = 2299022966938807369
-  hk2[13] = 789259919950050949
-  hk2[14] = 5700567089818797459
-  hk2[15] = 4952658689120222767
-  hk2[16] = 5852475924860400125
-  hk2[17] = 1608317278055626195
-  hk2[18] = 2288913416282334677
-  hk2[19] = 6316377166718462285
-  hk2[20] = 745909280605032085
-  hk2[21] = 8071129379403874353
-  hk2[22] = 3954007771052713203
-  hk2[23] = 5703679729581483061
-  hk2[24] = 2887888551886351165
-  hk2[25] = 1650640995143923565
-  hk2[26] = 89578567926938297
-  hk2[27] = 1937304349491711499
-  hk2[28] = 8024339932627130901
-  hk2[29] = 8972771196052600623
-  hk2[30] = 4074815144285362439
-  hk2[31] = 3493347499396540899
-  hk2[32] = 2545162593020348623
-  hk2[33] = 8910737625803443099
-  hk2[34] = 536824281881082853
-  hk2[35] = 3769904813277060147
-  hk2[36] = 1555326569231169933
-  hk2[37] = 2214937993078948585
-  hk2[38] = 7194302650640007305
-  hk2[39] = 1879424348398792525
-  hk2[40] = 5091771339067322761
-  hk2[41] = 3384923507488860127
-  hk2[42] = 4678848043897819879
-  hk2[43] = 3075420850078990887
-  hk2[44] = 2607647183179374863
-  hk2[45] = 2599425720196802763
-  hk2[46] = 787503422222014841
-  hk2[47] = 4443946599702345579
-  hk2[48] = 8147400152219898555
-  hk2[49] = 8736634089549248823
-  hk2[50] = 252570255087594835
-  hk2[51] = 8464770388705587821
-  hk2[52] = 1120865947047661119
-  hk2[53] = 6897678115432916497
-  hk2[54] = 8268944342681449989
-  hk2[55] = 1548879020894985179
-  hk2[56] = 3057208587831372459
-  hk2[57] = 3487879246256153755
-  hk2[58] = 3199116977224359487
-  hk2[59] = 4761618397534293613
-  hk2[60] = 82955260555435021
-  hk2[61] = 3898518331810801163
-  hk2[62] = 8094963760306899019
-  hk2[63] = 806170242696520463
-  0
+inithk:i64 = ()
+    hkone[0] = 2096804712593481937
+    hkone[1] = 2921580012919480945
+    hkone[2] = 7354398262316660717
+    hkone[3] = 6237348419996972169
+    hkone[4] = 3607348892368485767
+    hkone[5] = 3069666675758614435
+    hkone[6] = 5518424227241521871
+    hkone[7] = 1722318865822139697
+    hkone[8] = 6205079283989499671
+    hkone[9] = 8686598211760444927
+    hkone[10] = 2289662582583415921
+    hkone[11] = 8751883882117978951
+    hkone[12] = 6154179266868175339
+    hkone[13] = 884502337550833959
+    hkone[14] = 4075251621705454483
+    hkone[15] = 8176334099158704265
+    hkone[16] = 6432873107818339123
+    hkone[17] = 3011180685256163043
+    hkone[18] = 6769292498718720009
+    hkone[19] = 2030386593312507735
+    hkone[20] = 752577071074804833
+    hkone[21] = 1474776615771680161
+    hkone[22] = 3136870535640366893
+    hkone[23] = 4290649525591782891
+    hkone[24] = 2457300262367192489
+    hkone[25] = 7524209267674325265
+    hkone[26] = 1782826065053645555
+    hkone[27] = 1194141456850210541
+    hkone[28] = 845458106164803441
+    hkone[29] = 5520815479392667775
+    hkone[30] = 7883602579531162645
+    hkone[31] = 5548976537415642907
+    hkone[32] = 8596075388775741157
+    hkone[33] = 6684928138729682879
+    hkone[34] = 7937184957123832261
+    hkone[35] = 8571628291841865259
+    hkone[36] = 5037676763091484257
+    hkone[37] = 8648506547613410991
+    hkone[38] = 4565457925103375791
+    hkone[39] = 2525111915818890291
+    hkone[40] = 4166923097369101573
+    hkone[41] = 6133901409503233923
+    hkone[42] = 3051930155318690653
+    hkone[43] = 8332892422979517315
+    hkone[44] = 2371090759643090599
+    hkone[45] = 3134363186445868481
+    hkone[46] = 2387501198687998555
+    hkone[47] = 3278415123716589893
+    hkone[48] = 46322852366346817
+    hkone[49] = 5797853574288821619
+    hkone[50] = 2604520767356179531
+    hkone[51] = 627998091277169927
+    hkone[52] = 5689243140348231175
+    hkone[53] = 1626323251843150897
+    hkone[54] = 2807487339024487225
+    hkone[55] = 4066463082852867775
+    hkone[56] = 1385372072427839295
+    hkone[57] = 2010038981805755369
+    hkone[58] = 4374950792121625603
+    hkone[59] = 4393727177184391107
+    hkone[60] = 2354102955119403469
+    hkone[61] = 2744555173375899691
+    hkone[62] = 2573939869295897555
+    hkone[63] = 2403419021877873445
+    hktwo[0] = 4452689775492681435
+    hktwo[1] = 1955161516283945131
+    hktwo[2] = 4571385385963771661
+    hktwo[3] = 2271359826426008233
+    hktwo[4] = 7733637450151439381
+    hktwo[5] = 1661411447664696575
+    hktwo[6] = 7951988230504706459
+    hktwo[7] = 1644522113771832823
+    hktwo[8] = 6922429699773347403
+    hktwo[9] = 5636590843842233607
+    hktwo[10] = 1929114700527901125
+    hktwo[11] = 7008586040572194797
+    hktwo[12] = 2299022966938807369
+    hktwo[13] = 789259919950050949
+    hktwo[14] = 5700567089818797459
+    hktwo[15] = 4952658689120222767
+    hktwo[16] = 5852475924860400125
+    hktwo[17] = 1608317278055626195
+    hktwo[18] = 2288913416282334677
+    hktwo[19] = 6316377166718462285
+    hktwo[20] = 745909280605032085
+    hktwo[21] = 8071129379403874353
+    hktwo[22] = 3954007771052713203
+    hktwo[23] = 5703679729581483061
+    hktwo[24] = 2887888551886351165
+    hktwo[25] = 1650640995143923565
+    hktwo[26] = 89578567926938297
+    hktwo[27] = 1937304349491711499
+    hktwo[28] = 8024339932627130901
+    hktwo[29] = 8972771196052600623
+    hktwo[30] = 4074815144285362439
+    hktwo[31] = 3493347499396540899
+    hktwo[32] = 2545162593020348623
+    hktwo[33] = 8910737625803443099
+    hktwo[34] = 536824281881082853
+    hktwo[35] = 3769904813277060147
+    hktwo[36] = 1555326569231169933
+    hktwo[37] = 2214937993078948585
+    hktwo[38] = 7194302650640007305
+    hktwo[39] = 1879424348398792525
+    hktwo[40] = 5091771339067322761
+    hktwo[41] = 3384923507488860127
+    hktwo[42] = 4678848043897819879
+    hktwo[43] = 3075420850078990887
+    hktwo[44] = 2607647183179374863
+    hktwo[45] = 2599425720196802763
+    hktwo[46] = 787503422222014841
+    hktwo[47] = 4443946599702345579
+    hktwo[48] = 8147400152219898555
+    hktwo[49] = 8736634089549248823
+    hktwo[50] = 252570255087594835
+    hktwo[51] = 8464770388705587821
+    hktwo[52] = 1120865947047661119
+    hktwo[53] = 6897678115432916497
+    hktwo[54] = 8268944342681449989
+    hktwo[55] = 1548879020894985179
+    hktwo[56] = 3057208587831372459
+    hktwo[57] = 3487879246256153755
+    hktwo[58] = 3199116977224359487
+    hktwo[59] = 4761618397534293613
+    hktwo[60] = 82955260555435021
+    hktwo[61] = 3898518331810801163
+    hktwo[62] = 8094963760306899019
+    hktwo[63] = 806170242696520463
+    0
 
-C1: i64 = 0 - 4658895280553007687
-C2: i64 = 0 - 7723592293110705685
-MLO30: i64 = 17179869183
-MLO27: i64 = 137438953471
-MLO31: i64 = 8589934591
+conex:i64 = 0 - 4658895280553007687
+ctwox:i64 = 0 - 7723592293110705685
+mlothirty:i64 = 17179869183
+mlotwentyseven:i64 = 137438953471
+mlothirtyone:i64 = 8589934591
 
 # splitmix64's finalizer on the 64 bits of x (shifts are logical)
-mixu: i64 = (x0: i64)
-  x: i64 = x0 ~ ((x0 >> 30) & MLO30)
-  x = x * C1
-  x = x ~ ((x >> 27) & MLO27)
-  x = x * C2
-  x ~ ((x >> 31) & MLO31)
+mixu:i64 = (xzero:i64)
+    x:i64 = xzero ~ ((xzero >> 30) & mlothirty)
+    x = x * conex
+    x = x ~ ((x >> 27) & mlotwentyseven)
+    x = x * ctwox
+    x ~ ((x >> 31) & mlothirtyone)
 
 sv = {}
-hh1: i64 = 0
-hh2: i64 = 0
+hhone:i64 = 0
+hhtwo:i64 = 0
 
 # the two keys of the 64 values in sv
-hscr: i64 = ()
-  a: i64 = 0
-  b: i64 = 0
-  i: i64 = 0
-  while i < 64
-    u: i64 = sv[i]
-    a = a + mixu(u ~ hk1[i])
-    b = b + mixu(u + hk2[i])
-    i = i + 1
-  hh1 = a
-  hh2 = b
-  0
+hscr:i64 = ()
+    a:i64 = 0
+    b:i64 = 0
+    i:i64 = 0
+    while i < 64
+        u:i64 = sv[i]
+        a = a + mixu(u ~ hkone[i])
+        b = b + mixu(u + hktwo[i])
+        i = i + 1
+    hhone = a
+    hhtwo = b
+    0
 
 # ------------------------------------------------------------ operators
 # 1 neg, 2 ~, 3 +, 4 *, 5 &, 6 |, 7 ^, 8 -, 9 <<, 10 >>, 11 //, 12 %
-ap: i64 = (op: i64, a: i64, b: i64)
-  if op == 3
-    return a + b
-  if op == 8
-    return a - b
-  if op == 4
-    return a * b
-  if op == 5
-    return a & b
-  if op == 6
-    return a | b
-  if op == 7
-    return a ~ b
-  if op == 1
-    return 0 - a
-  if op == 2
-    return a ~ (0 - 1)
-  if op == 9
-    return a << (b & 63)
-  if op == 10
-    return a >> (b & 63)
-  # sem.ev: by zero gives 0; by -1 wraps; otherwise floored
-  if b == 0
-    return 0
-  if b == 0 - 1
+ap:i64 = (op:i64, a:i64, b:i64)
+    if op == 3
+        return a + b
+    if op == 8
+        return a - b
+    if op == 4
+        return a * b
+    if op == 5
+        return a & b
+    if op == 6
+        return a | b
+    if op == 7
+        return a ~ b
+    if op == 1
+        return 0 - a
+    if op == 2
+        return a ~ (0 - 1)
+    if op == 9
+        return a << (b & 63)
+    if op == 10
+        return a >> (b & 63)
+    # sem.ev: by zero gives 0; by -1 wraps; otherwise floored
+    if b == 0
+        return 0
+    if b == 0 - 1
+        if op == 11
+            return 0 - a
+        return 0
     if op == 11
-      return 0 - a
-    return 0
-  if op == 11
-    return a // b
-  a % b
+        return a // b
+    a % b
 
-lat: i64 = (op: i64)
-  if op == 4
-    return 3
-  if op == 11 or op == 12
-    return 20
-  1
+lat:i64 = (op:i64)
+    if op == 4
+        return 3
+    if op == 11 or op == 12
+        return 20
+    1
 
-opcode: i64 = (t: i64)
-  if t == T_neg
-    return 1
-  if t == T_not
-    return 2
-  if t == T_add
-    return 3
-  if t == T_mul
-    return 4
-  if t == T_and
-    return 5
-  if t == T_or
-    return 6
-  if t == T_xor
-    return 7
-  if t == T_sub
-    return 8
-  if t == T_shl
-    return 9
-  if t == T_shr
-    return 10
-  if t == T_div
-    return 11
-  if t == T_mod
-    return 12
-  0
+opcode:i64 = (t:i64)
+    if t == tneg
+        return 1
+    if t == tnot
+        return 2
+    if t == tadd
+        return 3
+    if t == tmul
+        return 4
+    if t == tand
+        return 5
+    if t == tor
+        return 6
+    if t == txor
+        return 7
+    if t == tsub
+        return 8
+    if t == tshl
+        return 9
+    if t == tshr
+        return 10
+    if t == tdiv
+        return 11
+    if t == tmod
+        return 12
+    0
 
-optext: i64 = (op: i64)
-  if op == 1
-    return T_neg
-  if op == 2
-    return T_not
-  if op == 3
-    return T_add
-  if op == 4
-    return T_mul
-  if op == 5
-    return T_and
-  if op == 6
-    return T_or
-  if op == 7
-    return T_xor
-  if op == 8
-    return T_sub
-  if op == 9
-    return T_shl
-  if op == 10
-    return T_shr
-  if op == 11
-    return T_div
-  T_mod
+optext:i64 = (op:i64)
+    if op == 1
+        return tneg
+    if op == 2
+        return tnot
+    if op == 3
+        return tadd
+    if op == 4
+        return tmul
+    if op == 5
+        return tand
+    if op == 6
+        return tor
+    if op == 7
+        return txor
+    if op == 8
+        return tsub
+    if op == 9
+        return tshl
+    if op == 10
+        return tshr
+    if op == 11
+        return tdiv
+    tmod
 
 # ------------------------------------------------------------ MT19937
 # Python's random module: init_by_array, genrand_uint32, getrandbits
 mts = {}
-mtix: i64 = 624
-U32: i64 = 4294967295
+mtix:i64 = 624
+u32:i64 = 4294967295
 
-mtinit: i64 = (s: i64)
-  mts[0] = s & U32
-  i: i64 = 1
-  while i < 624
-    pv: i64 = mts[i - 1]
-    mts[i] = (1812433253 * (pv ~ (pv >> 30)) + i) & U32
-    i = i + 1
-  mtix = 624
-  0
+mtinit:i64 = (s:i64)
+    mts[0] = s & u32
+    i:i64 = 1
+    while i < 624
+        pv:i64 = mts[i - 1]
+        mts[i] = (1812433253 * (pv ~ (pv >> 30)) + i) & u32
+        i = i + 1
+    mtix = 624
+    0
 
-mtseed: i64 = (seed: i64)
-  mtinit(19650218)
-  i: i64 = 1
-  j: i64 = 0
-  k: i64 = 624
-  while k > 0
-    pv: i64 = mts[i - 1]
-    mts[i] = ((mts[i] ~ ((pv ~ (pv >> 30)) * 1664525)) + seed + j) & U32
-    i = i + 1
-    j = j + 1
-    if i >= 624
-      mts[0] = mts[623]
-      i = 1
-    if j >= 1
-      j = 0
-    k = k - 1
-  k = 623
-  while k > 0
-    pv2: i64 = mts[i - 1]
-    mts[i] = ((mts[i] ~ ((pv2 ~ (pv2 >> 30)) * 1566083941)) - i) & U32
-    i = i + 1
-    if i >= 624
-      mts[0] = mts[623]
-      i = 1
-    k = k - 1
-  mts[0] = 2147483648
-  mtix = 624
-  0
+mtseed:i64 = (seed:i64)
+    mtinit(19650218)
+    i:i64 = 1
+    j:i64 = 0
+    k:i64 = 624
+    while k > 0
+        pv:i64 = mts[i - 1]
+        mts[i] = ((mts[i] ~ ((pv ~ (pv >> 30)) * 1664525)) + seed + j) & u32
+        i = i + 1
+        j = j + 1
+        if i >= 624
+            mts[0] = mts[623]
+            i = 1
+        if j >= 1
+            j = 0
+        k = k - 1
+    k = 623
+    while k > 0
+        pvtwo:i64 = mts[i - 1]
+        mts[i] = ((mts[i] ~ ((pvtwo ~ (pvtwo >> 30)) * 1566083941)) - i) & u32
+        i = i + 1
+        if i >= 624
+            mts[0] = mts[623]
+            i = 1
+        k = k - 1
+    mts[0] = 2147483648
+    mtix = 624
+    0
 
-mtnext: i64 = ()
-  if mtix >= 624
-    kk: i64 = 0
-    while kk < 624
-      y: i64 = (mts[kk] & 2147483648) | (mts[(kk + 1) % 624] & 2147483647)
-      v: i64 = mts[(kk + 397) % 624] ~ (y >> 1)
-      if (y & 1) == 1
-        v = v ~ 2567483615
-      mts[kk] = v
-      kk = kk + 1
-    mtix = 0
-  y2: i64 = mts[mtix]
-  mtix = mtix + 1
-  y2 = y2 ~ (y2 >> 11)
-  y2 = y2 ~ ((y2 << 7) & 2636928640)
-  y2 = y2 ~ ((y2 << 15) & 4022730752)
-  y2 = y2 ~ (y2 >> 18)
-  y2 & U32
+mtnext:i64 = ()
+    if mtix >= 624
+        kk:i64 = 0
+        while kk < 624
+            y:i64 = (mts[kk] & 2147483648) | (mts[(kk + 1) % 624] & 2147483647)
+            v:i64 = mts[(kk + 397) % 624] ~ (y >> 1)
+            if (y & 1) == 1
+                v = v ~ 2567483615
+            mts[kk] = v
+            kk = kk + 1
+        mtix = 0
+    ytwo:i64 = mts[mtix]
+    mtix = mtix + 1
+    ytwo = ytwo ~ (ytwo >> 11)
+    ytwo = ytwo ~ ((ytwo << 7) & 2636928640)
+    ytwo = ytwo ~ ((ytwo << 15) & 4022730752)
+    ytwo = ytwo ~ (ytwo >> 18)
+    ytwo & u32
 
 # random.randint(lo, hi): lo + _randbelow(hi - lo + 1), where _randbelow
 # draws getrandbits(width's bit length) until below the width. wide is 64
 # for a width of 2^64 (65 bits, three words), 32 for 2^32 (33 bits, two),
 # else 0 (one word, the width below 2^32).
-randint: i64 = (lo: i64, hi: i64, wide: i64)
-  if wide == 64
-    while 1 == 1
-      w0: i64 = mtnext()
-      w1: i64 = mtnext()
-      w2: i64 = mtnext() >> 31
-      if w2 == 0
-        return lo + (w0 | (w1 << 32))
-  if wide == 32
-    while 1 == 1
-      v0: i64 = mtnext()
-      v1: i64 = mtnext() >> 31
-      if v1 == 0
-        return lo + v0
-  n: i64 = hi - lo + 1
-  k: i64 = bbits1(n)
-  r: i64 = mtnext() >> (32 - k)
-  while r >= n
-    r = mtnext() >> (32 - k)
-  lo + r
+randint:i64 = (lo:i64, hi:i64, wide:i64)
+    if wide == 64
+        while 1 == 1
+            wzero:i64 = mtnext()
+            wone:i64 = mtnext()
+            wtwo:i64 = mtnext() >> 31
+            if wtwo == 0
+                return lo + (wzero | (wone << 32))
+    if wide == 32
+        while 1 == 1
+            vzero:i64 = mtnext()
+            vone:i64 = mtnext() >> 31
+            if vone == 0
+                return lo + vzero
+    n:i64 = hi - lo + 1
+    k:i64 = bbitsone(n)
+    r:i64 = mtnext() >> (32 - k)
+    while r >= n
+        r = mtnext() >> (32 - k)
+    lo + r
 
 # ------------------------------------------------------------ domains
 # 0 i64 (or any other), 1 u8, 2 u16, 3 u32, 4 i8, 5 i16, 6 i32
-T_u8: i64 = 0
-T_u16: i64 = 0
-T_u32: i64 = 0
-T_i8: i64 = 0
-T_i16: i64 = 0
-T_i32: i64 = 0
-T_i64: i64 = 0
-T_u63: i64 = 0
+tueight:i64 = 0
+tusixteen:i64 = 0
+tuthirtytwo:i64 = 0
+tieight:i64 = 0
+tisixteen:i64 = 0
+tithirtytwo:i64 = 0
+tisixtyfour:i64 = 0
+tusixtythree:i64 = 0
 
-domcode2: i64 = (t: i64)
-  if t == T_u8
-    return 1
-  if t == T_u16
-    return 2
-  if t == T_u32
-    return 3
-  if t == T_i8
-    return 4
-  if t == T_i16
-    return 5
-  if t == T_i32
-    return 6
-  0
+domcodetwo:i64 = (t:i64)
+    if t == tueight
+        return 1
+    if t == tusixteen
+        return 2
+    if t == tuthirtytwo
+        return 3
+    if t == tieight
+        return 4
+    if t == tisixteen
+        return 5
+    if t == tithirtytwo
+        return 6
+    0
 
-dlo: i64 = (d: i64)
-  if d == 1 or d == 2 or d == 3
-    return 0
-  if d == 4
-    return 0 - 128
-  if d == 5
-    return 0 - 32768
-  if d == 6
-    return 0 - 2147483648
-  0 - 9223372036854775807 - 1
+dlo:i64 = (d:i64)
+    if d == 1 or d == 2 or d == 3
+        return 0
+    if d == 4
+        return 0 - 128
+    if d == 5
+        return 0 - 32768
+    if d == 6
+        return 0 - 2147483648
+    0 - 9223372036854775807 - 1
 
-dhi: i64 = (d: i64)
-  if d == 1
-    return 255
-  if d == 2
-    return 65535
-  if d == 3
-    return 4294967295
-  if d == 4
-    return 127
-  if d == 5
-    return 32767
-  if d == 6
-    return 2147483647
-  9223372036854775807
+dhi:i64 = (d:i64)
+    if d == 1
+        return 255
+    if d == 2
+        return 65535
+    if d == 3
+        return 4294967295
+    if d == 4
+        return 127
+    if d == 5
+        return 32767
+    if d == 6
+        return 2147483647
+    9223372036854775807
 
-dwide: i64 = (d: i64)
-  if d == 0
-    return 64
-  if d == 3 or d == 6
-    return 32
-  0
+dwide:i64 = (d:i64)
+    if d == 0
+        return 64
+    if d == 3 or d == 6
+        return 32
+    0
 
 # synth.samples(dom, rng): the edge values in the domain, then randint
 # over the domain up to 32 values, then over [-300, 300] up to 64
 lin = {}
 edges = {}
 
-samples: i64 = (xi: i64, d: i64)
-  lo: i64 = dlo(d)
-  hi: i64 = dhi(d)
-  edges[0] = lo
-  edges[1] = hi
-  edges[2] = 0
-  edges[3] = 1
-  edges[4] = 0 - 1
-  edges[5] = 2
-  edges[6] = lo + 1
-  edges[7] = hi - 1
-  edges[8] = 255
-  edges[9] = 256
-  edges[10] = 65535
-  edges[11] = 2147483648
-  edges[12] = 4294967295
-  edges[13] = 4294967296
-  n: i64 = 0
-  i: i64 = 0
-  while i < 14
-    e: i64 = edges[i]
-    if e >= lo and e <= hi
-      lin[xi * 64 + n] = e
-      n = n + 1
-    i = i + 1
-  w: i64 = dwide(d)
-  while n < 32
-    lin[xi * 64 + n] = randint(lo, hi, w)
-    n = n + 1
-  lo2: i64 = lo
-  if lo2 < 0 - 300
-    lo2 = 0 - 300
-  hi2: i64 = hi
-  if hi2 > 300
-    hi2 = 300
-  while n < 64
-    lin[xi * 64 + n] = randint(lo2, hi2, 0)
-    n = n + 1
-  0
+samples:i64 = (xi:i64, d:i64)
+    lo:i64 = dlo(d)
+    hi:i64 = dhi(d)
+    edges[0] = lo
+    edges[1] = hi
+    edges[2] = 0
+    edges[3] = 1
+    edges[4] = 0 - 1
+    edges[5] = 2
+    edges[6] = lo + 1
+    edges[7] = hi - 1
+    edges[8] = 255
+    edges[9] = 256
+    edges[10] = 65535
+    edges[11] = 2147483648
+    edges[12] = 4294967295
+    edges[13] = 4294967296
+    n:i64 = 0
+    i:i64 = 0
+    while i < 14
+        e:i64 = edges[i]
+        if e >= lo and e <= hi
+            lin[xi * 64 + n] = e
+            n = n + 1
+        i = i + 1
+    w:i64 = dwide(d)
+    while n < 32
+        lin[xi * 64 + n] = randint(lo, hi, w)
+        n = n + 1
+    lotwo:i64 = lo
+    if lotwo < 0 - 300
+        lotwo = 0 - 300
+    hitwo:i64 = hi
+    if hitwo > 300
+        hitwo = 300
+    while n < 64
+        lin[xi * 64 + n] = randint(lotwo, hitwo, 0)
+        n = n + 1
+    0
 
 # ------------------------------------------------------------ library
 # leaves: inputs x0.. then the constants; refs: (op, a, b), a leaf is op 0
 # with a its leaf index; rows: a level's kept terms, values in rvv
-nleaf: i64 = 0
-nin: i64 = 0
+nleaf:i64 = 0
+nin:i64 = 0
 leafc = {}
 leafref = {}
 refop = {}
 refa = {}
 refb = {}
-nref: i64 = 0
+nref:i64 = 0
 rvv = {}
 rcost = {}
 rref = {}
-nrow: i64 = 0
+nrow:i64 = 0
 lvs = {}
 lvn = {}
 
-newref: i64 = (op: i64, a: i64, b: i64)
-  refop[nref] = op
-  refa[nref] = a
-  refb[nref] = b
-  nref = nref + 1
-  nref - 1
+newref:i64 = (op:i64, a:i64, b:i64)
+    refop[nref] = op
+    refa[nref] = a
+    refb[nref] = b
+    nref = nref + 1
+    nref - 1
 
 # best: behaviour key -> (cost, ref), open addressing, valid while
 # bkst == bstamp (one stamp per library)
-bkh1 = {}
-bkh2 = {}
+bkhone = {}
+bkhtwo = {}
 bkc = {}
 bkr = {}
 bkst = {}
-bstamp: i64 = 0
-BMASK: i64 = 4194303
+bstamp:i64 = 0
+bmask:i64 = 4194303
 
-bfind: i64 = (h1: i64, h2: i64)
-  s: i64 = mixu(h1 ~ (h2 * 31)) & BMASK
-  while bkst[s] == bstamp
-    if bkh1[s] == h1 and bkh2[s] == h2
-      return s
-    s = (s + 1) & BMASK
-  s
+bfind:i64 = (hone:i64, htwo:i64)
+    s:i64 = mixu(hone ~ (htwo * 31)) & bmask
+    while bkst[s] == bstamp
+        if bkhone[s] == hone and bkhtwo[s] == htwo
+            return s
+        s = (s + 1) & bmask
+    s
 
 # the wanted keys of a library, and their first samples
-wkh1 = {}
-wkh2 = {}
+wkhone = {}
+wkhtwo = {}
 wkst = {}
-w0v = {}
-w0st = {}
-WMASK: i64 = 65535
+wzerov = {}
+wzerost = {}
+wmask:i64 = 65535
 
-wfind: i64 = (h1: i64, h2: i64)
-  s: i64 = mixu(h1 ~ (h2 * 31)) & WMASK
-  while wkst[s] == bstamp
-    if wkh1[s] == h1 and wkh2[s] == h2
-      return s
-    s = (s + 1) & WMASK
-  s
+wfind:i64 = (hone:i64, htwo:i64)
+    s:i64 = mixu(hone ~ (htwo * 31)) & wmask
+    while wkst[s] == bstamp
+        if wkhone[s] == hone and wkhtwo[s] == htwo
+            return s
+        s = (s + 1) & wmask
+    s
 
-w0find: i64 = (v: i64)
-  s: i64 = mixu(v) & WMASK
-  while w0st[s] == bstamp
-    if w0v[s] == v
-      return s
-    s = (s + 1) & WMASK
-  s
+wzerofind:i64 = (v:i64)
+    s:i64 = mixu(v) & wmask
+    while wzerost[s] == bstamp
+        if wzerov[s] == v
+            return s
+        s = (s + 1) & wmask
+    s
 
-want: i64 = (h1: i64, h2: i64, v0: i64)
-  s: i64 = wfind(h1, h2)
-  wkst[s] = bstamp
-  wkh1[s] = h1
-  wkh2[s] = h2
-  q: i64 = w0find(v0)
-  w0st[q] = bstamp
-  w0v[q] = v0
-  0
+want:i64 = (hone:i64, htwo:i64, vzero:i64)
+    s:i64 = wfind(hone, htwo)
+    wkst[s] = bstamp
+    wkhone[s] = hone
+    wkhtwo[s] = htwo
+    q:i64 = wzerofind(vzero)
+    wzerost[q] = bstamp
+    wzerov[q] = vzero
+    0
 
 # a block's rows (levels below the last): values, keys, cost, sources
 tv = {}
-th1 = {}
-th2 = {}
+thone = {}
+thtwo = {}
 tc = {}
 ta = {}
 tb = {}
 ix = {}
 ixt = {}
-ntv: i64 = 0
+ntv:i64 = 0
 
-tlt: i64 = (x: i64, y: i64)
-  if th1[x] != th1[y]
-    if th1[x] < th1[y]
-      return 1
-    return 0
-  if th2[x] != th2[y]
-    if th2[x] < th2[y]
-      return 1
-    return 0
-  if tc[x] != tc[y]
-    if tc[x] < tc[y]
-      return 1
-    return 0
-  if x < y
-    return 1
-  0
+tlt:i64 = (x:i64, y:i64)
+    if thone[x] != thone[y]
+        if thone[x] < thone[y]
+            return 1
+        return 0
+    if thtwo[x] != thtwo[y]
+        if thtwo[x] < thtwo[y]
+            return 1
+        return 0
+    if tc[x] != tc[y]
+        if tc[x] < tc[y]
+            return 1
+        return 0
+    if x < y
+        return 1
+    0
 
 # bottom-up merge sort of ix[0..ntv) by (h1, h2, cost, row)
-sortix: i64 = ()
-  i: i64 = 0
-  while i < ntv
-    ix[i] = i
-    i = i + 1
-  w: i64 = 1
-  while w < ntv
-    lo: i64 = 0
-    while lo < ntv
-      mid: i64 = lo + w
-      if mid > ntv
-        mid = ntv
-      hi: i64 = lo + 2 * w
-      if hi > ntv
-        hi = ntv
-      a: i64 = lo
-      b: i64 = mid
-      o: i64 = lo
-      while a < mid or b < hi
-        if b >= hi or (a < mid and tlt(ix[a], ix[b]) == 1)
-          ixt[o] = ix[a]
-          a = a + 1
-        else
-          ixt[o] = ix[b]
-          b = b + 1
-        o = o + 1
-      lo = hi
-    i = 0
+sortix:i64 = ()
+    i:i64 = 0
     while i < ntv
-      ix[i] = ixt[i]
-      i = i + 1
-    w = 2 * w
-  0
+        ix[i] = i
+        i = i + 1
+    w:i64 = 1
+    while w < ntv
+        lo:i64 = 0
+        while lo < ntv
+            mid:i64 = lo + w
+            if mid > ntv
+                mid = ntv
+            hi:i64 = lo + 2 * w
+            if hi > ntv
+                hi = ntv
+            a:i64 = lo
+            b:i64 = mid
+            o:i64 = lo
+            while a < mid or b < hi
+                if b >= hi or (a < mid and tlt(ix[a], ix[b]) == 1)
+                    ixt[o] = ix[a]
+                    a = a + 1
+                else
+                    ixt[o] = ix[b]
+                    b = b + 1
+                o = o + 1
+            lo = hi
+        i = 0
+        while i < ntv
+            ix[i] = ixt[i]
+            i = i + 1
+        w = 2 * w
+    0
 
 # a row of the block: value of op on rows ra (level row) and rb (level
 # row, or a constant when kind 2), cost c
-addt: i64 = (op: i64, ra: i64, rb: i64, kind: i64, cv: i64, c: i64)
-  i: i64 = 0
-  while i < 64
-    xv: i64 = rvv[ra * 64 + i]
-    yv: i64 = 0
-    if kind == 3
-      yv = rvv[rb * 64 + i]
-    if kind == 2
-      yv = cv
-    v: i64 = ap(op, xv, yv)
-    tv[ntv * 64 + i] = v
-    sv[i] = v
-    i = i + 1
-  hscr()
-  th1[ntv] = hh1
-  th2[ntv] = hh2
-  tc[ntv] = c
-  ta[ntv] = ra
-  tb[ntv] = rb
-  ntv = ntv + 1
-  0
+addt:i64 = (op:i64, ra:i64, rb:i64, kind:i64, cv:i64, c:i64)
+    i:i64 = 0
+    while i < 64
+        xv:i64 = rvv[ra * 64 + i]
+        yv:i64 = 0
+        if kind == 3
+            yv = rvv[rb * 64 + i]
+        if kind == 2
+            yv = cv
+        v:i64 = ap(op, xv, yv)
+        tv[ntv * 64 + i] = v
+        sv[i] = v
+        i = i + 1
+    hscr()
+    thone[ntv] = hhone
+    thtwo[ntv] = hhtwo
+    tc[ntv] = c
+    ta[ntv] = ra
+    tb[ntv] = rb
+    ntv = ntv + 1
+    0
 
 # level_blocks for a block below the last level: one row per behaviour
 # inside the block, the cheapest, then in key order: a cheaper term
 # replaces a behaviour's best, a new behaviour is kept for the next level
-flush: i64 = (op: i64, kind: i64, cref: i64)
-  sortix()
-  i: i64 = 0
-  while i < ntv
-    t: i64 = ix[i]
-    if i == 0 or th1[t] != th1[ix[i - 1]] or th2[t] != th2[ix[i - 1]]
-      s: i64 = bfind(th1[t], th2[t])
-      old: i64 = 0
-      if bkst[s] == bstamp
-        old = 1
-      if old == 0 or bkc[s] > tc[t]
-        rr: i64 = 0
-        if kind == 1
-          rr = newref(op, rref[ta[t]], 0 - 1)
-        if kind == 2
-          rr = newref(op, rref[ta[t]], cref)
-        if kind == 3
-          rr = newref(op, rref[ta[t]], rref[tb[t]])
-        bkst[s] = bstamp
-        bkh1[s] = th1[t]
-        bkh2[s] = th2[t]
-        bkc[s] = tc[t]
-        bkr[s] = rr
-        if old == 0
-          j: i64 = 0
-          while j < 64
-            rvv[nrow * 64 + j] = tv[t * 64 + j]
-            j = j + 1
-          rcost[nrow] = tc[t]
-          rref[nrow] = rr
-          nrow = nrow + 1
-    i = i + 1
-  ntv = 0
-  0
+flush:i64 = (op:i64, kind:i64, cref:i64)
+    sortix()
+    i:i64 = 0
+    while i < ntv
+        t:i64 = ix[i]
+        if i == 0 or thone[t] != thone[ix[i - 1]] or thtwo[t] != thtwo[ix[i - 1]]
+            s:i64 = bfind(thone[t], thtwo[t])
+            old:i64 = 0
+            if bkst[s] == bstamp
+                old = 1
+            if old == 0 or bkc[s] > tc[t]
+                rr:i64 = 0
+                if kind == 1
+                    rr = newref(op, rref[ta[t]], 0 - 1)
+                if kind == 2
+                    rr = newref(op, rref[ta[t]], cref)
+                if kind == 3
+                    rr = newref(op, rref[ta[t]], rref[tb[t]])
+                bkst[s] = bstamp
+                bkhone[s] = thone[t]
+                bkhtwo[s] = thtwo[t]
+                bkc[s] = tc[t]
+                bkr[s] = rr
+                if old == 0
+                    j:i64 = 0
+                    while j < 64
+                        rvv[nrow * 64 + j] = tv[t * 64 + j]
+                        j = j + 1
+                    rcost[nrow] = tc[t]
+                    rref[nrow] = rr
+                    nrow = nrow + 1
+        i = i + 1
+    ntv = 0
+    0
 
 # a term of the last level: kept only for a wanted behaviour
-lastrow: i64 = (op: i64, ra: i64, rb: i64, kind: i64, cv: i64, c: i64, cref: i64)
-  i: i64 = 0
-  while i < 64
-    xv: i64 = rvv[ra * 64 + i]
-    yv: i64 = cv
+lastrow:i64 = (op:i64, ra:i64, rb:i64, kind:i64, cv:i64, c:i64, cref:i64)
+    i:i64 = 0
+    while i < 64
+        xv:i64 = rvv[ra * 64 + i]
+        yv:i64 = cv
+        if kind == 3
+            yv = rvv[rb * 64 + i]
+        sv[i] = ap(op, xv, yv)
+        i = i + 1
+    hscr()
+    if wkst[wfind(hhone, hhtwo)] != bstamp
+        return 0
+    s:i64 = bfind(hhone, hhtwo)
+    if bkst[s] == bstamp and bkc[s] <= c
+        return 0
+    rr:i64 = 0
+    if kind == 1
+        rr = newref(op, rref[ra], 0 - 1)
+    if kind == 2
+        rr = newref(op, rref[ra], cref)
     if kind == 3
-      yv = rvv[rb * 64 + i]
-    sv[i] = ap(op, xv, yv)
-    i = i + 1
-  hscr()
-  if wkst[wfind(hh1, hh2)] != bstamp
-    return 0
-  s: i64 = bfind(hh1, hh2)
-  if bkst[s] == bstamp and bkc[s] <= c
-    return 0
-  rr: i64 = 0
-  if kind == 1
-    rr = newref(op, rref[ra], 0 - 1)
-  if kind == 2
-    rr = newref(op, rref[ra], cref)
-  if kind == 3
-    rr = newref(op, rref[ra], rref[rb])
-  bkst[s] = bstamp
-  bkh1[s] = hh1
-  bkh2[s] = hh2
-  bkc[s] = c
-  bkr[s] = rr
-  0
+        rr = newref(op, rref[ra], rref[rb])
+    bkst[s] = bstamp
+    bkhone[s] = hhone
+    bkhtwo[s] = hhtwo
+    bkc[s] = c
+    bkr[s] = rr
+    0
 
-lastblock: i64 = (op: i64, la: i64, lb: i64, kind: i64, cv: i64, cref: i64)
-  sa: i64 = lvs[la]
-  na: i64 = lvn[la]
-  l: i64 = lat(op)
-  a: i64 = 0
-  if kind != 3
+lastblock:i64 = (op:i64, la:i64, lb:i64, kind:i64, cv:i64, cref:i64)
+    sa:i64 = lvs[la]
+    na:i64 = lvn[la]
+    l:i64 = lat(op)
+    a:i64 = 0
+    if kind != 3
+        while a < na
+            vzero:i64 = ap(op, rvv[(sa + a) * 64], cv)
+            if wzerost[wzerofind(vzero)] == bstamp
+                lastrow(op, sa + a, 0, kind, cv, rcost[sa + a] + l, cref)
+            a = a + 1
+        return 0
+    sb:i64 = lvs[lb]
+    nbr:i64 = lvn[lb]
     while a < na
-      v0: i64 = ap(op, rvv[(sa + a) * 64], cv)
-      if w0st[w0find(v0)] == bstamp
-        lastrow(op, sa + a, 0, kind, cv, rcost[sa + a] + l, cref)
-      a = a + 1
-    return 0
-  sb: i64 = lvs[lb]
-  nbr: i64 = lvn[lb]
-  while a < na
-    x0: i64 = rvv[(sa + a) * 64]
-    ca: i64 = rcost[sa + a] + l
-    b: i64 = 0
-    while b < nbr
-      v1: i64 = ap(op, x0, rvv[(sb + b) * 64])
-      if w0st[w0find(v1)] == bstamp
-        lastrow(op, sa + a, sb + b, 3, 0, ca + rcost[sb + b], 0)
-      b = b + 1
-    a = a + 1
-  0
+        xzero:i64 = rvv[(sa + a) * 64]
+        ca:i64 = rcost[sa + a] + l
+        b:i64 = 0
+        while b < nbr
+            vone:i64 = ap(op, xzero, rvv[(sb + b) * 64])
+            if wzerost[wzerofind(vone)] == bstamp
+                lastrow(op, sa + a, sb + b, 3, 0, ca + rcost[sb + b], 0)
+            b = b + 1
+        a = a + 1
+    0
 
 # a block below the last level, rows in synth.py's order
-keepblock: i64 = (op: i64, la: i64, lb: i64, kind: i64, cv: i64, cref: i64)
-  sa: i64 = lvs[la]
-  na: i64 = lvn[la]
-  l: i64 = lat(op)
-  a: i64 = 0
-  while a < na
-    if kind == 3
-      sb: i64 = lvs[lb]
-      b: i64 = 0
-      while b < lvn[lb]
-        addt(op, sa + a, sb + b, 3, 0, rcost[sa + a] + rcost[sb + b] + l)
-        b = b + 1
-    else
-      addt(op, sa + a, 0, kind, cv, rcost[sa + a] + l)
-    a = a + 1
-  if ntv > 0
-    flush(op, kind, cref)
-  0
+keepblock:i64 = (op:i64, la:i64, lb:i64, kind:i64, cv:i64, cref:i64)
+    sa:i64 = lvs[la]
+    na:i64 = lvn[la]
+    l:i64 = lat(op)
+    a:i64 = 0
+    while a < na
+        if kind == 3
+            sb:i64 = lvs[lb]
+            b:i64 = 0
+            while b < lvn[lb]
+                addt(op, sa + a, sb + b, 3, 0, rcost[sa + a] + rcost[sb + b] + l)
+                b = b + 1
+        else
+            addt(op, sa + a, 0, kind, cv, rcost[sa + a] + l)
+        a = a + 1
+    if ntv > 0
+        flush(op, kind, cref)
+    0
 
-block: i64 = (k: i64, op: i64, la: i64, lb: i64, kind: i64, cv: i64, cref: i64)
-  if k == 3
-    return lastblock(op, la, lb, kind, cv, cref)
-  keepblock(op, la, lb, kind, cv, cref)
+block:i64 = (k:i64, op:i64, la:i64, lb:i64, kind:i64, cv:i64, cref:i64)
+    if k == 3
+        return lastblock(op, la, lb, kind, cv, cref)
+    keepblock(op, la, lb, kind, cv, cref)
 
 # Library(inputs, consts): level 0 the leaves in order, then levels 1..3,
 # each: neg and ~ of the level below; for each constant, its shifts (0 < c
 # < 64) and divisions (c > 1); then + * & | ^ - over pairs of levels i, j
 # with i + j = k - 1, a commutative operator only for j >= i
 lcons = {}
-nlcons: i64 = 0
+nlcons:i64 = 0
 
-library: i64 = ()
-  nrow = 0
-  nref = 0
-  i: i64 = 0
-  while i < nleaf
-    r: i64 = newref(0, i, 0)
-    leafref[i] = r
-    j: i64 = 0
-    while j < 64
-      if i < nin
-        sv[j] = lin[i * 64 + j]
-      else
-        sv[j] = leafc[i]
-      j = j + 1
-    hscr()
-    s: i64 = bfind(hh1, hh2)
-    if bkst[s] != bstamp
-      bkst[s] = bstamp
-      bkh1[s] = hh1
-      bkh2[s] = hh2
-      bkc[s] = 0
-      bkr[s] = r
-      j = 0
-      while j < 64
-        rvv[nrow * 64 + j] = sv[j]
-        j = j + 1
-      rcost[nrow] = 0
-      rref[nrow] = r
-      nrow = nrow + 1
-    i = i + 1
-  lvs[0] = 0
-  lvn[0] = nrow
-  k: i64 = 1
-  while k <= 3
-    lvs[k] = nrow
-    block(k, 1, k - 1, 0, 1, 0, 0)
-    block(k, 2, k - 1, 0, 1, 0, 0)
-    q: i64 = nin
-    while q < nleaf
-      c: i64 = leafc[q]
-      if c > 0 and c < 64
-        block(k, 9, k - 1, 0, 2, c, leafref[q])
-        block(k, 10, k - 1, 0, 2, c, leafref[q])
-      if c > 1
-        block(k, 11, k - 1, 0, 2, c, leafref[q])
-        block(k, 12, k - 1, 0, 2, c, leafref[q])
-      q = q + 1
-    ia: i64 = 0
-    while ia < k
-      jb: i64 = k - 1 - ia
-      if lvn[ia] > 0 and lvn[jb] > 0
-        o: i64 = 3
-        while o <= 8
-          if o == 8 or jb >= ia
-            block(k, o, ia, jb, 3, 0, 0)
-          o = o + 1
-      ia = ia + 1
-    lvn[k] = nrow - lvs[k]
-    k = k + 1
-  0
+library:i64 = ()
+    nrow = 0
+    nref = 0
+    i:i64 = 0
+    while i < nleaf
+        r:i64 = newref(0, i, 0)
+        leafref[i] = r
+        j:i64 = 0
+        while j < 64
+            if i < nin
+                sv[j] = lin[i * 64 + j]
+            else
+                sv[j] = leafc[i]
+            j = j + 1
+        hscr()
+        s:i64 = bfind(hhone, hhtwo)
+        if bkst[s] != bstamp
+            bkst[s] = bstamp
+            bkhone[s] = hhone
+            bkhtwo[s] = hhtwo
+            bkc[s] = 0
+            bkr[s] = r
+            j = 0
+            while j < 64
+                rvv[nrow * 64 + j] = sv[j]
+                j = j + 1
+            rcost[nrow] = 0
+            rref[nrow] = r
+            nrow = nrow + 1
+        i = i + 1
+    lvs[0] = 0
+    lvn[0] = nrow
+    k:i64 = 1
+    while k <= 3
+        lvs[k] = nrow
+        block(k, 1, k - 1, 0, 1, 0, 0)
+        block(k, 2, k - 1, 0, 1, 0, 0)
+        q:i64 = nin
+        while q < nleaf
+            c:i64 = leafc[q]
+            if c > 0 and c < 64
+                block(k, 9, k - 1, 0, 2, c, leafref[q])
+                block(k, 10, k - 1, 0, 2, c, leafref[q])
+            if c > 1
+                block(k, 11, k - 1, 0, 2, c, leafref[q])
+                block(k, 12, k - 1, 0, 2, c, leafref[q])
+            q = q + 1
+        ia:i64 = 0
+        while ia < k
+            jb:i64 = k - 1 - ia
+            if lvn[ia] > 0 and lvn[jb] > 0
+                o:i64 = 3
+                while o <= 8
+                    if o == 8 or jb >= ia
+                        block(k, o, ia, jb, 3, 0, 0)
+                    o = o + 1
+            ia = ia + 1
+        lvn[k] = nrow - lvs[k]
+        k = k + 1
+    0
 
-show: str = (n: i64)
-  if nk[n] == 0
-    return src:sub(tofs[nop[n]], tofs[nop[n]] + tlen[nop[n]] - 1)
-  s0: str = "(" .. src:sub(tofs[nop[n]], tofs[nop[n]] + tlen[nop[n]] - 1)
-  i: i64 = 0
-  while i < nk[n]
-    s0 = s0 .. " " .. show(kid(n, i))
-    i = i + 1
-  s0 .. ")"
+show:str = (n:i64)
+    if nk[n] == 0
+        return src:sub(tofs[nop[n]], tofs[nop[n]] + tlen[nop[n]] - 1)
+    szero:str = "(" .. src:sub(tofs[nop[n]], tofs[nop[n]] + tlen[nop[n]] - 1)
+    i:i64 = 0
+    while i < nk[n]
+        szero = szero .. " " .. show(kid(n, i))
+        i = i + 1
+    szero .. ")"
 
 # a text already interned, or 0
-findtext: i64 = (s: str)
-  l: i64 = s:len()
-  h: i64 = 1469598103934665603
-  i: i64 = 1
-  while i <= l
-    h = mix(h, s:byte(i))
-    i = i + 1
-  q: i64 = h & tmask
-  while ttab[q + 1] != 0
-    t: i64 = ttab[q + 1]
-    if th[t] == h and tlen[t] == l and src:sub(tofs[t], tofs[t] + l - 1) == s
-      return t
-    q = (q + 1) & tmask
-  0
+findtext:i64 = (s:str)
+    l:i64 = s:len()
+    h:i64 = 1469598103934665603
+    i:i64 = 1
+    while i <= l
+        h = mix(h, s:byte(i))
+        i = i + 1
+    q:i64 = h & tmask
+    while ttab[q + 1] != 0
+        t:i64 = ttab[q + 1]
+        if th[t] == h and tlen[t] == l and src:sub(tofs[t], tofs[t] + l - 1) == s
+            return t
+        q = (q + 1) & tmask
+    0
 
 # every library constant's text, appended to src in one piece (each
 # append copies src, so one is cheaper than one per number)
 xo = {}
 xl = {}
 
-internnums: i64 = ()
-  extra: str = ""
-  nx: i64 = 0
-  g: i64 = 1
-  while g <= ngrp
-    i: i64 = 0
-    while i < gnc[g]
-      cv: i64 = gcs[g * 32 + i]
-      cs: str = "{cv}"
-      if findtext(cs) == 0
-        xo[nx] = extra:len()
-        xl[nx] = cs:len()
-        nx = nx + 1
-        extra = extra .. cs .. " "
-      i = i + 1
-    g = g + 1
-  base: i64 = srclen
-  src = src .. extra
-  srclen = src:len()
-  i = 0
-  while i < nx
-    text(base + 1 + xo[i], xl[i])
-    i = i + 1
-  0
+internnums:i64 = ()
+    extra:str = ""
+    nx:i64 = 0
+    g:i64 = 1
+    while g <= ngrp
+        i:i64 = 0
+        while i < gnc[g]
+            cv:i64 = gcs[g * 32 + i]
+            cs:str = "{cv}"
+            if findtext(cs) == 0
+                xo[nx] = extra:len()
+                xl[nx] = cs:len()
+                nx = nx + 1
+                extra = extra .. cs .. " "
+            i = i + 1
+        g = g + 1
+    base:i64 = srclen
+    src = src .. extra
+    srclen = src:len()
+    i = 0
+    while i < nx
+        text(base + 1 + xo[i], xl[i])
+        i = i + 1
+    0
 
 # the term of a ref, inputs named by the subterm's pieces
 pieces = {}
 
-term: i64 = (r: i64)
-  if refop[r] == 0
-    if refa[r] < nin
-      return pieces[refa[r]]
-    cv: i64 = leafc[refa[r]]
-    return atom(fresh("{cv}"))
-  b: i64 = sp
-  push(term(refa[r]))
-  if refb[r] >= 0
-    push(term(refb[r]))
-  n: i64 = mk(optext(refop[r]), b, sp - b)
-  sp = b
-  n
+term:i64 = (r:i64)
+    if refop[r] == 0
+        if refa[r] < nin
+            return pieces[refa[r]]
+        cv:i64 = leafc[refa[r]]
+        return atom(fresh("{cv}"))
+    b:i64 = sp
+    push(term(refa[r]))
+    if refb[r] >= 0
+        push(term(refb[r]))
+    n:i64 = mk(optext(refop[r]), b, sp - b)
+    sp = b
+    n
 
 # ------------------------------------------------------------ plan
 # leaves(s): inputs (maximal pieces outside the operators) and constants
 lvst = {}
-lep: i64 = 0
+lep:i64 = 0
 pins = {}
-npins: i64 = 0
+npins:i64 = 0
 pcs = {}
-npcs: i64 = 0
+npcs:i64 = 0
 
-leaves: i64 = (n: i64)
-  if nk[n] == 0 and tkind[nop[n]] == 1
-    v: i64 = tval[nop[n]]
-    i: i64 = 0
-    while i < npcs
-      if pcs[i] == v
+leaves:i64 = (n:i64)
+    if nk[n] == 0 and tkind[nop[n]] == 1
+        v:i64 = tval[nop[n]]
+        i:i64 = 0
+        while i < npcs
+            if pcs[i] == v
+                return 0
+            i = i + 1
+        pcs[npcs] = v
+        npcs = npcs + 1
         return 0
-      i = i + 1
-    pcs[npcs] = v
-    npcs = npcs + 1
-    return 0
-  if nk[n] == 0 or isop(nop[n]) == 0
-    if lvst[n] != lep
-      lvst[n] = lep
-      pins[npins] = n
-      npins = npins + 1
-    return 0
-  j: i64 = 0
-  while j < nk[n]
-    leaves(kid(n, j))
-    j = j + 1
-  0
+    if nk[n] == 0 or isop(nop[n]) == 0
+        if lvst[n] != lep
+            lvst[n] = lep
+            pins[npins] = n
+            npins = npins + 1
+        return 0
+    j:i64 = 0
+    while j < nk[n]
+        leaves(kid(n, j))
+        j = j + 1
+    0
 
 uvis = {}
-uep: i64 = 0
+uep:i64 = 0
 
-ucostgo: i64 = (n: i64)
-  if nk[n] == 0 or uvis[n] == uep
-    return 0
-  uvis[n] = uep
-  c: i64 = 0
-  if isop(nop[n]) == 1
-    c = 1
-  i: i64 = 0
-  if callish(nop[n]) == 1
-    i = 1
-  while i < nk[n]
-    c = c + ucostgo(kid(n, i))
-    i = i + 1
-  c
+ucostgo:i64 = (n:i64)
+    if nk[n] == 0 or uvis[n] == uep
+        return 0
+    uvis[n] = uep
+    c:i64 = 0
+    if isop(nop[n]) == 1
+        c = 1
+    i:i64 = 0
+    if callish(nop[n]) == 1
+        i = 1
+    while i < nk[n]
+        c = c + ucostgo(kid(n, i))
+        i = i + 1
+    c
 
-ucost: i64 = (n: i64)
-  uep = uep + 1
-  ucostgo(n)
+ucost:i64 = (n:i64)
+    uep = uep + 1
+    ucostgo(n)
 
 # Python's repr of a piece: 'name', or ('op', ...) of the kids' reprs
-prepr: str = (n: i64)
-  t: str = src:sub(tofs[nop[n]], tofs[nop[n]] + tlen[nop[n]] - 1)
-  if nk[n] == 0
-    return "'" .. t .. "'"
-  s0: str = "('" .. t .. "'"
-  i: i64 = 0
-  while i < nk[n]
-    s0 = s0 .. ", " .. prepr(kid(n, i))
-    i = i + 1
-  s0 .. ")"
+prepr:str = (n:i64)
+    t:str = src:sub(tofs[nop[n]], tofs[nop[n]] + tlen[nop[n]] - 1)
+    if nk[n] == 0
+        return "'" .. t .. "'"
+    szero:str = "('" .. t .. "'"
+    i:i64 = 0
+    while i < nk[n]
+        szero = szero .. ", " .. prepr(kid(n, i))
+        i = i + 1
+    szero .. ")"
 
-strlt: i64 = (a: str, b: str)
-  la: i64 = a:len()
-  lb: i64 = b:len()
-  i: i64 = 1
-  while i <= la and i <= lb
-    if a:byte(i) != b:byte(i)
-      if a:byte(i) < b:byte(i)
+strlt:i64 = (a:str, b:str)
+    la:i64 = a:len()
+    lb:i64 = b:len()
+    i:i64 = 1
+    while i <= la and i <= lb
+        if a:byte(i) != b:byte(i)
+            if a:byte(i) < b:byte(i)
+                return 1
+            return 0
+        i = i + 1
+    if la < lb
         return 1
-      return 0
-    i = i + 1
-  if la < lb
-    return 1
-  0
+    0
 
-ispow2: i64 = (c: i64)
-  if c > 1 and (c & (c - 1)) == 0
-    return 1
-  0
+ispowtwo:i64 = (c:i64)
+    if c > 1 and (c & (c - 1)) == 0
+        return 1
+    0
 
 # the component's domains: atom text -> domain text, while dst == cep
 dval = {}
 dst = {}
-cep: i64 = 0
+cep:i64 = 0
 
-domof: i64 = (n: i64)
-  if nk[n] == 0 and dst[nop[n]] == cep
-    return dval[nop[n]]
-  T_i64
+domof:i64 = (n:i64)
+    if nk[n] == 0 and dst[nop[n]] == cep
+        return dval[nop[n]]
+    tisixtyfour
 
 # jobs: one per distinct (subterm, input domains) in the search. The
 # identity of a subterm and its input domains: the node, and each atom
@@ -1033,30 +1033,30 @@ domof: i64 = (n: i64)
 # appended copies all of src, and Idol does not free it).
 jnode = {}
 jgrp = {}
-jnext2 = {}
-jc0 = {}
+jnexttwo = {}
+jczero = {}
 jnin = {}
 jin = {}
 jdt = {}
 jks = {}
 jdone = {}
 jcand = {}
-njob: i64 = 0
+njob:i64 = 0
 gfirst = {}
 glast = {}
-ngrp: i64 = 0
+ngrp:i64 = 0
 gnin = {}
 gdom = {}
 gdt = {}
 gnc = {}
 gcs = {}
 gtab = {}
-GMASK: i64 = 65535
-outside: i64 = 0
-cs2 = {}
+gmask:i64 = 65535
+outside:i64 = 0
+cstwo = {}
 kpa = {}
 kpd = {}
-nkp: i64 = 0
+nkp:i64 = 0
 ikn = {}
 ikc = {}
 ika = {}
@@ -1066,711 +1066,711 @@ ikv = {}
 ikst = {}
 iksrch = {}
 ikcand = {}
-IKMASK: i64 = 262143
+ikmask:i64 = 262143
 
-kpsort: i64 = ()
-  i: i64 = 1
-  while i < nkp
-    j: i64 = i
-    while j > 0 and kpa[j] < kpa[j - 1]
-      ta2: i64 = kpa[j]
-      kpa[j] = kpa[j - 1]
-      kpa[j - 1] = ta2
-      td2: i64 = kpd[j]
-      kpd[j] = kpd[j - 1]
-      kpd[j - 1] = td2
-      j = j - 1
-    i = i + 1
-  0
+kpsort:i64 = ()
+    i:i64 = 1
+    while i < nkp
+        j:i64 = i
+        while j > 0 and kpa[j] < kpa[j - 1]
+            tatwo:i64 = kpa[j]
+            kpa[j] = kpa[j - 1]
+            kpa[j - 1] = tatwo
+            tdtwo:i64 = kpd[j]
+            kpd[j] = kpd[j - 1]
+            kpd[j - 1] = tdtwo
+            j = j - 1
+        i = i + 1
+    0
 
 # the slot of (n, the current pairs): found, or empty
-ikfind: i64 = (n: i64)
-  h: i64 = mix(1469598103934665603, n)
-  i: i64 = 0
-  while i < nkp
-    h = mix(mix(h, kpa[i]), kpd[i])
-    i = i + 1
-  h = mix(h, nkp)
-  s: i64 = h & IKMASK
-  while ikst[s] == 1
-    if ikn[s] == n and ikc[s] == nkp
-      ok: i64 = 1
-      i = 0
-      while i < nkp
-        if ika[s * 4 + i] != kpa[i] or ikd[s * 4 + i] != kpd[i]
-          ok = 0
-        i = i + 1
-      if ok == 1
-        return s
-    s = (s + 1) & IKMASK
-  s
-
-ikslot: i64 = (n: i64)
-  s: i64 = ikfind(n)
-  if ikst[s] != 1
-    ikst[s] = 1
-    ikn[s] = n
-    ikc[s] = nkp
-    i: i64 = 0
+ikfind:i64 = (n:i64)
+    h:i64 = mix(1469598103934665603, n)
+    i:i64 = 0
     while i < nkp
-      ika[s * 4 + i] = kpa[i]
-      ikd[s * 4 + i] = kpd[i]
-      i = i + 1
-    ikjob[s] = 0
-    ikv[s] = 0
-    iksrch[s] = 0
-    ikcand[s] = 0
-  s
+        h = mix(mix(h, kpa[i]), kpd[i])
+        i = i + 1
+    h = mix(h, nkp)
+    s:i64 = h & ikmask
+    while ikst[s] == 1
+        if ikn[s] == n and ikc[s] == nkp
+            ok:i64 = 1
+            i = 0
+            while i < nkp
+                if ika[s * 4 + i] != kpa[i] or ikd[s * 4 + i] != kpd[i]
+                    ok = 0
+                i = i + 1
+            if ok == 1
+                return s
+        s = (s + 1) & ikmask
+    s
+
+ikslot:i64 = (n:i64)
+    s:i64 = ikfind(n)
+    if ikst[s] != 1
+        ikst[s] = 1
+        ikn[s] = n
+        ikc[s] = nkp
+        i:i64 = 0
+        while i < nkp
+            ika[s * 4 + i] = kpa[i]
+            ikd[s * 4 + i] = kpd[i]
+            i = i + 1
+        ikjob[s] = 0
+        ikv[s] = 0
+        iksrch[s] = 0
+        ikcand[s] = 0
+    s
 
 # the library for the current inputs (pins) and constants (cs2[0..m))
-gfind: i64 = (m: i64)
-  h: i64 = mix(1469598103934665603, npins)
-  i: i64 = 0
-  while i < npins
-    dd: i64 = T_i64
-    if nk[pins[i]] == 0
-      dd = domof(pins[i])
-    kpd[i] = dd
-    h = mix(h, dd)
-    i = i + 1
-  i = 0
-  while i < m
-    h = mix(h, cs2[i])
-    i = i + 1
-  s: i64 = h & GMASK
-  while gtab[s] != 0
-    g: i64 = gtab[s]
-    if gnin[g] == npins and gnc[g] == m
-      ok: i64 = 1
-      i = 0
-      while i < npins
-        if gdt[g * 4 + i] != kpd[i]
-          ok = 0
+gfind:i64 = (m:i64)
+    h:i64 = mix(1469598103934665603, npins)
+    i:i64 = 0
+    while i < npins
+        dd:i64 = tisixtyfour
+        if nk[pins[i]] == 0
+            dd = domof(pins[i])
+        kpd[i] = dd
+        h = mix(h, dd)
         i = i + 1
-      i = 0
-      while i < m
-        if gcs[g * 32 + i] != cs2[i]
-          ok = 0
+    i = 0
+    while i < m
+        h = mix(h, cstwo[i])
         i = i + 1
-      if ok == 1
-        return g
-    s = (s + 1) & GMASK
-  ngrp = ngrp + 1
-  gtab[s] = ngrp
-  gfirst[ngrp] = 0 - 1
-  gnin[ngrp] = npins
-  i = 0
-  while i < npins
-    gdt[ngrp * 4 + i] = kpd[i]
-    gdom[ngrp * 4 + i] = domcode2(kpd[i])
-    i = i + 1
-  gnc[ngrp] = m
-  i = 0
-  while i < m
-    gcs[ngrp * 32 + i] = cs2[i]
-    i = i + 1
-  ngrp
+    s:i64 = h & gmask
+    while gtab[s] != 0
+        g:i64 = gtab[s]
+        if gnin[g] == npins and gnc[g] == m
+            ok:i64 = 1
+            i = 0
+            while i < npins
+                if gdt[g * 4 + i] != kpd[i]
+                    ok = 0
+                i = i + 1
+            i = 0
+            while i < m
+                if gcs[g * 32 + i] != cstwo[i]
+                    ok = 0
+                i = i + 1
+            if ok == 1
+                return g
+        s = (s + 1) & gmask
+    ngrp = ngrp + 1
+    gtab[s] = ngrp
+    gfirst[ngrp] = 0 - 1
+    gnin[ngrp] = npins
+    i = 0
+    while i < npins
+        gdt[ngrp * 4 + i] = kpd[i]
+        gdom[ngrp * 4 + i] = domcodetwo(kpd[i])
+        i = i + 1
+    gnc[ngrp] = m
+    i = 0
+    while i < m
+        gcs[ngrp * 32 + i] = cstwo[i]
+        i = i + 1
+    ngrp
 
 # the job's input domains as printed: name=domain, for each atom input
 # whose domain is not i64
-dsof: str = (q: i64)
-  ds: str = ""
-  i: i64 = 0
-  while i < jnin[q]
-    pn: i64 = jin[q * 4 + i]
-    dt: i64 = jdt[q * 4 + i]
-    if nk[pn] == 0 and dt != T_i64
-      ds = ds .. show(pn) .. "=" .. src:sub(tofs[dt], tofs[dt] + tlen[dt] - 1) .. ","
-    i = i + 1
-  ds
+dsof:str = (q:i64)
+    ds:str = ""
+    i:i64 = 0
+    while i < jnin[q]
+        pn:i64 = jin[q * 4 + i]
+        dt:i64 = jdt[q * 4 + i]
+        if nk[pn] == 0 and dt != tisixtyfour
+            ds = ds .. show(pn) .. "=" .. src:sub(tofs[dt], tofs[dt] + tlen[dt] - 1) .. ","
+        i = i + 1
+    ds
 
 # Synth.plan: the job of subterm n under the current component's
 # domains, or -1 outside the search
-plan: i64 = (n: i64)
-  lep = lep + 1
-  npins = 0
-  npcs = 0
-  leaves(n)
-  if npins < 1 or npins > 3
-    outside = outside + 1
-    return 0 - 1
-  nkp = 0
-  i: i64 = 0
-  while i < npins
-    if nk[pins[i]] == 0
-      dt: i64 = domof(pins[i])
-      if dt != T_i64
-        kpa[nkp] = nop[pins[i]]
-        kpd[nkp] = dt
-        nkp = nkp + 1
-    i = i + 1
-  kpsort()
-  ks: i64 = ikslot(n)
-  if ikjob[ks] != 0
-    if ikjob[ks] > 0
-      return ikjob[ks] - 1
-    return 0 - 1
-  c0: i64 = cost(n)
-  if c0 < 2 or npcs > 6 or ucost(n) > 40
-    outside = outside + 1
-    ikjob[ks] = 0 - 1
-    return 0 - 1
-  ikjob[ks] = njob + 1
-  jks[njob] = ks
-  # inputs sorted by repr
-  i = 1
-  while i < npins
-    j: i64 = i
-    while j > 0 and strlt(prepr(pins[j]), prepr(pins[j - 1])) == 1
-      tq: i64 = pins[j]
-      pins[j] = pins[j - 1]
-      pins[j - 1] = tq
-      j = j - 1
-    i = i + 1
-  # constants: the subterm's, each power of two's shift and mask, 0 1 -1
-  nc: i64 = 0
-  i = 0
-  while i < npcs
-    cs2[nc] = pcs[i]
-    nc = nc + 1
-    if ispow2(pcs[i]) == 1
-      cs2[nc] = bbits1(pcs[i]) - 1
-      nc = nc + 1
-      cs2[nc] = pcs[i] - 1
-      nc = nc + 1
-    i = i + 1
-  cs2[nc] = 0
-  cs2[nc + 1] = 1
-  cs2[nc + 2] = 0 - 1
-  nc = nc + 3
-  # sort and drop repeats
-  i = 1
-  while i < nc
-    j2: i64 = i
-    while j2 > 0 and cs2[j2] < cs2[j2 - 1]
-      tq2: i64 = cs2[j2]
-      cs2[j2] = cs2[j2 - 1]
-      cs2[j2 - 1] = tq2
-      j2 = j2 - 1
-    i = i + 1
-  m: i64 = 0
-  i = 0
-  while i < nc
-    if i == 0 or cs2[i] != cs2[i - 1]
-      cs2[m] = cs2[i]
-      m = m + 1
-    i = i + 1
-  # the library: input domains in order, then constants
-  g: i64 = gfind(m)
-  i = 0
-  while i < npins
-    jdt[njob * 4 + i] = kpd[i]
-    jin[njob * 4 + i] = pins[i]
-    i = i + 1
-  jnode[njob] = n
-  jgrp[njob] = g
-  jc0[njob] = c0
-  jnin[njob] = npins
-  jnext2[njob] = 0 - 1
-  if gfirst[g] < 0
-    gfirst[g] = njob
-  else
-    jnext2[glast[g]] = njob
-  glast[g] = njob
-  jdone[njob] = 0
-  jcand[njob] = 0
-  njob = njob + 1
-  njob - 1
+plan:i64 = (n:i64)
+    lep = lep + 1
+    npins = 0
+    npcs = 0
+    leaves(n)
+    if npins < 1 or npins > 3
+        outside = outside + 1
+        return 0 - 1
+    nkp = 0
+    i:i64 = 0
+    while i < npins
+        if nk[pins[i]] == 0
+            dt:i64 = domof(pins[i])
+            if dt != tisixtyfour
+                kpa[nkp] = nop[pins[i]]
+                kpd[nkp] = dt
+                nkp = nkp + 1
+        i = i + 1
+    kpsort()
+    ks:i64 = ikslot(n)
+    if ikjob[ks] != 0
+        if ikjob[ks] > 0
+            return ikjob[ks] - 1
+        return 0 - 1
+    czero:i64 = cost(n)
+    if czero < 2 or npcs > 6 or ucost(n) > 40
+        outside = outside + 1
+        ikjob[ks] = 0 - 1
+        return 0 - 1
+    ikjob[ks] = njob + 1
+    jks[njob] = ks
+    # inputs sorted by repr
+    i = 1
+    while i < npins
+        j:i64 = i
+        while j > 0 and strlt(prepr(pins[j]), prepr(pins[j - 1])) == 1
+            tq:i64 = pins[j]
+            pins[j] = pins[j - 1]
+            pins[j - 1] = tq
+            j = j - 1
+        i = i + 1
+    # constants: the subterm's, each power of two's shift and mask, 0 1 -1
+    nc:i64 = 0
+    i = 0
+    while i < npcs
+        cstwo[nc] = pcs[i]
+        nc = nc + 1
+        if ispowtwo(pcs[i]) == 1
+            cstwo[nc] = bbitsone(pcs[i]) - 1
+            nc = nc + 1
+            cstwo[nc] = pcs[i] - 1
+            nc = nc + 1
+        i = i + 1
+    cstwo[nc] = 0
+    cstwo[nc + 1] = 1
+    cstwo[nc + 2] = 0 - 1
+    nc = nc + 3
+    # sort and drop repeats
+    i = 1
+    while i < nc
+        jtwo:i64 = i
+        while jtwo > 0 and cstwo[jtwo] < cstwo[jtwo - 1]
+            tqtwo:i64 = cstwo[jtwo]
+            cstwo[jtwo] = cstwo[jtwo - 1]
+            cstwo[jtwo - 1] = tqtwo
+            jtwo = jtwo - 1
+        i = i + 1
+    m:i64 = 0
+    i = 0
+    while i < nc
+        if i == 0 or cstwo[i] != cstwo[i - 1]
+            cstwo[m] = cstwo[i]
+            m = m + 1
+        i = i + 1
+    # the library: input domains in order, then constants
+    g:i64 = gfind(m)
+    i = 0
+    while i < npins
+        jdt[njob * 4 + i] = kpd[i]
+        jin[njob * 4 + i] = pins[i]
+        i = i + 1
+    jnode[njob] = n
+    jgrp[njob] = g
+    jczero[njob] = czero
+    jnin[njob] = npins
+    jnexttwo[njob] = 0 - 1
+    if gfirst[g] < 0
+        gfirst[g] = njob
+    else
+        jnexttwo[glast[g]] = njob
+    glast[g] = njob
+    jdone[njob] = 0
+    jcand[njob] = 0
+    njob = njob + 1
+    njob - 1
 
 # synth.subterms: every operator node, below every node but the first
 # child of an index or call
 svst = {}
-sep2: i64 = 0
+septwo:i64 = 0
 
-subterms: i64 = (n: i64)
-  if nk[n] == 0 or svst[n] == sep2
-    return 0
-  svst[n] = sep2
-  if isop(nop[n]) == 1
-    plan(n)
-  i: i64 = 0
-  if callish(nop[n]) == 1
-    i = 1
-  while i < nk[n]
-    subterms(kid(n, i))
-    i = i + 1
-  0
+subterms:i64 = (n:i64)
+    if nk[n] == 0 or svst[n] == septwo
+        return 0
+    svst[n] = septwo
+    if isop(nop[n]) == 1
+        plan(n)
+    i:i64 = 0
+    if callish(nop[n]) == 1
+        i = 1
+    while i < nk[n]
+        subterms(kid(n, i))
+        i = i + 1
+    0
 
 # ------------------------------------------------------------ evaluate
 # synth.evaluate on the library's samples, one slot of 64 values per node
 evst = {}
 evslot = {}
 evv = {}
-nev: i64 = 0
-eep: i64 = 0
+nev:i64 = 0
+eep:i64 = 0
 pinof = {}
 pinst = {}
 
-evaln: i64 = (n: i64)
-  if evst[n] == eep
-    return evslot[n]
-  e: i64 = 0
-  i: i64 = 0
-  if nk[n] == 0 and tkind[nop[n]] == 1
-    e = nev
-    nev = nev + 1
-    while i < 64
-      evv[e * 64 + i] = tval[nop[n]]
-      i = i + 1
-  else
-    if nk[n] == 0 or isop(nop[n]) == 0
-      e = nev
-      nev = nev + 1
-      xi: i64 = pinof[n]
-      while i < 64
-        evv[e * 64 + i] = lin[xi * 64 + i]
-        i = i + 1
+evaln:i64 = (n:i64)
+    if evst[n] == eep
+        return evslot[n]
+    e:i64 = 0
+    i:i64 = 0
+    if nk[n] == 0 and tkind[nop[n]] == 1
+        e = nev
+        nev = nev + 1
+        while i < 64
+            evv[e * 64 + i] = tval[nop[n]]
+            i = i + 1
     else
-      op: i64 = opcode(nop[n])
-      a: i64 = evaln(kid(n, 0))
-      b: i64 = a
-      if nk[n] > 1
-        b = evaln(kid(n, 1))
-      e = nev
-      nev = nev + 1
-      while i < 64
-        evv[e * 64 + i] = ap(op, evv[a * 64 + i], evv[b * 64 + i])
-        i = i + 1
-  evst[n] = eep
-  evslot[n] = e
-  e
+        if nk[n] == 0 or isop(nop[n]) == 0
+            e = nev
+            nev = nev + 1
+            xi:i64 = pinof[n]
+            while i < 64
+                evv[e * 64 + i] = lin[xi * 64 + i]
+                i = i + 1
+        else
+            op:i64 = opcode(nop[n])
+            a:i64 = evaln(kid(n, 0))
+            b:i64 = a
+            if nk[n] > 1
+                b = evaln(kid(n, 1))
+            e = nev
+            nev = nev + 1
+            while i < 64
+                evv[e * 64 + i] = ap(op, evv[a * 64 + i], evv[b * 64 + i])
+                i = i + 1
+    evst[n] = eep
+    evslot[n] = e
+    e
 
 # the key and first sample of a job's subterm, on the library's samples
-jh1 = {}
-jh2 = {}
+jhone = {}
+jhtwo = {}
 
-behave: i64 = (q: i64)
-  eep = eep + 1
-  nev = 0
-  i: i64 = 0
-  while i < jnin[q]
-    pinof[jin[q * 4 + i]] = i
-    i = i + 1
-  e: i64 = evaln(jnode[q])
-  i = 0
-  while i < 64
-    sv[i] = evv[e * 64 + i]
-    i = i + 1
-  hscr()
-  jh1[q] = hh1
-  jh2[q] = hh2
-  sv[0]
+behave:i64 = (q:i64)
+    eep = eep + 1
+    nev = 0
+    i:i64 = 0
+    while i < jnin[q]
+        pinof[jin[q * 4 + i]] = i
+        i = i + 1
+    e:i64 = evaln(jnode[q])
+    i = 0
+    while i < 64
+        sv[i] = evv[e * 64 + i]
+        i = i + 1
+    hscr()
+    jhone[q] = hhone
+    jhtwo[q] = hhtwo
+    sv[0]
 
 # ------------------------------------------------------------ rules
 # a term as the prover's JSON, the job's inputs as masked holes
 pst = {}
 pix = {}
-pep: i64 = 0
-pjob: i64 = 0
+pep:i64 = 0
+pjob:i64 = 0
 
-maskj: str = (dt: i64, x: str)
-  if dt == T_u8
-    return "[\"&\", " .. x .. ", \"255\"]"
-  if dt == T_u16
-    return "[\"&\", " .. x .. ", \"65535\"]"
-  if dt == T_u32
-    return "[\"&\", " .. x .. ", \"4294967295\"]"
-  if dt == T_u63
-    return "[\"&\", " .. x .. ", \"9223372036854775807\"]"
-  if dt == T_i32
-    return "[\"-\", [\"^\", [\"&\", " .. x .. ", \"4294967295\"], \"2147483648\"], \"2147483648\"]"
-  if dt == T_i16
-    return "[\"-\", [\"^\", [\"&\", " .. x .. ", \"65535\"], \"32768\"], \"32768\"]"
-  if dt == T_i8
-    return "[\"-\", [\"^\", [\"&\", " .. x .. ", \"255\"], \"128\"], \"128\"]"
-  x
+maskj:str = (dt:i64, x:str)
+    if dt == tueight
+        return "[\"&\", " .. x .. ", \"255\"]"
+    if dt == tusixteen
+        return "[\"&\", " .. x .. ", \"65535\"]"
+    if dt == tuthirtytwo
+        return "[\"&\", " .. x .. ", \"4294967295\"]"
+    if dt == tusixtythree
+        return "[\"&\", " .. x .. ", \"9223372036854775807\"]"
+    if dt == tithirtytwo
+        return "[\"-\", [\"^\", [\"&\", " .. x .. ", \"4294967295\"], \"2147483648\"], \"2147483648\"]"
+    if dt == tisixteen
+        return "[\"-\", [\"^\", [\"&\", " .. x .. ", \"65535\"], \"32768\"], \"32768\"]"
+    if dt == tieight
+        return "[\"-\", [\"^\", [\"&\", " .. x .. ", \"255\"], \"128\"], \"128\"]"
+    x
 
-jsonof: str = (n: i64)
-  if pst[n] == pep
-    pi: i64 = pix[n]
-    return maskj(jdt[pjob * 4 + pi], "\"?{pi}\"")
-  if nk[n] == 0
-    return "\"" .. show(n) .. "\""
-  s0: str = "[\"" .. src:sub(tofs[nop[n]], tofs[nop[n]] + tlen[nop[n]] - 1) .. "\""
-  i: i64 = 0
-  while i < nk[n]
-    s0 = s0 .. ", " .. jsonof(kid(n, i))
-    i = i + 1
-  s0 .. "]"
+jsonof:str = (n:i64)
+    if pst[n] == pep
+        pi:i64 = pix[n]
+        return maskj(jdt[pjob * 4 + pi], "\"?{pi}\"")
+    if nk[n] == 0
+        return "\"" .. show(n) .. "\""
+    szero:str = "[\"" .. src:sub(tofs[nop[n]], tofs[nop[n]] + tlen[nop[n]] - 1) .. "\""
+    i:i64 = 0
+    while i < nk[n]
+        szero = szero .. ", " .. jsonof(kid(n, i))
+        i = i + 1
+    szero .. "]"
 
-nrules: i64 = 0
+nrules:i64 = 0
 
 # a whole component as the prover's JSON, each variable masked to its
 # domain as exact/synth.py's masked_inputs does (names stay symbolic)
-jsonw: str = (n: i64)
-  if nk[n] == 0
-    if dst[nop[n]] == cep
-      return maskj(dval[nop[n]], "\"" .. show(n) .. "\"")
-    return "\"" .. show(n) .. "\""
-  s0: str = "[\"" .. src:sub(tofs[nop[n]], tofs[nop[n]] + tlen[nop[n]] - 1) .. "\""
-  i: i64 = 0
-  while i < nk[n]
-    s0 = s0 .. ", " .. jsonw(kid(n, i))
-    i = i + 1
-  s0 .. "]"
+jsonw:str = (n:i64)
+    if nk[n] == 0
+        if dst[nop[n]] == cep
+            return maskj(dval[nop[n]], "\"" .. show(n) .. "\"")
+        return "\"" .. show(n) .. "\""
+    szero:str = "[\"" .. src:sub(tofs[nop[n]], tofs[nop[n]] + tlen[nop[n]] - 1) .. "\""
+    i:i64 = 0
+    while i < nk[n]
+        szero = szero .. ", " .. jsonw(kid(n, i))
+        i = i + 1
+    szero .. "]"
 
-addprove: i64 = (q: i64, t: i64)
-  pep = pep + 1
-  pjob = q
-  i: i64 = 0
-  while i < jnin[q]
-    pst[jin[q * 4 + i]] = pep
-    pix[jin[q * 4 + i]] = i
-    i = i + 1
-  print("R\t\{\"family\": \"term\", \"id\": \"c{nrules}\", \"subterm\": \"" .. show(jnode[q]) .. "\", \"doms\": \"" .. dsof(q) .. "\", \"candidate\": \"" .. show(t) .. "\", \"rule\": \{\"lhs\": " .. jsonof(jnode[q]) .. ", \"rhs\": " .. jsonof(t) .. ", \"premises\": []}}")
-  nrules = nrules + 1
-  0
+addprove:i64 = (q:i64, t:i64)
+    pep = pep + 1
+    pjob = q
+    i:i64 = 0
+    while i < jnin[q]
+        pst[jin[q * 4 + i]] = pep
+        pix[jin[q * 4 + i]] = i
+        i = i + 1
+    print("R\t\{\"family\": \"term\", \"id\": \"c{nrules}\", \"subterm\": \"" .. show(jnode[q]) .. "\", \"doms\": \"" .. dsof(q) .. "\", \"candidate\": \"" .. show(t) .. "\", \"rule\": \{\"lhs\": " .. jsonof(jnode[q]) .. ", \"rhs\": " .. jsonof(t) .. ", \"premises\": []}}")
+    nrules = nrules + 1
+    0
 
 # ------------------------------------------------------------ search
 # candidates met in rewriting whose verdict is not known yet
-pending: i64 = 0
-g_cand: i64 = 0
+pending:i64 = 0
+gcand:i64 = 0
 
 # build group g's library for its unresolved jobs and resolve them
-searchgroup: i64 = (g: i64, tag: str)
-  # jobs an earlier run searched: their recorded result, no library
-  todo: i64 = 0
-  q: i64 = gfirst[g]
-  while q >= 0
-    if jdone[q] == 0
-      ks: i64 = jks[q]
-      if iksrch[ks] == 1
-        jdone[q] = 1
-        out0: str = "-"
-        if ikcand[ks] != 0
-          jcand[q] = ikcand[ks]
-          out0 = show(ikcand[ks])
-          g_cand = g_cand + 1
-        print(tag .. "\t" .. show(jnode[q]) .. "\t" .. dsof(q) .. "\t" .. out0)
-      else
-        todo = todo + 1
-    q = jnext2[q]
-  if todo == 0
-    return 0
-  mtseed(24301)
-  nin = gnin[g]
-  i: i64 = 0
-  while i < nin
-    samples(i, gdom[g * 4 + i])
-    i = i + 1
-  nleaf = nin + gnc[g]
-  i = 0
-  while i < gnc[g]
-    leafc[nin + i] = gcs[g * 32 + i]
-    i = i + 1
-  bstamp = bstamp + 1
-  q = gfirst[g]
-  while q >= 0
-    if jdone[q] == 0
-      v0: i64 = behave(q)
-      want(jh1[q], jh2[q], v0)
-    q = jnext2[q]
-  library()
-  q = gfirst[g]
-  while q >= 0
-    if jdone[q] == 0
-      jdone[q] = 1
-      out: str = "-"
-      s: i64 = bfind(jh1[q], jh2[q])
-      if bkst[s] == bstamp
-        i = 0
-        while i < nin
-          pieces[i] = jin[q * 4 + i]
-          i = i + 1
-        t: i64 = term(bkr[s])
-        if cost(t) < jc0[q]
-          out = show(t)
-          jcand[q] = t
-          g_cand = g_cand + 1
-          if ikv[jks[q]] == 0
-            ex: i64 = exhaust(q, t)
-            if ex == 0
-              addprove(q, t)
+searchgroup:i64 = (g:i64, tag:str)
+    # jobs an earlier run searched: their recorded result, no library
+    todo:i64 = 0
+    q:i64 = gfirst[g]
+    while q >= 0
+        if jdone[q] == 0
+            ks:i64 = jks[q]
+            if iksrch[ks] == 1
+                jdone[q] = 1
+                outzero:str = "-"
+                if ikcand[ks] != 0
+                    jcand[q] = ikcand[ks]
+                    outzero = show(ikcand[ks])
+                    gcand = gcand + 1
+                print(tag .. "\t" .. show(jnode[q]) .. "\t" .. dsof(q) .. "\t" .. outzero)
             else
-              ikv[jks[q]] = ex
-              vt: str = "E"
-              if ex == 2
-                vt = "X"
-              print("V\t" .. show(jnode[q]) .. "\t" .. dsof(q) .. "\t" .. vt)
-      print(tag .. "\t" .. show(jnode[q]) .. "\t" .. dsof(q) .. "\t" .. out)
-    q = jnext2[q]
-  0
+                todo = todo + 1
+        q = jnexttwo[q]
+    if todo == 0
+        return 0
+    mtseed(24301)
+    nin = gnin[g]
+    i:i64 = 0
+    while i < nin
+        samples(i, gdom[g * 4 + i])
+        i = i + 1
+    nleaf = nin + gnc[g]
+    i = 0
+    while i < gnc[g]
+        leafc[nin + i] = gcs[g * 32 + i]
+        i = i + 1
+    bstamp = bstamp + 1
+    q = gfirst[g]
+    while q >= 0
+        if jdone[q] == 0
+            vzero:i64 = behave(q)
+            want(jhone[q], jhtwo[q], vzero)
+        q = jnexttwo[q]
+    library()
+    q = gfirst[g]
+    while q >= 0
+        if jdone[q] == 0
+            jdone[q] = 1
+            out:str = "-"
+            s:i64 = bfind(jhone[q], jhtwo[q])
+            if bkst[s] == bstamp
+                i = 0
+                while i < nin
+                    pieces[i] = jin[q * 4 + i]
+                    i = i + 1
+                t:i64 = term(bkr[s])
+                if cost(t) < jczero[q]
+                    out = show(t)
+                    jcand[q] = t
+                    gcand = gcand + 1
+                    if ikv[jks[q]] == 0
+                        ex:i64 = exhaust(q, t)
+                        if ex == 0
+                            addprove(q, t)
+                        else
+                            ikv[jks[q]] = ex
+                            vt:str = "E"
+                            if ex == 2
+                                vt = "X"
+                            print("V\t" .. show(jnode[q]) .. "\t" .. dsof(q) .. "\t" .. vt)
+            print(tag .. "\t" .. show(jnode[q]) .. "\t" .. dsof(q) .. "\t" .. out)
+        q = jnexttwo[q]
+    0
 
 # a candidate whose inputs are all variables of small domains (8 or 16
 # bits, at most 2^24 values together) is decided by evaluating both sides
 # on every value: 1 equal everywhere, 2 a value where they differ, 0 not
 # small enough
-EXMAX: i64 = 16777216
+exmax:i64 = 16777216
 exlo = {}
 exn = {}
 
-exhaust: i64 = (q: i64, t: i64)
-  tot: i64 = 1
-  i: i64 = 0
-  while i < jnin[q]
-    pn: i64 = jin[q * 4 + i]
-    dt: i64 = jdt[q * 4 + i]
-    if nk[pn] != 0
-      return 0
-    d: i64 = domcode2(dt)
-    if d != 1 and d != 2 and d != 4 and d != 5
-      return 0
-    exlo[i] = dlo(d)
-    exn[i] = dhi(d) - dlo(d) + 1
-    tot = tot * exn[i]
-    if tot > EXMAX
-      return 0
-    pinof[pn] = i
-    i = i + 1
-  k: i64 = 0
-  while k < tot
-    s: i64 = 0
-    while s < 64
-      r: i64 = (k + s) % tot
-      i = 0
-      while i < jnin[q]
-        lin[i * 64 + s] = exlo[i] + r % exn[i]
-        r = r // exn[i]
+exhaust:i64 = (q:i64, t:i64)
+    tot:i64 = 1
+    i:i64 = 0
+    while i < jnin[q]
+        pn:i64 = jin[q * 4 + i]
+        dt:i64 = jdt[q * 4 + i]
+        if nk[pn] != 0
+            return 0
+        d:i64 = domcodetwo(dt)
+        if d != 1 and d != 2 and d != 4 and d != 5
+            return 0
+        exlo[i] = dlo(d)
+        exn[i] = dhi(d) - dlo(d) + 1
+        tot = tot * exn[i]
+        if tot > exmax
+            return 0
+        pinof[pn] = i
         i = i + 1
-      s = s + 1
-    eep = eep + 1
-    nev = 0
-    a: i64 = evaln(jnode[q])
-    b: i64 = evaln(t)
-    s = 0
-    while s < 64
-      if evv[a * 64 + s] != evv[b * 64 + s]
-        return 2
-      s = s + 1
-    k = k + 64
-  1
+    k:i64 = 0
+    while k < tot
+        s:i64 = 0
+        while s < 64
+            r:i64 = (k + s) % tot
+            i = 0
+            while i < jnin[q]
+                lin[i * 64 + s] = exlo[i] + r % exn[i]
+                r = r // exn[i]
+                i = i + 1
+            s = s + 1
+        eep = eep + 1
+        nev = 0
+        a:i64 = evaln(jnode[q])
+        b:i64 = evaln(t)
+        s = 0
+        while s < 64
+            if evv[a * 64 + s] != evv[b * 64 + s]
+                return 2
+            s = s + 1
+        k = k + 64
+    1
 
 # synth.Synth.rewrite: children first, then the node's proved candidate
 logf = {}
 logt = {}
-nlog: i64 = 0
+nlog:i64 = 0
 
-rw: i64 = (t: i64)
-  if nk[t] == 0
-    return t
-  b: i64 = sp
-  i: i64 = 0
-  while i < nk[t]
-    push(rw(kid(t, i)))
-    i = i + 1
-  t2: i64 = mk(nop[t], b, nk[t])
-  sp = b
-  if isop(nop[t]) == 0
-    return t2
-  q: i64 = plan(t2)
-  if q < 0
-    return t2
-  if jdone[q] == 0
-    searchgroup(jgrp[q], "S2")
-  if jcand[q] == 0
-    return t2
-  v: i64 = ikv[jks[q]]
-  if v == 1
-    logf[nlog] = t2
-    logt[nlog] = jcand[q]
-    nlog = nlog + 1
-    return jcand[q]
-  if v == 0
-    pending = pending + 1
-  t2
+rw:i64 = (t:i64)
+    if nk[t] == 0
+        return t
+    b:i64 = sp
+    i:i64 = 0
+    while i < nk[t]
+        push(rw(kid(t, i)))
+        i = i + 1
+    ttwo:i64 = mk(nop[t], b, nk[t])
+    sp = b
+    if isop(nop[t]) == 0
+        return ttwo
+    q:i64 = plan(ttwo)
+    if q < 0
+        return ttwo
+    if jdone[q] == 0
+        searchgroup(jgrp[q], "S2")
+    if jcand[q] == 0
+        return ttwo
+    v:i64 = ikv[jks[q]]
+    if v == 1
+        logf[nlog] = ttwo
+        logt[nlog] = jcand[q]
+        nlog = nlog + 1
+        return jcand[q]
+    if v == 0
+        pending = pending + 1
+    ttwo
 
 # the rewrite's certificate, checked again: starting from the component,
 # replace each logged subterm by its proved candidate, in log order; the
 # result must be the rewritten component. Every logged step is a candidate
 # Idol's prover proved for every value of its inputs (masked to their
 # domains), so the chain proves the whole rewrite by congruence.
-rep: i64 = (n: i64, f: i64, t: i64)
-  if n == f
-    return t
-  if nk[n] == 0
-    return n
-  b: i64 = sp
-  ch: i64 = 0
-  i: i64 = 0
-  while i < nk[n]
-    x: i64 = rep(kid(n, i), f, t)
-    if x != kid(n, i)
-      ch = 1
-    push(x)
-    i = i + 1
-  r: i64 = n
-  if ch == 1
-    r = mk(nop[n], b, nk[n])
-  sp = b
-  r
+rep:i64 = (n:i64, f:i64, t:i64)
+    if n == f
+        return t
+    if nk[n] == 0
+        return n
+    b:i64 = sp
+    ch:i64 = 0
+    i:i64 = 0
+    while i < nk[n]
+        x:i64 = rep(kid(n, i), f, t)
+        if x != kid(n, i)
+            ch = 1
+        push(x)
+        i = i + 1
+    r:i64 = n
+    if ch == 1
+        r = mk(nop[n], b, nk[n])
+    sp = b
+    r
 
-chain: i64 = (t0: i64, t2: i64)
-  cur: i64 = t0
-  i: i64 = 0
-  while i < nlog
-    q: i64 = plan(logf[i])
-    if q < 0 or jcand[q] != logt[i] or ikv[jks[q]] != 1
-      return 0
-    # a subterm met twice is logged twice: its first step already
-    # replaced every copy
-    cur = rep(cur, logf[i], logt[i])
-    i = i + 1
-  if cur == t2
-    return 1
-  0
+chain:i64 = (tzerox:i64, ttwo:i64)
+    cur:i64 = tzerox
+    i:i64 = 0
+    while i < nlog
+        q:i64 = plan(logf[i])
+        if q < 0 or jcand[q] != logt[i] or ikv[jks[q]] != 1
+            return 0
+        # a subterm met twice is logged twice: its first step already
+        # replaced every copy
+        cur = rep(cur, logf[i], logt[i])
+        i = i + 1
+    if cur == ttwo
+        return 1
+    0
 
 # ------------------------------------------------------------ run
 src = stdin:read()
 srclen = src:len()
-T_neg = fresh("neg")
-T_not = fresh("~")
-T_add = fresh("+")
-T_mul = fresh("*")
-T_and = fresh("&")
-T_or = fresh("|")
-T_xor = fresh("^")
-T_sub = fresh("-")
-T_shl = fresh("<<")
-T_shr = fresh(">>")
-T_div = fresh("//")
-T_mod = fresh("%")
-T_idx = fresh("idx")
-T_call = fresh("call")
-T_pycall = fresh("pycall")
-T_pyidx = fresh("pyidx")
-T_lit = fresh("#lit")
-T_u8 = fresh("u8")
-T_u16 = fresh("u16")
-T_u32 = fresh("u32")
-T_i8 = fresh("i8")
-T_i16 = fresh("i16")
-T_i32 = fresh("i32")
-T_i64 = fresh("i64")
-T_u63 = fresh("u63")
+tneg = fresh("neg")
+tnot = fresh("~")
+tadd = fresh("+")
+tmul = fresh("*")
+tand = fresh("&")
+tor = fresh("|")
+txor = fresh("^")
+tsub = fresh("-")
+tshl = fresh("<<")
+tshr = fresh(">>")
+tdiv = fresh("//")
+tmod = fresh("%")
+tidxx = fresh("idx")
+tcall = fresh("call")
+tpycall = fresh("pycall")
+tpyidx = fresh("pyidx")
+tlit = fresh("#lit")
+tueight = fresh("u8")
+tusixteen = fresh("u16")
+tuthirtytwo = fresh("u32")
+tieight = fresh("i8")
+tisixteen = fresh("i16")
+tithirtytwo = fresh("i32")
+tisixtyfour = fresh("i64")
+tusixtythree = fresh("u63")
 inithk()
 
 pos = 1
-g_comps: i64 = jval()
+gcomps:i64 = jval()
 # what earlier runs found: {"known": [[subterm, doms, candidate or "-",
 # its verdict "P" | "R" | "N", or "-" when not proved yet], ...]}
 jws()
 if pos <= srclen
-  g_kn: i64 = jval()
-  g_ke: i64 = jfirst[jget(g_kn, "known")]
-  while g_ke != 0
-    g_ka: i64 = jfirst[g_ke]
-    g_kb: i64 = jnext[g_ka]
-    g_kx: i64 = jnext[g_kb]
-    g_kc: i64 = jnext[g_kx]
-    g_kt3: i64 = sexpr(jo[g_ka], jl[g_ka])
-    # name=domain, pairs
-    nkp = 0
-    g_p: i64 = jo[g_kb]
-    g_pe: i64 = jo[g_kb] + jl[g_kb]
-    while g_p < g_pe
-      g_no: i64 = g_p
-      while src:byte(g_p) != 61
-        g_p = g_p + 1
-      kpa[nkp] = text(g_no, g_p - g_no)
-      g_p = g_p + 1
-      g_do: i64 = g_p
-      while src:byte(g_p) != 44
-        g_p = g_p + 1
-      kpd[nkp] = text(g_do, g_p - g_do)
-      nkp = nkp + 1
-      g_p = g_p + 1
-    kpsort()
-    g_kv: i64 = 3
-    if src:byte(jo[g_kc]) == 80 or src:byte(jo[g_kc]) == 69
-      g_kv = 1
-    if src:byte(jo[g_kc]) == 82 or src:byte(jo[g_kc]) == 88
-      g_kv = 2
-    if src:byte(jo[g_kc]) == 45
-      g_kv = 0
-    g_ksl: i64 = ikslot(g_kt3)
-    ikv[g_ksl] = g_kv
-    iksrch[g_ksl] = 1
-    if src:byte(jo[g_kx]) != 45 or jl[g_kx] != 1
-      ikcand[g_ksl] = sexpr(jo[g_kx], jl[g_kx])
-    g_ke = jnext[g_ke]
-g_cand = 0
-g_bc: i64 = 0
-g_ac: i64 = 0
-g_nw: i64 = 0
-g_c: i64 = jfirst[jget(g_comps, "components")]
-g_ncomp: i64 = 0
-while g_c != 0
-  cep = cep + 1
-  g_d: i64 = jfirst[jget(g_c, "doms")]
-  while g_d != 0
-    g_kt: i64 = text(jko[g_d], jkl[g_d])
-    dst[g_kt] = cep
-    dval[g_kt] = jtext(g_d)
-    g_d = jnext[g_d]
-  g_tj: i64 = jget(g_c, "term")
-  sep2 = sep2 + 1
-  subterms(sexpr(jo[g_tj], jl[g_tj]))
-  g_ncomp = g_ncomp + 1
-  g_c = jnext[g_c]
+    gkn:i64 = jval()
+    gke:i64 = jfirst[jget(gkn, "known")]
+    while gke != 0
+        gka:i64 = jfirst[gke]
+        gkb:i64 = jnext[gka]
+        gkxx:i64 = jnext[gkb]
+        gkc:i64 = jnext[gkxx]
+        gktthree:i64 = sexpr(jo[gka], jl[gka])
+        # name=domain, pairs
+        nkp = 0
+        gp:i64 = jo[gkb]
+        gpe:i64 = jo[gkb] + jl[gkb]
+        while gp < gpe
+            gno:i64 = gp
+            while src:byte(gp) != 61
+                gp = gp + 1
+            kpa[nkp] = text(gno, gp - gno)
+            gp = gp + 1
+            gdo:i64 = gp
+            while src:byte(gp) != 44
+                gp = gp + 1
+            kpd[nkp] = text(gdo, gp - gdo)
+            nkp = nkp + 1
+            gp = gp + 1
+        kpsort()
+        gkv:i64 = 3
+        if src:byte(jo[gkc]) == 80 or src:byte(jo[gkc]) == 69
+            gkv = 1
+        if src:byte(jo[gkc]) == 82 or src:byte(jo[gkc]) == 88
+            gkv = 2
+        if src:byte(jo[gkc]) == 45
+            gkv = 0
+        gksl:i64 = ikslot(gktthree)
+        ikv[gksl] = gkv
+        iksrch[gksl] = 1
+        if src:byte(jo[gkxx]) != 45 or jl[gkxx] != 1
+            ikcand[gksl] = sexpr(jo[gkxx], jl[gkxx])
+        gke = jnext[gke]
+gcand = 0
+gbc:i64 = 0
+gac:i64 = 0
+gnw:i64 = 0
+gc:i64 = jfirst[jget(gcomps, "components")]
+gncomp:i64 = 0
+while gc != 0
+    cep = cep + 1
+    gdx:i64 = jfirst[jget(gc, "doms")]
+    while gdx != 0
+        gkt:i64 = text(jko[gdx], jkl[gdx])
+        dst[gkt] = cep
+        dval[gkt] = jtext(gdx)
+        gdx = jnext[gdx]
+    gtj:i64 = jget(gc, "term")
+    septwo = septwo + 1
+    subterms(sexpr(jo[gtj], jl[gtj]))
+    gncomp = gncomp + 1
+    gc = jnext[gc]
 
 internnums()
-g_g: i64 = 1
-while g_g <= ngrp
-  searchgroup(g_g, "S")
-  g_g = g_g + 1
+gg:i64 = 1
+while gg <= ngrp
+    searchgroup(gg, "S")
+    gg = gg + 1
 
 # phase B: synth.py main's rewriting, component by component
-g_c = jfirst[jget(g_comps, "components")]
-while g_c != 0
-  cep = cep + 1
-  g_d = jfirst[jget(g_c, "doms")]
-  while g_d != 0
-    g_kt2: i64 = text(jko[g_d], jkl[g_d])
-    dst[g_kt2] = cep
-    dval[g_kt2] = jtext(g_d)
-    g_d = jnext[g_d]
-  g_tj2: i64 = jget(g_c, "term")
-  g_t0: i64 = sexpr(jo[g_tj2], jl[g_tj2])
-  nlog = 0
-  g_t2: i64 = rw(g_t0)
-  g_k: i64 = 0
-  while g_k < 3
-    g_t3: i64 = rw(g_t2)
-    if g_t3 == g_t2
-      g_k = 3
-    else
-      g_t2 = g_t3
-      g_k = g_k + 1
-  g_c1: i64 = cost(g_t0)
-  g_c2: i64 = cost(g_t2)
-  g_bc = g_bc + g_c1
-  g_ac = g_ac + g_c2
-  if g_c2 < g_c1
-    g_nw = g_nw + 1
-    g_site: i64 = jtext(jget(g_c, "site"))
-    g_st: str = src:sub(tofs[g_site], tofs[g_site] + tlen[g_site] - 1)
-    g_o1: i64 = ucost(g_t0)
-    g_o2: i64 = ucost(g_t2)
-    print("W\t" .. g_st .. "\t{g_c1}\t{g_c2}\t{g_o1}\t{g_o2}\t" .. show(g_t0) .. "\t" .. show(g_t2))
-    # the whole component, before against after, for the prover (the
-    # whole-component recheck synth.py's main makes before it keeps a rewrite)
-    print("Q\t\{\"family\": \"term\", \"id\": \"w{g_nw}\", \"site\": \"" .. g_st .. "\", \"rule\": \{\"lhs\": " .. jsonw(g_t0) .. ", \"rhs\": " .. jsonw(g_t2) .. ", \"premises\": []}}")
-    print("C\t" .. g_st .. "\t{chain(g_t0, g_t2)}")
-    g_li: i64 = 0
-    while g_li < nlog
-      print("L\t" .. g_st .. "\t" .. show(logf[g_li]) .. "\t" .. show(logt[g_li]))
-      g_li = g_li + 1
-  g_c = jnext[g_c]
+gc = jfirst[jget(gcomps, "components")]
+while gc != 0
+    cep = cep + 1
+    gdx = jfirst[jget(gc, "doms")]
+    while gdx != 0
+        gkttwo:i64 = text(jko[gdx], jkl[gdx])
+        dst[gkttwo] = cep
+        dval[gkttwo] = jtext(gdx)
+        gdx = jnext[gdx]
+    gtjtwo:i64 = jget(gc, "term")
+    gtzero:i64 = sexpr(jo[gtjtwo], jl[gtjtwo])
+    nlog = 0
+    gttwo:i64 = rw(gtzero)
+    gkx:i64 = 0
+    while gkx < 3
+        gtthree:i64 = rw(gttwo)
+        if gtthree == gttwo
+            gkx = 3
+        else
+            gttwo = gtthree
+            gkx = gkx + 1
+    gcone:i64 = cost(gtzero)
+    gctwo:i64 = cost(gttwo)
+    gbc = gbc + gcone
+    gac = gac + gctwo
+    if gctwo < gcone
+        gnw = gnw + 1
+        gsite:i64 = jtext(jget(gc, "site"))
+        gst:str = src:sub(tofs[gsite], tofs[gsite] + tlen[gsite] - 1)
+        goonex:i64 = ucost(gtzero)
+        gotwo:i64 = ucost(gttwo)
+        print("W\t" .. gst .. "\t{gcone}\t{gctwo}\t{goonex}\t{gotwo}\t" .. show(gtzero) .. "\t" .. show(gttwo))
+        # the whole component, before against after, for the prover (the
+        # whole-component recheck synth.py's main makes before it keeps a rewrite)
+        print("Q\t\{\"family\": \"term\", \"id\": \"w{gnw}\", \"site\": \"" .. gst .. "\", \"rule\": \{\"lhs\": " .. jsonw(gtzero) .. ", \"rhs\": " .. jsonw(gttwo) .. ", \"premises\": []}}")
+        print("C\t" .. gst .. "\t{chain(gtzero, gttwo)}")
+        gli:i64 = 0
+        while gli < nlog
+            print("L\t" .. gst .. "\t" .. show(logf[gli]) .. "\t" .. show(logt[gli]))
+            gli = gli + 1
+    gc = jnext[gc]
 
-print("T components {g_ncomp} in_search {njob} outside {outside} libraries {ngrp} candidates {g_cand} pending {pending} rewritten {g_nw} cycles_before {g_bc} cycles_after {g_ac}")
+print("T components {gncomp} in_search {njob} outside {outside} libraries {ngrp} candidates {gcand} pending {pending} rewritten {gnw} cycles_before {gbc} cycles_after {gac}")
 0

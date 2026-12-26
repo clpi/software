@@ -76,5 +76,15 @@ sed '/^# --* main$/,$d' clear/replay.id > "$UNITS_ID"
 sed '/^# --* driver$/,$d' clear/idolfront_main.id >> "$UNITS_ID"
 cat clear/idolunits_main.id >> "$UNITS_ID"
 python3 clear/idolunits_check.py "$IDOL_BIN" "$UNITS_ID" "$IDOL_LIB" results/clear/idolunits_check.json > /dev/null
-rm -f "$PROVE_ID" "$STORE_ID" "$LEARN_ID" "$COMPLETE_ID" "$SYNTH_ID" "$FRONT_ID" "$UNITS_ID"
+# the C front end: preprocessor, parser, C lowering, collect_c, the C
+# constant tables and read types (cfront_main.id after the units program
+# cut at its driver), checked stage by stage against exact/units.py, and
+# all of comps.json from source
+CFRONT_ID="$(mktemp --suffix=.id)"
+sed '/^# --* main$/,$d' clear/replay.id > "$CFRONT_ID"
+sed '/^# --* driver$/,$d' clear/idolfront_main.id >> "$CFRONT_ID"
+sed '/^# --* driver$/,$d' clear/idolunits_main.id >> "$CFRONT_ID"
+cat clear/cfront_main.id >> "$CFRONT_ID"
+python3 clear/cfront_check.py "$IDOL_BIN" "$CFRONT_ID" "$IDOL_LIB" results/clear/cfront_check.json > /dev/null
+rm -f "$PROVE_ID" "$STORE_ID" "$LEARN_ID" "$COMPLETE_ID" "$SYNTH_ID" "$FRONT_ID" "$UNITS_ID" "$CFRONT_ID"
 tail -1 results/clear/replay.txt
