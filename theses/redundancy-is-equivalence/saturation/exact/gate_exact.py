@@ -389,7 +389,7 @@ def main(d):
     cl = os.path.join(d, "clear")
     gate("CLEAR (Idol-native): results present", all(os.path.exists(os.path.join(cl, f)) for f in
          ("replay.txt", "controls.json", "routes_check.json", "nf_check.json", "nf_fuzz.json", "prove_check.json",
-          "store_check.json", "learn_check.json", "complete_check.json", "synth_check.json", "synth_ref.txt", "idolfront_check.json", "idolunits_check.json", "comps.json",
+          "store_check.json", "learn_check.json", "complete_check.json", "synth_check.json", "synth_ref.txt", "idolfront_check.json", "idolunits_check.json", "cfront_check.json", "comps.json",
           "learn_steps.json", "compiler.txt")), "results/clear")
     if os.path.exists(os.path.join(cl, "replay.txt")) and os.path.exists(os.path.join(d, "store", "store_sealed.json")):
         line = open(os.path.join(cl, "replay.txt")).read().split()
@@ -503,6 +503,22 @@ def main(d):
              f"{U['comps_json_idol_rows_reproduced']}/{U['comps_json_idol_rows']} comps.json rows "
              f"(Idol {U['idol_seconds']} s, Python {U['python_seconds']} s); fuzz seed {Uf['seed']}: "
              f"{Uf['identical']}/{Uf['python_components']} identical over {Uf['files']} files, {Uf['python_tables']}")
+        X = json.load(open(os.path.join(cl, "cfront_check.json")))
+        Xt, Xa, Xr, Xc, Xf = X["tokens"], X["trees"], X["rows"], X["comps_json"], X["fuzz"]
+        gate("CLEAR: Idol's C front end preprocesses, parses, lowers and runs every C file as exact/units.py "
+             "does (gcc -E's tokens, pycparser's trees, CF's statements, every component with its domains, "
+             "the C constant tables), and every fuzzed file; all of comps.json is Idol's output from source",
+             X["ok"] and Xt["identical"] == Xt["files"] > 0 and Xa["identical"] == Xa["files"] > 0
+             and Xr["functions_lowered_identical"] == Xr["functions_lowered_python"] > 0
+             and Xr["components_identical"] == Xr["components_python"] == Xr["components_idol"] > 0
+             and Xr["c_table_log_same"] and Xc["reproduced"] == Xc["rows"] > 0 and Xf["ok"],
+             f"{Xt['files']} files: {Xt['items']} tokens, {Xa['items']} top-level trees, "
+             f"{Xr['functions_lowered_identical']}/{Xr['functions_lowered_python']} functions lowered identically, "
+             f"{Xr['components_identical']}/{Xr['components_python']} components ({Xr['components_c']} C) identical; "
+             f"{Xc['reproduced']}/{Xc['rows']} comps.json rows ({Xc['c_rows']} C); fuzz seed {Xf['seed']}: "
+             f"{Xf['rows']['components_identical']}/{Xf['rows']['components_python']} components over "
+             f"{Xf['files']} files, {Xf['tokens']['items']} tokens, "
+             f"{Xf['rows']['functions_lowered_identical']} functions")
     rw = os.path.join(d, "rewrite.json")
     if os.path.exists(rw):
         R = json.load(open(rw))

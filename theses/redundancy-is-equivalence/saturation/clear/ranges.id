@@ -9,533 +9,533 @@ bsg = {}
 bnl = {}
 bof = {}
 blm = {}
-nbig: i64 = 0
-bltop: i64 = 0
-BBASE: i64 = 1073741824
-BMASK: i64 = 1073741823
-MAXI: i64 = 9223372036854775807
-MINI: i64 = 0 - 9223372036854775807 - 1
+nbig:i64 = 0
+bltop:i64 = 0
+bbase:i64 = 1073741824
+bmask:i64 = 1073741823
+maxi:i64 = 9223372036854775807
+mini:i64 = 0 - 9223372036854775807 - 1
 
-bnew: i64 = (sg: i64, nl0: i64)
-  nbig = nbig + 1
-  bsg[nbig] = sg
-  bnl[nbig] = nl0
-  bof[nbig] = bltop
-  bltop = bltop + nl0
-  nbig
+bnew:i64 = (sg:i64, nlzero:i64)
+    nbig = nbig + 1
+    bsg[nbig] = sg
+    bnl[nbig] = nlzero
+    bof[nbig] = bltop
+    bltop = bltop + nlzero
+    nbig
 
 # drop high zero limbs; zero gets sign 0
-btrim: i64 = (h: i64)
-  while bnl[h] > 0 and blm[bof[h] + bnl[h] - 1] == 0
-    bnl[h] = bnl[h] - 1
-  if bnl[h] == 0
-    bsg[h] = 0
-  h
+btrim:i64 = (h:i64)
+    while bnl[h] > 0 and blm[bof[h] + bnl[h] - 1] == 0
+        bnl[h] = bnl[h] - 1
+    if bnl[h] == 0
+        bsg[h] = 0
+    h
 
-bi: i64 = (v: i64)
-  if v == 0
-    return bnew(0, 0)
-  sgn: i64 = 1
-  if v < 0
-    sgn = 0 - 1
-  if v == MINI
-    h0: i64 = bnew(sgn, 3)
-    blm[bof[h0]] = 0
-    blm[bof[h0] + 1] = 0
-    blm[bof[h0] + 2] = 8
-    return h0
-  mg: i64 = v
-  if v < 0
-    mg = 0 - v
-  h: i64 = bnew(sgn, 3)
-  k: i64 = 0
-  while k < 3
-    blm[bof[h] + k] = mg & BMASK
-    mg = mg >> 30
-    k = k + 1
-  btrim(h)
+bi:i64 = (v:i64)
+    if v == 0
+        return bnew(0, 0)
+    sgn:i64 = 1
+    if v < 0
+        sgn = 0 - 1
+    if v == mini
+        hzero:i64 = bnew(sgn, 3)
+        blm[bof[hzero]] = 0
+        blm[bof[hzero] + 1] = 0
+        blm[bof[hzero] + 2] = 8
+        return hzero
+    mg:i64 = v
+    if v < 0
+        mg = 0 - v
+    h:i64 = bnew(sgn, 3)
+    k:i64 = 0
+    while k < 3
+        blm[bof[h] + k] = mg & bmask
+        mg = mg >> 30
+        k = k + 1
+    btrim(h)
 
-bl_: i64 = (h: i64, k: i64)
-  if k >= bnl[h]
-    return 0
-  blm[bof[h] + k]
+blx:i64 = (h:i64, k:i64)
+    if k >= bnl[h]
+        return 0
+    blm[bof[h] + k]
 
-mcmp: i64 = (a: i64, b: i64)
-  if bnl[a] != bnl[b]
-    if bnl[a] < bnl[b]
-      return 0 - 1
-    return 1
-  k: i64 = bnl[a] - 1
-  while k >= 0
-    if blm[bof[a] + k] != blm[bof[b] + k]
-      if blm[bof[a] + k] < blm[bof[b] + k]
-        return 0 - 1
-      return 1
-    k = k - 1
-  0
+mcmp:i64 = (a:i64, b:i64)
+    if bnl[a] != bnl[b]
+        if bnl[a] < bnl[b]
+            return 0 - 1
+        return 1
+    k:i64 = bnl[a] - 1
+    while k >= 0
+        if blm[bof[a] + k] != blm[bof[b] + k]
+            if blm[bof[a] + k] < blm[bof[b] + k]
+                return 0 - 1
+            return 1
+        k = k - 1
+    0
 
-madd: i64 = (a: i64, b: i64, sgn: i64)
-  w: i64 = bnl[a]
-  if bnl[b] > w
-    w = bnl[b]
-  h: i64 = bnew(sgn, w + 1)
-  cy: i64 = 0
-  k: i64 = 0
-  while k <= w
-    s0: i64 = bl_(a, k) + bl_(b, k) + cy
-    blm[bof[h] + k] = s0 & BMASK
-    cy = s0 >> 30
-    k = k + 1
-  btrim(h)
+madd:i64 = (a:i64, b:i64, sgn:i64)
+    w:i64 = bnl[a]
+    if bnl[b] > w
+        w = bnl[b]
+    h:i64 = bnew(sgn, w + 1)
+    cy:i64 = 0
+    k:i64 = 0
+    while k <= w
+        szero:i64 = blx(a, k) + blx(b, k) + cy
+        blm[bof[h] + k] = szero & bmask
+        cy = szero >> 30
+        k = k + 1
+    btrim(h)
 
 # |a| - |b|, |a| >= |b|
-msub: i64 = (a: i64, b: i64, sgn: i64)
-  h: i64 = bnew(sgn, bnl[a])
-  bw: i64 = 0
-  k: i64 = 0
-  while k < bnl[a]
-    s0: i64 = bl_(a, k) - bl_(b, k) - bw
-    bw = 0
-    if s0 < 0
-      s0 = s0 + BBASE
-      bw = 1
-    blm[bof[h] + k] = s0
-    k = k + 1
-  btrim(h)
+msub:i64 = (a:i64, b:i64, sgn:i64)
+    h:i64 = bnew(sgn, bnl[a])
+    bw:i64 = 0
+    k:i64 = 0
+    while k < bnl[a]
+        szero:i64 = blx(a, k) - blx(b, k) - bw
+        bw = 0
+        if szero < 0
+            szero = szero + bbase
+            bw = 1
+        blm[bof[h] + k] = szero
+        k = k + 1
+    btrim(h)
 
-badd2: i64 = (a: i64, b: i64)
-  if bsg[a] == 0
-    return b
-  if bsg[b] == 0
-    return a
-  if bsg[a] == bsg[b]
-    return madd(a, b, bsg[a])
-  c: i64 = mcmp(a, b)
-  if c == 0
-    return bnew(0, 0)
-  if c > 0
-    return msub(a, b, bsg[a])
-  msub(b, a, bsg[b])
+baddtwo:i64 = (a:i64, b:i64)
+    if bsg[a] == 0
+        return b
+    if bsg[b] == 0
+        return a
+    if bsg[a] == bsg[b]
+        return madd(a, b, bsg[a])
+    c:i64 = mcmp(a, b)
+    if c == 0
+        return bnew(0, 0)
+    if c > 0
+        return msub(a, b, bsg[a])
+    msub(b, a, bsg[b])
 
-bneg2: i64 = (a: i64)
-  nbig = nbig + 1
-  bsg[nbig] = 0 - bsg[a]
-  bnl[nbig] = bnl[a]
-  bof[nbig] = bof[a]
-  nbig
+bnegtwo:i64 = (a:i64)
+    nbig = nbig + 1
+    bsg[nbig] = 0 - bsg[a]
+    bnl[nbig] = bnl[a]
+    bof[nbig] = bof[a]
+    nbig
 
-bsub2: i64 = (a: i64, b: i64)
-  badd2(a, bneg2(b))
+bsubtwo:i64 = (a:i64, b:i64)
+    baddtwo(a, bnegtwo(b))
 
-bmul2: i64 = (a: i64, b: i64)
-  if bsg[a] == 0 or bsg[b] == 0
-    return bnew(0, 0)
-  h: i64 = bnew(bsg[a] * bsg[b], bnl[a] + bnl[b] + 1)
-  k: i64 = 0
-  while k < bnl[a] + bnl[b] + 1
-    blm[bof[h] + k] = 0
-    k = k + 1
-  i: i64 = 0
-  while i < bnl[a]
-    cy: i64 = 0
-    j: i64 = 0
-    while j < bnl[b]
-      s0: i64 = blm[bof[h] + i + j] + blm[bof[a] + i] * blm[bof[b] + j] + cy
-      blm[bof[h] + i + j] = s0 & BMASK
-      cy = s0 >> 30
-      j = j + 1
-    q: i64 = i + bnl[b]
-    while cy != 0
-      s1: i64 = blm[bof[h] + q] + cy
-      blm[bof[h] + q] = s1 & BMASK
-      cy = s1 >> 30
-      q = q + 1
-    i = i + 1
-  btrim(h)
+bmultwo:i64 = (a:i64, b:i64)
+    if bsg[a] == 0 or bsg[b] == 0
+        return bnew(0, 0)
+    h:i64 = bnew(bsg[a] * bsg[b], bnl[a] + bnl[b] + 1)
+    k:i64 = 0
+    while k < bnl[a] + bnl[b] + 1
+        blm[bof[h] + k] = 0
+        k = k + 1
+    i:i64 = 0
+    while i < bnl[a]
+        cy:i64 = 0
+        j:i64 = 0
+        while j < bnl[b]
+            szero:i64 = blm[bof[h] + i + j] + blm[bof[a] + i] * blm[bof[b] + j] + cy
+            blm[bof[h] + i + j] = szero & bmask
+            cy = szero >> 30
+            j = j + 1
+        q:i64 = i + bnl[b]
+        while cy != 0
+            sone:i64 = blm[bof[h] + q] + cy
+            blm[bof[h] + q] = sone & bmask
+            cy = sone >> 30
+            q = q + 1
+        i = i + 1
+    btrim(h)
 
-bcmp2: i64 = (a: i64, b: i64)
-  if bsg[a] != bsg[b]
-    if bsg[a] < bsg[b]
-      return 0 - 1
-    return 1
-  if bsg[a] == 0
-    return 0
-  c: i64 = mcmp(a, b)
-  if bsg[a] < 0
-    return 0 - c
-  c
+bcmptwo:i64 = (a:i64, b:i64)
+    if bsg[a] != bsg[b]
+        if bsg[a] < bsg[b]
+            return 0 - 1
+        return 1
+    if bsg[a] == 0
+        return 0
+    c:i64 = mcmp(a, b)
+    if bsg[a] < 0
+        return 0 - c
+    c
 
 # |a| plus one, as a new magnitude with sign sgn
-minc: i64 = (a: i64, sgn: i64)
-  one: i64 = bi(1)
-  madd(a, one, sgn)
+minc:i64 = (a:i64, sgn:i64)
+    one:i64 = bi(1)
+    madd(a, one, sgn)
 
 # floor(a / m) for 0 < m (an i64)
-bfdiv: i64 = (a: i64, m: i64)
-  if bsg[a] == 0
-    return a
-  h: i64 = bnew(bsg[a], bnl[a])
-  rm: i64 = 0
-  k: i64 = bnl[a] - 1
-  while k >= 0
-    lv: i64 = blm[bof[a] + k]
-    qv: i64 = 0
-    bt: i64 = 29
-    while bt >= 0
-      big: i64 = 0
-      if rm >= 4611686018427387904
-        big = 1
-      rm = rm + rm + ((lv >> bt) & 1)
-      qv = qv + qv
-      if big == 1 or rm >= m
-        rm = rm - m
-        qv = qv + 1
-      bt = bt - 1
-    blm[bof[h] + k] = qv
-    k = k - 1
-  q: i64 = btrim(h)
-  if bsg[a] < 0 and rm != 0
-    if bsg[q] == 0
-      return bi(0 - 1)
-    return minc(q, 0 - 1)
-  if bsg[a] < 0 and bsg[q] == 0
-    return bnew(0, 0)
-  q
+bfdiv:i64 = (a:i64, m:i64)
+    if bsg[a] == 0
+        return a
+    h:i64 = bnew(bsg[a], bnl[a])
+    rm:i64 = 0
+    k:i64 = bnl[a] - 1
+    while k >= 0
+        lv:i64 = blm[bof[a] + k]
+        qv:i64 = 0
+        bt:i64 = 29
+        while bt >= 0
+            big:i64 = 0
+            if rm >= 4611686018427387904
+                big = 1
+            rm = rm + rm + ((lv >> bt) & 1)
+            qv = qv + qv
+            if big == 1 or rm >= m
+                rm = rm - m
+                qv = qv + 1
+            bt = bt - 1
+        blm[bof[h] + k] = qv
+        k = k - 1
+    q:i64 = btrim(h)
+    if bsg[a] < 0 and rm != 0
+        if bsg[q] == 0
+            return bi(0 - 1)
+        return minc(q, 0 - 1)
+    if bsg[a] < 0 and bsg[q] == 0
+        return bnew(0, 0)
+    q
 
 # floor(a / 2^s), 0 <= s < 64
-bfshr: i64 = (a: i64, s: i64)
-  if bsg[a] == 0 or s == 0
-    return a
-  ls: i64 = s // 30
-  bs: i64 = s % 30
-  lost: i64 = 0
-  k: i64 = 0
-  while k < ls
-    if bl_(a, k) != 0
-      lost = 1
-    k = k + 1
-  if (bl_(a, ls) & ((1 << bs) - 1)) != 0
-    lost = 1
-  w: i64 = bnl[a] - ls
-  if w <= 0
-    if bsg[a] < 0
-      return bi(0 - 1)
-    return bnew(0, 0)
-  h: i64 = bnew(bsg[a], w)
-  k = 0
-  while k < w
-    lo0: i64 = bl_(a, k + ls) >> bs
-    hi0: i64 = (bl_(a, k + ls + 1) << (30 - bs)) & BMASK
-    if bs == 0
-      hi0 = 0
-    blm[bof[h] + k] = lo0 | hi0
-    k = k + 1
-  q: i64 = btrim(h)
-  if bsg[a] < 0 and lost == 1
-    if bsg[q] == 0
-      return bi(0 - 1)
-    return minc(q, 0 - 1)
-  if bsg[a] < 0 and bsg[q] == 0
-    return bnew(0, 0)
-  q
+bfshr:i64 = (a:i64, s:i64)
+    if bsg[a] == 0 or s == 0
+        return a
+    ls:i64 = s // 30
+    bs:i64 = s % 30
+    lost:i64 = 0
+    k:i64 = 0
+    while k < ls
+        if blx(a, k) != 0
+            lost = 1
+        k = k + 1
+    if (blx(a, ls) & ((1 << bs) - 1)) != 0
+        lost = 1
+    w:i64 = bnl[a] - ls
+    if w <= 0
+        if bsg[a] < 0
+            return bi(0 - 1)
+        return bnew(0, 0)
+    h:i64 = bnew(bsg[a], w)
+    k = 0
+    while k < w
+        lozero:i64 = blx(a, k + ls) >> bs
+        hizero:i64 = (blx(a, k + ls + 1) << (30 - bs)) & bmask
+        if bs == 0
+            hizero = 0
+        blm[bof[h] + k] = lozero | hizero
+        k = k + 1
+    q:i64 = btrim(h)
+    if bsg[a] < 0 and lost == 1
+        if bsg[q] == 0
+            return bi(0 - 1)
+        return minc(q, 0 - 1)
+    if bsg[a] < 0 and bsg[q] == 0
+        return bnew(0, 0)
+    q
 
-bbits1: i64 = (v: i64)
-  n0: i64 = 0
-  while v > 0
-    n0 = n0 + 1
-    v = v >> 1
-  n0
+bbitsone:i64 = (v:i64)
+    nzero:i64 = 0
+    while v > 0
+        nzero = nzero + 1
+        v = v >> 1
+    nzero
 
 # bit length of a >= 0
-bbitlen: i64 = (a: i64)
-  if bsg[a] == 0
-    return 0
-  (bnl[a] - 1) * 30 + bbits1(blm[bof[a] + bnl[a] - 1])
+bbitlen:i64 = (a:i64)
+    if bsg[a] == 0
+        return 0
+    (bnl[a] - 1) * 30 + bbitsone(blm[bof[a] + bnl[a] - 1])
 
 # 2^k - 1
-bmask2: i64 = (k: i64)
-  if k == 0
-    return bnew(0, 0)
-  w: i64 = k // 30 + 1
-  h: i64 = bnew(1, w)
-  j: i64 = 0
-  while j < w
-    blm[bof[h] + j] = 0
-    j = j + 1
-  blm[bof[h] + k // 30] = 1 << (k % 30)
-  bsub2(btrim(h), bi(1))
+bmasktwo:i64 = (k:i64)
+    if k == 0
+        return bnew(0, 0)
+    w:i64 = k // 30 + 1
+    h:i64 = bnew(1, w)
+    j:i64 = 0
+    while j < w
+        blm[bof[h] + j] = 0
+        j = j + 1
+    blm[bof[h] + k // 30] = 1 << (k % 30)
+    bsubtwo(btrim(h), bi(1))
 
 # within i64
-bfits: i64 = (a: i64)
-  if bnl[a] <= 2
-    return 1
-  if bnl[a] > 3
-    return 0
-  tp: i64 = blm[bof[a] + 2]
-  if tp < 8
-    return 1
-  if tp == 8 and bsg[a] < 0 and blm[bof[a]] == 0 and blm[bof[a] + 1] == 0
-    return 1
-  0
+bfits:i64 = (a:i64)
+    if bnl[a] <= 2
+        return 1
+    if bnl[a] > 3
+        return 0
+    tp:i64 = blm[bof[a] + 2]
+    if tp < 8
+        return 1
+    if tp == 8 and bsg[a] < 0 and blm[bof[a]] == 0 and blm[bof[a] + 1] == 0
+        return 1
+    0
 
-btoi: i64 = (a: i64)
-  if bsg[a] == 0
-    return 0
-  if bnl[a] == 3 and blm[bof[a] + 2] == 8
-    return MINI
-  v: i64 = 0
-  k: i64 = bnl[a] - 1
-  while k >= 0
-    v = (v << 30) | blm[bof[a] + k]
-    k = k - 1
-  if bsg[a] < 0
-    return 0 - v
-  v
+btoi:i64 = (a:i64)
+    if bsg[a] == 0
+        return 0
+    if bnl[a] == 3 and blm[bof[a] + 2] == 8
+        return mini
+    v:i64 = 0
+    k:i64 = bnl[a] - 1
+    while k >= 0
+        v = (v << 30) | blm[bof[a] + k]
+        k = k - 1
+    if bsg[a] < 0
+        return 0 - v
+    v
 
 # a numeric text's exact value (literals can pass 64 bits), cached
 blitc = {}
 
-blit: i64 = (t: i64)
-  if blitc[t] != 0
-    return blitc[t]
-  o: i64 = tofs[t]
-  e: i64 = o + tlen[t]
-  ng: i64 = 0
-  while o < e and src:byte(o) == 45
-    ng = 1 - ng
-    o = o + 1
-  ten: i64 = bi(10)
-  acc: i64 = bnew(0, 0)
-  while o < e
-    acc = badd2(bmul2(acc, ten), bi(src:byte(o) - 48))
-    o = o + 1
-  if ng == 1
-    acc = bneg2(acc)
-  blitc[t] = acc
-  acc
+blit:i64 = (t:i64)
+    if blitc[t] != 0
+        return blitc[t]
+    o:i64 = tofs[t]
+    e:i64 = o + tlen[t]
+    ng:i64 = 0
+    while o < e and src:byte(o) == 45
+        ng = 1 - ng
+        o = o + 1
+    ten:i64 = bi(10)
+    acc:i64 = bnew(0, 0)
+    while o < e
+        acc = baddtwo(bmultwo(acc, ten), bi(src:byte(o) - 48))
+        o = o + 1
+    if ng == 1
+        acc = bnegtwo(acc)
+    blitc[t] = acc
+    acc
 
 # floor(a / m) for 0 < m, both big
-bfdivb: i64 = (a: i64, m: i64)
-  if bfits(m) == 1
-    return bfdiv(a, btoi(m))
-  if bsg[a] == 0
-    return a
-  h: i64 = bnew(bsg[a], bnl[a])
-  rmb: i64 = bnew(0, 0)
-  one: i64 = bi(1)
-  k: i64 = bnl[a] - 1
-  while k >= 0
-    lv: i64 = blm[bof[a] + k]
-    qv: i64 = 0
-    bt: i64 = 29
-    while bt >= 0
-      rmb = madd(rmb, rmb, 1)
-      if ((lv >> bt) & 1) == 1
-        rmb = madd(rmb, one, 1)
-      qv = qv + qv
-      if mcmp(rmb, m) >= 0
-        rmb = msub(rmb, m, 1)
-        qv = qv + 1
-      bt = bt - 1
-    blm[bof[h] + k] = qv
-    k = k - 1
-  q: i64 = btrim(h)
-  if bsg[a] < 0 and bsg[rmb] != 0
-    if bsg[q] == 0
-      return bi(0 - 1)
-    return minc(q, 0 - 1)
-  if bsg[a] < 0 and bsg[q] == 0
-    return bnew(0, 0)
-  q
+bfdivb:i64 = (a:i64, m:i64)
+    if bfits(m) == 1
+        return bfdiv(a, btoi(m))
+    if bsg[a] == 0
+        return a
+    h:i64 = bnew(bsg[a], bnl[a])
+    rmb:i64 = bnew(0, 0)
+    one:i64 = bi(1)
+    k:i64 = bnl[a] - 1
+    while k >= 0
+        lv:i64 = blm[bof[a] + k]
+        qv:i64 = 0
+        bt:i64 = 29
+        while bt >= 0
+            rmb = madd(rmb, rmb, 1)
+            if ((lv >> bt) & 1) == 1
+                rmb = madd(rmb, one, 1)
+            qv = qv + qv
+            if mcmp(rmb, m) >= 0
+                rmb = msub(rmb, m, 1)
+                qv = qv + 1
+            bt = bt - 1
+        blm[bof[h] + k] = qv
+        k = k - 1
+    q:i64 = btrim(h)
+    if bsg[a] < 0 and bsg[rmb] != 0
+        if bsg[q] == 0
+            return bi(0 - 1)
+        return minc(q, 0 - 1)
+    if bsg[a] < 0 and bsg[q] == 0
+        return bnew(0, 0)
+    q
 
 # ------------------------------------------------------------ ranges
 # zrange of exact/nf.py on a subterm whose variables are read through
 # their domains (exact/synth.py masked_inputs): sets zl, zh (big integers)
 # and zk (1 when bounded)
 dmap = {}
-zl: i64 = 0
-zh: i64 = 0
-zk: i64 = 0
-T_pymod: i64 = 0
-T_pydiv: i64 = 0
-T_pyshr: i64 = 0
-T_pyite: i64 = 0
-T_cmp1: i64 = 0
-T_cmp2: i64 = 0
-T_cmp3: i64 = 0
-T_cmp4: i64 = 0
-T_cmp5: i64 = 0
-T_cmp6: i64 = 0
+zl:i64 = 0
+zh:i64 = 0
+zk:i64 = 0
+tpymod:i64 = 0
+tpydiv:i64 = 0
+tpyshr:i64 = 0
+tpyite:i64 = 0
+tcmpone:i64 = 0
+tcmptwo:i64 = 0
+tcmpthree:i64 = 0
+tcmpfour:i64 = 0
+tcmpfive:i64 = 0
+tcmpsix:i64 = 0
 
-zset: i64 = (lo0: i64, hi0: i64)
-  zl = lo0
-  zh = hi0
-  zk = 1
-  0
+zset:i64 = (lozero:i64, hizero:i64)
+    zl = lozero
+    zh = hizero
+    zk = 1
+    0
 
-zr2: i64 = (n: i64)
-  zk = 0
-  if nk[n] == 0
-    if isnum(n) == 1
-      return zset(blit(nop[n]), blit(nop[n]))
-    dm: i64 = dmap[nop[n]]
-    if dm == 1
-      return zset(bi(0), bi(255))
-    if dm == 2
-      return zset(bi(0), bi(65535))
-    if dm == 3
-      return zset(bi(0), bi(4294967295))
-    if dm == 4
-      return zset(bi(0), bi(MAXI))
-    if dm == 5
-      return zset(bi(0 - 128), bi(127))
-    if dm == 6
-      return zset(bi(0 - 32768), bi(32767))
-    if dm == 7
-      return zset(bi(0 - 2147483648), bi(2147483647))
-    return zset(bi(MINI), bi(MAXI))
-  h: i64 = nop[n]
-  if (h == T_add or h == T_sub or h == T_mul) and nk[n] == 2
-    zr2(kid(n, 0))
-    if zk == 0
-      return 0
-    a0: i64 = zl
-    a1: i64 = zh
-    zr2(kid(n, 1))
-    if zk == 0
-      return 0
-    c0: i64 = zl
-    c1: i64 = zh
-    if h == T_add
-      return zset(badd2(a0, c0), badd2(a1, c1))
-    if h == T_sub
-      return zset(bsub2(a0, c1), bsub2(a1, c0))
-    p1: i64 = bmul2(a0, c0)
-    p2: i64 = bmul2(a0, c1)
-    p3: i64 = bmul2(a1, c0)
-    p4: i64 = bmul2(a1, c1)
-    mn: i64 = p1
-    mx: i64 = p1
-    if bcmp2(p2, mn) < 0
-      mn = p2
-    if bcmp2(p3, mn) < 0
-      mn = p3
-    if bcmp2(p4, mn) < 0
-      mn = p4
-    if bcmp2(p2, mx) > 0
-      mx = p2
-    if bcmp2(p3, mx) > 0
-      mx = p3
-    if bcmp2(p4, mx) > 0
-      mx = p4
-    return zset(mn, mx)
-  if h == T_neg and nk[n] == 1
-    zr2(kid(n, 0))
-    if zk == 0
-      return 0
-    return zset(bneg2(zh), bneg2(zl))
-  if h == T_not and nk[n] == 1
-    zr2(kid(n, 0))
-    if zk == 0
-      return 0
-    m1: i64 = bi(0 - 1)
-    return zset(badd2(bneg2(zh), m1), badd2(bneg2(zl), m1))
-  if (h == T_mod or h == T_div or h == T_pymod or h == T_pydiv) and nk[n] == 2 and isnum(kid(n, 1)) == 1 and bsg[blit(nop[kid(n, 1)])] > 0
-    mv: i64 = blit(nop[kid(n, 1)])
-    if h == T_mod or h == T_pymod
-      return zset(bi(0), bsub2(mv, bi(1)))
-    zr2(kid(n, 0))
-    if zk == 0
-      return 0
-    return zset(bfdivb(zl, mv), bfdivb(zh, mv))
-  if (h == T_shr or h == T_pyshr) and nk[n] == 2 and isnum(kid(n, 1)) == 1 and bsg[blit(nop[kid(n, 1)])] >= 0 and bcmp2(blit(nop[kid(n, 1)]), bi(64)) < 0
-    sv: i64 = btoi(blit(nop[kid(n, 1)]))
-    zr2(kid(n, 0))
-    if zk == 0
-      return 0
-    return zset(bfshr(zl, sv), bfshr(zh, sv))
-  if h == T_and and nk[n] == 2
-    if isnum(kid(n, 1)) == 1 and bsg[blit(nop[kid(n, 1)])] >= 0
-      return zset(bi(0), blit(nop[kid(n, 1)]))
-    if isnum(kid(n, 0)) == 1 and bsg[blit(nop[kid(n, 0)])] >= 0
-      return zset(bi(0), blit(nop[kid(n, 0)]))
-  if (h == T_and or h == T_or or h == T_xor) and nk[n] == 2
-    zr2(kid(n, 0))
-    if zk == 0
-      return 0
-    a0b: i64 = zl
-    a1b: i64 = zh
-    zr2(kid(n, 1))
-    if zk == 0
-      return 0
-    if bsg[a0b] < 0 or bsg[zl] < 0
-      zk = 0
-      return 0
-    if h == T_and
-      if bcmp2(a1b, zh) < 0
-        return zset(bi(0), a1b)
-      return zset(bi(0), zh)
-    mxb: i64 = a1b
-    if bcmp2(zh, mxb) > 0
-      mxb = zh
-    return zset(bi(0), bmask2(bbitlen(mxb)))
-  if h == T_cmp1 or h == T_cmp2 or h == T_cmp3 or h == T_cmp4 or h == T_cmp5 or h == T_cmp6
-    return zset(bi(0), bi(1))
-  if h == T_pyite and nk[n] == 3
-    zr2(kid(n, 1))
-    if zk == 0
-      return 0
-    a0c: i64 = zl
-    a1c: i64 = zh
-    zr2(kid(n, 2))
-    if zk == 0
-      return 0
-    if bcmp2(a0c, zl) < 0
-      zl = a0c
-    if bcmp2(a1c, zh) > 0
-      zh = a1c
-    return 0
-  zk = 0
-  0
+zrtwo:i64 = (n:i64)
+    zk = 0
+    if nk[n] == 0
+        if isnum(n) == 1
+            return zset(blit(nop[n]), blit(nop[n]))
+        dm:i64 = dmap[nop[n]]
+        if dm == 1
+            return zset(bi(0), bi(255))
+        if dm == 2
+            return zset(bi(0), bi(65535))
+        if dm == 3
+            return zset(bi(0), bi(4294967295))
+        if dm == 4
+            return zset(bi(0), bi(maxi))
+        if dm == 5
+            return zset(bi(0 - 128), bi(127))
+        if dm == 6
+            return zset(bi(0 - 32768), bi(32767))
+        if dm == 7
+            return zset(bi(0 - 2147483648), bi(2147483647))
+        return zset(bi(mini), bi(maxi))
+    h:i64 = nop[n]
+    if (h == tadd or h == tsub or h == tmul) and nk[n] == 2
+        zrtwo(kid(n, 0))
+        if zk == 0
+            return 0
+        azero:i64 = zl
+        aone:i64 = zh
+        zrtwo(kid(n, 1))
+        if zk == 0
+            return 0
+        czero:i64 = zl
+        cone:i64 = zh
+        if h == tadd
+            return zset(baddtwo(azero, czero), baddtwo(aone, cone))
+        if h == tsub
+            return zset(bsubtwo(azero, cone), bsubtwo(aone, czero))
+        pone:i64 = bmultwo(azero, czero)
+        ptwo:i64 = bmultwo(azero, cone)
+        pthree:i64 = bmultwo(aone, czero)
+        pfour:i64 = bmultwo(aone, cone)
+        mn:i64 = pone
+        mx:i64 = pone
+        if bcmptwo(ptwo, mn) < 0
+            mn = ptwo
+        if bcmptwo(pthree, mn) < 0
+            mn = pthree
+        if bcmptwo(pfour, mn) < 0
+            mn = pfour
+        if bcmptwo(ptwo, mx) > 0
+            mx = ptwo
+        if bcmptwo(pthree, mx) > 0
+            mx = pthree
+        if bcmptwo(pfour, mx) > 0
+            mx = pfour
+        return zset(mn, mx)
+    if h == tneg and nk[n] == 1
+        zrtwo(kid(n, 0))
+        if zk == 0
+            return 0
+        return zset(bnegtwo(zh), bnegtwo(zl))
+    if h == tnot and nk[n] == 1
+        zrtwo(kid(n, 0))
+        if zk == 0
+            return 0
+        mone:i64 = bi(0 - 1)
+        return zset(baddtwo(bnegtwo(zh), mone), baddtwo(bnegtwo(zl), mone))
+    if (h == tmod or h == tdiv or h == tpymod or h == tpydiv) and nk[n] == 2 and isnum(kid(n, 1)) == 1 and bsg[blit(nop[kid(n, 1)])] > 0
+        mv:i64 = blit(nop[kid(n, 1)])
+        if h == tmod or h == tpymod
+            return zset(bi(0), bsubtwo(mv, bi(1)))
+        zrtwo(kid(n, 0))
+        if zk == 0
+            return 0
+        return zset(bfdivb(zl, mv), bfdivb(zh, mv))
+    if (h == tshr or h == tpyshr) and nk[n] == 2 and isnum(kid(n, 1)) == 1 and bsg[blit(nop[kid(n, 1)])] >= 0 and bcmptwo(blit(nop[kid(n, 1)]), bi(64)) < 0
+        sv:i64 = btoi(blit(nop[kid(n, 1)]))
+        zrtwo(kid(n, 0))
+        if zk == 0
+            return 0
+        return zset(bfshr(zl, sv), bfshr(zh, sv))
+    if h == tand and nk[n] == 2
+        if isnum(kid(n, 1)) == 1 and bsg[blit(nop[kid(n, 1)])] >= 0
+            return zset(bi(0), blit(nop[kid(n, 1)]))
+        if isnum(kid(n, 0)) == 1 and bsg[blit(nop[kid(n, 0)])] >= 0
+            return zset(bi(0), blit(nop[kid(n, 0)]))
+    if (h == tand or h == tor or h == txor) and nk[n] == 2
+        zrtwo(kid(n, 0))
+        if zk == 0
+            return 0
+        azerob:i64 = zl
+        aoneb:i64 = zh
+        zrtwo(kid(n, 1))
+        if zk == 0
+            return 0
+        if bsg[azerob] < 0 or bsg[zl] < 0
+            zk = 0
+            return 0
+        if h == tand
+            if bcmptwo(aoneb, zh) < 0
+                return zset(bi(0), aoneb)
+            return zset(bi(0), zh)
+        mxb:i64 = aoneb
+        if bcmptwo(zh, mxb) > 0
+            mxb = zh
+        return zset(bi(0), bmasktwo(bbitlen(mxb)))
+    if h == tcmpone or h == tcmptwo or h == tcmpthree or h == tcmpfour or h == tcmpfive or h == tcmpsix
+        return zset(bi(0), bi(1))
+    if h == tpyite and nk[n] == 3
+        zrtwo(kid(n, 1))
+        if zk == 0
+            return 0
+        azeroc:i64 = zl
+        aonec:i64 = zh
+        zrtwo(kid(n, 2))
+        if zk == 0
+            return 0
+        if bcmptwo(azeroc, zl) < 0
+            zl = azeroc
+        if bcmptwo(aonec, zh) > 0
+            zh = aonec
+        return 0
+    zk = 0
+    0
 
 # the range premise (range h lo top) for the hole's binding
-rangeok: i64 = (piece: i64, lo0: i64, top: i64)
-  zr2(piece)
-  if zk == 0 or bfits(zl) == 0 or bfits(zh) == 0
-    return 0
-  if lo0 <= btoi(zl) and btoi(zh) <= top
-    return 1
-  0
+rangeok:i64 = (piece:i64, lozero:i64, top:i64)
+    zrtwo(piece)
+    if zk == 0 or bfits(zl) == 0 or bfits(zh) == 0
+        return 0
+    if lozero <= btoi(zl) and btoi(zh) <= top
+        return 1
+    0
 
 # a domain's code, by its text
-domcode: i64 = (t: i64)
-  d: str = src:sub(tofs[t], tofs[t] + tlen[t] - 1)
-  if d == "u8"
-    return 1
-  if d == "u16"
-    return 2
-  if d == "u32"
-    return 3
-  if d == "u63"
-    return 4
-  if d == "i8"
-    return 5
-  if d == "i16"
-    return 6
-  if d == "i32"
-    return 7
-  0
+domcode:i64 = (t:i64)
+    d:str = src:sub(tofs[t], tofs[t] + tlen[t] - 1)
+    if d == "u8"
+        return 1
+    if d == "u16"
+        return 2
+    if d == "u32"
+        return 3
+    if d == "u63"
+        return 4
+    if d == "i8"
+        return 5
+    if d == "i16"
+        return 6
+    if d == "i32"
+        return 7
+    0
 
 # read a JSON object of variable domains into dmap (on 1), or clear it (on 0)
-setdoms: i64 = (dj: i64, on: i64)
-  if dj == 0
-    return 0
-  c: i64 = jfirst[dj]
-  while c != 0
-    if on == 1
-      dmap[text(jko[c], jkl[c])] = domcode(jtext(c))
-    else
-      dmap[text(jko[c], jkl[c])] = 0
-    c = jnext[c]
-  0
+setdoms:i64 = (dj:i64, on:i64)
+    if dj == 0
+        return 0
+    c:i64 = jfirst[dj]
+    while c != 0
+        if on == 1
+            dmap[text(jko[c], jkl[c])] = domcode(jtext(c))
+        else
+            dmap[text(jko[c], jkl[c])] = 0
+        c = jnext[c]
+    0
 

@@ -24,8 +24,8 @@
 # prints: components C steps S replayed R failed F range_refused N
 
 src = ""
-srclen: i64 = 0
-pos: i64 = 1
+srclen:i64 = 0
+pos:i64 = 1
 
 # ------------------------------------------------------------ text
 # every text (atom, operator, key) is a span of src, interned to an id;
@@ -34,146 +34,146 @@ tofs = {}
 tlen = {}
 th = {}
 ttab = {}
-tmask: i64 = 1048575
-nt: i64 = 0
+tmask:i64 = 1048575
+nt:i64 = 0
 tkind = {}
 tval = {}
 
-mix: i64 = (h: i64, b: i64)
-  (h ~ b) * 1099511628211
+mix:i64 = (h:i64, b:i64)
+    (h ~ b) * 1099511628211
 
 # a text made by vfresh lives in vbytes, at offsets from VBASE on: no
 # copy of src is made for it (fresh appends to src, copying all of it)
 vbytes = {}
-vlen: i64 = 0
-VBASE: i64 = 4611686018427387904
+vlen:i64 = 0
+vbase:i64 = 4611686018427387904
 
-tbyte: i64 = (i: i64)
-  if i >= VBASE
-    return vbytes[i - VBASE]
-  src:byte(i)
+tbyte:i64 = (i:i64)
+    if i >= vbase
+        return vbytes[i - vbase]
+    src:byte(i)
 
-same: i64 = (a: i64, al: i64, b: i64, bl: i64)
-  if al != bl
-    return 0
-  i: i64 = 0
-  while i < al
-    if tbyte(a + i) != tbyte(b + i)
-      return 0
-    i = i + 1
-  1
+same:i64 = (a:i64, al:i64, b:i64, bl:i64)
+    if al != bl
+        return 0
+    i:i64 = 0
+    while i < al
+        if tbyte(a + i) != tbyte(b + i)
+            return 0
+        i = i + 1
+    1
 
 # kind: 1 number, 2 term hole (?x), 3 constant hole ($x), 0 other
-classify: i64 = (t: i64)
-  o: i64 = tofs[t]
-  l: i64 = tlen[t]
-  c: i64 = tbyte(o)
-  if c == 63
-    return 2
-  if c == 36
-    return 3
-  i: i64 = o
-  while i < o + l and tbyte(i) == 45
-    i = i + 1
-  if i >= o + l
-    return 0
-  neg: i64 = i - o
-  v: i64 = 0
-  while i < o + l
-    d: i64 = tbyte(i)
-    if d < 48 or d > 57
-      return 0
-    v = v * 10 + d - 48
-    i = i + 1
-  if neg > 0
-    v = 0 - v
-  tval[t] = v
-  1
+classify:i64 = (t:i64)
+    o:i64 = tofs[t]
+    l:i64 = tlen[t]
+    c:i64 = tbyte(o)
+    if c == 63
+        return 2
+    if c == 36
+        return 3
+    i:i64 = o
+    while i < o + l and tbyte(i) == 45
+        i = i + 1
+    if i >= o + l
+        return 0
+    neg:i64 = i - o
+    v:i64 = 0
+    while i < o + l
+        d:i64 = tbyte(i)
+        if d < 48 or d > 57
+            return 0
+        v = v * 10 + d - 48
+        i = i + 1
+    if neg > 0
+        v = 0 - v
+    tval[t] = v
+    1
 
-text: i64 = (o: i64, l: i64)
-  h: i64 = 1469598103934665603
-  i: i64 = o
-  while i < o + l
-    h = mix(h, src:byte(i))
-    i = i + 1
-  s: i64 = h & tmask
-  while ttab[s + 1] != 0
-    t: i64 = ttab[s + 1]
-    if th[t] == h and same(tofs[t], tlen[t], o, l) == 1
-      return t
-    s = (s + 1) & tmask
-  nt = nt + 1
-  tofs[nt] = o
-  tlen[nt] = l
-  th[nt] = h
-  ttab[s + 1] = nt
-  tkind[nt] = classify(nt)
-  nt
+text:i64 = (o:i64, l:i64)
+    h:i64 = 1469598103934665603
+    i:i64 = o
+    while i < o + l
+        h = mix(h, tbyte(i))
+        i = i + 1
+    s:i64 = h & tmask
+    while ttab[s + 1] != 0
+        t:i64 = ttab[s + 1]
+        if th[t] == h and same(tofs[t], tlen[t], o, l) == 1
+            return t
+        s = (s + 1) & tmask
+    nt = nt + 1
+    tofs[nt] = o
+    tlen[nt] = l
+    th[nt] = h
+    ttab[s + 1] = nt
+    tkind[nt] = classify(nt)
+    nt
 
 # a text by value: found among the interned ones, or appended to src
-fresh: i64 = (s: str)
-  l: i64 = s:len()
-  h: i64 = 1469598103934665603
-  i: i64 = 1
-  while i <= l
-    h = mix(h, s:byte(i))
-    i = i + 1
-  q: i64 = h & tmask
-  while ttab[q + 1] != 0
-    t: i64 = ttab[q + 1]
-    if th[t] == h and tlen[t] == l and src:sub(tofs[t], tofs[t] + l - 1) == s
-      return t
-    q = (q + 1) & tmask
-  o: i64 = srclen + 1
-  src = src .. s
-  srclen = src:len()
-  text(o, l)
+fresh:i64 = (s:str)
+    l:i64 = s:len()
+    h:i64 = 1469598103934665603
+    i:i64 = 1
+    while i <= l
+        h = mix(h, s:byte(i))
+        i = i + 1
+    q:i64 = h & tmask
+    while ttab[q + 1] != 0
+        t:i64 = ttab[q + 1]
+        if th[t] == h and tlen[t] == l and src:sub(tofs[t], tofs[t] + l - 1) == s
+            return t
+        q = (q + 1) & tmask
+    o:i64 = srclen + 1
+    src = src .. s
+    srclen = src:len()
+    text(o, l)
 
 # fresh without touching src: the bytes go to vbytes
-vfresh: i64 = (s: str)
-  l: i64 = s:len()
-  h: i64 = 1469598103934665603
-  i: i64 = 1
-  while i <= l
-    h = mix(h, s:byte(i))
-    i = i + 1
-  q: i64 = h & tmask
-  while ttab[q + 1] != 0
-    t: i64 = ttab[q + 1]
-    if th[t] == h and tlen[t] == l
-      k: i64 = 0
-      ok: i64 = 1
-      while k < l and ok == 1
-        if tbyte(tofs[t] + k) != s:byte(k + 1)
-          ok = 0
-        k = k + 1
-      if ok == 1
-        return t
-    q = (q + 1) & tmask
-  o: i64 = VBASE + vlen
-  k2: i64 = 1
-  while k2 <= l
-    vbytes[vlen] = s:byte(k2)
-    vlen = vlen + 1
-    k2 = k2 + 1
-  nt = nt + 1
-  tofs[nt] = o
-  tlen[nt] = l
-  th[nt] = h
-  ttab[q + 1] = nt
-  tkind[nt] = classify(nt)
-  nt
+vfresh:i64 = (s:str)
+    l:i64 = s:len()
+    h:i64 = 1469598103934665603
+    i:i64 = 1
+    while i <= l
+        h = mix(h, s:byte(i))
+        i = i + 1
+    q:i64 = h & tmask
+    while ttab[q + 1] != 0
+        t:i64 = ttab[q + 1]
+        if th[t] == h and tlen[t] == l
+            k:i64 = 0
+            ok:i64 = 1
+            while k < l and ok == 1
+                if tbyte(tofs[t] + k) != s:byte(k + 1)
+                    ok = 0
+                k = k + 1
+            if ok == 1
+                return t
+        q = (q + 1) & tmask
+    o:i64 = vbase + vlen
+    ktwo:i64 = 1
+    while ktwo <= l
+        vbytes[vlen] = s:byte(ktwo)
+        vlen = vlen + 1
+        ktwo = ktwo + 1
+    nt = nt + 1
+    tofs[nt] = o
+    tlen[nt] = l
+    th[nt] = h
+    ttab[q + 1] = nt
+    tkind[nt] = classify(nt)
+    nt
 
 # a text as a string
-tstr: str = (t: i64)
-  if tofs[t] < VBASE
-    return src:sub(tofs[t], tofs[t] + tlen[t] - 1)
-  s0: str = ""
-  i: i64 = 0
-  while i < tlen[t]
-    s0 = s0 .. (vbytes[tofs[t] - VBASE + i]):char()
-    i = i + 1
-  s0
+tstr:str = (t:i64)
+    if tofs[t] < vbase
+        return src:sub(tofs[t], tofs[t] + tlen[t] - 1)
+    szero:str = ""
+    i:i64 = 0
+    while i < tlen[t]
+        szero = szero .. (vbytes[tofs[t] - vbase + i]):char()
+        i = i + 1
+    szero
 
 # ------------------------------------------------------------ terms
 # hash-consed: equal terms are the same node, so equality is one compare
@@ -181,242 +181,242 @@ nop = {}
 nk = {}
 nks = {}
 kflat = {}
-nkf: i64 = 0
+nkf:i64 = 0
 nh = {}
 ntab = {}
-nmask: i64 = 4194303
-nn: i64 = 0
+nmask:i64 = 4194303
+nn:i64 = 0
 stk = {}
-sp: i64 = 0
+sp:i64 = 0
 
-mk: i64 = (op: i64, base: i64, cnt: i64)
-  h: i64 = mix(1469598103934665603, op)
-  i: i64 = 0
-  while i < cnt
-    h = mix(h, stk[base + i])
-    i = i + 1
-  h = mix(h, cnt)
-  s: i64 = h & nmask
-  while ntab[s + 1] != 0
-    n: i64 = ntab[s + 1]
-    if nh[n] == h and nop[n] == op and nk[n] == cnt
-      ok: i64 = 1
-      j: i64 = 0
-      while j < cnt and ok == 1
-        if kflat[nks[n] + j] != stk[base + j]
-          ok = 0
+mk:i64 = (op:i64, base:i64, cnt:i64)
+    h:i64 = mix(1469598103934665603, op)
+    i:i64 = 0
+    while i < cnt
+        h = mix(h, stk[base + i])
+        i = i + 1
+    h = mix(h, cnt)
+    s:i64 = h & nmask
+    while ntab[s + 1] != 0
+        n:i64 = ntab[s + 1]
+        if nh[n] == h and nop[n] == op and nk[n] == cnt
+            ok:i64 = 1
+            j:i64 = 0
+            while j < cnt and ok == 1
+                if kflat[nks[n] + j] != stk[base + j]
+                    ok = 0
+                j = j + 1
+            if ok == 1
+                return n
+        s = (s + 1) & nmask
+    nn = nn + 1
+    nop[nn] = op
+    nk[nn] = cnt
+    nks[nn] = nkf
+    j:i64 = 0
+    while j < cnt
+        kflat[nkf] = stk[base + j]
+        nkf = nkf + 1
         j = j + 1
-      if ok == 1
-        return n
-    s = (s + 1) & nmask
-  nn = nn + 1
-  nop[nn] = op
-  nk[nn] = cnt
-  nks[nn] = nkf
-  j: i64 = 0
-  while j < cnt
-    kflat[nkf] = stk[base + j]
-    nkf = nkf + 1
-    j = j + 1
-  nh[nn] = h
-  ntab[s + 1] = nn
-  nn
+    nh[nn] = h
+    ntab[s + 1] = nn
+    nn
 
-atom: i64 = (t: i64)
-  mk(t, sp, 0)
+atom:i64 = (t:i64)
+    mk(t, sp, 0)
 
-kid: i64 = (n: i64, i: i64)
-  kflat[nks[n] + i]
+kid:i64 = (n:i64, i:i64)
+    kflat[nks[n] + i]
 
-push: i64 = (x: i64)
-  stk[sp] = x
-  sp = sp + 1
-  0
+push:i64 = (x:i64)
+    stk[sp] = x
+    sp = sp + 1
+    0
 
 # operator texts, interned once
-T_neg: i64 = 0
-T_not: i64 = 0
-T_add: i64 = 0
-T_mul: i64 = 0
-T_and: i64 = 0
-T_or: i64 = 0
-T_xor: i64 = 0
-T_sub: i64 = 0
-T_shl: i64 = 0
-T_shr: i64 = 0
-T_div: i64 = 0
-T_mod: i64 = 0
-T_idx: i64 = 0
-T_call: i64 = 0
-T_pycall: i64 = 0
-T_pyidx: i64 = 0
-T_lit: i64 = 0
-T_orient: i64 = 0
-T_term: i64 = 0
+tneg:i64 = 0
+tnot:i64 = 0
+tadd:i64 = 0
+tmul:i64 = 0
+tand:i64 = 0
+tor:i64 = 0
+txor:i64 = 0
+tsub:i64 = 0
+tshl:i64 = 0
+tshr:i64 = 0
+tdiv:i64 = 0
+tmod:i64 = 0
+tidxx:i64 = 0
+tcall:i64 = 0
+tpycall:i64 = 0
+tpyidx:i64 = 0
+tlit:i64 = 0
+torient:i64 = 0
+tterm:i64 = 0
 
-comm: i64 = (op: i64)
-  if op == T_add or op == T_mul or op == T_and or op == T_or or op == T_xor
-    return 1
-  0
+comm:i64 = (op:i64)
+    if op == tadd or op == tmul or op == tand or op == tor or op == txor
+        return 1
+    0
 
-isop: i64 = (op: i64)
-  if comm(op) == 1 or op == T_neg or op == T_not or op == T_sub
-    return 1
-  if op == T_shl or op == T_shr or op == T_div or op == T_mod
-    return 1
-  0
+isop:i64 = (op:i64)
+    if comm(op) == 1 or op == tneg or op == tnot or op == tsub
+        return 1
+    if op == tshl or op == tshr or op == tdiv or op == tmod
+        return 1
+    0
 
-callish: i64 = (op: i64)
-  if op == T_idx or op == T_call or op == T_pycall or op == T_pyidx
-    return 1
-  0
+callish:i64 = (op:i64)
+    if op == tidxx or op == tcall or op == tpycall or op == tpyidx
+        return 1
+    0
 
-isnum: i64 = (n: i64)
-  if nk[n] == 0 and tkind[nop[n]] == 1
-    return 1
-  0
+isnum:i64 = (n:i64)
+    if nk[n] == 0 and tkind[nop[n]] == 1
+        return 1
+    0
 
 # a number, or a rule's constant hole
-isconst: i64 = (n: i64)
-  if nk[n] == 0 and (tkind[nop[n]] == 1 or tkind[nop[n]] == 3)
-    return 1
-  0
+isconst:i64 = (n:i64)
+    if nk[n] == 0 and (tkind[nop[n]] == 1 or tkind[nop[n]] == 3)
+        return 1
+    0
 
 # ------------------------------------------------------------ cost
 # operators evaluated once shared subterms are computed once, each
 # weighted by its latency (multiply 3, divide and remainder 20)
 vis = {}
-epoch: i64 = 0
+epoch:i64 = 0
 
-costgo: i64 = (n: i64)
-  if nk[n] == 0 or vis[n] == epoch
-    return 0
-  vis[n] = epoch
-  c: i64 = 0
-  if isop(nop[n]) == 1
-    c = 1
-    if nop[n] == T_mul
-      c = 3
-    if nop[n] == T_div or nop[n] == T_mod
-      c = 20
-  i: i64 = 0
-  if callish(nop[n]) == 1
-    i = 1
-  while i < nk[n]
-    c = c + costgo(kid(n, i))
-    i = i + 1
-  c
+costgo:i64 = (n:i64)
+    if nk[n] == 0 or vis[n] == epoch
+        return 0
+    vis[n] = epoch
+    c:i64 = 0
+    if isop(nop[n]) == 1
+        c = 1
+        if nop[n] == tmul
+            c = 3
+        if nop[n] == tdiv or nop[n] == tmod
+            c = 20
+    i:i64 = 0
+    if callish(nop[n]) == 1
+        i = 1
+    while i < nk[n]
+        c = c + costgo(kid(n, i))
+        i = i + 1
+    c
 
-cost: i64 = (n: i64)
-  epoch = epoch + 1
-  costgo(n)
+cost:i64 = (n:i64)
+    epoch = epoch + 1
+    costgo(n)
 
 # ------------------------------------------------------------ orient
-orientnode: i64 = (n: i64)
-  if nk[n] == 2 and comm(nop[n]) == 1 and isconst(kid(n, 0)) == 1 and isconst(kid(n, 1)) == 0
-    b: i64 = sp
-    push(kid(n, 1))
-    push(kid(n, 0))
-    r: i64 = mk(nop[n], b, 2)
-    sp = b
-    return r
-  n
+orientnode:i64 = (n:i64)
+    if nk[n] == 2 and comm(nop[n]) == 1 and isconst(kid(n, 0)) == 1 and isconst(kid(n, 1)) == 0
+        b:i64 = sp
+        push(kid(n, 1))
+        push(kid(n, 0))
+        r:i64 = mk(nop[n], b, 2)
+        sp = b
+        return r
+    n
 
-orient: i64 = (n: i64)
-  if nk[n] == 0 or nop[n] == T_lit
-    return n
-  b: i64 = sp
-  i: i64 = 0
-  while i < nk[n]
-    if i == 0 and callish(nop[n]) == 1
-      push(kid(n, 0))
-    else
-      push(orient(kid(n, i)))
-    i = i + 1
-  r: i64 = mk(nop[n], b, nk[n])
-  sp = b
-  orientnode(r)
+orient:i64 = (n:i64)
+    if nk[n] == 0 or nop[n] == tlit
+        return n
+    b:i64 = sp
+    i:i64 = 0
+    while i < nk[n]
+        if i == 0 and callish(nop[n]) == 1
+            push(kid(n, 0))
+        else
+            push(orient(kid(n, i)))
+        i = i + 1
+    r:i64 = mk(nop[n], b, nk[n])
+    sp = b
+    orientnode(r)
 
 # the other order of a commutative node whose children are both non-constant
-swapped: i64 = (n: i64)
-  if nk[n] == 2 and comm(nop[n]) == 1 and kid(n, 0) != kid(n, 1) and isconst(kid(n, 1)) == 0
-    b: i64 = sp
-    push(kid(n, 1))
-    push(kid(n, 0))
-    r: i64 = mk(nop[n], b, 2)
-    sp = b
-    return r
-  0
+swapped:i64 = (n:i64)
+    if nk[n] == 2 and comm(nop[n]) == 1 and kid(n, 0) != kid(n, 1) and isconst(kid(n, 1)) == 0
+        b:i64 = sp
+        push(kid(n, 1))
+        push(kid(n, 0))
+        r:i64 = mk(nop[n], b, 2)
+        sp = b
+        return r
+    0
 
 # the subterm at a path (1-based child positions), and the term with it replaced
 pth = {}
-plen: i64 = 0
+plen:i64 = 0
 
-at: i64 = (n: i64)
-  i: i64 = 0
-  while i < plen
-    if pth[i] < 1 or pth[i] > nk[n]
-      return 0
-    n = kid(n, pth[i] - 1)
-    i = i + 1
-  n
+at:i64 = (n:i64)
+    i:i64 = 0
+    while i < plen
+        if pth[i] < 1 or pth[i] > nk[n]
+            return 0
+        n = kid(n, pth[i] - 1)
+        i = i + 1
+    n
 
-put: i64 = (n: i64, d: i64, x: i64)
-  if d == plen
-    return x
-  b: i64 = sp
-  i: i64 = 0
-  while i < nk[n]
-    if i == pth[d] - 1
-      push(put(kid(n, i), d + 1, x))
-    else
-      push(kid(n, i))
-    i = i + 1
-  r: i64 = mk(nop[n], b, nk[n])
-  sp = b
-  r
+put:i64 = (n:i64, d:i64, x:i64)
+    if d == plen
+        return x
+    b:i64 = sp
+    i:i64 = 0
+    while i < nk[n]
+        if i == pth[d] - 1
+            push(put(kid(n, i), d + 1, x))
+        else
+            push(kid(n, i))
+        i = i + 1
+    r:i64 = mk(nop[n], b, nk[n])
+    sp = b
+    r
 
 # ------------------------------------------------------------ s-expressions
-issep: i64 = (c: i64)
-  if c == 32 or c == 40 or c == 41 or c == 10 or c == 9
-    return 1
-  0
+issep:i64 = (c:i64)
+    if c == 32 or c == 40 or c == 41 or c == 10 or c == 9
+        return 1
+    0
 
-skipws: i64 = (e: i64)
-  while pos < e and (src:byte(pos) == 32 or src:byte(pos) == 10 or src:byte(pos) == 9)
-    pos = pos + 1
-  0
+skipws:i64 = (e:i64)
+    while pos < e and (src:byte(pos) == 32 or src:byte(pos) == 10 or src:byte(pos) == 9)
+        pos = pos + 1
+    0
 
-sx: i64 = (e: i64)
-  skipws(e)
-  if src:byte(pos) != 40
-    o: i64 = pos
-    while pos < e and issep(src:byte(pos)) == 0
-      pos = pos + 1
-    return atom(text(o, pos - o))
-  pos = pos + 1
-  skipws(e)
-  o2: i64 = pos
-  while pos < e and issep(src:byte(pos)) == 0
-    pos = pos + 1
-  head: i64 = text(o2, pos - o2)
-  b: i64 = sp
-  skipws(e)
-  while src:byte(pos) != 41
-    k: i64 = sx(e)
-    push(k)
+sx:i64 = (e:i64)
     skipws(e)
-  pos = pos + 1
-  r: i64 = mk(head, b, sp - b)
-  sp = b
-  r
+    if src:byte(pos) != 40
+        o:i64 = pos
+        while pos < e and issep(src:byte(pos)) == 0
+            pos = pos + 1
+        return atom(text(o, pos - o))
+    pos = pos + 1
+    skipws(e)
+    otwo:i64 = pos
+    while pos < e and issep(src:byte(pos)) == 0
+        pos = pos + 1
+    head:i64 = text(otwo, pos - otwo)
+    b:i64 = sp
+    skipws(e)
+    while src:byte(pos) != 41
+        k:i64 = sx(e)
+        push(k)
+        skipws(e)
+    pos = pos + 1
+    r:i64 = mk(head, b, sp - b)
+    sp = b
+    r
 
-sexpr: i64 = (o: i64, l: i64)
-  save: i64 = pos
-  pos = o
-  r: i64 = sx(o + l)
-  pos = save
-  r
+sexpr:i64 = (o:i64, l:i64)
+    save:i64 = pos
+    pos = o
+    r:i64 = sx(o + l)
+    pos = save
+    r
 
 # ------------------------------------------------------------ JSON
 # 1 object, 2 array, 3 string, 4 number, 5 true/false/null
@@ -427,114 +427,114 @@ jfirst = {}
 jnext = {}
 jko = {}
 jkl = {}
-nj: i64 = 0
+nj:i64 = 0
 
-jws: i64 = ()
-  while pos <= srclen and (src:byte(pos) == 32 or src:byte(pos) == 10 or src:byte(pos) == 13 or src:byte(pos) == 9)
-    pos = pos + 1
-  0
+jws:i64 = ()
+    while pos <= srclen and (src:byte(pos) == 32 or src:byte(pos) == 10 or src:byte(pos) == 13 or src:byte(pos) == 9)
+        pos = pos + 1
+    0
 
-jstr: i64 = ()
-  pos = pos + 1
-  o: i64 = pos
-  while src:byte(pos) != 34
-    if src:byte(pos) == 92
-      pos = pos + 1
+jstr:i64 = ()
     pos = pos + 1
-  pos = pos + 1
-  o
+    o:i64 = pos
+    while src:byte(pos) != 34
+        if src:byte(pos) == 92
+            pos = pos + 1
+        pos = pos + 1
+    pos = pos + 1
+    o
 
-jval: i64 = ()
-  jws()
-  nj = nj + 1
-  j: i64 = nj
-  jfirst[j] = 0
-  jnext[j] = 0
-  c: i64 = src:byte(pos)
-  if c == 123 or c == 91
-    if c == 123
-      jt[j] = 1
-    else
-      jt[j] = 2
-    pos = pos + 1
-    last: i64 = 0
+jval:i64 = ()
     jws()
-    while src:byte(pos) != 125 and src:byte(pos) != 93
-      ko: i64 = 0
-      kl: i64 = 0
-      if c == 123
-        ko = jstr()
-        kl = pos - 1 - ko
+    nj = nj + 1
+    j:i64 = nj
+    jfirst[j] = 0
+    jnext[j] = 0
+    c:i64 = src:byte(pos)
+    if c == 123 or c == 91
+        if c == 123
+            jt[j] = 1
+        else
+            jt[j] = 2
+        pos = pos + 1
+        last:i64 = 0
         jws()
+        while src:byte(pos) != 125 and src:byte(pos) != 93
+            ko:i64 = 0
+            kl:i64 = 0
+            if c == 123
+                ko = jstr()
+                kl = pos - 1 - ko
+                jws()
+                pos = pos + 1
+            ch:i64 = jval()
+            jko[ch] = ko
+            jkl[ch] = kl
+            if last == 0
+                jfirst[j] = ch
+            else
+                jnext[last] = ch
+            last = ch
+            jws()
+            if src:byte(pos) == 44
+                pos = pos + 1
+            jws()
         pos = pos + 1
-      ch: i64 = jval()
-      jko[ch] = ko
-      jkl[ch] = kl
-      if last == 0
-        jfirst[j] = ch
-      else
-        jnext[last] = ch
-      last = ch
-      jws()
-      if src:byte(pos) == 44
+        return j
+    if c == 34
+        jt[j] = 3
+        jo[j] = jstr()
+        jl[j] = pos - 1 - jo[j]
+        return j
+    o:i64 = pos
+    while pos <= srclen and src:byte(pos) != 44 and src:byte(pos) != 125 and src:byte(pos) != 93 and src:byte(pos) != 32 and src:byte(pos) != 10
         pos = pos + 1
-      jws()
-    pos = pos + 1
-    return j
-  if c == 34
-    jt[j] = 3
-    jo[j] = jstr()
-    jl[j] = pos - 1 - jo[j]
-    return j
-  o: i64 = pos
-  while pos <= srclen and src:byte(pos) != 44 and src:byte(pos) != 125 and src:byte(pos) != 93 and src:byte(pos) != 32 and src:byte(pos) != 10
-    pos = pos + 1
-  jo[j] = o
-  jl[j] = pos - o
-  if c == 116 or c == 102 or c == 110
-    jt[j] = 5
-  else
-    jt[j] = 4
-  j
+    jo[j] = o
+    jl[j] = pos - o
+    if c == 116 or c == 102 or c == 110
+        jt[j] = 5
+    else
+        jt[j] = 4
+    j
 
-jget: i64 = (j: i64, key: str)
-  c: i64 = jfirst[j]
-  while c != 0
-    if src:sub(jko[c], jko[c] + jkl[c] - 1) == key
-      return c
-    c = jnext[c]
-  0
+jget:i64 = (j:i64, key:str)
+    c:i64 = jfirst[j]
+    while c != 0
+        if src:sub(jko[c], jko[c] + jkl[c] - 1) == key
+            return c
+        c = jnext[c]
+    0
 
-jtext: i64 = (j: i64)
-  text(jo[j], jl[j])
+jtext:i64 = (j:i64)
+    text(jo[j], jl[j])
 
-jcount: i64 = (j: i64)
-  c: i64 = jfirst[j]
-  n: i64 = 0
-  while c != 0
-    n = n + 1
-    c = jnext[c]
-  n
+jcount:i64 = (j:i64)
+    c:i64 = jfirst[j]
+    n:i64 = 0
+    while c != 0
+        n = n + 1
+        c = jnext[c]
+    n
 
 # a rule side as a term: a string is an atom, a number is a numeric atom,
 # an array is (head kids...)
-jterm: i64 = (j: i64)
-  if jt[j] == 3 or jt[j] == 4
-    return atom(jtext(j))
-  c: i64 = jfirst[j]
-  head: i64 = jtext(c)
-  b: i64 = sp
-  c = jnext[c]
-  while c != 0
-    k: i64 = jterm(c)
-    push(k)
+jterm:i64 = (j:i64)
+    if jt[j] == 3 or jt[j] == 4
+        return atom(jtext(j))
+    c:i64 = jfirst[j]
+    head:i64 = jtext(c)
+    b:i64 = sp
     c = jnext[c]
-  r: i64 = mk(head, b, sp - b)
-  sp = b
-  r
+    while c != 0
+        k:i64 = jterm(c)
+        push(k)
+        c = jnext[c]
+    r:i64 = mk(head, b, sp - b)
+    sp = b
+    r
 
 # ------------------------------------------------------------ rules
-nr: i64 = 0
+nr:i64 = 0
 rid = {}
 rlhs = {}
 rrhs = {}
@@ -551,449 +551,449 @@ rpc = {}
 rcert = {}
 rrange = {}
 ruleof = {}
-T_pow2: i64 = 0
-T_pos: i64 = 0
-T_shift: i64 = 0
-T_eqp: i64 = 0
-T_andzero: i64 = 0
-T_lowmask: i64 = 0
-T_range: i64 = 0
-T_id: i64 = 0
-T_dec: i64 = 0
-T_log2: i64 = 0
-T_pow2of: i64 = 0
-T_inc: i64 = 0
-T_tneg: i64 = 0
-T_tnot: i64 = 0
-T_w64: i64 = 0
-T_w32: i64 = 0
-T_tlow: i64 = 0
-T_litc: i64 = 0
+tpowtwo:i64 = 0
+tpos:i64 = 0
+tshift:i64 = 0
+teqp:i64 = 0
+tandzero:i64 = 0
+tlowmask:i64 = 0
+trange:i64 = 0
+tidx:i64 = 0
+tdec:i64 = 0
+tlogtwo:i64 = 0
+tpowtwoof:i64 = 0
+tinc:i64 = 0
+ttneg:i64 = 0
+ttnot:i64 = 0
+twsixtyfour:i64 = 0
+twthirtytwo:i64 = 0
+ttlow:i64 = 0
+tlitc:i64 = 0
 
-holes: i64 = (r: i64, n: i64)
-  if nk[n] == 0
-    if tkind[nop[n]] == 2 or tkind[nop[n]] == 3
-      i: i64 = 0
-      while i < rnh[r]
-        if rhole[r * 32 + i] == nop[n]
-          return 0
+holes:i64 = (r:i64, n:i64)
+    if nk[n] == 0
+        if tkind[nop[n]] == 2 or tkind[nop[n]] == 3
+            i:i64 = 0
+            while i < rnh[r]
+                if rhole[r * 32 + i] == nop[n]
+                    return 0
+                i = i + 1
+            rhole[r * 32 + rnh[r]] = nop[n]
+            rnh[r] = rnh[r] + 1
+        return 0
+    itwo:i64 = 0
+    while itwo < nk[n]
+        holes(r, kid(n, itwo))
+        itwo = itwo + 1
+    0
+
+slot:i64 = (r:i64, t:i64)
+    i:i64 = 0
+    while i < rnh[r]
+        if rhole[r * 32 + i] == t
+            return i
         i = i + 1
-      rhole[r * 32 + rnh[r]] = nop[n]
-      rnh[r] = rnh[r] + 1
-    return 0
-  i2: i64 = 0
-  while i2 < nk[n]
-    holes(r, kid(n, i2))
-    i2 = i2 + 1
-  0
-
-slot: i64 = (r: i64, t: i64)
-  i: i64 = 0
-  while i < rnh[r]
-    if rhole[r * 32 + i] == t
-      return i
-    i = i + 1
-  0 - 1
+    0 - 1
 
 # every term hole the right side reads must be pinned by the left side
-rhscert: i64 = (r: i64, n: i64)
-  if nk[n] == 0
-    if tkind[nop[n]] == 2 and slot(r, nop[n]) < 0
-      return 0
-    return 1
-  if nop[n] == T_lit
-    return 1
-  i: i64 = 0
-  while i < nk[n]
-    if rhscert(r, kid(n, i)) == 0
-      return 0
-    i = i + 1
-  1
+rhscert:i64 = (r:i64, n:i64)
+    if nk[n] == 0
+        if tkind[nop[n]] == 2 and slot(r, nop[n]) < 0
+            return 0
+        return 1
+    if nop[n] == tlit
+        return 1
+    i:i64 = 0
+    while i < nk[n]
+        if rhscert(r, kid(n, i)) == 0
+            return 0
+        i = i + 1
+    1
 
-addrule: i64 = (e: i64)
-  rj: i64 = jget(e, "rule")
-  nr = nr + 1
-  r: i64 = nr
-  rid[r] = jtext(jget(e, "id"))
-  ruleof[rid[r]] = r
-  rlhs[r] = orient(jterm(jget(rj, "lhs")))
-  rrhs[r] = jterm(jget(rj, "rhs"))
-  rnh[r] = 0
-  holes(r, rlhs[r])
-  cert: i64 = rhscert(r, rrhs[r])
-  rnc[r] = 0
-  c: i64 = jfirst[jget(rj, "choice")]
-  while c != 0
-    nm: i64 = jfirst[c]
-    rcname[r * 32 + rnc[r]] = jtext(nm)
-    rcpar[r * 32 + rnc[r]] = jtext(jnext[nm])
-    if jtext(nm) != T_litc and slot(r, jtext(jnext[nm])) < 0
-      cert = 0
-    rnc[r] = rnc[r] + 1
-    c = jnext[c]
-  rnp[r] = 0
-  rrange[r] = 0
-  c = jfirst[jget(rj, "premises")]
-  while c != 0
-    nm2: i64 = jfirst[c]
-    q: i64 = rnp[r]
-    rpname[r * 32 + q] = jtext(nm2)
-    if jtext(nm2) == T_range
-      rrange[r] = 1
-    a1: i64 = jnext[nm2]
-    rpa[r * 32 + q] = 0
-    rpb[r * 32 + q] = 0
-    if a1 != 0
-      rpa[r * 32 + q] = jtext(a1)
-      if jt[a1] == 3 and slot(r, jtext(a1)) < 0
-        cert = 0
-      if jnext[a1] != 0
-        rpb[r * 32 + q] = jtext(jnext[a1])
-        if jt[jnext[a1]] == 3 and slot(r, jtext(jnext[a1])) < 0
-          cert = 0
-        rpc[r * 32 + q] = 0
-        if jnext[jnext[a1]] != 0
-          rpc[r * 32 + q] = jtext(jnext[jnext[a1]])
-    rnp[r] = q + 1
-    c = jnext[c]
-  rcert[r] = cert
-  r
+addrule:i64 = (e:i64)
+    rj:i64 = jget(e, "rule")
+    nr = nr + 1
+    r:i64 = nr
+    rid[r] = jtext(jget(e, "id"))
+    ruleof[rid[r]] = r
+    rlhs[r] = orient(jterm(jget(rj, "lhs")))
+    rrhs[r] = jterm(jget(rj, "rhs"))
+    rnh[r] = 0
+    holes(r, rlhs[r])
+    cert:i64 = rhscert(r, rrhs[r])
+    rnc[r] = 0
+    c:i64 = jfirst[jget(rj, "choice")]
+    while c != 0
+        nm:i64 = jfirst[c]
+        rcname[r * 32 + rnc[r]] = jtext(nm)
+        rcpar[r * 32 + rnc[r]] = jtext(jnext[nm])
+        if jtext(nm) != tlitc and slot(r, jtext(jnext[nm])) < 0
+            cert = 0
+        rnc[r] = rnc[r] + 1
+        c = jnext[c]
+    rnp[r] = 0
+    rrange[r] = 0
+    c = jfirst[jget(rj, "premises")]
+    while c != 0
+        nmtwo:i64 = jfirst[c]
+        q:i64 = rnp[r]
+        rpname[r * 32 + q] = jtext(nmtwo)
+        if jtext(nmtwo) == trange
+            rrange[r] = 1
+        aone:i64 = jnext[nmtwo]
+        rpa[r * 32 + q] = 0
+        rpb[r * 32 + q] = 0
+        if aone != 0
+            rpa[r * 32 + q] = jtext(aone)
+            if jt[aone] == 3 and slot(r, jtext(aone)) < 0
+                cert = 0
+            if jnext[aone] != 0
+                rpb[r * 32 + q] = jtext(jnext[aone])
+                if jt[jnext[aone]] == 3 and slot(r, jtext(jnext[aone])) < 0
+                    cert = 0
+                rpc[r * 32 + q] = 0
+                if jnext[jnext[aone]] != 0
+                    rpc[r * 32 + q] = jtext(jnext[jnext[aone]])
+        rnp[r] = q + 1
+        c = jnext[c]
+    rcert[r] = cert
+    r
 
 # ------------------------------------------------------------ matching
 # a binding is 32 slots of node ids (0 unbound); a list is up to 256 bindings
 bv = {}
-nb: i64 = 0
+nb:i64 = 0
 lit = {}
 lcnt = {}
-nl: i64 = 0
-over: i64 = 0
-cr: i64 = 0
+nl:i64 = 0
+over:i64 = 0
+cr:i64 = 0
 
-newlist: i64 = ()
-  nl = nl + 1
-  lcnt[nl] = 0
-  nl
+newlist:i64 = ()
+    nl = nl + 1
+    lcnt[nl] = 0
+    nl
 
-add: i64 = (l: i64, b: i64)
-  if lcnt[l] >= 256
-    over = 1
-    return 0
-  lit[l * 256 + lcnt[l]] = b
-  lcnt[l] = lcnt[l] + 1
-  0
+add:i64 = (l:i64, b:i64)
+    if lcnt[l] >= 256
+        over = 1
+        return 0
+    lit[l * 256 + lcnt[l]] = b
+    lcnt[l] = lcnt[l] + 1
+    0
 
-copyb: i64 = (b: i64)
-  nb = nb + 1
-  i: i64 = 0
-  while i < rnh[cr]
-    bv[nb * 32 + i] = bv[b * 32 + i]
-    i = i + 1
-  nb
+copyb:i64 = (b:i64)
+    nb = nb + 1
+    i:i64 = 0
+    while i < rnh[cr]
+        bv[nb * 32 + i] = bv[b * 32 + i]
+        i = i + 1
+    nb
 
-go: i64 = (p: i64, t: i64, b: i64)
-  out: i64 = newlist()
-  if nk[p] == 0
-    k: i64 = tkind[nop[p]]
-    if k == 2 or k == 3
-      if k == 3 and isnum(t) == 0
+go:i64 = (p:i64, t:i64, b:i64)
+    out:i64 = newlist()
+    if nk[p] == 0
+        k:i64 = tkind[nop[p]]
+        if k == 2 or k == 3
+            if k == 3 and isnum(t) == 0
+                return out
+            s:i64 = slot(cr, nop[p])
+            if bv[b * 32 + s] != 0
+                if bv[b * 32 + s] == t
+                    add(out, b)
+                return out
+            x:i64 = copyb(b)
+            bv[x * 32 + s] = t
+            add(out, x)
+            return out
+        if p == t
+            add(out, b)
         return out
-      s: i64 = slot(cr, nop[p])
-      if bv[b * 32 + s] != 0
-        if bv[b * 32 + s] == t
-          add(out, b)
+    if nk[t] == 0 or nop[t] != nop[p] or nk[t] != nk[p]
         return out
-      x: i64 = copyb(b)
-      bv[x * 32 + s] = t
-      add(out, x)
-      return out
-    if p == t
-      add(out, b)
-    return out
-  if nk[t] == 0 or nop[t] != nop[p] or nk[t] != nk[p]
-    return out
-  ords: i64 = 1
-  if comm(nop[p]) == 1 and nk[p] == 2
-    ords = 2
-  o: i64 = 0
-  while o < ords
-    cur: i64 = newlist()
-    add(cur, b)
-    i: i64 = 0
-    while i < nk[p] and lcnt[cur] > 0
-      ti: i64 = i
-      if o == 1
-        ti = 1 - i
-      nxt: i64 = newlist()
-      j: i64 = 0
-      while j < lcnt[cur]
-        sub: i64 = go(kid(p, i), kid(t, ti), lit[cur * 256 + j])
-        m: i64 = 0
-        while m < lcnt[sub]
-          add(nxt, lit[sub * 256 + m])
-          m = m + 1
-        j = j + 1
-      cur = nxt
-      i = i + 1
-    j2: i64 = 0
-    while j2 < lcnt[cur]
-      add(out, lit[cur * 256 + j2])
-      j2 = j2 + 1
-    o = o + 1
-  out
+    ords:i64 = 1
+    if comm(nop[p]) == 1 and nk[p] == 2
+        ords = 2
+    o:i64 = 0
+    while o < ords
+        cur:i64 = newlist()
+        add(cur, b)
+        i:i64 = 0
+        while i < nk[p] and lcnt[cur] > 0
+            ti:i64 = i
+            if o == 1
+                ti = 1 - i
+            nxt:i64 = newlist()
+            j:i64 = 0
+            while j < lcnt[cur]
+                sub:i64 = go(kid(p, i), kid(t, ti), lit[cur * 256 + j])
+                m:i64 = 0
+                while m < lcnt[sub]
+                    add(nxt, lit[sub * 256 + m])
+                    m = m + 1
+                j = j + 1
+            cur = nxt
+            i = i + 1
+        jtwo:i64 = 0
+        while jtwo < lcnt[cur]
+            add(out, lit[cur * 256 + jtwo])
+            jtwo = jtwo + 1
+        o = o + 1
+    out
 
-sameb: i64 = (a: i64, b: i64)
-  i: i64 = 0
-  while i < rnh[cr]
-    if bv[a * 32 + i] != bv[b * 32 + i]
-      return 0
-    i = i + 1
-  1
+sameb:i64 = (a:i64, b:i64)
+    i:i64 = 0
+    while i < rnh[cr]
+        if bv[a * 32 + i] != bv[b * 32 + i]
+            return 0
+        i = i + 1
+    1
 
 # the value of a constant hole in the binding
-param: i64 = (b: i64, t: i64)
-  tval[nop[bv[b * 32 + slot(cr, t)]]]
+param:i64 = (b:i64, t:i64)
+    tval[nop[bv[b * 32 + slot(cr, t)]]]
 
-holds: i64 = (b: i64, q: i64)
-  k: i64 = rpname[cr * 32 + q]
-  a: i64 = rpa[cr * 32 + q]
-  if k == T_pow2
-    v: i64 = param(b, a)
-    if v > 0 and (v & (v - 1)) == 0
-      return 1
-    return 0
-  if k == T_pos
-    if param(b, a) > 0
-      return 1
-    return 0
-  if k == T_shift
-    v2: i64 = param(b, a)
-    if v2 >= 0 and v2 < 63
-      return 1
-    return 0
-  if k == T_eqp
-    if param(b, a) == param(b, rpb[cr * 32 + q])
-      return 1
-    return 0
-  if k == T_andzero
-    if (param(b, a) & param(b, rpb[cr * 32 + q])) == 0
-      return 1
-    return 0
-  if k == T_lowmask
-    v3: i64 = param(b, a)
-    if v3 >= 0 and (v3 & (v3 + 1)) == 0
-      return 1
-    return 0
-  0
+holds:i64 = (b:i64, q:i64)
+    k:i64 = rpname[cr * 32 + q]
+    a:i64 = rpa[cr * 32 + q]
+    if k == tpowtwo
+        v:i64 = param(b, a)
+        if v > 0 and (v & (v - 1)) == 0
+            return 1
+        return 0
+    if k == tpos
+        if param(b, a) > 0
+            return 1
+        return 0
+    if k == tshift
+        vtwo:i64 = param(b, a)
+        if vtwo >= 0 and vtwo < 63
+            return 1
+        return 0
+    if k == teqp
+        if param(b, a) == param(b, rpb[cr * 32 + q])
+            return 1
+        return 0
+    if k == tandzero
+        if (param(b, a) & param(b, rpb[cr * 32 + q])) == 0
+            return 1
+        return 0
+    if k == tlowmask
+        vthree:i64 = param(b, a)
+        if vthree >= 0 and (vthree & (vthree + 1)) == 0
+            return 1
+        return 0
+    0
 
 # a constant template on a parameter; bad = 1 when it does not apply
-bad: i64 = 0
+bad:i64 = 0
 
-tmpl: i64 = (name: i64, c: i64)
-  if name == T_id
-    return c
-  if name == T_dec
-    return c - 1
-  if name == T_inc
-    return c + 1
-  if name == T_tneg
-    return 0 - c
-  if name == T_tnot
-    return c ~ (0 - 1)
-  if name == T_w64
-    return 64 - c
-  if name == T_w32
-    return 32 - c
-  if name == T_log2
-    if c > 0 and (c & (c - 1)) == 0
-      k: i64 = 0
-      while (1 << k) != c
-        k = k + 1
-      return k
+tmpl:i64 = (name:i64, c:i64)
+    if name == tidx
+        return c
+    if name == tdec
+        return c - 1
+    if name == tinc
+        return c + 1
+    if name == ttneg
+        return 0 - c
+    if name == ttnot
+        return c ~ (0 - 1)
+    if name == twsixtyfour
+        return 64 - c
+    if name == twthirtytwo
+        return 32 - c
+    if name == tlogtwo
+        if c > 0 and (c & (c - 1)) == 0
+            k:i64 = 0
+            while (1 << k) != c
+                k = k + 1
+            return k
+        bad = 1
+        return 0
+    if name == tpowtwoof
+        if c >= 0 and c < 63
+            return 1 << c
+        bad = 1
+        return 0
+    if name == ttlow
+        if c >= 0 and c < 63
+            return (1 << c) - 1
+        bad = 1
+        return 0
     bad = 1
-    return 0
-  if name == T_pow2of
-    if c >= 0 and c < 63
-      return 1 << c
-    bad = 1
-    return 0
-  if name == T_tlow
-    if c >= 0 and c < 63
-      return (1 << c) - 1
-    bad = 1
-    return 0
-  bad = 1
-  0
+    0
 
-ci: i64 = 0
+ci:i64 = 0
 
-build: i64 = (n: i64, b: i64)
-  if nk[n] == 0
-    if tkind[nop[n]] == 2
-      return bv[b * 32 + slot(cr, nop[n])]
-    return n
-  if nop[n] == T_lit
-    nm: i64 = rcname[cr * 32 + ci]
-    p: i64 = rcpar[cr * 32 + ci]
-    ci = ci + 1
-    if nm == T_litc
-      return atom(p)
-    v: i64 = tmpl(nm, param(b, p))
-    return atom(fresh("{v}"))
-  bb: i64 = sp
-  i: i64 = 0
-  while i < nk[n]
-    push(build(kid(n, i), b))
-    i = i + 1
-  r: i64 = mk(nop[n], bb, nk[n])
-  sp = bb
-  r
+build:i64 = (n:i64, b:i64)
+    if nk[n] == 0
+        if tkind[nop[n]] == 2
+            return bv[b * 32 + slot(cr, nop[n])]
+        return n
+    if nop[n] == tlit
+        nm:i64 = rcname[cr * 32 + ci]
+        p:i64 = rcpar[cr * 32 + ci]
+        ci = ci + 1
+        if nm == tlitc
+            return atom(p)
+        v:i64 = tmpl(nm, param(b, p))
+        return atom(fresh("{v}"))
+    bb:i64 = sp
+    i:i64 = 0
+    while i < nk[n]
+        push(build(kid(n, i), b))
+        i = i + 1
+    r:i64 = mk(nop[n], bb, nk[n])
+    sp = bb
+    r
 
 # forced value of rule r on term u, or 0
-rangeref: i64 = 0
+rangeref:i64 = 0
 
-use: i64 = (r: i64, u: i64)
-  cr = r
-  if rcert[r] == 0
-    return 0
-  if rrange[r] == 1
-    rangeref = rangeref + 1
-    return 0
-  nb = 0
-  nl = 0
-  over = 0
-  b0: i64 = copyb(0)
-  i: i64 = 0
-  while i < rnh[r]
-    bv[b0 * 32 + i] = 0
-    i = i + 1
-  l: i64 = go(rlhs[r], u, b0)
-  if over == 1 or lcnt[l] == 0
-    return 0
-  b: i64 = lit[l * 256]
-  j: i64 = 1
-  while j < lcnt[l]
-    if sameb(b, lit[l * 256 + j]) == 0
-      return 0
-    j = j + 1
-  q: i64 = 0
-  while q < rnp[r]
-    if holds(b, q) == 0
-      return 0
-    q = q + 1
-  ci = 0
-  bad = 0
-  v: i64 = build(rrhs[r], b)
-  if bad == 1
-    return 0
-  v
+use:i64 = (r:i64, u:i64)
+    cr = r
+    if rcert[r] == 0
+        return 0
+    if rrange[r] == 1
+        rangeref = rangeref + 1
+        return 0
+    nb = 0
+    nl = 0
+    over = 0
+    bzerox:i64 = copyb(0)
+    i:i64 = 0
+    while i < rnh[r]
+        bv[bzerox * 32 + i] = 0
+        i = i + 1
+    l:i64 = go(rlhs[r], u, bzerox)
+    if over == 1 or lcnt[l] == 0
+        return 0
+    b:i64 = lit[l * 256]
+    j:i64 = 1
+    while j < lcnt[l]
+        if sameb(b, lit[l * 256 + j]) == 0
+            return 0
+        j = j + 1
+    q:i64 = 0
+    while q < rnp[r]
+        if holds(b, q) == 0
+            return 0
+        q = q + 1
+    ci = 0
+    bad = 0
+    v:i64 = build(rrhs[r], b)
+    if bad == 1
+        return 0
+    v
 
 # ------------------------------------------------------------ main
 src = stdin:read()
 srclen = src:len()
-T_neg = fresh("neg")
-T_not = fresh("~")
-T_add = fresh("+")
-T_mul = fresh("*")
-T_and = fresh("&")
-T_or = fresh("|")
-T_xor = fresh("^")
-T_sub = fresh("-")
-T_shl = fresh("<<")
-T_shr = fresh(">>")
-T_div = fresh("//")
-T_mod = fresh("%")
-T_idx = fresh("idx")
-T_call = fresh("call")
-T_pycall = fresh("pycall")
-T_pyidx = fresh("pyidx")
-T_lit = fresh("#lit")
-T_orient = fresh("orient")
-T_term = fresh("term")
-T_pow2 = fresh("pow2")
-T_pos = fresh("pos")
-T_shift = fresh("shift")
-T_eqp = fresh("eqp")
-T_andzero = fresh("andzero")
-T_lowmask = fresh("lowmask")
-T_range = fresh("range")
-T_id = fresh("id")
-T_dec = fresh("dec")
-T_log2 = fresh("log2")
-T_pow2of = fresh("pow2of")
-T_inc = fresh("inc")
-T_tneg = T_neg
-T_tnot = fresh("not")
-T_w64 = fresh("w64")
-T_w32 = fresh("w32")
-T_tlow = T_lowmask
-T_litc = fresh("lit")
-inlen: i64 = srclen
+tneg = fresh("neg")
+tnot = fresh("~")
+tadd = fresh("+")
+tmul = fresh("*")
+tand = fresh("&")
+tor = fresh("|")
+txor = fresh("^")
+tsub = fresh("-")
+tshl = fresh("<<")
+tshr = fresh(">>")
+tdiv = fresh("//")
+tmod = fresh("%")
+tidxx = fresh("idx")
+tcall = fresh("call")
+tpycall = fresh("pycall")
+tpyidx = fresh("pyidx")
+tlit = fresh("#lit")
+torient = fresh("orient")
+tterm = fresh("term")
+tpowtwo = fresh("pow2")
+tpos = fresh("pos")
+tshift = fresh("shift")
+teqp = fresh("eqp")
+tandzero = fresh("andzero")
+tlowmask = fresh("lowmask")
+trange = fresh("range")
+tidx = fresh("id")
+tdec = fresh("dec")
+tlogtwo = fresh("log2")
+tpowtwoof = fresh("pow2of")
+tinc = fresh("inc")
+ttneg = tneg
+ttnot = fresh("not")
+twsixtyfour = fresh("w64")
+twthirtytwo = fresh("w32")
+ttlow = tlowmask
+tlitc = fresh("lit")
+inlen:i64 = srclen
 
 pos = 1
-m_store: i64 = jval()
-m_sealed: i64 = jval()
+mstore:i64 = jval()
+msealed:i64 = jval()
 
-m_e: i64 = jfirst[jget(m_store, "entries")]
-while m_e != 0
-  if jtext(jget(m_e, "family")) == T_term
-    addrule(m_e)
-  m_e = jnext[m_e]
+me:i64 = jfirst[jget(mstore, "entries")]
+while me != 0
+    if jtext(jget(me, "family")) == tterm
+        addrule(me)
+    me = jnext[me]
 
-m_comps: i64 = 0
-m_steps: i64 = 0
-m_replayed: i64 = 0
-m_failed: i64 = 0
-m_row: i64 = jfirst[jget(m_sealed, "rewrites")]
-while m_row != 0
-  m_comps = m_comps + 1
-  m_bj: i64 = jget(m_row, "before")
-  m_cur: i64 = sexpr(jo[m_bj], jl[m_bj])
-  m_ok: i64 = 1
-  m_st: i64 = jfirst[jget(m_row, "derivation")]
-  while m_st != 0 and m_ok == 1
-    m_pj: i64 = jfirst[m_st]
-    plen = 0
-    m_pc: i64 = jfirst[m_pj]
-    while m_pc != 0
-      pth[plen] = tval[jtext(m_pc)]
-      plen = plen + 1
-      m_pc = jnext[m_pc]
-    m_rj: i64 = jtext(jnext[m_pj])
-    m_sw: i64 = tval[jtext(jnext[jnext[m_pj]])]
-    m_sub: i64 = at(m_cur)
-    if m_sub == 0
-      m_ok = 0
+mcomps:i64 = 0
+msteps:i64 = 0
+mreplayed:i64 = 0
+mfailed:i64 = 0
+mrow:i64 = jfirst[jget(msealed, "rewrites")]
+while mrow != 0
+    mcomps = mcomps + 1
+    mbj:i64 = jget(mrow, "before")
+    mcur:i64 = sexpr(jo[mbj], jl[mbj])
+    mok:i64 = 1
+    mst:i64 = jfirst[jget(mrow, "derivation")]
+    while mst != 0 and mok == 1
+        mpj:i64 = jfirst[mst]
+        plen = 0
+        mpcx:i64 = jfirst[mpj]
+        while mpcx != 0
+            pth[plen] = tval[jtext(mpcx)]
+            plen = plen + 1
+            mpcx = jnext[mpcx]
+        mrj:i64 = jtext(jnext[mpj])
+        msw:i64 = tval[jtext(jnext[jnext[mpj]])]
+        msubx:i64 = at(mcur)
+        if msubx == 0
+            mok = 0
+        else
+            if mrj == torient
+                mox:i64 = orientnode(msubx)
+                if mox == msubx
+                    mok = 0
+                else
+                    mcur = put(mcur, 0, mox)
+            else
+                msteps = msteps + 1
+                mr:i64 = ruleof[mrj]
+                mu:i64 = msubx
+                if msw == 1
+                    mu = swapped(msubx)
+                mvx:i64 = 0
+                if mr != 0 and mu != 0
+                    mvx = use(mr, mu)
+                if mvx == 0
+                    mok = 0
+                else
+                    if cost(mvx) >= cost(msubx)
+                        mok = 0
+                    else
+                        mcur = put(mcur, 0, orient(mvx))
+        mst = jnext[mst]
+    maj:i64 = jget(mrow, "after")
+    if mok == 1 and mcur == sexpr(jo[maj], jl[maj])
+        mreplayed = mreplayed + 1
     else
-      if m_rj == T_orient
-        m_o: i64 = orientnode(m_sub)
-        if m_o == m_sub
-          m_ok = 0
-        else
-          m_cur = put(m_cur, 0, m_o)
-      else
-        m_steps = m_steps + 1
-        m_r: i64 = ruleof[m_rj]
-        m_u: i64 = m_sub
-        if m_sw == 1
-          m_u = swapped(m_sub)
-        m_v: i64 = 0
-        if m_r != 0 and m_u != 0
-          m_v = use(m_r, m_u)
-        if m_v == 0
-          m_ok = 0
-        else
-          if cost(m_v) >= cost(m_sub)
-            m_ok = 0
-          else
-            m_cur = put(m_cur, 0, orient(m_v))
-    m_st = jnext[m_st]
-  m_aj: i64 = jget(m_row, "after")
-  if m_ok == 1 and m_cur == sexpr(jo[m_aj], jl[m_aj])
-    m_replayed = m_replayed + 1
-  else
-    m_failed = m_failed + 1
-    stdout:write("FAILED " .. src:sub(jo[jget(m_row, "site")], jo[jget(m_row, "site")] + jl[jget(m_row, "site")] - 1) .. "\n")
-  m_row = jnext[m_row]
+        mfailed = mfailed + 1
+        stdout:write("FAILED " .. src:sub(jo[jget(mrow, "site")], jo[jget(mrow, "site")] + jl[jget(mrow, "site")] - 1) .. "\n")
+    mrow = jnext[mrow]
 
-print("rules {nr} components {m_comps} steps {m_steps} replayed {m_replayed} failed {m_failed} range_refused {rangeref} nodes {nn}")
+print("rules {nr} components {mcomps} steps {msteps} replayed {mreplayed} failed {mfailed} range_refused {rangeref} nodes {nn}")
 0

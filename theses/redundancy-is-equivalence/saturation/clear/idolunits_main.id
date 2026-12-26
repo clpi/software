@@ -21,253 +21,259 @@
 # path:name.loopN, then :component), and its term as sexpr prints it; then
 # T units N components M loops L.
 
-UTREE: i64 = 60000
-UCAP: i64 = 1125899906842624
-UMIN: i64 = 0
-X_imp: i64 = 0
-X_effect: i64 = 0
-X_sched: i64 = 0
-X_ult: i64 = 0
-X_empty: i64 = 0
-X_retc: i64 = 0
-UIMP: i64 = 0
-UZERO: i64 = 0
-UONE: i64 = 0
-UERR: i64 = 0
-URET: i64 = 0
-UDEPTH: i64 = 0
-ULOOPID: i64 = 0
-UFILE: i64 = 0
+utree:i64 = 60000
+ucap:i64 = 1125899906842624
+umin:i64 = 0
+ximp:i64 = 0
+xeffect:i64 = 0
+xsched:i64 = 0
+xult:i64 = 0
+xempty:i64 = 0
+xretc:i64 = 0
+uimp:i64 = 0
+uzero:i64 = 0
+uone:i64 = 0
+uerr:i64 = 0
+uret:i64 = 0
+udepth:i64 = 0
+uloopid:i64 = 0
+ufilex:i64 = 0
+# the units emitted: their language (1 idol, 3 c; helpers run as 2, inl),
+# the name their loop ids start with, and whether a helper inlines others
+# (a C helper inlines nothing itself: units.py's make_inliner(..., {}))
+ulang:i64 = 1
+ulangname:str = "idol"
+uhinl:i64 = 1
 
-unittexts: i64 = ()
-  X_imp = vfresh("<impure>")
-  X_effect = vfresh("effect")
-  X_sched = vfresh("__sched")
-  X_ult = vfresh("ult")
-  X_empty = vfresh("")
-  X_retc = vfresh("return")
-  UIMP = atom(X_imp)
-  UZERO = atom(T_zero)
-  UONE = atom(T_one)
-  UMIN = 1 << 63
-  0
+unittexts:i64 = ()
+    ximp = vfresh("<impure>")
+    xeffect = vfresh("effect")
+    xsched = vfresh("__sched")
+    xult = vfresh("ult")
+    xempty = vfresh("")
+    xretc = vfresh("return")
+    uimp = atom(ximp)
+    uzero = atom(tzero)
+    uone = atom(tone)
+    umin = 1 << 63
+    0
 
-unum: i64 = (v: i64)
-  atom(vfresh("{v}"))
+unum:i64 = (v:i64)
+    atom(vfresh("{v}"))
 
 # a number leaf (is_num)
-uisnum: i64 = (n: i64)
-  if nk[n] == 0 and tkind[nop[n]] == 1
-    return 1
-  0
+uisnum:i64 = (n:i64)
+    if nk[n] == 0 and tkind[nop[n]] == 1
+        return 1
+    0
 
 # ------------------------------------------------------------ crc32
 crctab = {}
-CRC: i64 = 0
+crc:i64 = 0
 
-crcinit: i64 = ()
-  i: i64 = 0
-  while i < 256
-    c: i64 = i
-    k: i64 = 0
-    while k < 8
-      if (c & 1) == 1
-        c = 3988292384 ~ (c >> 1)
-      else
-        c = c >> 1
-      k = k + 1
-    crctab[i] = c
-    i = i + 1
-  0
+crcinit:i64 = ()
+    i:i64 = 0
+    while i < 256
+        c:i64 = i
+        k:i64 = 0
+        while k < 8
+            if (c & 1) == 1
+                c = 3988292384 ~ (c >> 1)
+            else
+                c = c >> 1
+            k = k + 1
+        crctab[i] = c
+        i = i + 1
+    0
 
-crcb: i64 = (b: i64)
-  CRC = crctab[(CRC ~ b) & 255] ~ (CRC >> 8)
-  0
+crcb:i64 = (b:i64)
+    crc = crctab[(crc ~ b) & 255] ~ (crc >> 8)
+    0
 
-crcs: i64 = (s: str)
-  i: i64 = 1
-  l: i64 = s:len()
-  while i <= l
-    crcb(s:byte(i))
-    i = i + 1
-  0
+crcs:i64 = (s:str)
+    i:i64 = 1
+    l:i64 = s:len()
+    while i <= l
+        crcb(s:byte(i))
+        i = i + 1
+    0
 
-crct: i64 = (t: i64)
-  i: i64 = 0
-  while i < tlen[t]
-    crcb(tbyte(tofs[t] + i))
-    i = i + 1
-  0
+crct:i64 = (t:i64)
+    i:i64 = 0
+    while i < tlen[t]
+        crcb(tbyte(tofs[t] + i))
+        i = i + 1
+    0
 
-crcstart: i64 = ()
-  CRC = 4294967295
-  0
+crcstart:i64 = ()
+    crc = 4294967295
+    0
 
-crcend: i64 = ()
-  CRC ~ 4294967295
+crcend:i64 = ()
+    crc ~ 4294967295
 
 tcrc = {}
 tcrcd = {}
 
-crcof: i64 = (t: i64)
-  if tcrcd[t] == 1
-    return tcrc[t]
-  crcstart()
-  crct(t)
-  tcrc[t] = crcend()
-  tcrcd[t] = 1
-  tcrc[t]
+crcof:i64 = (t:i64)
+    if tcrcd[t] == 1
+        return tcrc[t]
+    crcstart()
+    crct(t)
+    tcrc[t] = crcend()
+    tcrcd[t] = 1
+    tcrc[t]
 
-hexd: str = (d: i64)
-  if d < 10
-    return (48 + d):char()
-  (87 + d):char()
+hexd:str = (d:i64)
+    if d < 10
+        return (48 + d):char()
+    (87 + d):char()
 
-hexw: str = (v: i64, w: i64)
-  s0: str = ""
-  i: i64 = 0
-  while i < w
-    s0 = hexd((v >> (4 * i)) & 15) .. s0
-    i = i + 1
-  s0
+hexw:str = (v:i64, w:i64)
+    szero:str = ""
+    i:i64 = 0
+    while i < w
+        szero = hexd((v >> (4 * i)) & 15) .. szero
+        i = i + 1
+    szero
 
 # ------------------------------------------------------------ sem.ev
-lsr: i64 = (x: i64, k: i64)
-  if k == 0
-    return x
-  (x >> k) & ((1 << (64 - k)) - 1)
+lsr:i64 = (x:i64, k:i64)
+    if k == 0
+        return x
+    (x >> k) & ((1 << (64 - k)) - 1)
 
-umix: i64 = (x0: i64)
-  x: i64 = (x0 ~ lsr(x0, 30)) * -4658895280553007687
-  x = (x ~ lsr(x, 27)) * -7723592293110705685
-  x ~ lsr(x, 31)
+umix:i64 = (xzero:i64)
+    x:i64 = (xzero ~ lsr(xzero, 30)) * -4658895280553007687
+    x = (x ~ lsr(x, 27)) * -7723592293110705685
+    x ~ lsr(x, 31)
 
-EVS: i64 = 0
-EVB: i64 = 0
-EVV: i64 = 0
-EVX: i64 = 0
+evs:i64 = 0
+evb:i64 = 0
+evvx:i64 = 0
+evx:i64 = 0
 evst = {}
 evvl = {}
 
 # ev on n, the text EVV standing for EVX (EVV 0: none); EVB is set on
 # what ev raises on (a name it lacks, an operator it does not know)
-uev: i64 = (n: i64)
-  if EVB == 1
-    return 0
-  if evst[n] == EVS
-    return evvl[n]
-  r: i64 = 0
-  op: i64 = nop[n]
-  if nk[n] == 0
-    if tkind[op] == 1
-      r = tval[op]
-    else
-      if op == EVV and EVV != 0
-        r = EVX
-      else
-        EVB = 1
+uev:i64 = (n:i64)
+    if evb == 1
         return 0
-  else
-    if op == T_idx
-      r = umix(crcof(nop[kid(n, 0)]) ~ uev(kid(n, 1))) & 65535
-    else
-      if op == T_call
-        acc: i64 = umix(crcof(nop[kid(n, 0)]))
-        j: i64 = 1
-        while j < nk[n]
-          acc = umix(acc ~ uev(kid(n, j)))
-          j = j + 1
-        r = acc & 65535
-      else
-        a: i64 = uev(kid(n, 0))
-        b: i64 = 0
-        if nk[n] > 1
-          b = uev(kid(n, 1))
-        if nk[n] == 1
-          if op == T_neg
-            r = 0 - a
-          else
-            if op == T_not
-              r = ~a
-            else
-              EVB = 1
-              return 0
+    if evst[n] == evs
+        return evvl[n]
+    r:i64 = 0
+    op:i64 = nop[n]
+    if nk[n] == 0
+        if tkind[op] == 1
+            r = tval[op]
         else
-          if nk[n] == 3
-            if op == T_ite
-              c3: i64 = uev(kid(n, 2))
-              if a != 0
-                r = b
-              else
-                r = c3
+            if op == evvx and evvx != 0
+                r = evx
             else
-              EVB = 1
-              return 0
-          else
-            r = uev2(op, a, b)
-  if EVB == 1
-    return 0
-  evst[n] = EVS
-  evvl[n] = r
-  r
+                evb = 1
+                return 0
+    else
+        if op == tidxx
+            r = umix(crcof(nop[kid(n, 0)]) ~ uev(kid(n, 1))) & 65535
+        else
+            if op == tcall
+                acc:i64 = umix(crcof(nop[kid(n, 0)]))
+                j:i64 = 1
+                while j < nk[n]
+                    acc = umix(acc ~ uev(kid(n, j)))
+                    j = j + 1
+                r = acc & 65535
+            else
+                a:i64 = uev(kid(n, 0))
+                b:i64 = 0
+                if nk[n] > 1
+                    b = uev(kid(n, 1))
+                if nk[n] == 1
+                    if op == tneg
+                        r = 0 - a
+                    else
+                        if op == tnot
+                            r = ~a
+                        else
+                            evb = 1
+                            return 0
+                else
+                    if nk[n] == 3
+                        if op == tite
+                            cthree:i64 = uev(kid(n, 2))
+                            if a != 0
+                                r = b
+                            else
+                                r = cthree
+                        else
+                            evb = 1
+                            return 0
+                    else
+                        r = uevtwo(op, a, b)
+    if evb == 1
+        return 0
+    evst[n] = evs
+    evvl[n] = r
+    r
 
-uev2: i64 = (op: i64, a: i64, b: i64)
-  if op == T_add
-    return a + b
-  if op == T_sub
-    return a - b
-  if op == T_mul
-    return a * b
-  if op == T_shl
-    return a << (b & 63)
-  if op == T_shr
-    return a >> (b & 63)
-  if op == T_div
-    if b == 0
-      return 0
-    if b == -1
-      return 0 - a
-    return a // b
-  if op == T_mod
-    if b == 0 or b == -1
-      return 0
-    return a % b
-  if op == T_and
-    return a & b
-  if op == T_or
-    return a | b
-  if op == T_xor
-    return a ~ b
-  if op == T_eq
-    if a == b
-      return 1
-    return 0
-  if op == T_ne
-    if a != b
-      return 1
-    return 0
-  if op == T_lt
-    if a < b
-      return 1
-    return 0
-  if op == T_le
-    if a <= b
-      return 1
-    return 0
-  if op == X_ult
-    if (a ~ UMIN) < (b ~ UMIN)
-      return 1
-    return 0
-  EVB = 1
-  0
+uevtwo:i64 = (op:i64, a:i64, b:i64)
+    if op == tadd
+        return a + b
+    if op == tsub
+        return a - b
+    if op == tmul
+        return a * b
+    if op == tshl
+        return a << (b & 63)
+    if op == tshr
+        return a >> (b & 63)
+    if op == tdiv
+        if b == 0
+            return 0
+        if b == -1
+            return 0 - a
+        return a // b
+    if op == tmod
+        if b == 0 or b == -1
+            return 0
+        return a % b
+    if op == tand
+        return a & b
+    if op == tor
+        return a | b
+    if op == txor
+        return a ~ b
+    if op == teq
+        if a == b
+            return 1
+        return 0
+    if op == tne
+        if a != b
+            return 1
+        return 0
+    if op == tltx
+        if a < b
+            return 1
+        return 0
+    if op == tle
+        if a <= b
+            return 1
+        return 0
+    if op == xult
+        if (a ~ umin) < (b ~ umin)
+            return 1
+        return 0
+    evb = 1
+    0
 
 # evi: ev with the counter v at x; EVB set where Python returns None
-uevi: i64 = (t: i64, v: i64, x: i64)
-  EVS = EVS + 1
-  EVB = 0
-  EVV = v
-  EVX = x
-  uev(t)
+uevi:i64 = (t:i64, v:i64, x:i64)
+    evs = evs + 1
+    evb = 0
+    evvx = v
+    evx = x
+    uev(t)
 
 # ------------------------------------------------------------ term facts
 # pure facts of a node, kept: 1 no, 2 yes
@@ -276,192 +282,192 @@ lpc = {}
 hnc = {}
 tszc = {}
 
-uimpure: i64 = (n: i64)
-  if impc[n] != 0
-    return impc[n] - 1
-  r: i64 = 0
-  if n == UIMP
-    r = 1
-  else
-    j: i64 = 0
-    while j < nk[n] and r == 0
-      if uimpure(kid(n, j)) == 1
+uimpure:i64 = (n:i64)
+    if impc[n] != 0
+        return impc[n] - 1
+    r:i64 = 0
+    if n == uimp
         r = 1
-      j = j + 1
-  impc[n] = r + 1
-  r
+    else
+        j:i64 = 0
+        while j < nk[n] and r == 0
+            if uimpure(kid(n, j)) == 1
+                r = 1
+            j = j + 1
+    impc[n] = r + 1
+    r
 
 # a call to a loop's atom anywhere in n
-uloopatom: i64 = (n: i64)
-  if lpc[n] != 0
-    return lpc[n] - 1
-  r: i64 = 0
-  if nk[n] > 0
-    if nop[n] == T_call
-      t: i64 = nop[kid(n, 0)]
-      if tlen[t] >= 5 and tbyte(tofs[t]) == 108 and tbyte(tofs[t] + 1) == 111 and tbyte(tofs[t] + 2) == 111 and tbyte(tofs[t] + 3) == 112 and tbyte(tofs[t] + 4) == 35
-        r = 1
-    j: i64 = 1
-    if nop[n] != T_call and nop[n] != T_idx
-      j = 0
-    while j < nk[n] and r == 0
-      if uloopatom(kid(n, j)) == 1
-        r = 1
-      j = j + 1
-  lpc[n] = r + 1
-  r
+uloopatom:i64 = (n:i64)
+    if lpc[n] != 0
+        return lpc[n] - 1
+    r:i64 = 0
+    if nk[n] > 0
+        if nop[n] == tcall
+            t:i64 = nop[kid(n, 0)]
+            if tlen[t] >= 5 and tbyte(tofs[t]) == 108 and tbyte(tofs[t] + 1) == 111 and tbyte(tofs[t] + 2) == 111 and tbyte(tofs[t] + 3) == 112 and tbyte(tofs[t] + 4) == 35
+                r = 1
+        j:i64 = 1
+        if nop[n] != tcall and nop[n] != tidxx
+            j = 0
+        while j < nk[n] and r == 0
+            if uloopatom(kid(n, j)) == 1
+                r = 1
+            j = j + 1
+    lpc[n] = r + 1
+    r
 
 # names(t) is not empty: a name leaf, an array read, or one inside
-uhasnames: i64 = (n: i64)
-  if hnc[n] != 0
-    return hnc[n] - 1
-  r: i64 = 0
-  if nk[n] == 0
-    if tkind[nop[n]] != 1 and n != UIMP
-      r = 1
-  else
-    if nop[n] == T_idx
-      r = 1
+uhasnames:i64 = (n:i64)
+    if hnc[n] != 0
+        return hnc[n] - 1
+    r:i64 = 0
+    if nk[n] == 0
+        if tkind[nop[n]] != 1 and n != uimp
+            r = 1
     else
-      j: i64 = 0
-      if nop[n] == T_call
-        j = 1
-      while j < nk[n] and r == 0
-        if uhasnames(kid(n, j)) == 1
-          r = 1
-        j = j + 1
-  hnc[n] = r + 1
-  r
+        if nop[n] == tidxx
+            r = 1
+        else
+            j:i64 = 0
+            if nop[n] == tcall
+                j = 1
+            while j < nk[n] and r == 0
+                if uhasnames(kid(n, j)) == 1
+                    r = 1
+                j = j + 1
+    hnc[n] = r + 1
+    r
 
 # the size of n written out as a tree (capped)
-utsize: i64 = (n: i64)
-  if tszc[n] != 0
-    return tszc[n]
-  r: i64 = 1
-  j: i64 = 0
-  while j < nk[n]
-    r = r + utsize(kid(n, j))
-    if r > UCAP
-      r = UCAP
-    j = j + 1
-  tszc[n] = r
-  r
+utsize:i64 = (n:i64)
+    if tszc[n] != 0
+        return tszc[n]
+    r:i64 = 1
+    j:i64 = 0
+    while j < nk[n]
+        r = r + utsize(kid(n, j))
+        if r > ucap
+            r = ucap
+        j = j + 1
+    tszc[n] = r
+    r
 
-DSS: i64 = 0
+dss:i64 = 0
 dsst = {}
 
 # distinct nodes with children (dsize)
-udsize: i64 = (n: i64)
-  if nk[n] == 0 or dsst[n] == DSS
-    return 0
-  dsst[n] = DSS
-  r: i64 = 1
-  j: i64 = 0
-  while j < nk[n]
-    r = r + udsize(kid(n, j))
-    j = j + 1
-  r
+udsize:i64 = (n:i64)
+    if nk[n] == 0 or dsst[n] == dss
+        return 0
+    dsst[n] = dss
+    r:i64 = 1
+    j:i64 = 0
+    while j < nk[n]
+        r = r + udsize(kid(n, j))
+        j = j + 1
+    r
 
 # a call anywhere in n
 hcc = {}
 
-uhascall: i64 = (n: i64)
-  if hcc[n] != 0
-    return hcc[n] - 1
-  r: i64 = 0
-  if nk[n] > 0
-    if nop[n] == T_call
-      r = 1
-    j: i64 = 0
-    while j < nk[n] and r == 0
-      if uhascall(kid(n, j)) == 1
-        r = 1
-      j = j + 1
-  hcc[n] = r + 1
-  r
+uhascall:i64 = (n:i64)
+    if hcc[n] != 0
+        return hcc[n] - 1
+    r:i64 = 0
+    if nk[n] > 0
+        if nop[n] == tcall
+            r = 1
+        j:i64 = 0
+        while j < nk[n] and r == 0
+            if uhascall(kid(n, j)) == 1
+                r = 1
+            j = j + 1
+    hcc[n] = r + 1
+    r
 
 # a term with no free names is the number it evaluates to; a call stays
 # a call even with constant arguments (ev's value for it is one
 # interpretation of an uninterpreted function, not the function's value)
-ufold: i64 = (t: i64)
-  if nk[t] == 0 or uhasnames(t) == 1 or uhascall(t) == 1
-    return t
-  v: i64 = uevi(t, 0, 0)
-  if EVB == 1
-    return t
-  unum(v)
+ufold:i64 = (t:i64)
+    if nk[t] == 0 or uhasnames(t) == 1 or uhascall(t) == 1
+        return t
+    v:i64 = uevi(t, 0, 0)
+    if evb == 1
+        return t
+    unum(v)
 
 # ------------------------------------------------------------ name sets
 # names(t): the texts gathered, each once, into nmb[0..nmn)
-NMS: i64 = 0
+nms:i64 = 0
 nmst = {}
 nmseen = {}
 nmb = {}
-nmn: i64 = 0
+nmn:i64 = 0
 
-unamesbegin: i64 = ()
-  NMS = NMS + 1
-  nmn = 0
-  0
+unamesbegin:i64 = ()
+    nms = nms + 1
+    nmn = 0
+    0
 
-unameadd: i64 = (t: i64)
-  if nmseen[t] != NMS
-    nmseen[t] = NMS
-    nmb[nmn] = t
-    nmn = nmn + 1
-  0
+unameadd:i64 = (t:i64)
+    if nmseen[t] != nms
+        nmseen[t] = nms
+        nmb[nmn] = t
+        nmn = nmn + 1
+    0
 
-unames: i64 = (n: i64)
-  if nmst[n] == NMS
-    return 0
-  nmst[n] = NMS
-  if nk[n] == 0
-    if tkind[nop[n]] != 1 and n != UIMP
-      unameadd(nop[n])
-    return 0
-  j: i64 = 0
-  if nop[n] == T_idx
-    unameadd(nop[kid(n, 0)])
-    j = 1
-  if nop[n] == T_call
-    j = 1
-  while j < nk[n]
-    unames(kid(n, j))
-    j = j + 1
-  0
+unames:i64 = (n:i64)
+    if nmst[n] == nms
+        return 0
+    nmst[n] = nms
+    if nk[n] == 0
+        if tkind[nop[n]] != 1 and n != uimp
+            unameadd(nop[n])
+        return 0
+    j:i64 = 0
+    if nop[n] == tidxx
+        unameadd(nop[kid(n, 0)])
+        j = 1
+    if nop[n] == tcall
+        j = 1
+    while j < nk[n]
+        unames(kid(n, j))
+        j = j + 1
+    0
 
 # text order, as Python sorts str
-tless: i64 = (a: i64, b: i64)
-  i: i64 = 0
-  while i < tlen[a] and i < tlen[b]
-    ca: i64 = tbyte(tofs[a] + i)
-    cb: i64 = tbyte(tofs[b] + i)
-    if ca != cb
-      if ca < cb
+tless:i64 = (a:i64, b:i64)
+    i:i64 = 0
+    while i < tlen[a] and i < tlen[b]
+        ca:i64 = tbyte(tofs[a] + i)
+        cb:i64 = tbyte(tofs[b] + i)
+        if ca != cb
+            if ca < cb
+                return 1
+            return 0
+        i = i + 1
+    if tlen[a] < tlen[b]
         return 1
-      return 0
-    i = i + 1
-  if tlen[a] < tlen[b]
-    return 1
-  0
+    0
 
 # sort tbuf[b0..b0+n) as texts (insertion; the lists are short)
 tbuf = {}
 
-tsort: i64 = (b0: i64, n: i64)
-  i: i64 = 1
-  while i < n
-    x: i64 = tbuf[b0 + i]
-    j: i64 = i - 1
-    while j >= 0 and tless(x, tbuf[b0 + j]) == 1
-      tbuf[b0 + j + 1] = tbuf[b0 + j]
-      j = j - 1
-    tbuf[b0 + j + 1] = x
-    i = i + 1
-  0
+tsort:i64 = (bzerox:i64, n:i64)
+    i:i64 = 1
+    while i < n
+        x:i64 = tbuf[bzerox + i]
+        j:i64 = i - 1
+        while j >= 0 and tless(x, tbuf[bzerox + j]) == 1
+            tbuf[bzerox + j + 1] = tbuf[bzerox + j]
+            j = j - 1
+        tbuf[bzerox + j + 1] = x
+        i = i + 1
+    0
 
 # ------------------------------------------------------------ contexts
-# a context: its language (1 idol, 2 inl), site text, whether its units
+# a context: its language (1 idol, 2 inl, 3 c), site text, whether its units
 # are the run's (1) or thrown away, whether it inlines, its loop count,
 # and the arrays stored to (a set, with its members listed)
 cxlang = {}
@@ -471,7 +477,7 @@ cxinl = {}
 cxn = {}
 cstn = {}
 chead = {}
-nctx: i64 = 0
+nctx:i64 = 0
 
 # Idol's tables are dense, so a set or an environment is a linked list
 # in one pool: key lpk, value lpv, next lpn (0 ends a list)
@@ -479,180 +485,180 @@ lpk = {}
 lpv = {}
 lpn = {}
 lpt = {}
-npool: i64 = 0
+npool:i64 = 0
 
-unewctx: i64 = (lang: i64, site: i64, real: i64, inl: i64)
-  nctx = nctx + 1
-  cxlang[nctx] = lang
-  cxsite[nctx] = site
-  cxreal[nctx] = real
-  cxinl[nctx] = inl
-  cxn[nctx] = 0
-  cstn[nctx] = 0
-  chead[nctx] = 0
-  nctx
+unewctx:i64 = (lang:i64, site:i64, real:i64, inl:i64)
+    nctx = nctx + 1
+    cxlang[nctx] = lang
+    cxsite[nctx] = site
+    cxreal[nctx] = real
+    cxinl[nctx] = inl
+    cxn[nctx] = 0
+    cstn[nctx] = 0
+    chead[nctx] = 0
+    nctx
 
-ustin: i64 = (c: i64, t: i64)
-  p: i64 = chead[c]
-  while p != 0
-    if lpk[p] == t
-      return 1
-    p = lpn[p]
-  0
+ustin:i64 = (c:i64, t:i64)
+    p:i64 = chead[c]
+    while p != 0
+        if lpk[p] == t
+            return 1
+        p = lpn[p]
+    0
 
-ustadd: i64 = (c: i64, t: i64)
-  if ustin(c, t) == 0
-    npool = npool + 1
-    lpk[npool] = t
-    lpn[npool] = chead[c]
-    chead[c] = npool
-    cstn[c] = cstn[c] + 1
-  0
+ustadd:i64 = (c:i64, t:i64)
+    if ustin(c, t) == 0
+        npool = npool + 1
+        lpk[npool] = t
+        lpn[npool] = chead[c]
+        chead[c] = npool
+        cstn[c] = cstn[c] + 1
+    0
 
-ustunion: i64 = (c: i64, d: i64)
-  p: i64 = chead[d]
-  while p != 0
-    ustadd(c, lpk[p])
-    p = lpn[p]
-  0
+ustunion:i64 = (c:i64, d:i64)
+    p:i64 = chead[d]
+    while p != 0
+        ustadd(c, lpk[p])
+        p = lpn[p]
+    0
 
 # ------------------------------------------------------------ environments
 ehead = {}
-nenv: i64 = 0
+nenv:i64 = 0
 
-unewenv: i64 = ()
-  nenv = nenv + 1
-  ehead[nenv] = 0
-  nenv
+unewenv:i64 = ()
+    nenv = nenv + 1
+    ehead[nenv] = 0
+    nenv
 
-uget: i64 = (e: i64, t: i64)
-  p: i64 = ehead[e]
-  while p != 0
-    if lpk[p] == t
-      return lpv[p]
-    p = lpn[p]
-  0
+uget:i64 = (e:i64, t:i64)
+    p:i64 = ehead[e]
+    while p != 0
+        if lpk[p] == t
+            return lpv[p]
+        p = lpn[p]
+    0
 
-uset: i64 = (e: i64, t: i64, v: i64)
-  p: i64 = ehead[e]
-  while p != 0
-    if lpk[p] == t
-      lpv[p] = v
-      return 0
-    p = lpn[p]
-  npool = npool + 1
-  lpk[npool] = t
-  lpv[npool] = v
-  lpn[npool] = ehead[e]
-  ehead[e] = npool
-  0
-
-ucopy: i64 = (e: i64)
-  f: i64 = unewenv()
-  p: i64 = ehead[e]
-  while p != 0
+uset:i64 = (e:i64, t:i64, v:i64)
+    p:i64 = ehead[e]
+    while p != 0
+        if lpk[p] == t
+            lpv[p] = v
+            return 0
+        p = lpn[p]
     npool = npool + 1
-    lpk[npool] = lpk[p]
-    lpv[npool] = lpv[p]
-    lpn[npool] = ehead[f]
-    ehead[f] = npool
-    p = lpn[p]
-  f
+    lpk[npool] = t
+    lpv[npool] = v
+    lpn[npool] = ehead[e]
+    ehead[e] = npool
+    0
+
+ucopy:i64 = (e:i64)
+    f:i64 = unewenv()
+    p:i64 = ehead[e]
+    while p != 0
+        npool = npool + 1
+        lpk[npool] = lpk[p]
+        lpv[npool] = lpv[p]
+        lpn[npool] = ehead[f]
+        ehead[f] = npool
+        p = lpn[p]
+    f
 
 # env.get(name, name): the value, or the name as a leaf
-ugetor: i64 = (e: i64, t: i64)
-  v: i64 = uget(e, t)
-  if v != 0
-    return v
-  atom(t)
+ugetor:i64 = (e:i64, t:i64)
+    v:i64 = uget(e, t)
+    if v != 0
+        return v
+    atom(t)
 
 # ------------------------------------------------------------ statements
 retc = {}
 nefc = {}
 
-ureturns: i64 = (sts: i64)
-  if retc[sts] != 0
-    return retc[sts] - 1
-  r: i64 = 0
-  i: i64 = 0
-  while i < nk[sts] and r == 0
-    s: i64 = kid(sts, i)
-    if nk[s] > 0
-      if nop[s] == T_return
-        r = 1
-      if nop[s] == T_if
-        if ureturns(kid(s, 1)) == 1 and ureturns(kid(s, 2)) == 1
-          r = 1
-    i = i + 1
-  retc[sts] = r + 1
-  r
+ureturns:i64 = (sts:i64)
+    if retc[sts] != 0
+        return retc[sts] - 1
+    r:i64 = 0
+    i:i64 = 0
+    while i < nk[sts] and r == 0
+        s:i64 = kid(sts, i)
+        if nk[s] > 0
+            if nop[s] == treturn
+                r = 1
+            if nop[s] == tif
+                if ureturns(kid(s, 1)) == 1 and ureturns(kid(s, 2)) == 1
+                    r = 1
+        i = i + 1
+    retc[sts] = r + 1
+    r
 
-unoeffects: i64 = (sts: i64)
-  if nefc[sts] != 0
-    return nefc[sts] - 1
-  r: i64 = 1
-  i: i64 = 0
-  while i < nk[sts] and r == 1
-    s: i64 = kid(sts, i)
-    if nk[s] == 0
-      r = 0
-    else
-      op: i64 = nop[s]
-      if op == T_loop
-        if unoeffects(kid(s, 1)) == 0
-          r = 0
-      if op == T_store or op == X_effect
-        r = 0
-      if op == T_if
-        if unoeffects(kid(s, 1)) == 0 or unoeffects(kid(s, 2)) == 0
-          r = 0
-    i = i + 1
-  nefc[sts] = r + 1
-  r
+unoeffects:i64 = (sts:i64)
+    if nefc[sts] != 0
+        return nefc[sts] - 1
+    r:i64 = 1
+    i:i64 = 0
+    while i < nk[sts] and r == 1
+        s:i64 = kid(sts, i)
+        if nk[s] == 0
+            r = 0
+        else
+            op:i64 = nop[s]
+            if op == tloop
+                if unoeffects(kid(s, 1)) == 0
+                    r = 0
+            if op == tstore or op == xeffect
+                r = 0
+            if op == tif
+                if unoeffects(kid(s, 1)) == 0 or unoeffects(kid(s, 2)) == 0
+                    r = 0
+        i = i + 1
+    nefc[sts] = r + 1
+    r
 
 # assigned(stmts): the names, in order, with repeats, into abuf
 abuf = {}
-abn: i64 = 0
+abn:i64 = 0
 
-uassigned: i64 = (sts: i64)
-  i: i64 = 0
-  while i < nk[sts]
-    s: i64 = kid(sts, i)
-    if nk[s] > 0
-      if nop[s] == T_assign
-        abuf[abn] = nop[kid(s, 0)]
-        abn = abn + 1
-      if nop[s] == T_if
-        uassigned(kid(s, 1))
-        uassigned(kid(s, 2))
-      if nop[s] == T_loop
-        uassigned(kid(s, 1))
-    i = i + 1
-  0
+uassigned:i64 = (sts:i64)
+    i:i64 = 0
+    while i < nk[sts]
+        s:i64 = kid(sts, i)
+        if nk[s] > 0
+            if nop[s] == tassign
+                abuf[abn] = nop[kid(s, 0)]
+                abn = abn + 1
+            if nop[s] == tif
+                uassigned(kid(s, 1))
+                uassigned(kid(s, 2))
+            if nop[s] == tloop
+                uassigned(kid(s, 1))
+        i = i + 1
+    0
 
 # stores(stmts) added to context c's set (skip: a statement index to pass
 # over at the top, or -1)
-ustores: i64 = (sts: i64, c: i64, skip: i64)
-  i: i64 = 0
-  while i < nk[sts]
-    s: i64 = kid(sts, i)
-    if nk[s] > 0 and i != skip
-      if nop[s] == T_store
-        ustadd(c, nop[kid(s, 0)])
-      if nop[s] == X_effect
-        j: i64 = 1
-        while j < nk[s]
-          a: i64 = kid(s, j)
-          if nk[a] == 0 and tkind[nop[a]] != 1
-            ustadd(c, nop[a])
-          j = j + 1
-      if nop[s] == T_if
-        ustores(kid(s, 1), c, -1)
-        ustores(kid(s, 2), c, -1)
-      if nop[s] == T_loop
-        ustores(kid(s, 1), c, -1)
-    i = i + 1
-  0
+ustores:i64 = (sts:i64, c:i64, skip:i64)
+    i:i64 = 0
+    while i < nk[sts]
+        s:i64 = kid(sts, i)
+        if nk[s] > 0 and i != skip
+            if nop[s] == tstore
+                ustadd(c, nop[kid(s, 0)])
+            if nop[s] == xeffect
+                j:i64 = 1
+                while j < nk[s]
+                    a:i64 = kid(s, j)
+                    if nk[a] == 0 and tkind[nop[a]] != 1
+                        ustadd(c, nop[a])
+                    j = j + 1
+            if nop[s] == tif
+                ustores(kid(s, 1), c, -1)
+                ustores(kid(s, 2), c, -1)
+            if nop[s] == tloop
+                ustores(kid(s, 1), c, -1)
+        i = i + 1
+    0
 
 # ------------------------------------------------------------ inline table
 # per file (UFILE): a definition name inlines when inlf[name] is UFILE
@@ -660,307 +666,307 @@ inlf = {}
 inlst = {}
 inlps = {}
 
-uinlined: i64 = (t: i64)
-  if inlf[t] == UFILE
-    return 1
-  0
+uinlined:i64 = (t:i64)
+    if inlf[t] == ufilex
+        return 1
+    0
 
 # finish_exprs: a bare expression ends a definition as its value, else is
 # an effect (a call to a definition not inlined) or nothing
-ufinish: i64 = (sts: i64, top: i64)
-  b0: i64 = sp
-  i: i64 = 0
-  n: i64 = nk[sts]
-  while i < n
-    s: i64 = kid(sts, i)
-    if nk[s] > 0 and nop[s] == T_expr
-      e: i64 = kid(s, 0)
-      if top == 1 and i == n - 1
-        push(node1(T_return, e))
-      else
-        if nk[e] > 0 and nop[e] == T_call
-          if uinlined(nop[kid(e, 0)]) == 0
-            b1: i64 = sp
-            j: i64 = 0
-            while j < nk[e]
-              push(kid(e, j))
-              j = j + 1
-            r: i64 = mk(X_effect, b1, nk[e])
-            sp = b1
-            push(r)
-    else
-      if nk[s] > 0 and nop[s] == T_if
-        th: i64 = ufinish(kid(s, 1), 0)
-        el: i64 = ufinish(kid(s, 2), 0)
-        push(node3(T_if, kid(s, 0), th, el))
-      else
-        if nk[s] > 0 and nop[s] == T_loop
-          bd: i64 = ufinish(kid(s, 1), 0)
-          push(node2(T_loop, kid(s, 0), bd))
+ufinish:i64 = (sts:i64, top:i64)
+    bzerox:i64 = sp
+    i:i64 = 0
+    n:i64 = nk[sts]
+    while i < n
+        s:i64 = kid(sts, i)
+        if nk[s] > 0 and nop[s] == texpr
+            e:i64 = kid(s, 0)
+            if top == 1 and i == n - 1
+                push(nodeone(treturn, e))
+            else
+                if nk[e] > 0 and nop[e] == tcall
+                    if uinlined(nop[kid(e, 0)]) == 0
+                        bonex:i64 = sp
+                        j:i64 = 0
+                        while j < nk[e]
+                            push(kid(e, j))
+                            j = j + 1
+                        r:i64 = mk(xeffect, bonex, nk[e])
+                        sp = bonex
+                        push(r)
         else
-          push(s)
-    i = i + 1
-  mklist(b0)
+            if nk[s] > 0 and nop[s] == tif
+                th:i64 = ufinish(kid(s, 1), 0)
+                el:i64 = ufinish(kid(s, 2), 0)
+                push(nodethree(tif, kid(s, 0), th, el))
+            else
+                if nk[s] > 0 and nop[s] == tloop
+                    bd:i64 = ufinish(kid(s, 1), 0)
+                    push(nodetwo(tloop, kid(s, 0), bd))
+                else
+                    push(s)
+        i = i + 1
+    mklist(bzerox)
 
 # ------------------------------------------------------------ substitution
-umkite: i64 = (c: i64, a: i64, b: i64)
-  if a == b
-    return a
-  if nk[c] > 0
-    op: i64 = nop[c]
-    if op == T_ne or op == T_eq or op == T_lt or op == T_le or op == X_ult
-      if nk[a] == 2 and nop[a] == T_xor and (kid(a, 0) == b or kid(a, 1) == b)
-        k: i64 = kid(a, 0)
-        if kid(a, 0) == b
-          k = kid(a, 1)
-        return node2(T_xor, b, node2(T_and, k, node1(T_neg, c)))
-      if nk[b] == 2 and nop[b] == T_xor and (kid(b, 0) == a or kid(b, 1) == a)
-        k2: i64 = kid(b, 0)
-        if kid(b, 0) == a
-          k2 = kid(b, 1)
-        return node2(T_xor, a, node2(T_and, k2, node1(T_neg, node2(T_sub, UONE, c))))
-  node3(T_ite, c, a, b)
+umkite:i64 = (c:i64, a:i64, b:i64)
+    if a == b
+        return a
+    if nk[c] > 0
+        op:i64 = nop[c]
+        if op == tne or op == teq or op == tltx or op == tle or op == xult
+            if nk[a] == 2 and nop[a] == txor and (kid(a, 0) == b or kid(a, 1) == b)
+                k:i64 = kid(a, 0)
+                if kid(a, 0) == b
+                    k = kid(a, 1)
+                return nodetwo(txor, b, nodetwo(tand, k, nodeone(tneg, c)))
+            if nk[b] == 2 and nop[b] == txor and (kid(b, 0) == a or kid(b, 1) == a)
+                ktwo:i64 = kid(b, 0)
+                if kid(b, 0) == a
+                    ktwo = kid(b, 1)
+                return nodetwo(txor, a, nodetwo(tand, ktwo, nodeone(tneg, nodetwo(tsub, uone, c))))
+    nodethree(tite, c, a, b)
 
-usubst: i64 = (e: i64, env: i64, c: i64)
-  if UERR == 1
-    return 0
-  if nk[e] == 0
-    t: i64 = nop[e]
-    if t == T_newtable or e == UIMP
-      return UIMP
-    if tkind[t] == 1
-      return e
-    return ugetor(env, t)
-  op: i64 = nop[e]
-  if op == T_idx
-    a: i64 = nop[kid(e, 0)]
-    if ustin(c, a) == 1
-      return UIMP
-    av: i64 = uget(env, a)
-    if av != 0 and av != kid(e, 0)
-      return UIMP
-    i: i64 = usubst(kid(e, 1), env, c)
-    if UERR == 1
-      return 0
-    if uimpure(i) == 1
-      return UIMP
-    return node2(T_idx, kid(e, 0), i)
-  b0: i64 = sp
-  j: i64 = 0
-  if op == T_call
-    push(kid(e, 0))
-    j = 1
-  bad1: i64 = 0
-  while j < nk[e]
-    x: i64 = usubst(kid(e, j), env, c)
-    if UERR == 1
-      sp = b0
-      return 0
-    if uimpure(x) == 1
-      bad1 = 1
-    push(x)
-    j = j + 1
-  if bad1 == 1
-    sp = b0
-    return UIMP
-  r: i64 = 0
-  if op == T_call
-    f: i64 = nop[kid(e, 0)]
-    if cxinl[c] == 1 and uinlined(f) == 1
-      r = uinline(f, b0 + 1, nk[e] - 1)
+usubst:i64 = (e:i64, env:i64, c:i64)
+    if uerr == 1
+        return 0
+    if nk[e] == 0
+        t:i64 = nop[e]
+        if t == tnewtable or e == uimp
+            return uimp
+        if tkind[t] == 1
+            return e
+        return ugetor(env, t)
+    op:i64 = nop[e]
+    if op == tidxx
+        a:i64 = nop[kid(e, 0)]
+        if ustin(c, a) == 1
+            return uimp
+        av:i64 = uget(env, a)
+        if av != 0 and av != kid(e, 0)
+            return uimp
+        i:i64 = usubst(kid(e, 1), env, c)
+        if uerr == 1
+            return 0
+        if uimpure(i) == 1
+            return uimp
+        return nodetwo(tidxx, kid(e, 0), i)
+    bzerox:i64 = sp
+    j:i64 = 0
+    if op == tcall
+        push(kid(e, 0))
+        j = 1
+    badone:i64 = 0
+    while j < nk[e]
+        x:i64 = usubst(kid(e, j), env, c)
+        if uerr == 1
+            sp = bzerox
+            return 0
+        if uimpure(x) == 1
+            badone = 1
+        push(x)
+        j = j + 1
+    if badone == 1
+        sp = bzerox
+        return uimp
+    r:i64 = 0
+    if op == tcall
+        f:i64 = nop[kid(e, 0)]
+        if cxinl[c] == 1 and uinlined(f) == 1
+            r = uinline(f, bzerox + 1, nk[e] - 1)
+        else
+            r = mk(tcall, bzerox, nk[e])
     else
-      r = mk(T_call, b0, nk[e])
-  else
-    if op == T_ite
-      r = umkite(stk[b0], stk[b0 + 1], stk[b0 + 2])
-    else
-      r = mk(op, b0, nk[e])
-  sp = b0
-  r
+        if op == tite
+            r = umkite(stk[bzerox], stk[bzerox + 1], stk[bzerox + 2])
+        else
+            r = mk(op, bzerox, nk[e])
+    sp = bzerox
+    r
 
 # make_inliner's f: the definition run on the arguments stk[b..b+n)
-uinline: i64 = (f: i64, b: i64, n: i64)
-  ps: i64 = inlps[f]
-  if UDEPTH > 6 or n != nk[ps]
-    UERR = 1
-    return 0
-  UDEPTH = UDEPTH + 1
-  c2: i64 = unewctx(2, X_empty, 0, 1)
-  e2: i64 = unewenv()
-  i: i64 = 0
-  while i < n
-    uset(e2, nop[kid(ps, i)], stk[b + i])
-    i = i + 1
-  ok: i64 = urun(inlst[f], e2, c2)
-  r: i64 = URET
-  UDEPTH = UDEPTH - 1
-  if UERR == 1
-    return 0
-  if ok == 0 or r == 0 or cstn[c2] > 0 or uloopatom(r) == 1
-    UERR = 1
-    return 0
-  r
+uinline:i64 = (f:i64, b:i64, n:i64)
+    ps:i64 = inlps[f]
+    if udepth > 6 or n != nk[ps]
+        uerr = 1
+        return 0
+    udepth = udepth + 1
+    ctwo:i64 = unewctx(2, xempty, 0, uhinl)
+    etwo:i64 = unewenv()
+    i:i64 = 0
+    while i < n
+        uset(etwo, nop[kid(ps, i)], stk[b + i])
+        i = i + 1
+    ok:i64 = urun(inlst[f], etwo, ctwo)
+    r:i64 = uret
+    udepth = udepth - 1
+    if uerr == 1
+        return 0
+    if ok == 0 or r == 0 or cstn[ctwo] > 0 or uloopatom(r) == 1
+        uerr = 1
+        return 0
+    r
 
 # ------------------------------------------------------------ run
 # run(stmts, env, ctx): 1 when it finishes, URET the returned term or 0
-urun: i64 = (sts: i64, env: i64, c: i64)
-  n: i64 = nk[sts]
-  i: i64 = 0
-  while i < n
-    s: i64 = kid(sts, i)
-    if nk[s] == 0
-      URET = 0
-      return 0
-    op: i64 = nop[s]
-    if op == T_if and ureturns(kid(s, 1)) != ureturns(kid(s, 2))
-      return urunret(sts, i, env, c)
-    if op == T_assign
-      v: i64 = usubst(kid(s, 1), env, c)
-      if UERR == 1
-        return 0
-      uset(env, nop[kid(s, 0)], v)
-    if op == T_store
-      ustadd(c, nop[kid(s, 0)])
-    if op == X_effect
-      j: i64 = 1
-      while j < nk[s]
-        a: i64 = kid(s, j)
-        if nk[a] == 0 and tkind[nop[a]] != 1
-          ustadd(c, nop[a])
-        j = j + 1
-    if op == T_if
-      f: i64 = urunif(s, env, c)
-      if UERR == 1
-        return 0
-      if f == 0
-        URET = 0
-        return 0
-      if f == 2
-        return 1
-    if op == T_loop
-      uloop(s, env, c)
-      if UERR == 1
-        return 0
-    if op == T_return
-      r: i64 = usubst(kid(s, 0), env, c)
-      if UERR == 1
-        return 0
-      URET = r
-      return 1
-    if op != T_if and op != T_assign and op != T_store and op != X_effect and op != T_loop and op != T_return
-      URET = 0
-      return 0
-    i = i + 1
-  URET = 0
-  1
+urun:i64 = (sts:i64, env:i64, c:i64)
+    n:i64 = nk[sts]
+    i:i64 = 0
+    while i < n
+        s:i64 = kid(sts, i)
+        if nk[s] == 0
+            uret = 0
+            return 0
+        op:i64 = nop[s]
+        if op == tif and ureturns(kid(s, 1)) != ureturns(kid(s, 2))
+            return urunret(sts, i, env, c)
+        if op == tassign
+            v:i64 = usubst(kid(s, 1), env, c)
+            if uerr == 1
+                return 0
+            uset(env, nop[kid(s, 0)], v)
+        if op == tstore
+            ustadd(c, nop[kid(s, 0)])
+        if op == xeffect
+            j:i64 = 1
+            while j < nk[s]
+                a:i64 = kid(s, j)
+                if nk[a] == 0 and tkind[nop[a]] != 1
+                    ustadd(c, nop[a])
+                j = j + 1
+        if op == tif
+            f:i64 = urunif(s, env, c)
+            if uerr == 1
+                return 0
+            if f == 0
+                uret = 0
+                return 0
+            if f == 2
+                return 1
+        if op == tloop
+            uloop(s, env, c)
+            if uerr == 1
+                return 0
+        if op == treturn
+            r:i64 = usubst(kid(s, 0), env, c)
+            if uerr == 1
+                return 0
+            uret = r
+            return 1
+        if op != tif and op != tassign and op != tstore and op != xeffect and op != tloop and op != treturn
+            uret = 0
+            return 0
+        i = i + 1
+    uret = 0
+    1
 
 # if c: ... return x ; rest  ==>  ite(c, x, value of rest)
-urunret: i64 = (sts: i64, i: i64, env: i64, c: i64)
-  s: i64 = kid(sts, i)
-  cc: i64 = usubst(kid(s, 0), env, c)
-  if UERR == 1
-    return 0
-  th: i64 = ureturns(kid(s, 1))
-  rb: i64 = kid(s, 2)
-  ot: i64 = kid(s, 1)
-  if th == 1
-    rb = kid(s, 1)
-    ot = kid(s, 2)
-  e1: i64 = ucopy(env)
-  f1: i64 = urun(rb, e1, c)
-  r1: i64 = URET
-  if UERR == 1
-    return 0
-  b0: i64 = sp
-  j: i64 = 0
-  while j < nk[ot]
-    push(kid(ot, j))
-    j = j + 1
-  j = i + 1
-  while j < nk[sts]
-    push(kid(sts, j))
-    j = j + 1
-  rest: i64 = mklist(b0)
-  e2: i64 = ucopy(env)
-  f2: i64 = urun(rest, e2, c)
-  r2: i64 = URET
-  if UERR == 1
-    return 0
-  if f1 == 0 or f2 == 0 or r1 == 0 or r2 == 0 or uimpure(cc) == 1
-    URET = 0
-    return 0
-  if th == 0
-    t: i64 = r1
-    r1 = r2
-    r2 = t
-  if r1 == r2
-    URET = r1
-  else
-    URET = node3(T_ite, cc, r1, r2)
-  1
+urunret:i64 = (sts:i64, i:i64, env:i64, c:i64)
+    s:i64 = kid(sts, i)
+    cc:i64 = usubst(kid(s, 0), env, c)
+    if uerr == 1
+        return 0
+    th:i64 = ureturns(kid(s, 1))
+    rb:i64 = kid(s, 2)
+    ot:i64 = kid(s, 1)
+    if th == 1
+        rb = kid(s, 1)
+        ot = kid(s, 2)
+    eone:i64 = ucopy(env)
+    fone:i64 = urun(rb, eone, c)
+    rone:i64 = uret
+    if uerr == 1
+        return 0
+    bzerox:i64 = sp
+    j:i64 = 0
+    while j < nk[ot]
+        push(kid(ot, j))
+        j = j + 1
+    j = i + 1
+    while j < nk[sts]
+        push(kid(sts, j))
+        j = j + 1
+    rest:i64 = mklist(bzerox)
+    etwo:i64 = ucopy(env)
+    ftwo:i64 = urun(rest, etwo, c)
+    rtwo:i64 = uret
+    if uerr == 1
+        return 0
+    if fone == 0 or ftwo == 0 or rone == 0 or rtwo == 0 or uimpure(cc) == 1
+        uret = 0
+        return 0
+    if th == 0
+        t:i64 = rone
+        rone = rtwo
+        rtwo = t
+    if rone == rtwo
+        uret = rone
+    else
+        uret = nodethree(tite, cc, rone, rtwo)
+    1
 
 # an if: 0 stop, 1 go on, 2 returned (URET)
-urunif: i64 = (s: i64, env: i64, c: i64)
-  cc: i64 = usubst(kid(s, 0), env, c)
-  if UERR == 1
-    return 0
-  e1: i64 = ucopy(env)
-  e2: i64 = ucopy(env)
-  f1: i64 = urun(kid(s, 1), e1, c)
-  r1: i64 = URET
-  if UERR == 1
-    return 0
-  f2: i64 = urun(kid(s, 2), e2, c)
-  r2: i64 = URET
-  if UERR == 1
-    return 0
-  if f1 == 0 or f2 == 0
-    return 0
-  if (r1 == 0 and r2 != 0) or (r1 != 0 and r2 == 0)
-    return 0
-  ci2: i64 = uimpure(cc)
-  p: i64 = ehead[e1]
-  while p != 0
-    umerge(env, lpk[p], e1, e2, cc, ci2)
-    p = lpn[p]
-  p = ehead[e2]
-  while p != 0
-    if uget(e1, lpk[p]) == 0
-      umerge(env, lpk[p], e1, e2, cc, ci2)
-    p = lpn[p]
-  if r1 != 0
-    if r1 == r2
-      URET = r1
-    else
-      if ci2 == 1
-        URET = UIMP
-      else
-        URET = node3(T_ite, cc, r1, r2)
-    return 2
-  1
+urunif:i64 = (s:i64, env:i64, c:i64)
+    cc:i64 = usubst(kid(s, 0), env, c)
+    if uerr == 1
+        return 0
+    eone:i64 = ucopy(env)
+    etwo:i64 = ucopy(env)
+    fone:i64 = urun(kid(s, 1), eone, c)
+    rone:i64 = uret
+    if uerr == 1
+        return 0
+    ftwo:i64 = urun(kid(s, 2), etwo, c)
+    rtwo:i64 = uret
+    if uerr == 1
+        return 0
+    if fone == 0 or ftwo == 0
+        return 0
+    if (rone == 0 and rtwo != 0) or (rone != 0 and rtwo == 0)
+        return 0
+    citwo:i64 = uimpure(cc)
+    p:i64 = ehead[eone]
+    while p != 0
+        umerge(env, lpk[p], eone, etwo, cc, citwo)
+        p = lpn[p]
+    p = ehead[etwo]
+    while p != 0
+        if uget(eone, lpk[p]) == 0
+            umerge(env, lpk[p], eone, etwo, cc, citwo)
+        p = lpn[p]
+    if rone != 0
+        if rone == rtwo
+            uret = rone
+        else
+            if citwo == 1
+                uret = uimp
+            else
+                uret = nodethree(tite, cc, rone, rtwo)
+        return 2
+    1
 
-umerge: i64 = (env: i64, v: i64, e1: i64, e2: i64, cc: i64, ci2: i64)
-  a: i64 = ugetor(e1, v)
-  b: i64 = ugetor(e2, v)
-  if a == b
-    uset(env, v, a)
-  else
-    if ci2 == 1
-      uset(env, v, UIMP)
+umerge:i64 = (env:i64, v:i64, eone:i64, etwo:i64, cc:i64, citwo:i64)
+    a:i64 = ugetor(eone, v)
+    b:i64 = ugetor(etwo, v)
+    if a == b
+        uset(env, v, a)
     else
-      uset(env, v, umkite(cc, a, b))
-  0
+        if citwo == 1
+            uset(env, v, uimp)
+        else
+            uset(env, v, umkite(cc, a, b))
+    0
 
 # ------------------------------------------------------------ loops
 # the uid text: language, the run's loop count, the context's loop count
-uuid: i64 = (lang: i64, n: i64)
-  ln: str = "idol"
-  if lang == 2
-    ln = "inl"
-  vfresh(ln .. "{ULOOPID}_{n}")
+uuid:i64 = (lang:i64, n:i64)
+    ln:str = ulangname
+    if lang == 2
+        ln = "inl"
+    vfresh(ln .. "{uloopid}_{n}")
 
-usite2: i64 = (site: i64, suffix: str)
-  vfresh(tstr(site) .. suffix)
+usitetwo:i64 = (site:i64, suffix:str)
+    vfresh(tstr(site) .. suffix)
 
 # units: site, kind (1 fn, 2 loop), components cn/ct from ucb, count ucc
 usite = {}
@@ -970,866 +976,866 @@ ucc = {}
 uguard = {}
 cname = {}
 cterm = {}
-nunit: i64 = 0
-ncomp: i64 = 0
+nunit:i64 = 0
+ncomp:i64 = 0
 
-unewunit: i64 = (site: i64, kind: i64)
-  usite[nunit] = site
-  ukind[nunit] = kind
-  uguard[nunit] = 0
-  ucb[nunit] = ncomp
-  ucc[nunit] = 0
-  nunit = nunit + 1
-  nunit - 1
+unewunit:i64 = (site:i64, kind:i64)
+    usite[nunit] = site
+    ukind[nunit] = kind
+    uguard[nunit] = 0
+    ucb[nunit] = ncomp
+    ucc[nunit] = 0
+    nunit = nunit + 1
+    nunit - 1
 
-ucomp: i64 = (u: i64, name: i64, t: i64)
-  cname[ncomp] = name
-  cterm[ncomp] = t
-  ncomp = ncomp + 1
-  ucc[u] = ucc[u] + 1
-  0
+ucomp:i64 = (u:i64, name:i64, t:i64)
+    cname[ncomp] = name
+    cterm[ncomp] = t
+    ncomp = ncomp + 1
+    ucc[u] = ucc[u] + 1
+    0
 
 # per loop call: its sorted assigned names (lasg) and arguments (largs),
 # kept on lbuf at the loop's own base, since loops nest
 lbuf = {}
-lbn: i64 = 0
+lbn:i64 = 0
 
-uloop: i64 = (s: i64, env: i64, c: i64)
-  cond: i64 = kid(s, 0)
-  body: i64 = kid(s, 1)
-  cxn[c] = cxn[c] + 1
-  nl1: i64 = cxn[c]
-  uid: i64 = uuid(cxlang[c], nl1)
-  ULOOPID = ULOOPID + 1
-  # the arrays the loop writes, before a schedule replaces its store
-  wr: i64 = unewctx(0, 0, 0, 0)
-  ustores(body, wr, -1)
-  sched: i64 = 0
-  b2: i64 = uarraystate(cond, body, env, c)
-  if b2 != 0
-    body = b2
-    sched = 1
-  # asg: sorted set of assigned names, less __sched, on lbuf
-  lb0: i64 = lbn
-  abn = 0
-  uassigned(body)
-  ab: i64 = abn
-  # copy out (uassigned's buffer is reused by nested calls)
-  k: i64 = 0
-  while k < ab
-    tbuf[lb0 + k] = abuf[k]
-    k = k + 1
-  # dedupe
-  na: i64 = 0
-  NMS = NMS + 1
-  k = 0
-  while k < ab
-    t: i64 = tbuf[lb0 + k]
-    if nmseen[t] != NMS and t != X_sched
-      nmseen[t] = NMS
-      tbuf[lb0 + na] = t
-      na = na + 1
-    k = k + 1
-  tsort(lb0, na)
-  k = 0
-  while k < na
-    lbuf[lb0 + k] = tbuf[lb0 + k]
-    k = k + 1
-  lbn = lb0 + na
-  isite: i64 = 0
-  if cxreal[c] == 1
-    isite = usite2(cxsite[c], ".loop{nl1}")
-  inner: i64 = unewctx(cxlang[c], isite, cxreal[c], cxinl[c])
-  ustores(body, inner, -1)
-  benv: i64 = unewenv()
-  fin: i64 = urun(body, benv, inner)
-  ret: i64 = URET
-  if UERR == 1
-    lbn = lb0
-    return 0
-  if fin == 0 or ret != 0
+uloop:i64 = (s:i64, env:i64, c:i64)
+    cond:i64 = kid(s, 0)
+    body:i64 = kid(s, 1)
+    cxn[c] = cxn[c] + 1
+    nlone:i64 = cxn[c]
+    uid:i64 = uuid(cxlang[c], nlone)
+    uloopid = uloopid + 1
+    # the arrays the loop writes, before a schedule replaces its store
+    wr:i64 = unewctx(0, 0, 0, 0)
+    ustores(body, wr, -1)
+    sched:i64 = 0
+    btwo:i64 = uarraystate(cond, body, env, c)
+    if btwo != 0
+        body = btwo
+        sched = 1
+    # asg: sorted set of assigned names, less __sched, on lbuf
+    lbzero:i64 = lbn
     abn = 0
     uassigned(body)
+    ab:i64 = abn
+    # copy out (uassigned's buffer is reused by nested calls)
+    k:i64 = 0
+    while k < ab
+        tbuf[lbzero + k] = abuf[k]
+        k = k + 1
+    # dedupe
+    na:i64 = 0
+    nms = nms + 1
     k = 0
-    while k < abn
-      uset(env, abuf[k], UIMP)
-      k = k + 1
-    ustunion(c, inner)
-    ustores(body, c, -1)
-    ustunion(c, wr)
-    lbn = lb0
-    return 0
-  if sched == 1
-    d: i64 = uget(benv, X_sched)
-    if d == 0 or uimpure(d) == 1
-      sched = 0
-  # guard and free names
-  e0: i64 = unewenv()
-  guard: i64 = usubst(cond, e0, inner)
-  if UERR == 1
-    lbn = lb0
-    return 0
-  unamesbegin()
-  k = 0
-  while k < na
-    cv: i64 = ugetor(benv, lbuf[lb0 + k])
-    if uimpure(cv) == 0
-      unames(cv)
-    k = k + 1
-  if uimpure(guard) == 0
-    unames(guard)
-  # args: state (asg in free, in order) then inputs (free less asg, sorted)
-  ag0: i64 = lb0 + na
-  nar: i64 = 0
-  NMS2: i64 = NMS
-  k = 0
-  while k < na
-    if nmseen[lbuf[lb0 + k]] == NMS2
-      lbuf[ag0 + nar] = lbuf[lb0 + k]
-      nar = nar + 1
-    k = k + 1
-  nst: i64 = nar
-  # inputs: free names not assigned
-  NMS = NMS + 1
-  k = 0
-  while k < na
-    nmseen[lbuf[lb0 + k]] = NMS
-    k = k + 1
-  ni: i64 = 0
-  k = 0
-  while k < nmn
-    if nmseen[nmb[k]] != NMS
-      tbuf[ag0 + ni] = nmb[k]
-      ni = ni + 1
-    k = k + 1
-  tsort(ag0, ni)
-  k = 0
-  while k < ni
-    lbuf[ag0 + nar] = tbuf[ag0 + k]
-    nar = nar + 1
-    k = k + 1
-  lbn = ag0 + nar
-  # the unit
-  if cxreal[c] == 1
-    u: i64 = unewunit(isite, 2)
-    if uimpure(guard) == 0
-      uguard[u] = guard
+    while k < ab
+        t:i64 = tbuf[lbzero + k]
+        if nmseen[t] != nms and t != xsched
+            nmseen[t] = nms
+            tbuf[lbzero + na] = t
+            na = na + 1
+        k = k + 1
+    tsort(lbzero, na)
     k = 0
     while k < na
-      cv2: i64 = ugetor(benv, lbuf[lb0 + k])
-      if uimpure(cv2) == 0
-        ucomp(u, lbuf[lb0 + k], cv2)
-      k = k + 1
-  stale: i64 = 0
-  k = nst
-  while k < nar
-    if ustin(c, lbuf[ag0 + k]) == 1
-      stale = 1
-    k = k + 1
-  if stale == 0 and sched == 0
-    done: i64 = uunroll(cond, body, env, c, lb0, na)
-    if UERR == 1
-      lbn = lb0
-      return 0
-    if done != 0
-      k = 0
-      while k < na
-        uset(env, lbuf[lb0 + k], ugetor(done, lbuf[lb0 + k]))
+        lbuf[lbzero + k] = tbuf[lbzero + k]
         k = k + 1
-      ustunion(c, inner)
-      ustunion(c, wr)
-      lbn = lb0
-      return 0
-  # the arguments, as env holds them before any is changed
-  argimp: i64 = 0
-  k = 0
-  while k < nar
-    lbuf[ag0 + nar + k] = ugetor(env, lbuf[ag0 + k])
-    if uimpure(lbuf[ag0 + nar + k]) == 1
-      argimp = 1
-    k = k + 1
-  k = 0
-  while k < na
-    v: i64 = lbuf[lb0 + k]
-    cv3: i64 = ugetor(benv, v)
-    if stale == 1 or argimp == 1 or uimpure(cv3) == 1
-      uset(env, v, UIMP)
-    else
-      b0: i64 = sp
-      push(atom(vfresh("loop#" .. tstr(uid) .. "." .. tstr(v))))
-      m: i64 = 0
-      while m < nar
-        push(lbuf[ag0 + nar + m])
-        m = m + 1
-      at2: i64 = mk(T_call, b0, nar + 1)
-      sp = b0
-      uset(env, v, at2)
-    k = k + 1
-  ustunion(c, inner)
-  ustunion(c, wr)
-  lbn = lb0
-  0
+    lbn = lbzero + na
+    isite:i64 = 0
+    if cxreal[c] == 1
+        isite = usitetwo(cxsite[c], ".loop{nlone}")
+    inner:i64 = unewctx(cxlang[c], isite, cxreal[c], cxinl[c])
+    ustores(body, inner, -1)
+    benv:i64 = unewenv()
+    fin:i64 = urun(body, benv, inner)
+    ret:i64 = uret
+    if uerr == 1
+        lbn = lbzero
+        return 0
+    if fin == 0 or ret != 0
+        abn = 0
+        uassigned(body)
+        k = 0
+        while k < abn
+            uset(env, abuf[k], uimp)
+            k = k + 1
+        ustunion(c, inner)
+        ustores(body, c, -1)
+        ustunion(c, wr)
+        lbn = lbzero
+        return 0
+    if sched == 1
+        d:i64 = uget(benv, xsched)
+        if d == 0 or uimpure(d) == 1
+            sched = 0
+    # guard and free names
+    ezero:i64 = unewenv()
+    guard:i64 = usubst(cond, ezero, inner)
+    if uerr == 1
+        lbn = lbzero
+        return 0
+    unamesbegin()
+    k = 0
+    while k < na
+        cv:i64 = ugetor(benv, lbuf[lbzero + k])
+        if uimpure(cv) == 0
+            unames(cv)
+        k = k + 1
+    if uimpure(guard) == 0
+        unames(guard)
+    # args: state (asg in free, in order) then inputs (free less asg, sorted)
+    agzero:i64 = lbzero + na
+    nar:i64 = 0
+    nmstwo:i64 = nms
+    k = 0
+    while k < na
+        if nmseen[lbuf[lbzero + k]] == nmstwo
+            lbuf[agzero + nar] = lbuf[lbzero + k]
+            nar = nar + 1
+        k = k + 1
+    nst:i64 = nar
+    # inputs: free names not assigned
+    nms = nms + 1
+    k = 0
+    while k < na
+        nmseen[lbuf[lbzero + k]] = nms
+        k = k + 1
+    ni:i64 = 0
+    k = 0
+    while k < nmn
+        if nmseen[nmb[k]] != nms
+            tbuf[agzero + ni] = nmb[k]
+            ni = ni + 1
+        k = k + 1
+    tsort(agzero, ni)
+    k = 0
+    while k < ni
+        lbuf[agzero + nar] = tbuf[agzero + k]
+        nar = nar + 1
+        k = k + 1
+    lbn = agzero + nar
+    # the unit
+    if cxreal[c] == 1
+        u:i64 = unewunit(isite, 2)
+        if uimpure(guard) == 0
+            uguard[u] = guard
+        k = 0
+        while k < na
+            cvtwo:i64 = ugetor(benv, lbuf[lbzero + k])
+            if uimpure(cvtwo) == 0
+                ucomp(u, lbuf[lbzero + k], cvtwo)
+            k = k + 1
+    stale:i64 = 0
+    k = nst
+    while k < nar
+        if ustin(c, lbuf[agzero + k]) == 1
+            stale = 1
+        k = k + 1
+    if stale == 0 and sched == 0
+        done:i64 = uunroll(cond, body, env, c, lbzero, na)
+        if uerr == 1
+            lbn = lbzero
+            return 0
+        if done != 0
+            k = 0
+            while k < na
+                uset(env, lbuf[lbzero + k], ugetor(done, lbuf[lbzero + k]))
+                k = k + 1
+            ustunion(c, inner)
+            ustunion(c, wr)
+            lbn = lbzero
+            return 0
+    # the arguments, as env holds them before any is changed
+    argimp:i64 = 0
+    k = 0
+    while k < nar
+        lbuf[agzero + nar + k] = ugetor(env, lbuf[agzero + k])
+        if uimpure(lbuf[agzero + nar + k]) == 1
+            argimp = 1
+        k = k + 1
+    k = 0
+    while k < na
+        v:i64 = lbuf[lbzero + k]
+        cvthree:i64 = ugetor(benv, v)
+        if stale == 1 or argimp == 1 or uimpure(cvthree) == 1
+            uset(env, v, uimp)
+        else
+            bzerox:i64 = sp
+            push(atom(vfresh("loop#" .. tstr(uid) .. "." .. tstr(v))))
+            m:i64 = 0
+            while m < nar
+                push(lbuf[agzero + nar + m])
+                m = m + 1
+            attwo:i64 = mk(tcall, bzerox, nar + 1)
+            sp = bzerox
+            uset(env, v, attwo)
+        k = k + 1
+    ustunion(c, inner)
+    ustunion(c, wr)
+    lbn = lbzero
+    0
 
 # unroll: an env (the done values) or 0
-uunroll: i64 = (cond: i64, body: i64, env: i64, c: i64, a0: i64, na: i64)
-  sc: i64 = unewctx(0, 0, 0, 0)
-  ustores(body, sc, -1)
-  if cstn[sc] > 0
-    return 0
-  e: i64 = ucopy(env)
-  dummy: i64 = unewctx(cxlang[c], 0, 0, cxinl[c])
-  ustunion(dummy, c)
-  it: i64 = 0
-  while it < 65
-    g0: i64 = usubst(cond, e, dummy)
-    if UERR == 1
-      return 0
-    g: i64 = ufold(g0)
-    if uisnum(g) == 0
-      return 0
-    if tval[nop[g]] == 0 and tlen[nop[g]] < 20
-      return e
-    ok: i64 = urun(body, e, dummy)
-    if UERR == 1
-      return 0
-    if ok == 0 or URET != 0
-      return 0
-    k: i64 = 0
-    while k < na
-      v: i64 = lbuf[a0 + k]
-      x: i64 = uget(e, v)
-      if x != 0
-        y: i64 = ufold(x)
-        uset(e, v, y)
-        if uimpure(y) == 1 or utsize(y) > UTREE
-          return 0
-      k = k + 1
-    it = it + 1
-  0
+uunroll:i64 = (cond:i64, body:i64, env:i64, c:i64, azero:i64, na:i64)
+    sc:i64 = unewctx(0, 0, 0, 0)
+    ustores(body, sc, -1)
+    if cstn[sc] > 0
+        return 0
+    e:i64 = ucopy(env)
+    dummy:i64 = unewctx(cxlang[c], 0, 0, cxinl[c])
+    ustunion(dummy, c)
+    it:i64 = 0
+    while it < 65
+        gzero:i64 = usubst(cond, e, dummy)
+        if uerr == 1
+            return 0
+        g:i64 = ufold(gzero)
+        if uisnum(g) == 0
+            return 0
+        if tval[nop[g]] == 0 and tlen[nop[g]] < 20
+            return e
+        ok:i64 = urun(body, e, dummy)
+        if uerr == 1
+            return 0
+        if ok == 0 or uret != 0
+            return 0
+        k:i64 = 0
+        while k < na
+            v:i64 = lbuf[azero + k]
+            x:i64 = uget(e, v)
+            if x != 0
+                y:i64 = ufold(x)
+                uset(e, v, y)
+                if uimpure(y) == 1 or utsize(y) > utree
+                    return 0
+            k = k + 1
+        it = it + 1
+    0
 
 # ------------------------------------------------------------ schedules
 # array_state: the body with the written array read through its schedule
 # (sched:A, indexed by the counter), or 0
-SV: i64 = 0
-SO: i64 = 0
-SL: i64 = 0
-SINIT: i64 = 0
-SN: i64 = 0
-SKIND: i64 = 0
-SSTART: i64 = 0
-SA: i64 = 0
-SNEW: i64 = 0
-SBAD: i64 = 0
+svx:i64 = 0
+sox:i64 = 0
+slx:i64 = 0
+sinit:i64 = 0
+sn:i64 = 0
+skind:i64 = 0
+sstart:i64 = 0
+sax:i64 = 0
+snew:i64 = 0
+sbad:i64 = 0
 
-uarraystate: i64 = (cond: i64, body: i64, env: i64, c: i64)
-  g: i64 = cond
-  if nk[g] == 2 and nop[g] == T_ne and kid(g, 1) == UZERO
-    g = kid(g, 0)
-  if nk[g] != 2 or nop[g] != T_lt or uisnum(kid(g, 1)) == 0
-    return 0
-  X: i64 = kid(g, 0)
-  unamesbegin()
-  unames(X)
-  if nmn != 1
-    return 0
-  v: i64 = nmb[0]
-  nt0: i64 = nop[kid(g, 1)]
-  if tlen[nt0] > 6
-    return 0
-  N: i64 = tval[nt0]
-  if N > 4096
-    return 0
-  # the one store, or if c: store
-  ncand: i64 = 0
-  ks: i64 = -1
-  i: i64 = 0
-  while i < nk[body]
-    s: i64 = kid(body, i)
-    if nk[s] > 0 and nop[s] == T_store
-      ncand = ncand + 1
-      ks = i
-    if nk[s] > 0 and nop[s] == T_if
-      th: i64 = kid(s, 1)
-      if nk[th] == 1 and nk[kid(th, 0)] > 0 and nop[kid(th, 0)] == T_store and nk[kid(s, 2)] == 0
-        ncand = ncand + 1
-        ks = i
-    i = i + 1
-  if ncand != 1
-    return 0
-  s0: i64 = kid(body, ks)
-  st: i64 = s0
-  isif: i64 = 0
-  if nop[s0] == T_if
-    st = kid(kid(s0, 1), 0)
-    isif = 1
-  A: i64 = nop[kid(st, 0)]
-  I: i64 = kid(st, 1)
-  val: i64 = kid(st, 2)
-  oc: i64 = unewctx(0, 0, 0, 0)
-  ustores(body, oc, ks)
-  if ustin(oc, A) == 1
-    return 0
-  abn = 0
-  uassigned(body)
-  cntv: i64 = 0
-  k: i64 = 0
-  while k < abn
-    if abuf[k] == A
-      return 0
-    if abuf[k] == v
-      cntv = cntv + 1
-    k = k + 1
-  if cntv != 1 or nk[body] == 0
-    return 0
-  last: i64 = kid(body, nk[body] - 1)
-  if nk[last] == 0 or nop[last] != T_assign or nop[kid(last, 0)] != v
-    return 0
-  vl: i64 = atom(v)
-  lv: i64 = kid(last, 1)
-  if lv != node2(T_add, vl, UONE) and lv != node2(T_add, UONE, vl) and lv != node2(T_add, X, UONE) and lv != node2(T_add, UONE, X)
-    return 0
-  e0: i64 = unewenv()
-  ce: i64 = unewctx(cxlang[c], 0, 0, 0)
-  i0: i64 = ufold(usubst(vl, env, ce))
-  if uisnum(i0) == 0
-    return 0
-  init: i64 = tval[nop[i0]]
-  j0: i64 = init
-  if j0 < 0
-    j0 = 0
-  o: i64 = uevi(I, v, init)
-  if EVB == 1
-    return 0
-  SV = v
-  SN = N
-  SA = A
-  SINIT = init
-  SNEW = vfresh("sched:" .. tstr(A))
-  fill: i64 = 1
-  j: i64 = j0
-  while j < N and fill == 1
-    w: i64 = uevi(I, v, j)
-    if EVB == 1 or w != j + o - init
-      fill = 0
-    j = j + 1
-  if fill == 1
-    SKIND = 1
-    SSTART = init
-    SO = o - init
-    if isif == 1
-      return 0
-  else
-    SKIND = 2
-    # the numbers written in I, 1 < x <= N, ascending
-    lsb: i64 = lbn
-    nls: i64 = udigits(I, lsb, N)
-    L: i64 = 0
-    q: i64 = 0
-    while q < nls and L == 0
-      cand: i64 = tbuf[lsb + q]
-      oo: i64 = uevi(I, v, 0)
-      if EVB == 0
-        okr: i64 = 1
-        j = 0
-        while j < N and okr == 1
-          w2: i64 = uevi(I, v, j)
-          if EVB == 1 or w2 != j % cand + oo
-            okr = 0
-          j = j + 1
-        if okr == 1
-          L = cand
-          o = oo
-      q = q + 1
-    if L == 0
-      return 0
-    SL = L
-    SO = o
-    if isif == 1
-      j = 0
-      while j < N
-        w3: i64 = uevi(kid(s0, 0), v, j)
-        tr: i64 = 1
-        if EVB == 0 and w3 == 0
-          tr = 0
-        ge: i64 = 0
-        if j >= L
-          ge = 1
-        if tr != ge
-          return 0
+uarraystate:i64 = (cond:i64, body:i64, env:i64, c:i64)
+    g:i64 = cond
+    if nk[g] == 2 and nop[g] == tne and kid(g, 1) == uzero
+        g = kid(g, 0)
+    if nk[g] != 2 or nop[g] != tltx or uisnum(kid(g, 1)) == 0
+        return 0
+    xx:i64 = kid(g, 0)
+    unamesbegin()
+    unames(xx)
+    if nmn != 1
+        return 0
+    v:i64 = nmb[0]
+    ntzero:i64 = nop[kid(g, 1)]
+    if tlen[ntzero] > 6
+        return 0
+    nxx:i64 = tval[ntzero]
+    if nxx > 4096
+        return 0
+    # the one store, or if c: store
+    ncand:i64 = 0
+    ks:i64 = -1
+    i:i64 = 0
+    while i < nk[body]
+        s:i64 = kid(body, i)
+        if nk[s] > 0 and nop[s] == tstore
+            ncand = ncand + 1
+            ks = i
+        if nk[s] > 0 and nop[s] == tif
+            th:i64 = kid(s, 1)
+            if nk[th] == 1 and nk[kid(th, 0)] > 0 and nop[kid(th, 0)] == tstore and nk[kid(s, 2)] == 0
+                ncand = ncand + 1
+                ks = i
+        i = i + 1
+    if ncand != 1
+        return 0
+    szero:i64 = kid(body, ks)
+    st:i64 = szero
+    isif:i64 = 0
+    if nop[szero] == tif
+        st = kid(kid(szero, 1), 0)
+        isif = 1
+    axx:i64 = nop[kid(st, 0)]
+    ixx:i64 = kid(st, 1)
+    val:i64 = kid(st, 2)
+    oc:i64 = unewctx(0, 0, 0, 0)
+    ustores(body, oc, ks)
+    if ustin(oc, axx) == 1
+        return 0
+    abn = 0
+    uassigned(body)
+    cntv:i64 = 0
+    k:i64 = 0
+    while k < abn
+        if abuf[k] == axx
+            return 0
+        if abuf[k] == v
+            cntv = cntv + 1
+        k = k + 1
+    if cntv != 1 or nk[body] == 0
+        return 0
+    last:i64 = kid(body, nk[body] - 1)
+    if nk[last] == 0 or nop[last] != tassign or nop[kid(last, 0)] != v
+        return 0
+    vl:i64 = atom(v)
+    lv:i64 = kid(last, 1)
+    if lv != nodetwo(tadd, vl, uone) and lv != nodetwo(tadd, uone, vl) and lv != nodetwo(tadd, xx, uone) and lv != nodetwo(tadd, uone, xx)
+        return 0
+    ezero:i64 = unewenv()
+    ce:i64 = unewctx(cxlang[c], 0, 0, 0)
+    izero:i64 = ufold(usubst(vl, env, ce))
+    if uisnum(izero) == 0
+        return 0
+    init:i64 = tval[nop[izero]]
+    jzero:i64 = init
+    if jzero < 0
+        jzero = 0
+    o:i64 = uevi(ixx, v, init)
+    if evb == 1
+        return 0
+    svx = v
+    sn = nxx
+    sax = axx
+    sinit = init
+    snew = vfresh("sched:" .. tstr(axx))
+    fill:i64 = 1
+    j:i64 = jzero
+    while j < nxx and fill == 1
+        w:i64 = uevi(ixx, v, j)
+        if evb == 1 or w != j + o - init
+            fill = 0
         j = j + 1
-      SSTART = L
+    if fill == 1
+        skind = 1
+        sstart = init
+        sox = o - init
+        if isif == 1
+            return 0
     else
-      SSTART = 0
-  # the rewritten body
-  SBAD = 0
-  b0: i64 = sp
-  val2: i64 = umapreads(val, 1)
-  if SBAD == 1
-    sp = b0
-    return 0
-  k = 0
-  while k < ks
-    pf: i64 = 2
-    if SKIND == 1
-      pf = 1
-    push(umapstmt(kid(body, k), pf))
-    if SBAD == 1
-      sp = b0
-      return 0
-    k = k + 1
-  push(node2(T_assign, atom(X_sched), val2))
-  k = ks + 1
-  while k < nk[body]
-    push(umapstmt(kid(body, k), 3))
-    if SBAD == 1
-      sp = b0
-      return 0
-    k = k + 1
-  mklist(b0)
+        skind = 2
+        # the numbers written in I, 1 < x <= N, ascending
+        lsb:i64 = lbn
+        nls:i64 = udigits(ixx, lsb, nxx)
+        lx:i64 = 0
+        q:i64 = 0
+        while q < nls and lx == 0
+            cand:i64 = tbuf[lsb + q]
+            oo:i64 = uevi(ixx, v, 0)
+            if evb == 0
+                okr:i64 = 1
+                j = 0
+                while j < nxx and okr == 1
+                    wtwo:i64 = uevi(ixx, v, j)
+                    if evb == 1 or wtwo != j % cand + oo
+                        okr = 0
+                    j = j + 1
+                if okr == 1
+                    lx = cand
+                    o = oo
+            q = q + 1
+        if lx == 0
+            return 0
+        slx = lx
+        sox = o
+        if isif == 1
+            j = 0
+            while j < nxx
+                wthree:i64 = uevi(kid(szero, 0), v, j)
+                tr:i64 = 1
+                if evb == 0 and wthree == 0
+                    tr = 0
+                ge:i64 = 0
+                if j >= lx
+                    ge = 1
+                if tr != ge
+                    return 0
+                j = j + 1
+            sstart = lx
+        else
+            sstart = 0
+    # the rewritten body
+    sbad = 0
+    bzerox:i64 = sp
+    valtwo:i64 = umapreads(val, 1)
+    if sbad == 1
+        sp = bzerox
+        return 0
+    k = 0
+    while k < ks
+        pf:i64 = 2
+        if skind == 1
+            pf = 1
+        push(umapstmt(kid(body, k), pf))
+        if sbad == 1
+            sp = bzerox
+            return 0
+        k = k + 1
+    push(nodetwo(tassign, atom(xsched), valtwo))
+    k = ks + 1
+    while k < nk[body]
+        push(umapstmt(kid(body, k), 3))
+        if sbad == 1
+            sp = bzerox
+            return 0
+        k = k + 1
+    mklist(bzerox)
 
 # the digit runs of sexpr(t) (they lie within its leaves and names), as
 # numbers 1 < x <= N, sorted and distinct, into tbuf[b..): their count
-udigits: i64 = (t: i64, b: i64, N: i64)
-  unamesbegin()
-  udigleaves(t)
-  n: i64 = 0
-  k: i64 = 0
-  while k < nmn
-    x: i64 = nmb[k]
-    i: i64 = 0
-    while i < tlen[x]
-      ch: i64 = tbyte(tofs[x] + i)
-      if ch >= 48 and ch <= 57
-        val: i64 = 0
-        while i < tlen[x] and tbyte(tofs[x] + i) >= 48 and tbyte(tofs[x] + i) <= 57
-          if val < 100000000
-            val = val * 10 + tbyte(tofs[x] + i) - 48
-          i = i + 1
-        if val > 1 and val <= N
-          dup: i64 = 0
-          m: i64 = 0
-          while m < n
-            if tbuf[b + m] == val
-              dup = 1
-            m = m + 1
-          if dup == 0
-            tbuf[b + n] = val
-            n = n + 1
-      else
-        i = i + 1
-    k = k + 1
-  # sort ascending
-  i2: i64 = 1
-  while i2 < n
-    y: i64 = tbuf[b + i2]
-    j: i64 = i2 - 1
-    while j >= 0 and tbuf[b + j] > y
-      tbuf[b + j + 1] = tbuf[b + j]
-      j = j - 1
-    tbuf[b + j + 1] = y
-    i2 = i2 + 1
-  n
+udigits:i64 = (t:i64, b:i64, nxx:i64)
+    unamesbegin()
+    udigleaves(t)
+    n:i64 = 0
+    k:i64 = 0
+    while k < nmn
+        x:i64 = nmb[k]
+        i:i64 = 0
+        while i < tlen[x]
+            ch:i64 = tbyte(tofs[x] + i)
+            if ch >= 48 and ch <= 57
+                val:i64 = 0
+                while i < tlen[x] and tbyte(tofs[x] + i) >= 48 and tbyte(tofs[x] + i) <= 57
+                    if val < 100000000
+                        val = val * 10 + tbyte(tofs[x] + i) - 48
+                    i = i + 1
+                if val > 1 and val <= nxx
+                    dup:i64 = 0
+                    m:i64 = 0
+                    while m < n
+                        if tbuf[b + m] == val
+                            dup = 1
+                        m = m + 1
+                    if dup == 0
+                        tbuf[b + n] = val
+                        n = n + 1
+            else
+                i = i + 1
+        k = k + 1
+    # sort ascending
+    itwo:i64 = 1
+    while itwo < n
+        y:i64 = tbuf[b + itwo]
+        j:i64 = itwo - 1
+        while j >= 0 and tbuf[b + j] > y
+            tbuf[b + j + 1] = tbuf[b + j]
+            j = j - 1
+        tbuf[b + j + 1] = y
+        itwo = itwo + 1
+    n
 
 # every text sexpr(t) prints: leaves and the names of reads and calls
-udigleaves: i64 = (n: i64)
-  if nmst[n] == NMS
-    return 0
-  nmst[n] = NMS
-  if nk[n] == 0
-    unameadd(nop[n])
-    return 0
-  j: i64 = 0
-  while j < nk[n]
-    udigleaves(kid(n, j))
-    j = j + 1
-  0
+udigleaves:i64 = (n:i64)
+    if nmst[n] == nms
+        return 0
+    nmst[n] = nms
+    if nk[n] == 0
+        unameadd(nop[n])
+        return 0
+    j:i64 = 0
+    while j < nk[n]
+        udigleaves(kid(n, j))
+        j = j + 1
+    0
 
 # the offset d of a read A[R]: mode 1 pre, 2 the ring's pre, 3 post (the
 # fill's post is its pre); SBAD when there is none
-uoffset: i64 = (R: i64, mode: i64)
-  if SKIND == 1
-    j0: i64 = SINIT
-    if j0 < 0
-      j0 = 0
-    d: i64 = 0
-    have: i64 = 0
-    j: i64 = j0
-    while j < SN
-      w: i64 = uevi(R, SV, j)
-      if EVB == 1
-        SBAD = 1
-        return 0
-      dd: i64 = j + SO - w
-      if have == 1 and dd != d
-        SBAD = 1
-        return 0
-      d = dd
-      have = 1
-      j = j + 1
-    if have == 0 or d < 0
-      SBAD = 1
-      return 0
-    return d
-  lo1: i64 = 1
-  hi1: i64 = SL
-  rs: i64 = SSTART
-  if mode == 3
-    lo1 = 0
-    hi1 = 0
-    rs = 0
-  dc: i64 = lo1
-  while dc <= hi1
-    ok: i64 = 1
-    j2: i64 = rs
-    while j2 < SN and ok == 1
-      w2: i64 = uevi(R, SV, j2)
-      if EVB == 1 or w2 != (j2 - dc) % SL + SO
-        ok = 0
-      j2 = j2 + 1
-    if ok == 1
-      return dc
-    dc = dc + 1
-  SBAD = 1
-  0
+uoffset:i64 = (rx:i64, mode:i64)
+    if skind == 1
+        jzero:i64 = sinit
+        if jzero < 0
+            jzero = 0
+        d:i64 = 0
+        have:i64 = 0
+        j:i64 = jzero
+        while j < sn
+            w:i64 = uevi(rx, svx, j)
+            if evb == 1
+                sbad = 1
+                return 0
+            dd:i64 = j + sox - w
+            if have == 1 and dd != d
+                sbad = 1
+                return 0
+            d = dd
+            have = 1
+            j = j + 1
+        if have == 0 or d < 0
+            sbad = 1
+            return 0
+        return d
+    loone:i64 = 1
+    hione:i64 = slx
+    rs:i64 = sstart
+    if mode == 3
+        loone = 0
+        hione = 0
+        rs = 0
+    dc:i64 = loone
+    while dc <= hione
+        ok:i64 = 1
+        jtwo:i64 = rs
+        while jtwo < sn and ok == 1
+            wtwo:i64 = uevi(rx, svx, jtwo)
+            if evb == 1 or wtwo != (jtwo - dc) % slx + sox
+                ok = 0
+            jtwo = jtwo + 1
+        if ok == 1
+            return dc
+        dc = dc + 1
+    sbad = 1
+    0
 
-umapreads: i64 = (t: i64, mode: i64)
-  if SBAD == 1 or nk[t] == 0
-    return t
-  op: i64 = nop[t]
-  if op == T_idx and nop[kid(t, 0)] == SA
-    d: i64 = uoffset(kid(t, 1), mode)
-    if SBAD == 1
-      return t
-    vl: i64 = atom(SV)
-    if d == 0
-      return node2(T_idx, atom(SNEW), vl)
-    return node2(T_idx, atom(SNEW), node2(T_sub, vl, unum(d)))
-  b0: i64 = sp
-  j: i64 = 0
-  if op == T_idx or op == T_call
-    push(kid(t, 0))
-    j = 1
-  while j < nk[t]
-    push(umapreads(kid(t, j), mode))
-    j = j + 1
-  r: i64 = mk(op, b0, nk[t])
-  sp = b0
-  r
+umapreads:i64 = (t:i64, mode:i64)
+    if sbad == 1 or nk[t] == 0
+        return t
+    op:i64 = nop[t]
+    if op == tidxx and nop[kid(t, 0)] == sax
+        d:i64 = uoffset(kid(t, 1), mode)
+        if sbad == 1
+            return t
+        vl:i64 = atom(svx)
+        if d == 0
+            return nodetwo(tidxx, atom(snew), vl)
+        return nodetwo(tidxx, atom(snew), nodetwo(tsub, vl, unum(d)))
+    bzerox:i64 = sp
+    j:i64 = 0
+    if op == tidxx or op == tcall
+        push(kid(t, 0))
+        j = 1
+    while j < nk[t]
+        push(umapreads(kid(t, j), mode))
+        j = j + 1
+    r:i64 = mk(op, bzerox, nk[t])
+    sp = bzerox
+    r
 
-umapstmt: i64 = (s: i64, mode: i64)
-  if SBAD == 1 or nk[s] == 0
-    return s
-  op: i64 = nop[s]
-  if op == T_assign
-    return node2(T_assign, kid(s, 0), umapreads(kid(s, 1), mode))
-  if op == T_return
-    return node1(T_return, umapreads(kid(s, 0), mode))
-  if op == T_store
-    return node3(T_store, kid(s, 0), umapreads(kid(s, 1), mode), umapreads(kid(s, 2), mode))
-  if op == T_if
-    c: i64 = umapreads(kid(s, 0), mode)
-    b0: i64 = sp
-    j: i64 = 0
-    while j < nk[kid(s, 1)]
-      push(umapstmt(kid(kid(s, 1), j), mode))
-      j = j + 1
-    th: i64 = mklist(b0)
-    b1: i64 = sp
-    j = 0
-    while j < nk[kid(s, 2)]
-      push(umapstmt(kid(kid(s, 2), j), mode))
-      j = j + 1
-    el: i64 = mklist(b1)
-    return node3(T_if, c, th, el)
-  if op == T_loop
-    SBAD = 1
-    return s
-  s
+umapstmt:i64 = (s:i64, mode:i64)
+    if sbad == 1 or nk[s] == 0
+        return s
+    op:i64 = nop[s]
+    if op == tassign
+        return nodetwo(tassign, kid(s, 0), umapreads(kid(s, 1), mode))
+    if op == treturn
+        return nodeone(treturn, umapreads(kid(s, 0), mode))
+    if op == tstore
+        return nodethree(tstore, kid(s, 0), umapreads(kid(s, 1), mode), umapreads(kid(s, 2), mode))
+    if op == tif
+        c:i64 = umapreads(kid(s, 0), mode)
+        bzerox:i64 = sp
+        j:i64 = 0
+        while j < nk[kid(s, 1)]
+            push(umapstmt(kid(kid(s, 1), j), mode))
+            j = j + 1
+        th:i64 = mklist(bzerox)
+        bonex:i64 = sp
+        j = 0
+        while j < nk[kid(s, 2)]
+            push(umapstmt(kid(kid(s, 2), j), mode))
+            j = j + 1
+        el:i64 = mklist(bonex)
+        return nodethree(tif, c, th, el)
+    if op == tloop
+        sbad = 1
+        return s
+    s
 
 # ------------------------------------------------------------ functions
-emitfn: i64 = (site: i64, ps: i64, st: i64)
-  c: i64 = unewctx(1, site, 1, 1)
-  env: i64 = unewenv()
-  UERR = 0
-  UDEPTH = 0
-  ok: i64 = urun(st, env, c)
-  r: i64 = URET
-  if UERR == 1
-    UERR = 0
-    return 0
-  if ok == 1 and r != 0 and uimpure(r) == 0 and nk[r] > 0
-    u: i64 = unewunit(site, 1)
-    ucomp(u, X_retc, r)
-  0
+emitfn:i64 = (site:i64, ps:i64, st:i64)
+    c:i64 = unewctx(ulang, site, 1, 1)
+    env:i64 = unewenv()
+    uerr = 0
+    udepth = 0
+    ok:i64 = urun(st, env, c)
+    r:i64 = uret
+    if uerr == 1
+        uerr = 0
+        return 0
+    if ok == 1 and r != 0 and uimpure(r) == 0 and nk[r] > 0
+        u:i64 = unewunit(site, 1)
+        ucomp(u, xretc, r)
+    0
 
 # ------------------------------------------------------------ qualify
 # defhash: crc32 of repr((params, stmts)), streamed
-crcq: i64 = (t: i64)
-  crcs("'")
-  crct(t)
-  crcs("'")
-  0
+crcq:i64 = (t:i64)
+    crcs("'")
+    crct(t)
+    crcs("'")
+    0
 
-crcexpr: i64 = (e: i64)
-  if nk[e] == 0
-    if nop[e] == T_newtable
-      crcs("('newtable',)")
+crcexpr:i64 = (e:i64)
+    if nk[e] == 0
+        if nop[e] == tnewtable
+            crcs("('newtable',)")
+        else
+            crcq(nop[e])
+        return 0
+    crcs("(")
+    crcq(nop[e])
+    j:i64 = 0
+    while j < nk[e]
+        crcs(", ")
+        if j == 0 and (nop[e] == tidxx or nop[e] == tcall)
+            crcq(nop[kid(e, 0)])
+        else
+            crcexpr(kid(e, j))
+        j = j + 1
+    crcs(")")
+    0
+
+crclist:i64 = (l:i64)
+    crcs("[")
+    j:i64 = 0
+    while j < nk[l]
+        if j > 0
+            crcs(", ")
+        crcstmt(kid(l, j))
+        j = j + 1
+    crcs("]")
+    0
+
+crcstmt:i64 = (s:i64)
+    if nk[s] == 0
+        crcs("('stop',)")
+        return 0
+    op:i64 = nop[s]
+    crcs("(")
+    crcq(op)
+    if op == tassign or op == tstore
+        crcs(", ")
+        crcq(nop[kid(s, 0)])
+        j:i64 = 1
+        while j < nk[s]
+            crcs(", ")
+            crcexpr(kid(s, j))
+            j = j + 1
     else
-      crcq(nop[e])
-    return 0
-  crcs("(")
-  crcq(nop[e])
-  j: i64 = 0
-  while j < nk[e]
-    crcs(", ")
-    if j == 0 and (nop[e] == T_idx or nop[e] == T_call)
-      crcq(nop[kid(e, 0)])
-    else
-      crcexpr(kid(e, j))
-    j = j + 1
-  crcs(")")
-  0
+        if op == tloop
+            crcs(", ")
+            crcexpr(kid(s, 0))
+            crcs(", ")
+            crclist(kid(s, 1))
+        else
+            if op == tif
+                crcs(", ")
+                crcexpr(kid(s, 0))
+                crcs(", ")
+                crclist(kid(s, 1))
+                crcs(", ")
+                crclist(kid(s, 2))
+            else
+                crcs(", ")
+                crcexpr(kid(s, 0))
+    crcs(")")
+    0
 
-crclist: i64 = (l: i64)
-  crcs("[")
-  j: i64 = 0
-  while j < nk[l]
-    if j > 0
-      crcs(", ")
-    crcstmt(kid(l, j))
-    j = j + 1
-  crcs("]")
-  0
-
-crcstmt: i64 = (s: i64)
-  if nk[s] == 0
-    crcs("('stop',)")
-    return 0
-  op: i64 = nop[s]
-  crcs("(")
-  crcq(op)
-  if op == T_assign or op == T_store
-    crcs(", ")
-    crcq(nop[kid(s, 0)])
-    j: i64 = 1
-    while j < nk[s]
-      crcs(", ")
-      crcexpr(kid(s, j))
-      j = j + 1
-  else
-    if op == T_loop
-      crcs(", ")
-      crcexpr(kid(s, 0))
-      crcs(", ")
-      crclist(kid(s, 1))
-    else
-      if op == T_if
-        crcs(", ")
-        crcexpr(kid(s, 0))
-        crcs(", ")
-        crclist(kid(s, 1))
-        crcs(", ")
-        crclist(kid(s, 2))
-      else
-        crcs(", ")
-        crcexpr(kid(s, 0))
-  crcs(")")
-  0
-
-udefhash: i64 = (ps: i64, body: i64)
-  crcstart()
-  crcs("([")
-  j: i64 = 0
-  while j < nk[ps]
-    if j > 0
-      crcs(", ")
-    crcq(nop[kid(ps, j)])
-    j = j + 1
-  crcs("], ")
-  crclist(body)
-  crcs(")")
-  crcend()
+udefhash:i64 = (ps:i64, body:i64)
+    crcstart()
+    crcs("([")
+    j:i64 = 0
+    while j < nk[ps]
+        if j > 0
+            crcs(", ")
+        crcq(nop[kid(ps, j)])
+        j = j + 1
+    crcs("], ")
+    crclist(body)
+    crcs(")")
+    crcend()
 
 qualf = {}
 qualt = {}
 qmst = {}
 qmv = {}
 
-uqual: i64 = (t: i64)
-  if nk[t] == 0
-    return t
-  if qmst[t] == UFILE
-    return qmv[t]
-  op: i64 = nop[t]
-  b0: i64 = sp
-  j: i64 = 0
-  if op == T_call
-    f: i64 = nop[kid(t, 0)]
-    if qualf[f] == UFILE
-      push(atom(qualt[f]))
-    else
-      push(kid(t, 0))
-    j = 1
-  if op == T_idx
-    push(kid(t, 0))
-    j = 1
-  while j < nk[t]
-    push(uqual(kid(t, j)))
-    j = j + 1
-  r: i64 = mk(op, b0, nk[t])
-  sp = b0
-  qmst[t] = UFILE
-  qmv[t] = r
-  r
+uqual:i64 = (t:i64)
+    if nk[t] == 0
+        return t
+    if qmst[t] == ufilex
+        return qmv[t]
+    op:i64 = nop[t]
+    bzerox:i64 = sp
+    j:i64 = 0
+    if op == tcall
+        f:i64 = nop[kid(t, 0)]
+        if qualf[f] == ufilex
+            push(atom(qualt[f]))
+        else
+            push(kid(t, 0))
+        j = 1
+    if op == tidxx
+        push(kid(t, 0))
+        j = 1
+    while j < nk[t]
+        push(uqual(kid(t, j)))
+        j = j + 1
+    r:i64 = mk(op, bzerox, nk[t])
+    sp = bzerox
+    qmst[t] = ufilex
+    qmv[t] = r
+    r
 
 # ------------------------------------------------------------ readvars
 rvd = {}
 rvv = {}
 
 # sexpr(t) into the crc
-crcsx: i64 = (t: i64)
-  if nk[t] == 0
+crcsx:i64 = (t:i64)
+    if nk[t] == 0
+        crct(nop[t])
+        return 0
+    crcs("(")
     crct(nop[t])
-    return 0
-  crcs("(")
-  crct(nop[t])
-  j: i64 = 0
-  while j < nk[t]
-    crcs(" ")
-    crcsx(kid(t, j))
-    j = j + 1
-  crcs(")")
-  0
-
-ureads: i64 = (t: i64)
-  if nk[t] == 0
-    return t
-  if rvd[t] == 1
-    return rvv[t]
-  op: i64 = nop[t]
-  r: i64 = 0
-  if op == T_idx
-    i: i64 = ureads(kid(t, 1))
-    a: i64 = nop[kid(t, 0)]
-    crcstart()
-    crct(a)
-    crcs("[")
-    crcsx(i)
-    crcs("]")
-    h: i64 = crcend() & 16777215
-    r = atom(vfresh("r:" .. tstr(a) .. ":" .. hexw(h, 6)))
-  else
-    b0: i64 = sp
-    j: i64 = 0
-    if op == T_call
-      push(kid(t, 0))
-      j = 1
+    j:i64 = 0
     while j < nk[t]
-      push(ureads(kid(t, j)))
-      j = j + 1
-    r = mk(op, b0, nk[t])
-    sp = b0
-  rvd[t] = 1
-  rvv[t] = r
-  r
+        crcs(" ")
+        crcsx(kid(t, j))
+        j = j + 1
+    crcs(")")
+    0
+
+ureads:i64 = (t:i64)
+    if nk[t] == 0
+        return t
+    if rvd[t] == 1
+        return rvv[t]
+    op:i64 = nop[t]
+    r:i64 = 0
+    if op == tidxx
+        i:i64 = ureads(kid(t, 1))
+        a:i64 = nop[kid(t, 0)]
+        crcstart()
+        crct(a)
+        crcs("[")
+        crcsx(i)
+        crcs("]")
+        h:i64 = crcend() & 16777215
+        r = atom(vfresh("r:" .. tstr(a) .. ":" .. hexw(h, 6)))
+    else
+        bzerox:i64 = sp
+        j:i64 = 0
+        if op == tcall
+            push(kid(t, 0))
+            j = 1
+        while j < nk[t]
+            push(ureads(kid(t, j)))
+            j = j + 1
+        r = mk(op, bzerox, nk[t])
+        sp = bzerox
+    rvd[t] = 1
+    rvv[t] = r
+    r
 
 # ------------------------------------------------------------ output
-uwrite: i64 = (t: i64)
-  if nk[t] == 0
-    stdout:write(tstr(nop[t]))
-    return 0
-  stdout:write("(" .. tstr(nop[t]))
-  j: i64 = 0
-  while j < nk[t]
-    stdout:write(" ")
-    uwrite(kid(t, j))
-    j = j + 1
-  stdout:write(")")
-  0
+uwrite:i64 = (t:i64)
+    if nk[t] == 0
+        stdout:write(tstr(nop[t]))
+        return 0
+    stdout:write("(" .. tstr(nop[t]))
+    j:i64 = 0
+    while j < nk[t]
+        stdout:write(" ")
+        uwrite(kid(t, j))
+        j = j + 1
+    stdout:write(")")
+    0
 
 # ------------------------------------------------------------ files
 # the file's definitions: name text, parameter list, body
 dname = {}
 dps = {}
 dbody = {}
-ndef: i64 = 0
+ndef:i64 = 0
 
 # the parameters as a list of name atoms (idol_defs: split on commas,
 # blank ones dropped, each up to its colon, stripped)
-uparams: i64 = (o: i64, l: i64)
-  b0: i64 = sp
-  st: i64 = o
-  i: i64 = o
-  while i <= o + l
-    if i == o + l or src:byte(i) == 44
-      a: i64 = st
-      e: i64 = i
-      nonblank: i64 = 0
-      k: i64 = a
-      while k < e
-        if isws(src:byte(k)) == 0
-          nonblank = 1
-        k = k + 1
-      if nonblank == 1
-        cc: i64 = a
-        while cc < e and src:byte(cc) != 58
-          cc = cc + 1
-        e = cc
-        while a < e and isws(src:byte(a)) == 1
-          a = a + 1
-        while e > a and isws(src:byte(e - 1)) == 1
-          e = e - 1
-        push(atom(text(a, e - a)))
-      st = i + 1
-    i = i + 1
-  mklist(b0)
+uparams:i64 = (o:i64, l:i64)
+    bzerox:i64 = sp
+    st:i64 = o
+    i:i64 = o
+    while i <= o + l
+        if i == o + l or src:byte(i) == 44
+            a:i64 = st
+            e:i64 = i
+            nonblank:i64 = 0
+            k:i64 = a
+            while k < e
+                if isws(src:byte(k)) == 0
+                    nonblank = 1
+                k = k + 1
+            if nonblank == 1
+                cc:i64 = a
+                while cc < e and src:byte(cc) != 58
+                    cc = cc + 1
+                e = cc
+                while a < e and isws(src:byte(a)) == 1
+                    a = a + 1
+                while e > a and isws(src:byte(e - 1)) == 1
+                    e = e - 1
+                push(atom(text(a, e - a)))
+            st = i + 1
+        i = i + 1
+    mklist(bzerox)
 
-uadddef: i64 = (no: i64, nlen: i64, ps: i64)
-  if nl == 0
-    return 0
-  dname[ndef] = text(no, nlen)
-  dps[ndef] = ps
-  dbody[ndef] = iblock(0, lind[0])
-  ndef = ndef + 1
-  0
+uadddef:i64 = (no:i64, nlen:i64, ps:i64)
+    if nl == 0
+        return 0
+    dname[ndef] = text(no, nlen)
+    dps[ndef] = ps
+    dbody[ndef] = iblock(0, lind[0])
+    ndef = ndef + 1
+    0
 
-ufile: i64 = (rel: str)
-  UFILE = UFILE + 1
-  rnd: i64 = 0
-  while rnd < 3
-    i: i64 = 0
-    while i < ndef
-      st: i64 = ufinish(dbody[i], 1)
-      if uinlined(dname[i]) == 0 and unoeffects(st) == 1 and ureturns(st) == 1
-        inlf[dname[i]] = UFILE
-        inlst[dname[i]] = st
-        inlps[dname[i]] = dps[i]
-      i = i + 1
-    rnd = rnd + 1
-  start: i64 = nunit
-  i2: i64 = 0
-  while i2 < ndef
-    st2: i64 = ufinish(dbody[i2], 1)
-    emitfn(vfresh(rel .. ":" .. tstr(dname[i2])), dps[i2], st2)
-    i2 = i2 + 1
-  # qualify calls to this file's definitions that were not inlined
-  i3: i64 = 0
-  while i3 < ndef
-    if uinlined(dname[i3]) == 0
-      h: i64 = udefhash(dps[i3], dbody[i3])
-      qualf[dname[i3]] = UFILE
-      qualt[dname[i3]] = vfresh(tstr(dname[i3]) .. "@" .. hexw(h, 8))
-    i3 = i3 + 1
-  u: i64 = start
-  while u < nunit
-    k: i64 = 0
-    while k < ucc[u]
-      cterm[ucb[u] + k] = uqual(cterm[ucb[u] + k])
-      k = k + 1
-    if uguard[u] != 0
-      uguard[u] = uqual(uguard[u])
-    u = u + 1
-  0
+ufile:i64 = (rel:str)
+    ufilex = ufilex + 1
+    rnd:i64 = 0
+    while rnd < 3
+        i:i64 = 0
+        while i < ndef
+            st:i64 = ufinish(dbody[i], 1)
+            if uinlined(dname[i]) == 0 and unoeffects(st) == 1 and ureturns(st) == 1
+                inlf[dname[i]] = ufilex
+                inlst[dname[i]] = st
+                inlps[dname[i]] = dps[i]
+            i = i + 1
+        rnd = rnd + 1
+    start:i64 = nunit
+    itwo:i64 = 0
+    while itwo < ndef
+        sttwo:i64 = ufinish(dbody[itwo], 1)
+        emitfn(vfresh(rel .. ":" .. tstr(dname[itwo])), dps[itwo], sttwo)
+        itwo = itwo + 1
+    # qualify calls to this file's definitions that were not inlined
+    ithree:i64 = 0
+    while ithree < ndef
+        if uinlined(dname[ithree]) == 0
+            h:i64 = udefhash(dps[ithree], dbody[ithree])
+            qualf[dname[ithree]] = ufilex
+            qualt[dname[ithree]] = vfresh(tstr(dname[ithree]) .. "@" .. hexw(h, 8))
+        ithree = ithree + 1
+    u:i64 = start
+    while u < nunit
+        k:i64 = 0
+        while k < ucc[u]
+            cterm[ucb[u] + k] = uqual(cterm[ucb[u] + k])
+            k = k + 1
+        if uguard[u] != 0
+            uguard[u] = uqual(uguard[u])
+        u = u + 1
+    0
 
 # ------------------------------------------------------------ big integers
 # exact integers for the range analysis (Python's are unbounded): sign
@@ -1839,1056 +1845,1057 @@ bsg = {}
 bnl = {}
 bof = {}
 blp = {}
-nbig: i64 = 0
-nblp: i64 = 0
-BM: i64 = 1073741823
-sx1 = {}
+nbig:i64 = 0
+nblp:i64 = 0
+bm:i64 = 1073741823
+sxone = {}
 sxq = {}
 
-bmake: i64 = (sg: i64, n0: i64)
-  n: i64 = n0
-  while n > 0 and sx1[n - 1] == 0
-    n = n - 1
-  nbig = nbig + 1
-  bsg[nbig] = sg
-  if n == 0
-    bsg[nbig] = 0
-  bnl[nbig] = n
-  bof[nbig] = nblp
-  i: i64 = 0
-  while i < n
-    blp[nblp + i] = sx1[i]
-    i = i + 1
-  nblp = nblp + n
-  nbig
+bmake:i64 = (sg:i64, nzero:i64)
+    n:i64 = nzero
+    while n > 0 and sxone[n - 1] == 0
+        n = n - 1
+    nbig = nbig + 1
+    bsg[nbig] = sg
+    if n == 0
+        bsg[nbig] = 0
+    bnl[nbig] = n
+    bof[nbig] = nblp
+    i:i64 = 0
+    while i < n
+        blp[nblp + i] = sxone[i]
+        i = i + 1
+    nblp = nblp + n
+    nbig
 
-blimb: i64 = (a: i64, i: i64)
-  if i < bnl[a]
-    return blp[bof[a] + i]
-  0
+blimb:i64 = (a:i64, i:i64)
+    if i < bnl[a]
+        return blp[bof[a] + i]
+    0
 
-bz: i64 = (v: i64)
-  sg: i64 = 1
-  u: i64 = v
-  if v < 0
-    sg = -1
-    u = 0 - v
-  sx1[0] = u & BM
-  sx1[1] = lsr(u, 30) & BM
-  sx1[2] = lsr(u, 60)
-  bmake(sg, 3)
+bz:i64 = (v:i64)
+    sg:i64 = 1
+    u:i64 = v
+    if v < 0
+        sg = -1
+        u = 0 - v
+    sxone[0] = u & bm
+    sxone[1] = lsr(u, 30) & bm
+    sxone[2] = lsr(u, 60)
+    bmake(sg, 3)
 
-mcmp: i64 = (a: i64, b: i64)
-  if bnl[a] != bnl[b]
-    if bnl[a] < bnl[b]
-      return -1
-    return 1
-  i: i64 = bnl[a] - 1
-  while i >= 0
-    x: i64 = blimb(a, i)
-    y: i64 = blimb(b, i)
-    if x != y
-      if x < y
-        return -1
-      return 1
-    i = i - 1
-  0
+mcmp:i64 = (a:i64, b:i64)
+    if bnl[a] != bnl[b]
+        if bnl[a] < bnl[b]
+            return -1
+        return 1
+    i:i64 = bnl[a] - 1
+    while i >= 0
+        x:i64 = blimb(a, i)
+        y:i64 = blimb(b, i)
+        if x != y
+            if x < y
+                return -1
+            return 1
+        i = i - 1
+    0
 
-madd: i64 = (a: i64, b: i64, sg: i64)
-  n: i64 = bnl[a]
-  if bnl[b] > n
-    n = bnl[b]
-  cy: i64 = 0
-  i: i64 = 0
-  while i < n
-    cur: i64 = blimb(a, i) + blimb(b, i) + cy
-    sx1[i] = cur & BM
-    cy = cur >> 30
-    i = i + 1
-  sx1[n] = cy
-  bmake(sg, n + 1)
+madd:i64 = (a:i64, b:i64, sg:i64)
+    n:i64 = bnl[a]
+    if bnl[b] > n
+        n = bnl[b]
+    cy:i64 = 0
+    i:i64 = 0
+    while i < n
+        cur:i64 = blimb(a, i) + blimb(b, i) + cy
+        sxone[i] = cur & bm
+        cy = cur >> 30
+        i = i + 1
+    sxone[n] = cy
+    bmake(sg, n + 1)
 
 # |a| >= |b|
-msub: i64 = (a: i64, b: i64, sg: i64)
-  n: i64 = bnl[a]
-  bw: i64 = 0
-  i: i64 = 0
-  while i < n
-    cur: i64 = blimb(a, i) - blimb(b, i) - bw
-    bw = 0
-    if cur < 0
-      cur = cur + BM + 1
-      bw = 1
-    sx1[i] = cur
-    i = i + 1
-  bmake(sg, n)
+msub:i64 = (a:i64, b:i64, sg:i64)
+    n:i64 = bnl[a]
+    bw:i64 = 0
+    i:i64 = 0
+    while i < n
+        cur:i64 = blimb(a, i) - blimb(b, i) - bw
+        bw = 0
+        if cur < 0
+            cur = cur + bm + 1
+            bw = 1
+        sxone[i] = cur
+        i = i + 1
+    bmake(sg, n)
 
-bneg: i64 = (a: i64)
-  nbig = nbig + 1
-  bsg[nbig] = 0 - bsg[a]
-  bnl[nbig] = bnl[a]
-  bof[nbig] = bof[a]
-  nbig
+bneg:i64 = (a:i64)
+    nbig = nbig + 1
+    bsg[nbig] = 0 - bsg[a]
+    bnl[nbig] = bnl[a]
+    bof[nbig] = bof[a]
+    nbig
 
-badd: i64 = (a: i64, b: i64)
-  if bsg[a] == 0
-    return b
-  if bsg[b] == 0
-    return a
-  if bsg[a] == bsg[b]
-    return madd(a, b, bsg[a])
-  c: i64 = mcmp(a, b)
-  if c == 0
-    return bmake(0, 0)
-  if c > 0
-    return msub(a, b, bsg[a])
-  msub(b, a, bsg[b])
+badd:i64 = (a:i64, b:i64)
+    if bsg[a] == 0
+        return b
+    if bsg[b] == 0
+        return a
+    if bsg[a] == bsg[b]
+        return madd(a, b, bsg[a])
+    c:i64 = mcmp(a, b)
+    if c == 0
+        return bmake(0, 0)
+    if c > 0
+        return msub(a, b, bsg[a])
+    msub(b, a, bsg[b])
 
-bsub: i64 = (a: i64, b: i64)
-  badd(a, bneg(b))
+bsub:i64 = (a:i64, b:i64)
+    badd(a, bneg(b))
 
-bmul: i64 = (a: i64, b: i64)
-  if bsg[a] == 0 or bsg[b] == 0
-    return bmake(0, 0)
-  na: i64 = bnl[a]
-  nb2: i64 = bnl[b]
-  i: i64 = 0
-  while i < na + nb2 + 1
-    sx1[i] = 0
-    i = i + 1
-  i = 0
-  while i < na
-    cy: i64 = 0
-    j: i64 = 0
-    while j < nb2
-      cur: i64 = sx1[i + j] + blimb(a, i) * blimb(b, j) + cy
-      sx1[i + j] = cur & BM
-      cy = cur >> 30
-      j = j + 1
-    sx1[i + nb2] = cy
-    i = i + 1
-  bmake(bsg[a] * bsg[b], na + nb2)
+bmul:i64 = (a:i64, b:i64)
+    if bsg[a] == 0 or bsg[b] == 0
+        return bmake(0, 0)
+    na:i64 = bnl[a]
+    nbtwo:i64 = bnl[b]
+    i:i64 = 0
+    while i < na + nbtwo + 1
+        sxone[i] = 0
+        i = i + 1
+    i = 0
+    while i < na
+        cy:i64 = 0
+        j:i64 = 0
+        while j < nbtwo
+            cur:i64 = sxone[i + j] + blimb(a, i) * blimb(b, j) + cy
+            sxone[i + j] = cur & bm
+            cy = cur >> 30
+            j = j + 1
+        sxone[i + nbtwo] = cy
+        i = i + 1
+    bmake(bsg[a] * bsg[b], na + nbtwo)
 
-bcmp: i64 = (a: i64, b: i64)
-  if bsg[a] != bsg[b]
-    if bsg[a] < bsg[b]
-      return -1
-    return 1
-  if bsg[a] == 0
-    return 0
-  c: i64 = mcmp(a, b)
-  if bsg[a] > 0
-    return c
-  0 - c
+bcmp:i64 = (a:i64, b:i64)
+    if bsg[a] != bsg[b]
+        if bsg[a] < bsg[b]
+            return -1
+        return 1
+    if bsg[a] == 0
+        return 0
+    c:i64 = mcmp(a, b)
+    if bsg[a] > 0
+        return c
+    0 - c
 
-bbits: i64 = (a: i64)
-  n: i64 = bnl[a]
-  if n == 0
-    return 0
-  top: i64 = blimb(a, n - 1)
-  k: i64 = 0
-  while top > 0
-    k = k + 1
-    top = top >> 1
-  30 * (n - 1) + k
+bbits:i64 = (a:i64)
+    n:i64 = bnl[a]
+    if n == 0
+        return 0
+    top:i64 = blimb(a, n - 1)
+    k:i64 = 0
+    while top > 0
+        k = k + 1
+        top = top >> 1
+    30 * (n - 1) + k
 
-bpow2: i64 = (k: i64)
-  n: i64 = k // 30 + 1
-  i: i64 = 0
-  while i < n
-    sx1[i] = 0
-    i = i + 1
-  sx1[k // 30] = 1 << (k % 30)
-  bmake(1, n)
+bpowtwo:i64 = (k:i64)
+    n:i64 = k // 30 + 1
+    i:i64 = 0
+    while i < n
+        sxone[i] = 0
+        i = i + 1
+    sxone[k // 30] = 1 << (k % 30)
+    bmake(1, n)
 
 # floor(a / m), m > 0
-bfdiv: i64 = (a: i64, m: i64)
-  if bsg[a] == 0
-    return a
-  nb3: i64 = bbits(a)
-  r: i64 = bmake(0, 0)
-  one: i64 = bz(1)
-  i: i64 = 0
-  while i < nb3 // 30 + 1
-    sxq[i] = 0
-    i = i + 1
-  i = nb3 - 1
-  while i >= 0
-    r = madd(r, r, 1)
-    if ((blimb(a, i // 30) >> (i % 30)) & 1) == 1
-      r = madd(r, one, 1)
-    if mcmp(r, m) >= 0
-      r = msub(r, m, 1)
-      sxq[i // 30] = sxq[i // 30] | (1 << (i % 30))
-    i = i - 1
-  nq: i64 = nb3 // 30 + 1
-  i = 0
-  while i < nq
-    sx1[i] = sxq[i]
-    i = i + 1
-  q: i64 = bmake(1, nq)
-  if bsg[a] > 0
-    return q
-  if bsg[r] != 0
-    q = madd(q, one, 1)
-  bneg(q)
+bfdiv:i64 = (a:i64, m:i64)
+    if bsg[a] == 0
+        return a
+    nbthree:i64 = bbits(a)
+    r:i64 = bmake(0, 0)
+    one:i64 = bz(1)
+    i:i64 = 0
+    while i < nbthree // 30 + 1
+        sxq[i] = 0
+        i = i + 1
+    i = nbthree - 1
+    while i >= 0
+        r = madd(r, r, 1)
+        if ((blimb(a, i // 30) >> (i % 30)) & 1) == 1
+            r = madd(r, one, 1)
+        if mcmp(r, m) >= 0
+            r = msub(r, m, 1)
+            sxq[i // 30] = sxq[i // 30] | (1 << (i % 30))
+        i = i - 1
+    nq:i64 = nbthree // 30 + 1
+    i = 0
+    while i < nq
+        sxone[i] = sxq[i]
+        i = i + 1
+    q:i64 = bmake(1, nq)
+    if bsg[a] > 0
+        return q
+    if bsg[r] != 0
+        q = madd(q, one, 1)
+    bneg(q)
 
 # a number leaf's exact value
-btext: i64 = (t: i64)
-  o: i64 = tofs[t]
-  e: i64 = o + tlen[t]
-  sg: i64 = 1
-  while o < e and tbyte(o) == 45
-    sg = 0 - sg
-    o = o + 1
-  r: i64 = bmake(0, 0)
-  ten: i64 = bz(10)
-  while o < e
-    r = badd(bmul(r, ten), bz(tbyte(o) - 48))
-    o = o + 1
-  if sg < 0
-    return bneg(r)
-  r
+btext:i64 = (t:i64)
+    o:i64 = tofs[t]
+    e:i64 = o + tlen[t]
+    sg:i64 = 1
+    while o < e and tbyte(o) == 45
+        sg = 0 - sg
+        o = o + 1
+    r:i64 = bmake(0, 0)
+    ten:i64 = bz(10)
+    while o < e
+        r = badd(bmul(r, ten), bz(tbyte(o) - 48))
+        o = o + 1
+    if sg < 0
+        return bneg(r)
+    r
 
 # ------------------------------------------------------------ zrange
-ZL: i64 = 0
-ZH: i64 = 0
-BLO64: i64 = 0
-BHI64: i64 = 0
+zlx:i64 = 0
+zhx:i64 = 0
+blosixtyfour:i64 = 0
+bhisixtyfour:i64 = 0
 
 # isconst(t) and int(t) in the range [lo, hi) (big lo, hi; 0 for none)
-uconstin: i64 = (t: i64, lo: i64, hi: i64)
-  if uisnum(t) == 0
-    return 0
-  x: i64 = btext(nop[t])
-  if lo != 0 and bcmp(x, lo) < 0
-    return 0
-  if hi != 0 and bcmp(x, hi) >= 0
-    return 0
-  1
+uconstin:i64 = (t:i64, lo:i64, hi:i64)
+    if uisnum(t) == 0
+        return 0
+    x:i64 = btext(nop[t])
+    if lo != 0 and bcmp(x, lo) < 0
+        return 0
+    if hi != 0 and bcmp(x, hi) >= 0
+        return 0
+    1
 
 # nf.zrange: 1 with the interval [ZL, ZH], or 0 for None
-uzr: i64 = (t: i64)
-  if nk[t] == 0
-    if uisnum(t) == 1
-      ZL = btext(nop[t])
-      ZH = ZL
-      return 1
-    if t == UIMP or nop[t] == T_newtable
-      return 0
-    ZL = BLO64
-    ZH = BHI64
-    return 1
-  op: i64 = nop[t]
-  if op == T_add or op == T_sub or op == T_mul
-    ok1: i64 = uzr(kid(t, 0))
-    a0: i64 = ZL
-    a1: i64 = ZH
-    ok2: i64 = uzr(kid(t, 1))
-    b0: i64 = ZL
-    b1: i64 = ZH
-    if ok1 == 0 or ok2 == 0
-      return 0
-    if op == T_add
-      ZL = badd(a0, b0)
-      ZH = badd(a1, b1)
-      return 1
-    if op == T_sub
-      ZL = bsub(a0, b1)
-      ZH = bsub(a1, b0)
-      return 1
-    p1: i64 = bmul(a0, b0)
-    p2: i64 = bmul(a0, b1)
-    p3: i64 = bmul(a1, b0)
-    p4: i64 = bmul(a1, b1)
-    mn: i64 = p1
-    mx: i64 = p1
-    if bcmp(p2, mn) < 0
-      mn = p2
-    if bcmp(p3, mn) < 0
-      mn = p3
-    if bcmp(p4, mn) < 0
-      mn = p4
-    if bcmp(p2, mx) > 0
-      mx = p2
-    if bcmp(p3, mx) > 0
-      mx = p3
-    if bcmp(p4, mx) > 0
-      mx = p4
-    ZL = mn
-    ZH = mx
-    return 1
-  if op == T_neg or op == T_not
-    ok3: i64 = uzr(kid(t, 0))
-    if ok3 == 0
-      return 0
-    c0: i64 = ZL
-    c1: i64 = ZH
-    if op == T_neg
-      ZL = bneg(c1)
-      ZH = bneg(c0)
-    else
-      m1: i64 = bz(-1)
-      ZL = badd(bneg(c1), m1)
-      ZH = badd(bneg(c0), m1)
-    return 1
-  if nk[t] == 2 and (op == T_mod or op == T_div) and uconstin(kid(t, 1), bz(1), 0) == 1
-    m: i64 = btext(nop[kid(t, 1)])
-    ok4: i64 = uzr(kid(t, 0))
-    if op == T_mod
-      ZL = bz(0)
-      ZH = badd(m, bz(-1))
-      return 1
-    if ok4 == 0
-      return 0
-    d0: i64 = ZL
-    d1: i64 = ZH
-    ZL = bfdiv(d0, m)
-    ZH = bfdiv(d1, m)
-    return 1
-  if nk[t] == 2 and op == T_shr and uconstin(kid(t, 1), bz(0), bz(64)) == 1
-    sh: i64 = tval[nop[kid(t, 1)]]
-    ok5: i64 = uzr(kid(t, 0))
-    if ok5 == 0
-      return 0
-    e0: i64 = ZL
-    e1: i64 = ZH
-    pw: i64 = bpow2(sh)
-    ZL = bfdiv(e0, pw)
-    ZH = bfdiv(e1, pw)
-    return 1
-  if op == T_and and nk[t] == 2
-    if uconstin(kid(t, 1), bz(0), 0) == 1
-      ZL = bz(0)
-      ZH = btext(nop[kid(t, 1)])
-      return 1
-    if uconstin(kid(t, 0), bz(0), 0) == 1
-      ZL = bz(0)
-      ZH = btext(nop[kid(t, 0)])
-      return 1
-    ok6: i64 = uzr(kid(t, 0))
-    f0: i64 = ZL
-    f1: i64 = ZH
-    ok7: i64 = uzr(kid(t, 1))
-    g0: i64 = ZL
-    g1: i64 = ZH
-    if ok6 == 1 and ok7 == 1 and bsg[f0] >= 0 and bsg[g0] >= 0
-      ZL = bz(0)
-      ZH = f1
-      if bcmp(g1, f1) < 0
-        ZH = g1
-      return 1
-    return 0
-  if (op == T_or or op == T_xor) and nk[t] == 2
-    ok8: i64 = uzr(kid(t, 0))
-    h0: i64 = ZL
-    h1: i64 = ZH
-    ok9: i64 = uzr(kid(t, 1))
-    i0: i64 = ZL
-    i1: i64 = ZH
-    if ok8 == 1 and ok9 == 1 and bsg[h0] >= 0 and bsg[i0] >= 0
-      big1: i64 = h1
-      if bcmp(i1, h1) > 0
-        big1 = i1
-      ZL = bz(0)
-      ZH = badd(bpow2(bbits(big1)), bz(-1))
-      return 1
-    return 0
-  0
+uzr:i64 = (t:i64)
+    if nk[t] == 0
+        if uisnum(t) == 1
+            zlx = btext(nop[t])
+            zhx = zlx
+            return 1
+        if t == uimp or nop[t] == tnewtable
+            return 0
+        zlx = blosixtyfour
+        zhx = bhisixtyfour
+        return 1
+    op:i64 = nop[t]
+    if op == tadd or op == tsub or op == tmul
+        okone:i64 = uzr(kid(t, 0))
+        azero:i64 = zlx
+        aone:i64 = zhx
+        oktwo:i64 = uzr(kid(t, 1))
+        bzerox:i64 = zlx
+        bonex:i64 = zhx
+        if okone == 0 or oktwo == 0
+            return 0
+        if op == tadd
+            zlx = badd(azero, bzerox)
+            zhx = badd(aone, bonex)
+            return 1
+        if op == tsub
+            zlx = bsub(azero, bonex)
+            zhx = bsub(aone, bzerox)
+            return 1
+        pone:i64 = bmul(azero, bzerox)
+        ptwo:i64 = bmul(azero, bonex)
+        pthree:i64 = bmul(aone, bzerox)
+        pfour:i64 = bmul(aone, bonex)
+        mn:i64 = pone
+        mx:i64 = pone
+        if bcmp(ptwo, mn) < 0
+            mn = ptwo
+        if bcmp(pthree, mn) < 0
+            mn = pthree
+        if bcmp(pfour, mn) < 0
+            mn = pfour
+        if bcmp(ptwo, mx) > 0
+            mx = ptwo
+        if bcmp(pthree, mx) > 0
+            mx = pthree
+        if bcmp(pfour, mx) > 0
+            mx = pfour
+        zlx = mn
+        zhx = mx
+        return 1
+    if op == tneg or op == tnot
+        okthree:i64 = uzr(kid(t, 0))
+        if okthree == 0
+            return 0
+        czero:i64 = zlx
+        cone:i64 = zhx
+        if op == tneg
+            zlx = bneg(cone)
+            zhx = bneg(czero)
+        else
+            mone:i64 = bz(-1)
+            zlx = badd(bneg(cone), mone)
+            zhx = badd(bneg(czero), mone)
+        return 1
+    if nk[t] == 2 and (op == tmod or op == tdiv) and uconstin(kid(t, 1), bz(1), 0) == 1
+        m:i64 = btext(nop[kid(t, 1)])
+        okfour:i64 = uzr(kid(t, 0))
+        if op == tmod
+            zlx = bz(0)
+            zhx = badd(m, bz(-1))
+            return 1
+        if okfour == 0
+            return 0
+        dzero:i64 = zlx
+        donex:i64 = zhx
+        zlx = bfdiv(dzero, m)
+        zhx = bfdiv(donex, m)
+        return 1
+    if nk[t] == 2 and op == tshr and uconstin(kid(t, 1), bz(0), bz(64)) == 1
+        sh:i64 = tval[nop[kid(t, 1)]]
+        okfive:i64 = uzr(kid(t, 0))
+        if okfive == 0
+            return 0
+        ezero:i64 = zlx
+        eone:i64 = zhx
+        pw:i64 = bpowtwo(sh)
+        zlx = bfdiv(ezero, pw)
+        zhx = bfdiv(eone, pw)
+        return 1
+    if op == tand and nk[t] == 2
+        if uconstin(kid(t, 1), bz(0), 0) == 1
+            zlx = bz(0)
+            zhx = btext(nop[kid(t, 1)])
+            return 1
+        if uconstin(kid(t, 0), bz(0), 0) == 1
+            zlx = bz(0)
+            zhx = btext(nop[kid(t, 0)])
+            return 1
+        oksix:i64 = uzr(kid(t, 0))
+        fzero:i64 = zlx
+        fone:i64 = zhx
+        okseven:i64 = uzr(kid(t, 1))
+        gzero:i64 = zlx
+        gone:i64 = zhx
+        if oksix == 1 and okseven == 1 and bsg[fzero] >= 0 and bsg[gzero] >= 0
+            zlx = bz(0)
+            zhx = fone
+            if bcmp(gone, fone) < 0
+                zhx = gone
+            return 1
+        return 0
+    if (op == tor or op == txor) and nk[t] == 2
+        okeight:i64 = uzr(kid(t, 0))
+        hzero:i64 = zlx
+        hone:i64 = zhx
+        oknine:i64 = uzr(kid(t, 1))
+        izero:i64 = zlx
+        ione:i64 = zhx
+        if okeight == 1 and oknine == 1 and bsg[hzero] >= 0 and bsg[izero] >= 0
+            bigone:i64 = hone
+            if bcmp(ione, hone) > 0
+                bigone = ione
+            zlx = bz(0)
+            zhx = badd(bpowtwo(bbits(bigone)), bz(-1))
+            return 1
+        return 0
+    0
 
 # ------------------------------------------------------------ IdolRun
 # tables.py's concrete interpreter of the statement language. A value is
 # a payload and a tag IVT: 0 None, 1 an integer, 2 a table (its id).
 # IERR stands for what it raises (Unsupported, Budget, a call too deep);
 # IRET for Ret, with its value IRV, IRT.
-IVT: i64 = 0
-IERR: i64 = 0
-IRET: i64 = 0
-IRV: i64 = 0
-IRT: i64 = 0
-ILEFT: i64 = 0
-IDEPTH: i64 = 0
-IDMAX: i64 = 0
-IDEEP: i64 = 0
-IGLOB: i64 = 0
-IGV: i64 = 0
-IGT: i64 = 0
-IAP: i64 = 0
-IFILE: i64 = 0
+ivt:i64 = 0
+ierr:i64 = 0
+iret:i64 = 0
+irv:i64 = 0
+irt:i64 = 0
+ileft:i64 = 0
+idepth:i64 = 0
+idmax:i64 = 0
+ideep:i64 = 0
+iglob:i64 = 0
+igv:i64 = 0
+igt:i64 = 0
+iap:i64 = 0
+ifile:i64 = 0
 iargv = {}
 iargt = {}
 idf = {}
 idix = {}
 
-iget: i64 = (e: i64, t: i64)
-  p: i64 = ehead[e]
-  while p != 0
-    if lpk[p] == t
-      IGV = lpv[p]
-      IGT = lpt[p]
-      return 1
-    p = lpn[p]
-  0
+iget:i64 = (e:i64, t:i64)
+    p:i64 = ehead[e]
+    while p != 0
+        if lpk[p] == t
+            igv = lpv[p]
+            igt = lpt[p]
+            return 1
+        p = lpn[p]
+    0
 
-iset: i64 = (e: i64, t: i64, v: i64, tag: i64)
-  p: i64 = ehead[e]
-  while p != 0
-    if lpk[p] == t
-      lpv[p] = v
-      lpt[p] = tag
-      return 0
-    p = lpn[p]
-  npool = npool + 1
-  lpk[npool] = t
-  lpv[npool] = v
-  lpt[npool] = tag
-  lpn[npool] = ehead[e]
-  ehead[e] = npool
-  0
+iset:i64 = (e:i64, t:i64, v:i64, tag:i64)
+    p:i64 = ehead[e]
+    while p != 0
+        if lpk[p] == t
+            lpv[p] = v
+            lpt[p] = tag
+            return 0
+        p = lpn[p]
+    npool = npool + 1
+    lpk[npool] = t
+    lpv[npool] = v
+    lpt[npool] = tag
+    lpn[npool] = ehead[e]
+    ehead[e] = npool
+    0
 
 # tables: one open-addressed hash on (table, key); tcount entries,
 # tnonint those whose value is not an integer
-ntabs: i64 = 0
+ntabs:i64 = 0
 tcount = {}
 tnonint = {}
 hst = {}
 hsk = {}
 hsv = {}
 hstg = {}
-HMASK: i64 = 1048575
+hmask:i64 = 1048575
 
-unewtab: i64 = ()
-  ntabs = ntabs + 1
-  tcount[ntabs] = 0
-  tnonint[ntabs] = 0
-  ntabs
+unewtab:i64 = ()
+    ntabs = ntabs + 1
+    tcount[ntabs] = 0
+    tnonint[ntabs] = 0
+    ntabs
 
-tslot: i64 = (tid: i64, k: i64)
-  s: i64 = umix(tid * 2654435761 ~ k) & HMASK
-  while hst[s] != 0
-    if hst[s] == tid and hsk[s] == k
-      return s
-    s = (s + 1) & HMASK
-  s
+tslot:i64 = (tid:i64, k:i64)
+    s:i64 = umix(tid * 2654435761 ~ k) & hmask
+    while hst[s] != 0
+        if hst[s] == tid and hsk[s] == k
+            return s
+        s = (s + 1) & hmask
+    s
 
-tget: i64 = (tid: i64, k: i64)
-  s: i64 = tslot(tid, k)
-  if hst[s] == 0
-    IVT = 1
-    return 0
-  IVT = hstg[s]
-  hsv[s]
+tget:i64 = (tid:i64, k:i64)
+    s:i64 = tslot(tid, k)
+    if hst[s] == 0
+        ivt = 1
+        return 0
+    ivt = hstg[s]
+    hsv[s]
 
-thas: i64 = (tid: i64, k: i64)
-  if hst[tslot(tid, k)] == 0
-    return 0
-  1
+thas:i64 = (tid:i64, k:i64)
+    if hst[tslot(tid, k)] == 0
+        return 0
+    1
 
-tput: i64 = (tid: i64, k: i64, v: i64, tag: i64)
-  s: i64 = tslot(tid, k)
-  if hst[s] == 0
-    hst[s] = tid
-    hsk[s] = k
-    tcount[tid] = tcount[tid] + 1
-  else
-    if hstg[s] != 1
-      tnonint[tid] = tnonint[tid] - 1
-  hsv[s] = v
-  hstg[s] = tag
-  if tag != 1
-    tnonint[tid] = tnonint[tid] + 1
-  0
+tput:i64 = (tid:i64, k:i64, v:i64, tag:i64)
+    s:i64 = tslot(tid, k)
+    if hst[s] == 0
+        hst[s] = tid
+        hsk[s] = k
+        tcount[tid] = tcount[tid] + 1
+    else
+        if hstg[s] != 1
+            tnonint[tid] = tnonint[tid] - 1
+    hsv[s] = v
+    hstg[s] = tag
+    if tag != 1
+        tnonint[tid] = tnonint[tid] + 1
+    0
 
-itick: i64 = ()
-  ILEFT = ILEFT - 1
-  if ILEFT < 0
-    IERR = 1
-  0
+itick:i64 = ()
+    ileft = ileft - 1
+    if ileft < 0
+        ierr = 1
+    0
 
 # self.table(name, env)
-itable: i64 = (t: i64, env: i64)
-  tag: i64 = 0
-  v: i64 = 0
-  if iget(env, t) == 1
-    tag = IGT
-    v = IGV
-  else
-    if iget(IGLOB, t) == 1
-      tag = IGT
-      v = IGV
-  if tag != 2
-    IERR = 1
-    return 0
-  v
-
-iev: i64 = (e: i64, env: i64)
-  itick()
-  if IERR == 1
-    return 0
-  if nk[e] == 0
-    t: i64 = nop[e]
-    if t == T_newtable
-      IVT = 2
-      return unewtab()
-    if tkind[t] == 1
-      IVT = 1
-      return tval[t]
+itable:i64 = (t:i64, env:i64)
+    tag:i64 = 0
+    v:i64 = 0
     if iget(env, t) == 1
-      IVT = IGT
-      return IGV
-    if iget(IGLOB, t) == 1
-      IVT = IGT
-      return IGV
-    IERR = 1
-    return 0
-  op: i64 = nop[e]
-  if op == T_idx
-    tid: i64 = itable(nop[kid(e, 0)], env)
-    if IERR == 1
-      return 0
-    i: i64 = iev(kid(e, 1), env)
-    if IERR == 1
-      return 0
-    if IVT != 1
-      IERR = 1
-      return 0
-    return tget(tid, i)
-  if op == T_call
-    base: i64 = IAP
-    j: i64 = 1
-    while j < nk[e]
-      x: i64 = iev(kid(e, j), env)
-      if IERR == 1
-        IAP = base
-        return 0
-      iargv[IAP] = x
-      iargt[IAP] = IVT
-      IAP = IAP + 1
-      j = j + 1
-    r: i64 = icall(nop[kid(e, 0)], base, nk[e] - 1)
-    IAP = base
-    return r
-  if op == T_ite
-    c: i64 = iev(kid(e, 0), env)
-    if IERR == 1
-      return 0
-    if IVT == 1 and c == 0
-      return iev(kid(e, 2), env)
-    return iev(kid(e, 1), env)
-  a: i64 = iev(kid(e, 0), env)
-  if IERR == 1
-    return 0
-  if IVT != 1
-    IERR = 1
-    return 0
-  IVT = 1
-  if nk[e] == 1
-    if op == T_neg
-      return 0 - a
-    if op == T_not
-      return ~a
-    IERR = 1
-    return 0
-  b: i64 = iev(kid(e, 1), env)
-  if IERR == 1
-    return 0
-  if IVT != 1 or nk[e] != 2 or op == X_ult
-    IERR = 1
-    return 0
-  EVB = 0
-  r2: i64 = uev2(op, a, b)
-  if EVB == 1
-    IERR = 1
-    return 0
-  IVT = 1
-  r2
-
-icall: i64 = (f: i64, base: i64, n: i64)
-  if idf[f] != IFILE
-    IERR = 1
-    return 0
-  k: i64 = idix[f]
-  ps: i64 = dps[k]
-  if nk[ps] != n
-    IERR = 1
-    return 0
-  IDEPTH = IDEPTH + 1
-  if IDEPTH > IDMAX
-    IDMAX = IDEPTH
-  if IDEPTH > 200
-    IDEEP = IDEEP + 1
-    IERR = 1
-    IDEPTH = IDEPTH - 1
-    return 0
-  env: i64 = unewenv()
-  j: i64 = 0
-  while j < n
-    iset(env, nop[kid(ps, j)], iargv[base + j], iargt[base + j])
-    j = j + 1
-  v: i64 = iblk(dbody[k], env, 1)
-  IDEPTH = IDEPTH - 1
-  if IERR == 1
-    return 0
-  if IRET == 1
-    IRET = 0
-    IVT = IRT
-    return IRV
-  v
-
-iblk: i64 = (sts: i64, env: i64, top: i64)
-  n: i64 = nk[sts]
-  i: i64 = 0
-  while i < n
-    s: i64 = kid(sts, i)
-    itick()
-    if IERR == 1
-      return 0
-    if nk[s] == 0
-      IERR = 1
-      return 0
-    op: i64 = nop[s]
-    if op == T_assign
-      v: i64 = iev(kid(s, 1), env)
-      if IERR == 1
-        return 0
-      iset(env, nop[kid(s, 0)], v, IVT)
+        tag = igt
+        v = igv
     else
-      if op == T_store
-        tid: i64 = itable(nop[kid(s, 0)], env)
-        if IERR == 1
-          return 0
-        ix: i64 = iev(kid(s, 1), env)
-        if IERR == 1
-          return 0
-        if IVT != 1
-          IERR = 1
-          return 0
-        w: i64 = iev(kid(s, 2), env)
-        if IERR == 1
-          return 0
-        tput(tid, ix, w, IVT)
-      else
-        if op == T_loop
-          go1: i64 = 1
-          while go1 == 1
-            c: i64 = iev(kid(s, 0), env)
-            if IERR == 1
-              return 0
-            if IVT == 1 and c == 0
-              go1 = 0
-            else
-              itick()
-              if IERR == 1
+        if iget(iglob, t) == 1
+            tag = igt
+            v = igv
+    if tag != 2
+        ierr = 1
+        return 0
+    v
+
+iev:i64 = (e:i64, env:i64)
+    itick()
+    if ierr == 1
+        return 0
+    if nk[e] == 0
+        t:i64 = nop[e]
+        if t == tnewtable
+            ivt = 2
+            return unewtab()
+        if tkind[t] == 1
+            ivt = 1
+            return tval[t]
+        if iget(env, t) == 1
+            ivt = igt
+            return igv
+        if iget(iglob, t) == 1
+            ivt = igt
+            return igv
+        ierr = 1
+        return 0
+    op:i64 = nop[e]
+    if op == tidxx
+        tid:i64 = itable(nop[kid(e, 0)], env)
+        if ierr == 1
+            return 0
+        i:i64 = iev(kid(e, 1), env)
+        if ierr == 1
+            return 0
+        if ivt != 1
+            ierr = 1
+            return 0
+        return tget(tid, i)
+    if op == tcall
+        base:i64 = iap
+        j:i64 = 1
+        while j < nk[e]
+            x:i64 = iev(kid(e, j), env)
+            if ierr == 1
+                iap = base
                 return 0
-              iblk(kid(s, 1), env, 0)
-              if IERR == 1 or IRET == 1
+            iargv[iap] = x
+            iargt[iap] = ivt
+            iap = iap + 1
+            j = j + 1
+        r:i64 = icall(nop[kid(e, 0)], base, nk[e] - 1)
+        iap = base
+        return r
+    if op == tite
+        c:i64 = iev(kid(e, 0), env)
+        if ierr == 1
+            return 0
+        if ivt == 1 and c == 0
+            return iev(kid(e, 2), env)
+        return iev(kid(e, 1), env)
+    a:i64 = iev(kid(e, 0), env)
+    if ierr == 1
+        return 0
+    if ivt != 1
+        ierr = 1
+        return 0
+    ivt = 1
+    if nk[e] == 1
+        if op == tneg
+            return 0 - a
+        if op == tnot
+            return ~a
+        ierr = 1
+        return 0
+    b:i64 = iev(kid(e, 1), env)
+    if ierr == 1
+        return 0
+    if ivt != 1 or nk[e] != 2 or op == xult
+        ierr = 1
+        return 0
+    evb = 0
+    rtwo:i64 = uevtwo(op, a, b)
+    if evb == 1
+        ierr = 1
+        return 0
+    ivt = 1
+    rtwo
+
+icall:i64 = (f:i64, base:i64, n:i64)
+    if idf[f] != ifile
+        ierr = 1
+        return 0
+    k:i64 = idix[f]
+    ps:i64 = dps[k]
+    if nk[ps] != n
+        ierr = 1
+        return 0
+    idepth = idepth + 1
+    if idepth > idmax
+        idmax = idepth
+    if idepth > 200
+        ideep = ideep + 1
+        ierr = 1
+        idepth = idepth - 1
+        return 0
+    env:i64 = unewenv()
+    j:i64 = 0
+    while j < n
+        iset(env, nop[kid(ps, j)], iargv[base + j], iargt[base + j])
+        j = j + 1
+    v:i64 = iblk(dbody[k], env, 1)
+    idepth = idepth - 1
+    if ierr == 1
+        return 0
+    if iret == 1
+        iret = 0
+        ivt = irt
+        return irv
+    v
+
+iblk:i64 = (sts:i64, env:i64, top:i64)
+    n:i64 = nk[sts]
+    i:i64 = 0
+    while i < n
+        s:i64 = kid(sts, i)
+        itick()
+        if ierr == 1
+            return 0
+        if nk[s] == 0
+            ierr = 1
+            return 0
+        op:i64 = nop[s]
+        if op == tassign
+            v:i64 = iev(kid(s, 1), env)
+            if ierr == 1
                 return 0
+            iset(env, nop[kid(s, 0)], v, ivt)
         else
-          if op == T_if
-            c2: i64 = iev(kid(s, 0), env)
-            if IERR == 1
-              return 0
-            br: i64 = kid(s, 1)
-            if IVT == 1 and c2 == 0
-              br = kid(s, 2)
-            iblk(br, env, 0)
-            if IERR == 1 or IRET == 1
-              return 0
-          else
-            if op == T_return
-              rv: i64 = iev(kid(s, 0), env)
-              if IERR == 1
-                return 0
-              IRET = 1
-              IRV = rv
-              IRT = IVT
-              return 0
+            if op == tstore
+                tid:i64 = itable(nop[kid(s, 0)], env)
+                if ierr == 1
+                    return 0
+                ix:i64 = iev(kid(s, 1), env)
+                if ierr == 1
+                    return 0
+                if ivt != 1
+                    ierr = 1
+                    return 0
+                w:i64 = iev(kid(s, 2), env)
+                if ierr == 1
+                    return 0
+                tput(tid, ix, w, ivt)
             else
-              if op == T_expr
-                ev1: i64 = iev(kid(s, 0), env)
-                if IERR == 1
-                  return 0
-                if top == 1 and i == n - 1
-                  return ev1
-              else
-                IERR = 1
-                return 0
-    i = i + 1
-  IVT = 0
-  0
+                if op == tloop
+                    goone:i64 = 1
+                    while goone == 1
+                        c:i64 = iev(kid(s, 0), env)
+                        if ierr == 1
+                            return 0
+                        if ivt == 1 and c == 0
+                            goone = 0
+                        else
+                            itick()
+                            if ierr == 1
+                                return 0
+                            iblk(kid(s, 1), env, 0)
+                            if ierr == 1 or iret == 1
+                                return 0
+                else
+                    if op == tif
+                        ctwo:i64 = iev(kid(s, 0), env)
+                        if ierr == 1
+                            return 0
+                        br:i64 = kid(s, 1)
+                        if ivt == 1 and ctwo == 0
+                            br = kid(s, 2)
+                        iblk(br, env, 0)
+                        if ierr == 1 or iret == 1
+                            return 0
+                    else
+                        if op == treturn
+                            rv:i64 = iev(kid(s, 0), env)
+                            if ierr == 1
+                                return 0
+                            iret = 1
+                            irv = rv
+                            irt = ivt
+                            return 0
+                        else
+                            if op == texpr
+                                evone:i64 = iev(kid(s, 0), env)
+                                if ierr == 1
+                                    return 0
+                                if top == 1 and i == n - 1
+                                    return evone
+                            else
+                                ierr = 1
+                                return 0
+        i = i + 1
+    ivt = 0
+    0
 
 # ------------------------------------------------------------ the pass
 # candidates: unit terms of one free scalar input with no read or call
 cdt = {}
 cdv = {}
-ncd: i64 = 0
+ncd:i64 = 0
 cdseen = {}
 opqc = {}
 
-uopaque: i64 = (n: i64)
-  if opqc[n] != 0
-    return opqc[n] - 1
-  r: i64 = 0
-  if nk[n] > 0
-    if nop[n] == T_idx or nop[n] == T_call
-      r = 1
-    j: i64 = 0
-    while j < nk[n] and r == 0
-      if uopaque(kid(n, j)) == 1
-        r = 1
-      j = j + 1
-  opqc[n] = r + 1
-  r
+uopaque:i64 = (n:i64)
+    if opqc[n] != 0
+        return opqc[n] - 1
+    r:i64 = 0
+    if nk[n] > 0
+        if nop[n] == tidxx or nop[n] == tcall
+            r = 1
+        j:i64 = 0
+        while j < nk[n] and r == 0
+            if uopaque(kid(n, j)) == 1
+                r = 1
+            j = j + 1
+    opqc[n] = r + 1
+    r
 
-ucands: i64 = ()
-  u: i64 = 0
-  while u < nunit
-    k: i64 = 0
-    while k < ucc[u]
-      t: i64 = cterm[ucb[u] + k]
-      if nk[t] > 0 and cdseen[t] == 0
-        unamesbegin()
-        unames(t)
-        if nmn == 1 and uopaque(t) == 0
-          cdseen[t] = 1
-          cdt[ncd] = t
-          cdv[ncd] = nmb[0]
-          ncd = ncd + 1
-      k = k + 1
-    u = u + 1
-  0
+ucands:i64 = ()
+    u:i64 = 0
+    while u < nunit
+        k:i64 = 0
+        while k < ucc[u]
+            t:i64 = cterm[ucb[u] + k]
+            if nk[t] > 0 and cdseen[t] == 0
+                unamesbegin()
+                unames(t)
+                if nmn == 1 and uopaque(t) == 0
+                    cdseen[t] = 1
+                    cdt[ncd] = t
+                    cdv[ncd] = nmb[0]
+                    ncd = ncd + 1
+            k = k + 1
+        u = u + 1
+    0
 
 # the file's tables, in the order tables.py's dict keeps them
 otn = {}
 otv = {}
-not1: i64 = 0
+notone:i64 = 0
 # the generators found: per table name (gtab stamp RWS), term, input, offset, size
 gtab = {}
 gf = {}
 gv = {}
 goff = {}
 gn = {}
-RWS: i64 = 0
+rws:i64 = 0
 rwst = {}
 rwv = {}
 # reads rewritten in a term, counted as a tree (as tables.py counts them)
 rwh = {}
-SVS: i64 = 0
+svs:i64 = 0
 svst = {}
 svv = {}
-ntabsseen: i64 = 0
-ngens: i64 = 0
-nreads: i64 = 0
+ntabsseen:i64 = 0
+ngens:i64 = 0
+nreads:i64 = 0
 
-usubvar: i64 = (f: i64, v: i64, a: i64)
-  if nk[f] == 0
-    if nop[f] == v
-      return a
-    return f
-  if svst[f] == SVS
-    return svv[f]
-  b0: i64 = sp
-  j: i64 = 0
-  while j < nk[f]
-    push(usubvar(kid(f, j), v, a))
-    j = j + 1
-  r: i64 = mk(nop[f], b0, nk[f])
-  sp = b0
-  svst[f] = SVS
-  svv[f] = r
-  r
+usubvar:i64 = (f:i64, v:i64, a:i64)
+    if nk[f] == 0
+        if nop[f] == v
+            return a
+        return f
+    if svst[f] == svs
+        return svv[f]
+    bzerox:i64 = sp
+    j:i64 = 0
+    while j < nk[f]
+        push(usubvar(kid(f, j), v, a))
+        j = j + 1
+    r:i64 = mk(nop[f], bzerox, nk[f])
+    sp = bzerox
+    svst[f] = svs
+    svv[f] = r
+    r
 
-urw: i64 = (t: i64)
-  if nk[t] == 0
-    return t
-  if rwst[t] == RWS
-    return rwv[t]
-  op: i64 = nop[t]
-  r: i64 = 0
-  if op == T_idx and gtab[nop[kid(t, 0)]] == RWS
-    nm: i64 = nop[kid(t, 0)]
-    e: i64 = urw(kid(t, 1))
-    ok: i64 = uzr(e)
-    inside: i64 = 0
-    if ok == 1 and bcmp(ZL, bz(1)) >= 0 and bcmp(ZH, bz(gn[nm])) <= 0
-      inside = 1
-    hh: i64 = rwh[kid(t, 1)]
-    if nk[kid(t, 1)] == 0
-      hh = 0
-    if inside == 1
-      hh = hh + 1
-      arg: i64 = e
-      if goff[nm] != 0
-        arg = node2(T_sub, e, unum(goff[nm]))
-      SVS = SVS + 1
-      r = usubvar(gf[nm], gv[nm], arg)
+urw:i64 = (t:i64)
+    if nk[t] == 0
+        return t
+    if rwst[t] == rws
+        return rwv[t]
+    op:i64 = nop[t]
+    r:i64 = 0
+    if op == tidxx and gtab[nop[kid(t, 0)]] == rws
+        nm:i64 = nop[kid(t, 0)]
+        e:i64 = urw(kid(t, 1))
+        ok:i64 = uzr(e)
+        inside:i64 = 0
+        if ok == 1 and bcmp(zlx, bz(1)) >= 0 and bcmp(zhx, bz(gn[nm])) <= 0
+            inside = 1
+        hh:i64 = rwh[kid(t, 1)]
+        if nk[kid(t, 1)] == 0
+            hh = 0
+        if inside == 1
+            hh = hh + 1
+            arg:i64 = e
+            if goff[nm] != 0
+                arg = nodetwo(tsub, e, unum(goff[nm]))
+            svs = svs + 1
+            r = usubvar(gf[nm], gv[nm], arg)
+        else
+            r = nodetwo(tidxx, kid(t, 0), e)
+        rwh[t] = hh
     else
-      r = node2(T_idx, kid(t, 0), e)
-    rwh[t] = hh
-  else
-    b0: i64 = sp
-    j: i64 = 0
-    h2: i64 = 0
-    if op == T_idx or op == T_call
-      push(kid(t, 0))
-      j = 1
-    while j < nk[t]
-      push(urw(kid(t, j)))
-      if nk[kid(t, j)] > 0
-        h2 = h2 + rwh[kid(t, j)]
-      j = j + 1
-    r = mk(op, b0, nk[t])
-    sp = b0
-    rwh[t] = h2
-  rwst[t] = RWS
-  rwv[t] = r
-  r
+        bzerox:i64 = sp
+        j:i64 = 0
+        htwo:i64 = 0
+        if op == tidxx or op == tcall
+            push(kid(t, 0))
+            j = 1
+        while j < nk[t]
+            push(urw(kid(t, j)))
+            if nk[kid(t, j)] > 0
+                htwo = htwo + rwh[kid(t, j)]
+            j = j + 1
+        r = mk(op, bzerox, nk[t])
+        sp = bzerox
+        rwh[t] = htwo
+    rwst[t] = rws
+    rwv[t] = r
+    r
 
 # vals[i - 1] == f(i - off) for every index i of table tid (n entries)
-ugenok: i64 = (f: i64, v: i64, off: i64, tid: i64, n: i64)
-  i: i64 = 1
-  while i <= n
-    x: i64 = tget(tid, i)
-    xt: i64 = IVT
-    y: i64 = uevi(f, v, i - off)
-    if EVB == 1
-      return -1
-    if xt != 1 or x != y
-      return 0
-    i = i + 1
-  1
+ugenok:i64 = (f:i64, v:i64, off:i64, tid:i64, n:i64)
+    i:i64 = 1
+    while i <= n
+        x:i64 = tget(tid, i)
+        xt:i64 = ivt
+        y:i64 = uevi(f, v, i - off)
+        if evb == 1
+            return -1
+        if xt != 1 or x != y
+            return 0
+        i = i + 1
+    1
 
-utables: i64 = (fs: i64, fe: i64, ts: i64, te: i64)
-  IFILE = IFILE + 1
-  i: i64 = 0
-  while i < ndef
-    idf[dname[i]] = IFILE
-    idix[dname[i]] = i
-    i = i + 1
-  ILEFT = 3000000
-  IGLOB = unewenv()
-  not1 = 0
-  a: i64 = ts
-  stopped: i64 = 0
-  while a <= te and stopped == 0
-    b: i64 = a
-    while b < te and src:byte(b) != 10
-      b = b + 1
-    skip: i64 = 0
-    if b == a or src:byte(a) == 32 or src:byte(a) == 35
-      skip = 1
-    if skip == 0 and idef(a, b) == 1
-      skip = 1
-    if skip == 0
-      so: i64 = a
-      se: i64 = b
-      while so < se and isws(src:byte(so)) == 1
-        so = so + 1
-      while se > so and isws(src:byte(se - 1)) == 1
-        se = se - 1
-      if asg(so, se - so) == 1 and a3o < 0
-        nm: i64 = text(so, a1e - so)
-        nl = 1
-        lind[0] = 0
-        lo[0] = so
-        ll[0] = se - so
-        sts: i64 = iblock(0, 0)
-        if nk[sts] == 1 and nk[kid(sts, 0)] > 0 and nop[kid(sts, 0)] == T_assign
-          IERR = 0
-          IRET = 0
-          IAP = 0
-          IDEPTH = 0
-          v: i64 = iev(kid(kid(sts, 0), 1), unewenv())
-          if IERR == 1 or IRET == 1
-            stopped = 1
-          else
-            iset(IGLOB, nm, v, IVT)
-            if IVT == 2 and tcount[v] > 0 and tnonint[v] == 0
-              q: i64 = 0
-              found: i64 = 0
-              while q < not1
-                if otn[q] == nm
-                  otv[q] = v
-                  found = 1
-                q = q + 1
-              if found == 0
-                otn[not1] = nm
-                otv[not1] = v
-                not1 = not1 + 1
-    a = b + 1
-  # generators: dense tables of 8 entries or more
-  RWS = RWS + 1
-  ng: i64 = 0
-  q2: i64 = 0
-  while q2 < not1
-    tid: i64 = otv[q2]
-    n: i64 = tget(tid, 0)
-    dense: i64 = 1
-    if IVT != 1 or n < 2
-      dense = 0
-    k: i64 = 1
-    while dense == 1 and k <= n
-      if thas(tid, k) == 0
-        dense = 0
-      k = k + 1
-    if dense == 1 and n >= 8
-      ntabsseen = ntabsseen + 1
-      c: i64 = 0
-      got: i64 = 0
-      while c < ncd and got == 0
-        off: i64 = 1
-        while off >= 0
-          g: i64 = ugenok(cdt[c], cdv[c], off, tid, n)
-          if g == 1
-            got = 1
-            gtab[otn[q2]] = RWS
-            gf[otn[q2]] = cdt[c]
-            gv[otn[q2]] = cdv[c]
-            goff[otn[q2]] = off
-            gn[otn[q2]] = n
-            off = -1
-          else
-            if g == -1
-              off = -1
-            else
-              off = off - 1
-        c = c + 1
-      if got == 1
-        ng = ng + 1
-        ngens = ngens + 1
-    q2 = q2 + 1
-  if ng == 0
-    return 0
-  u: i64 = fs
-  while u < fe
-    k2: i64 = 0
-    while k2 < ucc[u]
-      t2: i64 = cterm[ucb[u] + k2]
-      cterm[ucb[u] + k2] = urw(t2)
-      if nk[t2] > 0
-        nreads = nreads + rwh[t2]
-      k2 = k2 + 1
-    if uguard[u] != 0
-      gd: i64 = uguard[u]
-      uguard[u] = urw(gd)
-      if nk[gd] > 0
-        nreads = nreads + rwh[gd]
-    u = u + 1
-  0
+utables:i64 = (fs:i64, fe:i64, ts:i64, te:i64)
+    ifile = ifile + 1
+    i:i64 = 0
+    while i < ndef
+        idf[dname[i]] = ifile
+        idix[dname[i]] = i
+        i = i + 1
+    ileft = 3000000
+    iglob = unewenv()
+    notone = 0
+    a:i64 = ts
+    stopped:i64 = 0
+    while a <= te and stopped == 0
+        b:i64 = a
+        while b < te and src:byte(b) != 10
+            b = b + 1
+        skip:i64 = 0
+        if b == a or src:byte(a) == 32 or src:byte(a) == 35
+            skip = 1
+        if skip == 0 and idef(a, b) == 1
+            skip = 1
+        if skip == 0
+            so:i64 = a
+            se:i64 = b
+            while so < se and isws(src:byte(so)) == 1
+                so = so + 1
+            while se > so and isws(src:byte(se - 1)) == 1
+                se = se - 1
+            if asg(so, se - so) == 1 and athreeo < 0
+                nm:i64 = text(so, aonee - so)
+                nl = 1
+                lind[0] = 0
+                lo[0] = so
+                ll[0] = se - so
+                sts:i64 = iblock(0, 0)
+                if nk[sts] == 1 and nk[kid(sts, 0)] > 0 and nop[kid(sts, 0)] == tassign
+                    ierr = 0
+                    iret = 0
+                    iap = 0
+                    idepth = 0
+                    v:i64 = iev(kid(kid(sts, 0), 1), unewenv())
+                    if ierr == 1 or iret == 1
+                        stopped = 1
+                    else
+                        iset(iglob, nm, v, ivt)
+                        if ivt == 2 and tcount[v] > 0 and tnonint[v] == 0
+                            q:i64 = 0
+                            found:i64 = 0
+                            while q < notone
+                                if otn[q] == nm
+                                    otv[q] = v
+                                    found = 1
+                                q = q + 1
+                            if found == 0
+                                otn[notone] = nm
+                                otv[notone] = v
+                                notone = notone + 1
+        a = b + 1
+    # generators: dense tables of 8 entries or more
+    rws = rws + 1
+    ng:i64 = 0
+    qtwo:i64 = 0
+    while qtwo < notone
+        tid:i64 = otv[qtwo]
+        n:i64 = tget(tid, 0)
+        dense:i64 = 1
+        if ivt != 1 or n < 2
+            dense = 0
+        k:i64 = 1
+        while dense == 1 and k <= n
+            if thas(tid, k) == 0
+                dense = 0
+            k = k + 1
+        if dense == 1 and n >= 8
+            ntabsseen = ntabsseen + 1
+            c:i64 = 0
+            got:i64 = 0
+            while c < ncd and got == 0
+                off:i64 = 1
+                while off >= 0
+                    g:i64 = ugenok(cdt[c], cdv[c], off, tid, n)
+                    if g == 1
+                        got = 1
+                        gtab[otn[qtwo]] = rws
+                        gf[otn[qtwo]] = cdt[c]
+                        gv[otn[qtwo]] = cdv[c]
+                        goff[otn[qtwo]] = off
+                        gn[otn[qtwo]] = n
+                        off = -1
+                    else
+                        if g == -1
+                            off = -1
+                        else
+                            off = off - 1
+                c = c + 1
+            if got == 1
+                ng = ng + 1
+                ngens = ngens + 1
+        qtwo = qtwo + 1
+    if ng == 0
+        return 0
+    u:i64 = fs
+    while u < fe
+        ktwo:i64 = 0
+        while ktwo < ucc[u]
+            ttwo:i64 = cterm[ucb[u] + ktwo]
+            cterm[ucb[u] + ktwo] = urw(ttwo)
+            if nk[ttwo] > 0
+                nreads = nreads + rwh[ttwo]
+            ktwo = ktwo + 1
+        if uguard[u] != 0
+            gd:i64 = uguard[u]
+            uguard[u] = urw(gd)
+            if nk[gd] > 0
+                nreads = nreads + rwh[gd]
+        u = u + 1
+    0
 
-# ------------------------------------------------------------ driver
+# ------------------------------------------------------------ frames
 # one file of the frame at p: its definitions into dname/dps/dbody, its
 # text span into FTS/FTE; returns where the next file starts
-FTS: i64 = 0
-FTE: i64 = 0
-FREL: str = ""
+fts:i64 = 0
+fte:i64 = 0
+frel:str = ""
 
-uparse: i64 = (p: i64)
-  ro: i64 = p + 1
-  q: i64 = ro
-  while src:byte(q) != 10
-    q = q + 1
-  FREL = src:sub(ro, q - 1)
-  s: i64 = q + 1
-  e: i64 = s
-  while e <= srclen and src:byte(e) != 1
-    e = e + 1
-  FTS = s
-  FTE = e
-  indef: i64 = 0
-  no: i64 = 0
-  nlen: i64 = 0
-  ps: i64 = 0
-  nl = 0
-  ndef = 0
-  a: i64 = s
-  while a <= e
-    b: i64 = a
-    while b < e and src:byte(b) != 10
-      b = b + 1
-    if idef(a, b) == 1
-      if indef == 1
+uparse:i64 = (p:i64)
+    ro:i64 = p + 1
+    q:i64 = ro
+    while src:byte(q) != 10
+        q = q + 1
+    frel = src:sub(ro, q - 1)
+    s:i64 = q + 1
+    e:i64 = s
+    while e <= srclen and src:byte(e) != 1
+        e = e + 1
+    fts = s
+    fte = e
+    indef:i64 = 0
+    no:i64 = 0
+    nlen:i64 = 0
+    ps:i64 = 0
+    nl = 0
+    ndef = 0
+    a:i64 = s
+    while a <= e
+        b:i64 = a
+        while b < e and src:byte(b) != 10
+            b = b + 1
+        if idef(a, b) == 1
+            if indef == 1
+                uadddef(no, nlen, ps)
+            indef = 1
+            no = dno
+            nlen = dnl
+            ps = uparams(dpo, dpl)
+            nl = 0
+        else
+            if indef == 1
+                so:i64 = a
+                se:i64 = b
+                while so < se and isws(src:byte(so)) == 1
+                    so = so + 1
+                while se > so and isws(src:byte(se - 1)) == 1
+                    se = se - 1
+                if se > so and src:byte(so) != 35
+                    if src:byte(a) != 32
+                        uadddef(no, nlen, ps)
+                        indef = 0
+                    else
+                        k:i64 = a
+                        while k < b and src:byte(k) == 32
+                            k = k + 1
+                        lind[nl] = k - a
+                        lo[nl] = so
+                        ll[nl] = se - so
+                        nl = nl + 1
+        a = b + 1
+    if indef == 1
         uadddef(no, nlen, ps)
-      indef = 1
-      no = dno
-      nlen = dnl
-      ps = uparams(dpo, dpl)
-      nl = 0
-    else
-      if indef == 1
-        so: i64 = a
-        se: i64 = b
-        while so < se and isws(src:byte(so)) == 1
-          so = so + 1
-        while se > so and isws(src:byte(se - 1)) == 1
-          se = se - 1
-        if se > so and src:byte(so) != 35
-          if src:byte(a) != 32
-            uadddef(no, nlen, ps)
-            indef = 0
-          else
-            k: i64 = a
-            while k < b and src:byte(k) == 32
-              k = k + 1
-            lind[nl] = k - a
-            lo[nl] = so
-            ll[nl] = se - so
-            nl = nl + 1
-    a = b + 1
-  if indef == 1
-    uadddef(no, nlen, ps)
-  e
+    e
 
+# ------------------------------------------------------------ driver
 src = stdin:read()
 srclen = src:len()
 fronttexts()
 unittexts()
 crcinit()
-BLO64 = bz(UMIN)
-BHI64 = bz(UMIN - 1)
+blosixtyfour = bz(umin)
+bhisixtyfour = bz(umin - 1)
 
 # pass 1: every file's units
 ufst = {}
 ufen = {}
-g_nf: i64 = 0
-g_p: i64 = 1
-while g_p <= srclen
-  g_next: i64 = uparse(g_p)
-  ufst[g_nf] = nunit
-  ufile(FREL)
-  ufen[g_nf] = nunit
-  g_nf = g_nf + 1
-  g_p = g_next
+gnf:i64 = 0
+gp:i64 = 1
+while gp <= srclen
+    gnextx:i64 = uparse(gp)
+    ufst[gnf] = nunit
+    ufile(frel)
+    ufen[gnf] = nunit
+    gnf = gnf + 1
+    gp = gnextx
 
 # pass 2: the constant tables, with candidates from every unit
 ucands()
-g_f: i64 = 0
-g_p = 1
-while g_p <= srclen
-  g_next2: i64 = uparse(g_p)
-  if ufen[g_f] > ufst[g_f]
-    utables(ufst[g_f], ufen[g_f], FTS, FTE)
-  g_f = g_f + 1
-  g_p = g_next2
+gfx:i64 = 0
+gp = 1
+while gp <= srclen
+    gnexttwo:i64 = uparse(gp)
+    if ufen[gfx] > ufst[gfx]
+        utables(ufst[gfx], ufen[gfx], fts, fte)
+    gfx = gfx + 1
+    gp = gnexttwo
 
 # read inputs, the size filters, and the rows
-g_rows: i64 = 0
-g_units: i64 = 0
-g_u: i64 = 0
-while g_u < nunit
-  g_kept: i64 = 0
-  g_k2: i64 = 0
-  while g_k2 < ucc[g_u]
-    g_t: i64 = ureads(cterm[ucb[g_u] + g_k2])
-    DSS = DSS + 1
-    if udsize(g_t) <= 400 and utsize(g_t) <= UTREE and (ukind[g_u] == 2 or nk[g_t] > 0)
-      stdout:write("U\tidol " .. tstr(usite[g_u]) .. ":" .. tstr(cname[ucb[g_u] + g_k2]) .. "\t")
-      uwrite(g_t)
-      stdout:write("\n")
-      g_rows = g_rows + 1
-      g_kept = 1
-    g_k2 = g_k2 + 1
-  g_units = g_units + g_kept
-  g_u = g_u + 1
-print("T units {g_units} components {g_rows} loops {ULOOPID} tables {ntabsseen} generators {ngens} reads {nreads} calldepth {IDMAX} toodeep {IDEEP}")
+grows:i64 = 0
+gunits:i64 = 0
+gu:i64 = 0
+while gu < nunit
+    gkept:i64 = 0
+    gktwo:i64 = 0
+    while gktwo < ucc[gu]
+        gt:i64 = ureads(cterm[ucb[gu] + gktwo])
+        dss = dss + 1
+        if udsize(gt) <= 400 and utsize(gt) <= utree and (ukind[gu] == 2 or nk[gt] > 0)
+            stdout:write("U\tidol " .. tstr(usite[gu]) .. ":" .. tstr(cname[ucb[gu] + gktwo]) .. "\t")
+            uwrite(gt)
+            stdout:write("\n")
+            grows = grows + 1
+            gkept = 1
+        gktwo = gktwo + 1
+    gunits = gunits + gkept
+    gu = gu + 1
+print("T units {gunits} components {grows} loops {uloopid} tables {ntabsseen} generators {ngens} reads {nreads} calldepth {idmax} toodeep {ideep}")
 0

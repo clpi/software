@@ -3,6 +3,85 @@
 Everything here is stated inside the finite resolved bound: a finite
 set of terms, a finite rule set, finite witness points, finite fuel.
 
+## This round: the C front end in Idol, and all of comps.json from source
+
+The components CLEAR reads now come from Idol for C code too. Every step
+`exact/units.py` takes from a `.c` file to its components with their
+variable domains is in Idol (`clear/cfront_main.id`, about 4,400 lines,
+joined after `clear/replay.id`'s library, `clear/idolfront_main.id`'s
+parser and `clear/idolunits_main.id`'s executor), and
+`clear/cfront_check.py` compares each stage with Python on all 184 C files
+of idol-lib at 8e2a093:
+
+- **Preprocessing**: what `units.preprocess` gets from `gcc -E -P`
+  (Python's universal newlines, `#include` lines dropped, units.py's
+  typedef prefix and `-D` flags, line splices and comments, object- and
+  function-like macros expanded by the C standard's rules with hide sets,
+  `#if` arithmetic with `defined`). 192,956 tokens, identical token for
+  token.
+- **Parsing**: pycparser's recursive descent (the version installed,
+  3.x), mirrored rule for rule, with `units.parse_c`'s retry loop: a type
+  name the left-out headers would declare stops the parse, and it is
+  declared as a 64-bit integer type (unsigned when its name says so) and
+  the parse tried again, as Python picks the name (the word before the
+  error token, the token itself, or for an error with no position every
+  unknown name in a parameter list). 14 files need it. All 4,547
+  top-level trees identical.
+- **Lowering** (units.py's `CF`): C's integer types, integer promotion
+  and the usual conversions, masks for the narrow types, unsigned
+  comparisons and shifts as their own operations, signed division and
+  remainder as calls, constants typed by suffix and value up to
+  2^64 - 1. All 1,028 functions lower to the same statements, character
+  for character.
+- **Running and the tables**: collect_c's order (declarations first, then
+  each function, the pure ones inlined into the rest without inlining
+  each other), `idolunits_main.id`'s executor run as language `c` (loop
+  ids continue from 549, after Idol's), calls to the file's other
+  functions named by a crc32 of the definition (C's `effect` statement
+  repr included), `tables.apply_c_tables` (a constant array of 8 or more
+  entries whose entry j is a candidate's value at j has every read
+  rewritten to that term: blake2s's and blake3's IV, blake3's PERM and
+  md5's S, from Idol units), and readvars' domains (a read input takes its
+  array's type, reads inside an index too). All 1,853 components (625 of
+  them C) identical with their domains, and the C table log identical.
+- **All of comps.json is Idol's output.** Its 1,795 rows (620 C with
+  domains, 1,175 Idol), the input of the store, learning, completion and
+  residual search, are exactly what the Idol program prints when it reads
+  the library's `.id` and `.c` sources.
+- **Fuzz**: 200 random C files per seed (every integer type; suffixed,
+  hex, octal and character constants up to 2^64 - 1; casts, shifts,
+  unsigned compares, ternaries, `&&` and `||`; arrays and pointer stores;
+  pure and impure helpers; constant and data loops; compound assignment
+  and increments; constant tables with and without a generator, with an
+  `l` suffix that leaves no table, and with an entry past 2^63; the
+  statements CF stops at, `do`, `switch`, `break` and `for (;;)`; a type
+  only the retry loop declares) through all four stages in both. Seed 20261225: 72,919
+  tokens, 719 functions, 702 components; seed 7: 69,658 tokens, 699
+  functions, 677 components; seed 99: 68,362 tokens, 715 functions, 731
+  components; every one identical.
+
+The CLEAR sources also meet the SPEC census that landed on master
+(`gate/spec-census.sh`): all 13 `clear/*.id` files are now at zero in
+indent (four spaces), tab, name (503 uppercase and underscore names
+lowercased, 296 names with digits spelled out), gap (a type annotation's
+colon written tight, `x:i64`) and `@`. What they still use is open by the
+census's policy until the native compiler admits SPEC selection, lists
+and tables: control words, brackets and braces, and call parentheses.
+The pinned compiler (`6c5e9fbf`) refuses SPEC's own forms, so the port
+stays on the surface it runs, as Chris said on Dec 25 ("Keep porting").
+
+Each C stage takes Idol about 2 s on the corpus (Python: 1.12 s to
+preprocess, 2.83 s to parse, 5.89 s for the whole front end).
+
+Every CLEAR check is rerun (`clear/run.sh`, idol `6c5e9fbf`): all
+unchanged but for timings, and `exact/gate_exact.py` is ALL PASS with
+90 gates (one new: the C front end).
+
+Not in Idol yet: the Python front end (CPython's own parser; no result
+reads its units today: comps.json and every other caller of
+`collect_all` pass no Python files), the compiler baseline, and z3's runs
+that the checks compare against.
+
 ## This round: the Idol-language front end entirely in Idol
 
 The components the rest of CLEAR reads for Idol code now come from Idol:

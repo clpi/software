@@ -21,8 +21,8 @@
 # verdict with exact/nf.py's.
 
 src = ""
-srclen: i64 = 0
-pos: i64 = 1
+srclen:i64 = 0
+pos:i64 = 1
 
 # ------------------------------------------------------------ text
 # every text (atom, operator, key) is a span of src, interned to an id;
@@ -31,77 +31,77 @@ tofs = {}
 tlen = {}
 th = {}
 ttab = {}
-tmask: i64 = 1048575
-nt: i64 = 0
+tmask:i64 = 1048575
+nt:i64 = 0
 tkind = {}
 tval = {}
 
-mix: i64 = (h: i64, b: i64)
-  (h ~ b) * 1099511628211
+mix:i64 = (h:i64, b:i64)
+    (h ~ b) * 1099511628211
 
-same: i64 = (a: i64, al: i64, b: i64, bl: i64)
-  if al != bl
-    return 0
-  i: i64 = 0
-  while i < al
-    if src:byte(a + i) != src:byte(b + i)
-      return 0
-    i = i + 1
-  1
+same:i64 = (a:i64, al:i64, b:i64, bl:i64)
+    if al != bl
+        return 0
+    i:i64 = 0
+    while i < al
+        if src:byte(a + i) != src:byte(b + i)
+            return 0
+        i = i + 1
+    1
 
 # kind: 1 number, 2 term hole (?x), 3 constant hole ($x), 0 other
-classify: i64 = (t: i64)
-  o: i64 = tofs[t]
-  l: i64 = tlen[t]
-  c: i64 = src:byte(o)
-  if c == 63
-    return 2
-  if c == 36
-    return 3
-  i: i64 = o
-  while i < o + l and src:byte(i) == 45
-    i = i + 1
-  if i >= o + l
-    return 0
-  neg: i64 = i - o
-  v: i64 = 0
-  while i < o + l
-    d: i64 = src:byte(i)
-    if d < 48 or d > 57
-      return 0
-    v = v * 10 + d - 48
-    i = i + 1
-  if neg > 0
-    v = 0 - v
-  tval[t] = v
-  1
+classify:i64 = (t:i64)
+    o:i64 = tofs[t]
+    l:i64 = tlen[t]
+    c:i64 = src:byte(o)
+    if c == 63
+        return 2
+    if c == 36
+        return 3
+    i:i64 = o
+    while i < o + l and src:byte(i) == 45
+        i = i + 1
+    if i >= o + l
+        return 0
+    neg:i64 = i - o
+    v:i64 = 0
+    while i < o + l
+        d:i64 = src:byte(i)
+        if d < 48 or d > 57
+            return 0
+        v = v * 10 + d - 48
+        i = i + 1
+    if neg > 0
+        v = 0 - v
+    tval[t] = v
+    1
 
-text: i64 = (o: i64, l: i64)
-  h: i64 = 1469598103934665603
-  i: i64 = o
-  while i < o + l
-    h = mix(h, src:byte(i))
-    i = i + 1
-  s: i64 = h & tmask
-  while ttab[s + 1] != 0
-    t: i64 = ttab[s + 1]
-    if th[t] == h and same(tofs[t], tlen[t], o, l) == 1
-      return t
-    s = (s + 1) & tmask
-  nt = nt + 1
-  tofs[nt] = o
-  tlen[nt] = l
-  th[nt] = h
-  ttab[s + 1] = nt
-  tkind[nt] = classify(nt)
-  nt
+text:i64 = (o:i64, l:i64)
+    h:i64 = 1469598103934665603
+    i:i64 = o
+    while i < o + l
+        h = mix(h, src:byte(i))
+        i = i + 1
+    s:i64 = h & tmask
+    while ttab[s + 1] != 0
+        t:i64 = ttab[s + 1]
+        if th[t] == h and same(tofs[t], tlen[t], o, l) == 1
+            return t
+        s = (s + 1) & tmask
+    nt = nt + 1
+    tofs[nt] = o
+    tlen[nt] = l
+    th[nt] = h
+    ttab[s + 1] = nt
+    tkind[nt] = classify(nt)
+    nt
 
 # a text not in the input yet: appended to src, then interned
-fresh: i64 = (s: str)
-  o: i64 = srclen + 1
-  src = src .. s
-  srclen = src:len()
-  text(o, s:len())
+fresh:i64 = (s:str)
+    o:i64 = srclen + 1
+    src = src .. s
+    srclen = src:len()
+    text(o, s:len())
 
 # ------------------------------------------------------------ terms
 # hash-consed: equal terms are the same node, so equality is one compare
@@ -109,99 +109,99 @@ nop = {}
 nk = {}
 nks = {}
 kflat = {}
-nkf: i64 = 0
+nkf:i64 = 0
 nh = {}
 ntab = {}
-nmask: i64 = 4194303
-nn: i64 = 0
+nmask:i64 = 4194303
+nn:i64 = 0
 stk = {}
-sp: i64 = 0
+sp:i64 = 0
 
-mk: i64 = (op: i64, base: i64, cnt: i64)
-  h: i64 = mix(1469598103934665603, op)
-  i: i64 = 0
-  while i < cnt
-    h = mix(h, stk[base + i])
-    i = i + 1
-  h = mix(h, cnt)
-  s: i64 = h & nmask
-  while ntab[s + 1] != 0
-    n: i64 = ntab[s + 1]
-    if nh[n] == h and nop[n] == op and nk[n] == cnt
-      ok: i64 = 1
-      j: i64 = 0
-      while j < cnt and ok == 1
-        if kflat[nks[n] + j] != stk[base + j]
-          ok = 0
+mk:i64 = (op:i64, base:i64, cnt:i64)
+    h:i64 = mix(1469598103934665603, op)
+    i:i64 = 0
+    while i < cnt
+        h = mix(h, stk[base + i])
+        i = i + 1
+    h = mix(h, cnt)
+    s:i64 = h & nmask
+    while ntab[s + 1] != 0
+        n:i64 = ntab[s + 1]
+        if nh[n] == h and nop[n] == op and nk[n] == cnt
+            ok:i64 = 1
+            j:i64 = 0
+            while j < cnt and ok == 1
+                if kflat[nks[n] + j] != stk[base + j]
+                    ok = 0
+                j = j + 1
+            if ok == 1
+                return n
+        s = (s + 1) & nmask
+    nn = nn + 1
+    nop[nn] = op
+    nk[nn] = cnt
+    nks[nn] = nkf
+    j:i64 = 0
+    while j < cnt
+        kflat[nkf] = stk[base + j]
+        nkf = nkf + 1
         j = j + 1
-      if ok == 1
-        return n
-    s = (s + 1) & nmask
-  nn = nn + 1
-  nop[nn] = op
-  nk[nn] = cnt
-  nks[nn] = nkf
-  j: i64 = 0
-  while j < cnt
-    kflat[nkf] = stk[base + j]
-    nkf = nkf + 1
-    j = j + 1
-  nh[nn] = h
-  ntab[s + 1] = nn
-  nn
+    nh[nn] = h
+    ntab[s + 1] = nn
+    nn
 
-atom: i64 = (t: i64)
-  mk(t, sp, 0)
+atom:i64 = (t:i64)
+    mk(t, sp, 0)
 
-kid: i64 = (n: i64, i: i64)
-  kflat[nks[n] + i]
+kid:i64 = (n:i64, i:i64)
+    kflat[nks[n] + i]
 
-push: i64 = (x: i64)
-  stk[sp] = x
-  sp = sp + 1
-  0
+push:i64 = (x:i64)
+    stk[sp] = x
+    sp = sp + 1
+    0
 
 # ------------------------------------------------------------ s-expressions
-issep: i64 = (c: i64)
-  if c == 32 or c == 40 or c == 41 or c == 10 or c == 9
-    return 1
-  0
+issep:i64 = (c:i64)
+    if c == 32 or c == 40 or c == 41 or c == 10 or c == 9
+        return 1
+    0
 
-skipws: i64 = (e: i64)
-  while pos < e and (src:byte(pos) == 32 or src:byte(pos) == 10 or src:byte(pos) == 9)
-    pos = pos + 1
-  0
+skipws:i64 = (e:i64)
+    while pos < e and (src:byte(pos) == 32 or src:byte(pos) == 10 or src:byte(pos) == 9)
+        pos = pos + 1
+    0
 
-sx: i64 = (e: i64)
-  skipws(e)
-  if src:byte(pos) != 40
-    o: i64 = pos
-    while pos < e and issep(src:byte(pos)) == 0
-      pos = pos + 1
-    return atom(text(o, pos - o))
-  pos = pos + 1
-  skipws(e)
-  o2: i64 = pos
-  while pos < e and issep(src:byte(pos)) == 0
-    pos = pos + 1
-  head: i64 = text(o2, pos - o2)
-  b: i64 = sp
-  skipws(e)
-  while src:byte(pos) != 41
-    k: i64 = sx(e)
-    push(k)
+sx:i64 = (e:i64)
     skipws(e)
-  pos = pos + 1
-  r: i64 = mk(head, b, sp - b)
-  sp = b
-  r
+    if src:byte(pos) != 40
+        o:i64 = pos
+        while pos < e and issep(src:byte(pos)) == 0
+            pos = pos + 1
+        return atom(text(o, pos - o))
+    pos = pos + 1
+    skipws(e)
+    otwo:i64 = pos
+    while pos < e and issep(src:byte(pos)) == 0
+        pos = pos + 1
+    head:i64 = text(otwo, pos - otwo)
+    b:i64 = sp
+    skipws(e)
+    while src:byte(pos) != 41
+        k:i64 = sx(e)
+        push(k)
+        skipws(e)
+    pos = pos + 1
+    r:i64 = mk(head, b, sp - b)
+    sp = b
+    r
 
-sexpr: i64 = (o: i64, l: i64)
-  save: i64 = pos
-  pos = o
-  r: i64 = sx(o + l)
-  pos = save
-  r
+sexpr:i64 = (o:i64, l:i64)
+    save:i64 = pos
+    pos = o
+    r:i64 = sx(o + l)
+    pos = save
+    r
 
 # ------------------------------------------------------------ JSON
 # 1 object, 2 array, 3 string, 4 number, 5 true/false/null
@@ -212,94 +212,94 @@ jfirst = {}
 jnext = {}
 jko = {}
 jkl = {}
-nj: i64 = 0
+nj:i64 = 0
 
-jws: i64 = ()
-  while pos <= srclen and (src:byte(pos) == 32 or src:byte(pos) == 10 or src:byte(pos) == 13 or src:byte(pos) == 9)
-    pos = pos + 1
-  0
+jws:i64 = ()
+    while pos <= srclen and (src:byte(pos) == 32 or src:byte(pos) == 10 or src:byte(pos) == 13 or src:byte(pos) == 9)
+        pos = pos + 1
+    0
 
-jstr: i64 = ()
-  pos = pos + 1
-  o: i64 = pos
-  while src:byte(pos) != 34
-    if src:byte(pos) == 92
-      pos = pos + 1
+jstr:i64 = ()
     pos = pos + 1
-  pos = pos + 1
-  o
+    o:i64 = pos
+    while src:byte(pos) != 34
+        if src:byte(pos) == 92
+            pos = pos + 1
+        pos = pos + 1
+    pos = pos + 1
+    o
 
-jval: i64 = ()
-  jws()
-  nj = nj + 1
-  j: i64 = nj
-  jfirst[j] = 0
-  jnext[j] = 0
-  c: i64 = src:byte(pos)
-  if c == 123 or c == 91
-    if c == 123
-      jt[j] = 1
-    else
-      jt[j] = 2
-    pos = pos + 1
-    last: i64 = 0
+jval:i64 = ()
     jws()
-    while src:byte(pos) != 125 and src:byte(pos) != 93
-      ko: i64 = 0
-      kl: i64 = 0
-      if c == 123
-        ko = jstr()
-        kl = pos - 1 - ko
+    nj = nj + 1
+    j:i64 = nj
+    jfirst[j] = 0
+    jnext[j] = 0
+    c:i64 = src:byte(pos)
+    if c == 123 or c == 91
+        if c == 123
+            jt[j] = 1
+        else
+            jt[j] = 2
+        pos = pos + 1
+        last:i64 = 0
         jws()
+        while src:byte(pos) != 125 and src:byte(pos) != 93
+            ko:i64 = 0
+            kl:i64 = 0
+            if c == 123
+                ko = jstr()
+                kl = pos - 1 - ko
+                jws()
+                pos = pos + 1
+            ch:i64 = jval()
+            jko[ch] = ko
+            jkl[ch] = kl
+            if last == 0
+                jfirst[j] = ch
+            else
+                jnext[last] = ch
+            last = ch
+            jws()
+            if src:byte(pos) == 44
+                pos = pos + 1
+            jws()
         pos = pos + 1
-      ch: i64 = jval()
-      jko[ch] = ko
-      jkl[ch] = kl
-      if last == 0
-        jfirst[j] = ch
-      else
-        jnext[last] = ch
-      last = ch
-      jws()
-      if src:byte(pos) == 44
+        return j
+    if c == 34
+        jt[j] = 3
+        jo[j] = jstr()
+        jl[j] = pos - 1 - jo[j]
+        return j
+    o:i64 = pos
+    while pos <= srclen and src:byte(pos) != 44 and src:byte(pos) != 125 and src:byte(pos) != 93 and src:byte(pos) != 32 and src:byte(pos) != 10
         pos = pos + 1
-      jws()
-    pos = pos + 1
-    return j
-  if c == 34
-    jt[j] = 3
-    jo[j] = jstr()
-    jl[j] = pos - 1 - jo[j]
-    return j
-  o: i64 = pos
-  while pos <= srclen and src:byte(pos) != 44 and src:byte(pos) != 125 and src:byte(pos) != 93 and src:byte(pos) != 32 and src:byte(pos) != 10
-    pos = pos + 1
-  jo[j] = o
-  jl[j] = pos - o
-  if c == 116 or c == 102 or c == 110
-    jt[j] = 5
-  else
-    jt[j] = 4
-  j
+    jo[j] = o
+    jl[j] = pos - o
+    if c == 116 or c == 102 or c == 110
+        jt[j] = 5
+    else
+        jt[j] = 4
+    j
 
-jget: i64 = (j: i64, key: str)
-  c: i64 = jfirst[j]
-  while c != 0
-    if src:sub(jko[c], jko[c] + jkl[c] - 1) == key
-      return c
-    c = jnext[c]
-  0
+jget:i64 = (j:i64, key:str)
+    c:i64 = jfirst[j]
+    while c != 0
+        if src:sub(jko[c], jko[c] + jkl[c] - 1) == key
+            return c
+        c = jnext[c]
+    0
 
-jtext: i64 = (j: i64)
-  text(jo[j], jl[j])
+jtext:i64 = (j:i64)
+    text(jo[j], jl[j])
 
-jcount: i64 = (j: i64)
-  c: i64 = jfirst[j]
-  n: i64 = 0
-  while c != 0
-    n = n + 1
-    c = jnext[c]
-  n
+jcount:i64 = (j:i64)
+    c:i64 = jfirst[j]
+    n:i64 = 0
+    while c != 0
+        n = n + 1
+        c = jnext[c]
+    n
 
 
 # ------------------------------------------------------------ tuples
@@ -309,234 +309,234 @@ jcount: i64 = (j: i64)
 # tagged 1 variable, 2 low bits, 3 right shift, 4 bitwise and, 5 other
 # operator, 6 non-ring piece of an integer polynomial, 7 remainder by m
 tf = {}
-tfn: i64 = 0
+tfn:i64 = 0
 tst = {}
 tln = {}
 thh = {}
 ttb = {}
-tbmask: i64 = 8388607
-ntu: i64 = 0
+tbmask:i64 = 8388607
+ntu:i64 = 0
 ws = {}
-wp: i64 = 0
+wp:i64 = 0
 
-wpush: i64 = (x: i64)
-  ws[wp] = x
-  wp = wp + 1
-  0
+wpush:i64 = (x:i64)
+    ws[wp] = x
+    wp = wp + 1
+    0
 
-tmk: i64 = (base: i64, n: i64)
-  h: i64 = mix(1469598103934665603, n)
-  i: i64 = 0
-  while i < n
-    h = mix(h, ws[base + i])
-    i = i + 1
-  s: i64 = h & tbmask
-  while ttb[s + 1] != 0
-    t: i64 = ttb[s + 1]
-    if thh[t] == h and tln[t] == n
-      ok: i64 = 1
-      j: i64 = 0
-      while j < n and ok == 1
-        if tf[tst[t] + j] != ws[base + j]
-          ok = 0
-        j = j + 1
-      if ok == 1
-        return t
-    s = (s + 1) & tbmask
-  ntu = ntu + 1
-  tst[ntu] = tfn
-  tln[ntu] = n
-  thh[ntu] = h
-  j2: i64 = 0
-  while j2 < n
-    tf[tfn] = ws[base + j2]
-    tfn = tfn + 1
-    j2 = j2 + 1
-  ttb[s + 1] = ntu
-  ntu
+tmk:i64 = (base:i64, n:i64)
+    h:i64 = mix(1469598103934665603, n)
+    i:i64 = 0
+    while i < n
+        h = mix(h, ws[base + i])
+        i = i + 1
+    s:i64 = h & tbmask
+    while ttb[s + 1] != 0
+        t:i64 = ttb[s + 1]
+        if thh[t] == h and tln[t] == n
+            ok:i64 = 1
+            j:i64 = 0
+            while j < n and ok == 1
+                if tf[tst[t] + j] != ws[base + j]
+                    ok = 0
+                j = j + 1
+            if ok == 1
+                return t
+        s = (s + 1) & tbmask
+    ntu = ntu + 1
+    tst[ntu] = tfn
+    tln[ntu] = n
+    thh[ntu] = h
+    jtwo:i64 = 0
+    while jtwo < n
+        tf[tfn] = ws[base + jtwo]
+        tfn = tfn + 1
+        jtwo = jtwo + 1
+    ttb[s + 1] = ntu
+    ntu
 
-tag: i64 = (t: i64)
-  tf[tst[t]]
+tag:i64 = (t:i64)
+    tf[tst[t]]
 
 # the i-th pair of a tuple tagged once and then holding pairs
-npairs: i64 = (t: i64)
-  (tln[t] - 1) >> 1
+npairs:i64 = (t:i64)
+    (tln[t] - 1) >> 1
 
-pa: i64 = (t: i64, i: i64)
-  tf[tst[t] + 1 + 2 * i]
+pa:i64 = (t:i64, i:i64)
+    tf[tst[t] + 1 + 2 * i]
 
-pb: i64 = (t: i64, i: i64)
-  tf[tst[t] + 2 + 2 * i]
+pb:i64 = (t:i64, i:i64)
+    tf[tst[t] + 2 + 2 * i]
 
-tfield: i64 = (t: i64, i: i64)
-  tf[tst[t] + i]
+tfield:i64 = (t:i64, i:i64)
+    tf[tst[t] + i]
 
-tup1: i64 = (a: i64)
-  base: i64 = wp
-  wpush(a)
-  r: i64 = tmk(base, 1)
-  wp = base
-  r
+tupone:i64 = (a:i64)
+    base:i64 = wp
+    wpush(a)
+    r:i64 = tmk(base, 1)
+    wp = base
+    r
 
-tup2: i64 = (a: i64, b: i64)
-  base: i64 = wp
-  wpush(a)
-  wpush(b)
-  r: i64 = tmk(base, 2)
-  wp = base
-  r
+tuptwo:i64 = (a:i64, b:i64)
+    base:i64 = wp
+    wpush(a)
+    wpush(b)
+    r:i64 = tmk(base, 2)
+    wp = base
+    r
 
-tup3: i64 = (a: i64, b: i64, c: i64)
-  base: i64 = wp
-  wpush(a)
-  wpush(b)
-  wpush(c)
-  r: i64 = tmk(base, 3)
-  wp = base
-  r
+tupthree:i64 = (a:i64, b:i64, c:i64)
+    base:i64 = wp
+    wpush(a)
+    wpush(b)
+    wpush(c)
+    r:i64 = tmk(base, 3)
+    wp = base
+    r
 
-UNIT: i64 = 0
-ZERO: i64 = 0
-LIMIT: i64 = 4000
-toobig: i64 = 0
+unit:i64 = 0
+zero:i64 = 0
+limit:i64 = 4000
+toobig:i64 = 0
 
 # ------------------------------------------------------------ sorting
 # heap sort of ws[s .. s + n - 1], ascending
-sift: i64 = (s: i64, root: i64, n: i64)
-  r: i64 = root
-  while 2 * r + 1 < n
-    c: i64 = 2 * r + 1
-    if c + 1 < n and ws[s + c + 1] > ws[s + c]
-      c = c + 1
-    if ws[s + r] < ws[s + c]
-      x: i64 = ws[s + r]
-      ws[s + r] = ws[s + c]
-      ws[s + c] = x
-      r = c
-    else
-      return 0
-  0
+sift:i64 = (s:i64, root:i64, n:i64)
+    r:i64 = root
+    while 2 * r + 1 < n
+        c:i64 = 2 * r + 1
+        if c + 1 < n and ws[s + c + 1] > ws[s + c]
+            c = c + 1
+        if ws[s + r] < ws[s + c]
+            x:i64 = ws[s + r]
+            ws[s + r] = ws[s + c]
+            ws[s + c] = x
+            r = c
+        else
+            return 0
+    0
 
-hsort: i64 = (s: i64, n: i64)
-  i: i64 = (n >> 1) - 1
-  while i >= 0
-    sift(s, i, n)
-    i = i - 1
-  e: i64 = n - 1
-  while e > 0
-    x: i64 = ws[s]
-    ws[s] = ws[s + e]
-    ws[s + e] = x
-    sift(s, 0, e)
-    e = e - 1
-  0
+hsort:i64 = (s:i64, n:i64)
+    i:i64 = (n >> 1) - 1
+    while i >= 0
+        sift(s, i, n)
+        i = i - 1
+    e:i64 = n - 1
+    while e > 0
+        x:i64 = ws[s]
+        ws[s] = ws[s + e]
+        ws[s + e] = x
+        sift(s, 0, e)
+        e = e - 1
+    0
 
 # ------------------------------------------------------------ polynomials
 # a polynomial: (11, m1, c1, m2, c2, ...) sorted by monomial id, nonzero
 # coefficients modulo 2^64; a monomial: (10, a1, e1, ...) sorted by atom id
-const: i64 = (c: i64)
-  if c == 0
-    return ZERO
-  tup3(11, UNIT, c)
+const:i64 = (c:i64)
+    if c == 0
+        return zero
+    tupthree(11, unit, c)
 
-atomp: i64 = (a: i64)
-  tup3(11, tup3(10, a, 1), 1)
+atomp:i64 = (a:i64)
+    tupthree(11, tupthree(10, a, 1), 1)
 
-padd: i64 = (a: i64, b: i64, k: i64)
-  base: i64 = wp
-  wpush(11)
-  i: i64 = 0
-  j: i64 = 0
-  na: i64 = npairs(a)
-  nb2: i64 = npairs(b)
-  while i < na or j < nb2
-    if j >= nb2 or (i < na and pa(a, i) < pa(b, j))
-      wpush(pa(a, i))
-      wpush(pb(a, i))
-      i = i + 1
-    else
-      if i >= na or pa(b, j) < pa(a, i)
-        c: i64 = k * pb(b, j)
-        if c != 0
-          wpush(pa(b, j))
-          wpush(c)
-        j = j + 1
-      else
-        c2: i64 = pb(a, i) + k * pb(b, j)
-        if c2 != 0
-          wpush(pa(a, i))
-          wpush(c2)
-        i = i + 1
-        j = j + 1
-  r: i64 = tmk(base, wp - base)
-  wp = base
-  r
+padd:i64 = (a:i64, b:i64, k:i64)
+    base:i64 = wp
+    wpush(11)
+    i:i64 = 0
+    j:i64 = 0
+    na:i64 = npairs(a)
+    nbtwo:i64 = npairs(b)
+    while i < na or j < nbtwo
+        if j >= nbtwo or (i < na and pa(a, i) < pa(b, j))
+            wpush(pa(a, i))
+            wpush(pb(a, i))
+            i = i + 1
+        else
+            if i >= na or pa(b, j) < pa(a, i)
+                c:i64 = k * pb(b, j)
+                if c != 0
+                    wpush(pa(b, j))
+                    wpush(c)
+                j = j + 1
+            else
+                ctwo:i64 = pb(a, i) + k * pb(b, j)
+                if ctwo != 0
+                    wpush(pa(a, i))
+                    wpush(ctwo)
+                i = i + 1
+                j = j + 1
+    r:i64 = tmk(base, wp - base)
+    wp = base
+    r
 
-monomul: i64 = (m1: i64, m2: i64)
-  base: i64 = wp
-  wpush(10)
-  i: i64 = 0
-  j: i64 = 0
-  na: i64 = npairs(m1)
-  nb2: i64 = npairs(m2)
-  while i < na or j < nb2
-    if j >= nb2 or (i < na and pa(m1, i) < pa(m2, j))
-      wpush(pa(m1, i))
-      wpush(pb(m1, i))
-      i = i + 1
-    else
-      if i >= na or pa(m2, j) < pa(m1, i)
-        wpush(pa(m2, j))
-        wpush(pb(m2, j))
-        j = j + 1
-      else
-        wpush(pa(m1, i))
-        wpush(pb(m1, i) + pb(m2, j))
-        i = i + 1
-        j = j + 1
-  r: i64 = tmk(base, wp - base)
-  wp = base
-  r
+monomul:i64 = (mone:i64, mtwo:i64)
+    base:i64 = wp
+    wpush(10)
+    i:i64 = 0
+    j:i64 = 0
+    na:i64 = npairs(mone)
+    nbtwo:i64 = npairs(mtwo)
+    while i < na or j < nbtwo
+        if j >= nbtwo or (i < na and pa(mone, i) < pa(mtwo, j))
+            wpush(pa(mone, i))
+            wpush(pb(mone, i))
+            i = i + 1
+        else
+            if i >= na or pa(mtwo, j) < pa(mone, i)
+                wpush(pa(mtwo, j))
+                wpush(pb(mtwo, j))
+                j = j + 1
+            else
+                wpush(pa(mone, i))
+                wpush(pb(mone, i) + pb(mtwo, j))
+                i = i + 1
+                j = j + 1
+    r:i64 = tmk(base, wp - base)
+    wp = base
+    r
 
 acce = {}
 accv = {}
-epoch: i64 = 0
+epoch:i64 = 0
 
-pmul: i64 = (a: i64, b: i64)
-  epoch = epoch + 1
-  base: i64 = wp
-  n: i64 = 0
-  na: i64 = npairs(a)
-  nb2: i64 = npairs(b)
-  i: i64 = 0
-  while i < na
-    j: i64 = 0
-    while j < nb2
-      m: i64 = monomul(pa(a, i), pa(b, j))
-      if acce[m] != epoch
-        acce[m] = epoch
-        accv[m] = 0
-        ws[base + n] = m
-        n = n + 1
-        wp = base + n
-      accv[m] = accv[m] + pb(a, i) * pb(b, j)
-      j = j + 1
-    i = i + 1
-  if n > LIMIT
-    toobig = 1
-  hsort(base, n)
-  out: i64 = base + n
-  wp = out
-  wpush(11)
-  i = 0
-  while i < n
-    if accv[ws[base + i]] != 0
-      wpush(ws[base + i])
-      wpush(accv[ws[base + i]])
-    i = i + 1
-  r: i64 = tmk(out, wp - out)
-  wp = base
-  r
+pmul:i64 = (a:i64, b:i64)
+    epoch = epoch + 1
+    base:i64 = wp
+    n:i64 = 0
+    na:i64 = npairs(a)
+    nbtwo:i64 = npairs(b)
+    i:i64 = 0
+    while i < na
+        j:i64 = 0
+        while j < nbtwo
+            m:i64 = monomul(pa(a, i), pa(b, j))
+            if acce[m] != epoch
+                acce[m] = epoch
+                accv[m] = 0
+                ws[base + n] = m
+                n = n + 1
+                wp = base + n
+            accv[m] = accv[m] + pb(a, i) * pb(b, j)
+            j = j + 1
+        i = i + 1
+    if n > limit
+        toobig = 1
+    hsort(base, n)
+    out:i64 = base + n
+    wp = out
+    wpush(11)
+    i = 0
+    while i < n
+        if accv[ws[base + i]] != 0
+            wpush(ws[base + i])
+            wpush(accv[ws[base + i]])
+        i = i + 1
+    r:i64 = tmk(out, wp - out)
+    wp = base
+    r
 
 # ------------------------------------------------------------ canonical form
 # the falling-factorial form modulo 2^n: x^e is the sum over j of
@@ -545,653 +545,653 @@ pmul: i64 = (a: i64, b: i64)
 stv = {}
 sts = {}
 
-stir: i64 = (e: i64, j: i64)
-  if e == j
-    return 1
-  if j == 0 or j > e
-    return 0
-  if sts[e * 512 + j] == 1
-    return stv[e * 512 + j]
-  v: i64 = j * stir(e - 1, j) + stir(e - 1, j - 1)
-  sts[e * 512 + j] = 1
-  stv[e * 512 + j] = v
-  v
+stir:i64 = (e:i64, j:i64)
+    if e == j
+        return 1
+    if j == 0 or j > e
+        return 0
+    if sts[e * 512 + j] == 1
+        return stv[e * 512 + j]
+    v:i64 = j * stir(e - 1, j) + stir(e - 1, j - 1)
+    sts[e * 512 + j] = 1
+    stv[e * 512 + j] = v
+    v
 
-pop: i64 = (x: i64)
-  c: i64 = 0
-  while x != 0
-    c = c + (x & 1)
-    x = x >> 1
-  c
+pop:i64 = (x:i64)
+    c:i64 = 0
+    while x != 0
+        c = c + (x & 1)
+        x = x >> 1
+    c
 
 # the 2-adic valuation of j!
-v2f: i64 = (j: i64)
-  j - pop(j)
+vtwof:i64 = (j:i64)
+    j - pop(j)
 
 ea = {}
 eb = {}
-en: i64 = 0
+en:i64 = 0
 xa = {}
 xb = {}
-xn: i64 = 0
+xn:i64 = 0
 cke = {}
 ckv = {}
 ckl = {}
-ckn: i64 = 0
-cepoch: i64 = 0
+ckn:i64 = 0
+cepoch:i64 = 0
 
 # fm with (x, j) appended (x is larger than every atom in fm)
-mappend: i64 = (fm: i64, x: i64, j: i64)
-  base: i64 = wp
-  i: i64 = 0
-  while i < tln[fm]
-    wpush(tf[tst[fm] + i])
-    i = i + 1
-  wpush(x)
-  wpush(j)
-  r: i64 = tmk(base, wp - base)
-  wp = base
-  r
-
-canonical: i64 = (p: i64, nbits: i64)
-  cepoch = cepoch + 1
-  ckn = 0
-  q: i64 = 0
-  while q < npairs(p)
-    m: i64 = pa(p, q)
-    en = 1
-    ea[0] = UNIT
-    eb[0] = pb(p, q)
-    t: i64 = 0
-    while t < npairs(m)
-      x: i64 = pa(m, t)
-      e: i64 = pb(m, t)
-      xn = 0
-      i: i64 = 0
-      while i < en
-        j: i64 = 1
-        while j <= e
-          s: i64 = stir(e, j)
-          if s != 0
-            xa[xn] = mappend(ea[i], x, j)
-            xb[xn] = eb[i] * s
-            xn = xn + 1
-          j = j + 1
+mappend:i64 = (fm:i64, x:i64, j:i64)
+    base:i64 = wp
+    i:i64 = 0
+    while i < tln[fm]
+        wpush(tf[tst[fm] + i])
         i = i + 1
-      i = 0
-      while i < xn
-        ea[i] = xa[i]
-        eb[i] = xb[i]
-        i = i + 1
-      en = xn
-      if en > LIMIT
-        toobig = 1
-        en = 0
-      t = t + 1
-    i2: i64 = 0
-    while i2 < en
-      fm: i64 = ea[i2]
-      if cke[fm] != cepoch
-        cke[fm] = cepoch
-        ckv[fm] = 0
-        ckl[ckn] = fm
-        ckn = ckn + 1
-      ckv[fm] = ckv[fm] + eb[i2]
-      i2 = i2 + 1
-    q = q + 1
-  base: i64 = wp
-  i3: i64 = 0
-  while i3 < ckn
-    ws[base + i3] = ckl[i3]
-    i3 = i3 + 1
-  hsort(base, ckn)
-  out: i64 = base + ckn
-  wp = out
-  wpush(12)
-  i3 = 0
-  while i3 < ckn
-    fm2: i64 = ws[base + i3]
-    k: i64 = 0
-    u: i64 = 0
-    while u < npairs(fm2)
-      k = k + v2f(pb(fm2, u))
-      u = u + 1
-    if k < nbits
-      r: i64 = ckv[fm2]
-      if nbits - k < 64
-        r = r & ((1 << (nbits - k)) - 1)
-      if r != 0
-        wpush(fm2)
-        wpush(r)
-    i3 = i3 + 1
-  res: i64 = tmk(out, wp - out)
-  wp = base
-  res
+    wpush(x)
+    wpush(j)
+    r:i64 = tmk(base, wp - base)
+    wp = base
+    r
 
-keyof: i64 = (p: i64)
-  canonical(p, 64)
+canonical:i64 = (p:i64, nbits:i64)
+    cepoch = cepoch + 1
+    ckn = 0
+    q:i64 = 0
+    while q < npairs(p)
+        m:i64 = pa(p, q)
+        en = 1
+        ea[0] = unit
+        eb[0] = pb(p, q)
+        t:i64 = 0
+        while t < npairs(m)
+            x:i64 = pa(m, t)
+            e:i64 = pb(m, t)
+            xn = 0
+            i:i64 = 0
+            while i < en
+                j:i64 = 1
+                while j <= e
+                    s:i64 = stir(e, j)
+                    if s != 0
+                        xa[xn] = mappend(ea[i], x, j)
+                        xb[xn] = eb[i] * s
+                        xn = xn + 1
+                    j = j + 1
+                i = i + 1
+            i = 0
+            while i < xn
+                ea[i] = xa[i]
+                eb[i] = xb[i]
+                i = i + 1
+            en = xn
+            if en > limit
+                toobig = 1
+                en = 0
+            t = t + 1
+        itwo:i64 = 0
+        while itwo < en
+            fm:i64 = ea[itwo]
+            if cke[fm] != cepoch
+                cke[fm] = cepoch
+                ckv[fm] = 0
+                ckl[ckn] = fm
+                ckn = ckn + 1
+            ckv[fm] = ckv[fm] + eb[itwo]
+            itwo = itwo + 1
+        q = q + 1
+    base:i64 = wp
+    ithree:i64 = 0
+    while ithree < ckn
+        ws[base + ithree] = ckl[ithree]
+        ithree = ithree + 1
+    hsort(base, ckn)
+    out:i64 = base + ckn
+    wp = out
+    wpush(12)
+    ithree = 0
+    while ithree < ckn
+        fmtwo:i64 = ws[base + ithree]
+        k:i64 = 0
+        u:i64 = 0
+        while u < npairs(fmtwo)
+            k = k + vtwof(pb(fmtwo, u))
+            u = u + 1
+        if k < nbits
+            r:i64 = ckv[fmtwo]
+            if nbits - k < 64
+                r = r & ((1 << (nbits - k)) - 1)
+            if r != 0
+                wpush(fmtwo)
+                wpush(r)
+        ithree = ithree + 1
+    res:i64 = tmk(out, wp - out)
+    wp = base
+    res
+
+keyof:i64 = (p:i64)
+    canonical(p, 64)
 
 # ------------------------------------------------------------ low bits and shifts
 inner = {}
 
-expandlow: i64 = (p: i64, k: i64)
-  out: i64 = ZERO
-  q: i64 = 0
-  while q < npairs(p)
-    m: i64 = pa(p, q)
-    term: i64 = const(pb(p, q))
-    t: i64 = 0
-    while t < npairs(m)
-      x: i64 = pa(m, t)
-      f: i64 = 0
-      if tag(x) == 2 and tfield(x, 1) >= k
-        f = expandlow(inner[x], k)
-      else
-        f = atomp(x)
-      e: i64 = 0
-      while e < pb(m, t)
-        term = pmul(term, f)
-        e = e + 1
-      t = t + 1
-    out = padd(out, term, 1)
-    q = q + 1
-  out
+expandlow:i64 = (p:i64, k:i64)
+    out:i64 = zero
+    q:i64 = 0
+    while q < npairs(p)
+        m:i64 = pa(p, q)
+        term:i64 = const(pb(p, q))
+        t:i64 = 0
+        while t < npairs(m)
+            x:i64 = pa(m, t)
+            f:i64 = 0
+            if tag(x) == 2 and tfield(x, 1) >= k
+                f = expandlow(inner[x], k)
+            else
+                f = atomp(x)
+            e:i64 = 0
+            while e < pb(m, t)
+                term = pmul(term, f)
+                e = e + 1
+            t = t + 1
+        out = padd(out, term, 1)
+        q = q + 1
+    out
 
-low: i64 = (p: i64, k: i64)
-  if k >= 64
-    return p
-  r: i64 = canonical(expandlow(p, k), k)
-  n: i64 = npairs(r)
-  if n == 0
-    return ZERO
-  if n == 1 and pb(r, 0) == 1 and npairs(pa(r, 0)) == 1 and pb(pa(r, 0), 0) == 1
-    x: i64 = pa(pa(r, 0), 0)
-    if tag(x) == 2 and tfield(x, 1) <= k
-      return atomp(x)
-  if n == 1 and pa(r, 0) == UNIT
-    return const(pb(r, 0))
-  a: i64 = tup3(2, k, r)
-  if inner[a] == 0
-    inner[a] = p
-  atomp(a)
+low:i64 = (p:i64, k:i64)
+    if k >= 64
+        return p
+    r:i64 = canonical(expandlow(p, k), k)
+    n:i64 = npairs(r)
+    if n == 0
+        return zero
+    if n == 1 and pb(r, 0) == 1 and npairs(pa(r, 0)) == 1 and pb(pa(r, 0), 0) == 1
+        x:i64 = pa(pa(r, 0), 0)
+        if tag(x) == 2 and tfield(x, 1) <= k
+            return atomp(x)
+    if n == 1 and pa(r, 0) == unit
+        return const(pb(r, 0))
+    a:i64 = tupthree(2, k, r)
+    if inner[a] == 0
+        inner[a] = p
+    atomp(a)
 
-shr: i64 = (p: i64, k: i64)
-  if k == 0
-    return p
-  cleared: i64 = padd(p, low(p, k), 0 - 1)
-  atomp(tup3(3, k, keyof(cleared)))
+shr:i64 = (p:i64, k:i64)
+    if k == 0
+        return p
+    cleared:i64 = padd(p, low(p, k), 0 - 1)
+    atomp(tupthree(3, k, keyof(cleared)))
 
 # ------------------------------------------------------------ literals
-T_add: i64 = 0
-T_sub: i64 = 0
-T_neg: i64 = 0
-T_mul: i64 = 0
-T_shl: i64 = 0
-T_shr: i64 = 0
-T_not: i64 = 0
-T_or: i64 = 0
-T_xor: i64 = 0
-T_and: i64 = 0
-T_mod: i64 = 0
-T_div: i64 = 0
-T_idx: i64 = 0
-T_call: i64 = 0
-T_ite: i64 = 0
-T_lt: i64 = 0
-T_le: i64 = 0
-T_eq: i64 = 0
-T_ne: i64 = 0
-T_ult: i64 = 0
+tadd:i64 = 0
+tsub:i64 = 0
+tneg:i64 = 0
+tmul:i64 = 0
+tshl:i64 = 0
+tshr:i64 = 0
+tnot:i64 = 0
+tor:i64 = 0
+txor:i64 = 0
+tand:i64 = 0
+tmod:i64 = 0
+tdiv:i64 = 0
+tidxx:i64 = 0
+tcall:i64 = 0
+tite:i64 = 0
+tltx:i64 = 0
+tle:i64 = 0
+teq:i64 = 0
+tne:i64 = 0
+tult:i64 = 0
 
 # a numeric atom node: its text has no sign and fits in 63 bits
-isnumn: i64 = (n: i64)
-  if nk[n] == 0 and tkind[nop[n]] == 1
-    return 1
-  0
+isnumn:i64 = (n:i64)
+    if nk[n] == 0 and tkind[nop[n]] == 1
+        return 1
+    0
 
-unsigned: i64 = (n: i64)
-  if isnumn(n) == 1 and src:byte(tofs[nop[n]]) != 45
-    return 1
-  0
+unsigned:i64 = (n:i64)
+    if isnumn(n) == 1 and src:byte(tofs[nop[n]]) != 45
+        return 1
+    0
 
 # fits: the literal's exact value is a 64-bit signed integer
-fits: i64 = (n: i64)
-  t: i64 = nop[n]
-  o: i64 = tofs[t]
-  l: i64 = tlen[t]
-  neg: i64 = 0
-  while l > 0 and src:byte(o) == 45
-    neg = neg + 1
-    o = o + 1
-    l = l - 1
-  while l > 1 and src:byte(o) == 48
-    o = o + 1
-    l = l - 1
-  if neg > 1
-    return 0
-  if l < 19
-    return 1
-  if l > 19
-    return 0
-  lim: str = "9223372036854775807"
-  if neg == 1
-    lim = "9223372036854775808"
-  if src:sub(o, o + 18) <= lim
-    return 1
-  0
+fits:i64 = (n:i64)
+    t:i64 = nop[n]
+    o:i64 = tofs[t]
+    l:i64 = tlen[t]
+    neg:i64 = 0
+    while l > 0 and src:byte(o) == 45
+        neg = neg + 1
+        o = o + 1
+        l = l - 1
+    while l > 1 and src:byte(o) == 48
+        o = o + 1
+        l = l - 1
+    if neg > 1
+        return 0
+    if l < 19
+        return 1
+    if l > 19
+        return 0
+    lim:str = "9223372036854775807"
+    if neg == 1
+        lim = "9223372036854775808"
+    if src:sub(o, o + 18) <= lim
+        return 1
+    0
 
 # k when the node is the constant 2^k, 0 <= k < 63, else -1 (k = 0, the
 # constant 1, gives x % 1 = 0 and x // 1 = x through low and shr)
-pow2n: i64 = (n: i64)
-  if unsigned(n) == 0 or fits(n) == 0
-    return 0 - 1
-  v: i64 = tval[nop[n]]
-  if v >= 1 and (v & (v - 1)) == 0
-    k: i64 = 0
-    while (1 << k) != v
-      k = k + 1
-    if k < 63
-      return k
-  0 - 1
+powtwon:i64 = (n:i64)
+    if unsigned(n) == 0 or fits(n) == 0
+        return 0 - 1
+    v:i64 = tval[nop[n]]
+    if v >= 1 and (v & (v - 1)) == 0
+        k:i64 = 0
+        while (1 << k) != v
+            k = k + 1
+        if k < 63
+            return k
+    0 - 1
 
-bitlen: i64 = (v: i64)
-  k: i64 = 0
-  while k < 64 and (v >> k) != 0
-    k = k + 1
-  k
+bitlen:i64 = (v:i64)
+    k:i64 = 0
+    while k < 64 and (v >> k) != 0
+        k = k + 1
+    k
 
-uwidth: i64 = (t: i64)
-  if nk[t] == 0
-    if isnumn(t) == 1 and unsigned(t) == 1
-      if fits(t) == 0 or tval[nop[t]] < 0
+uwidth:i64 = (t:i64)
+    if nk[t] == 0
+        if isnumn(t) == 1 and unsigned(t) == 1
+            if fits(t) == 0 or tval[nop[t]] < 0
+                return 64
+            return bitlen(tval[nop[t]])
         return 64
-      return bitlen(tval[nop[t]])
-    return 64
-  h: i64 = nop[t]
-  if h == T_and
-    a: i64 = uwidth(kid(t, 0))
-    b: i64 = uwidth(kid(t, 1))
-    if a < b
-      return a
-    return b
-  if h == T_or or h == T_xor
-    a2: i64 = uwidth(kid(t, 0))
-    b2: i64 = uwidth(kid(t, 1))
-    if a2 > b2
-      return a2
-    return b2
-  # only the 64-bit shift narrows the width, as in exact/nf.py: Python's
-  # x >> c with c < 0 is not a shift by c & 63 (review of PR 17)
-  if h == T_shr and isnumn(kid(t, 1)) == 1
-    w: i64 = uwidth(kid(t, 0))
-    if w < 64
-      v: i64 = w - (tval[nop[kid(t, 1)]] & 63)
-      if v < 0
-        return 0
-      return v
-    return 64
-  if h == T_mod and isnumn(kid(t, 1)) == 1 and fits(kid(t, 1)) == 1 and tval[nop[kid(t, 1)]] > 0
-    return bitlen(tval[nop[kid(t, 1)]] - 1)
-  if h == T_div and isnumn(kid(t, 1)) == 1 and fits(kid(t, 1)) == 1 and tval[nop[kid(t, 1)]] > 0
-    return uwidth(kid(t, 0))
-  if h == T_lt or h == T_le or h == T_eq or h == T_ne or h == T_ult
-    return 1
-  if h == T_ite
-    a3: i64 = uwidth(kid(t, 1))
-    b3: i64 = uwidth(kid(t, 2))
-    if a3 > b3
-      return a3
-    return b3
-  64
+    h:i64 = nop[t]
+    if h == tand
+        a:i64 = uwidth(kid(t, 0))
+        b:i64 = uwidth(kid(t, 1))
+        if a < b
+            return a
+        return b
+    if h == tor or h == txor
+        atwo:i64 = uwidth(kid(t, 0))
+        btwo:i64 = uwidth(kid(t, 1))
+        if atwo > btwo
+            return atwo
+        return btwo
+    # only the 64-bit shift narrows the width, as in exact/nf.py: Python's
+    # x >> c with c < 0 is not a shift by c & 63 (review of PR 17)
+    if h == tshr and isnumn(kid(t, 1)) == 1
+        w:i64 = uwidth(kid(t, 0))
+        if w < 64
+            v:i64 = w - (tval[nop[kid(t, 1)]] & 63)
+            if v < 0
+                return 0
+            return v
+        return 64
+    if h == tmod and isnumn(kid(t, 1)) == 1 and fits(kid(t, 1)) == 1 and tval[nop[kid(t, 1)]] > 0
+        return bitlen(tval[nop[kid(t, 1)]] - 1)
+    if h == tdiv and isnumn(kid(t, 1)) == 1 and fits(kid(t, 1)) == 1 and tval[nop[kid(t, 1)]] > 0
+        return uwidth(kid(t, 0))
+    if h == tltx or h == tle or h == teq or h == tne or h == tult
+        return 1
+    if h == tite
+        athree:i64 = uwidth(kid(t, 1))
+        bthree:i64 = uwidth(kid(t, 2))
+        if athree > bthree
+            return athree
+        return bthree
+    64
 
 # ------------------------------------------------------------ integer ranges
 # the interval of a term's integer value, when every subterm's stays in
 # 64 bits (zok = 1); zok = 0 means unknown or out of range
-zlo: i64 = 0
-zhi: i64 = 0
-zok: i64 = 0
-MINI: i64 = 0
-MAXI: i64 = 0
+zlo:i64 = 0
+zhi:i64 = 0
+zok:i64 = 0
+mini:i64 = 0
+maxi:i64 = 0
 
-addov: i64 = (a: i64, b: i64)
-  s: i64 = a + b
-  if a >= 0 and b >= 0 and s < 0
-    return 1
-  if a < 0 and b < 0 and s >= 0
-    return 1
-  0
+addov:i64 = (a:i64, b:i64)
+    s:i64 = a + b
+    if a >= 0 and b >= 0 and s < 0
+        return 1
+    if a < 0 and b < 0 and s >= 0
+        return 1
+    0
 
-subov: i64 = (a: i64, b: i64)
-  s: i64 = a - b
-  if a >= 0 and b < 0 and s < 0
-    return 1
-  if a < 0 and b >= 0 and s >= 0
-    return 1
-  0
+subov:i64 = (a:i64, b:i64)
+    s:i64 = a - b
+    if a >= 0 and b < 0 and s < 0
+        return 1
+    if a < 0 and b >= 0 and s >= 0
+        return 1
+    0
 
-mulov: i64 = (a: i64, b: i64)
-  if a == 0 or b == 0
-    return 0
-  if (a == 0 - 1 and b == MINI) or (b == 0 - 1 and a == MINI)
-    return 1
-  p: i64 = a * b
-  if p // a != b or p % a != 0
-    return 1
-  0
-
-zr: i64 = (t: i64)
-  zok = 0
-  if nk[t] == 0
-    if isnumn(t) == 1
-      if fits(t) == 0
+mulov:i64 = (a:i64, b:i64)
+    if a == 0 or b == 0
         return 0
-      zlo = tval[nop[t]]
-      zhi = zlo
-      zok = 1
-      return 0
-    zlo = MINI
-    zhi = MAXI
-    zok = 1
-    return 0
-  h: i64 = nop[t]
-  if h == T_add or h == T_sub or h == T_mul
-    zr(kid(t, 0))
-    if zok == 0
-      return 0
-    a0: i64 = zlo
-    a1: i64 = zhi
-    zr(kid(t, 1))
-    if zok == 0
-      return 0
-    b0: i64 = zlo
-    b1: i64 = zhi
+    if (a == 0 - 1 and b == mini) or (b == 0 - 1 and a == mini)
+        return 1
+    p:i64 = a * b
+    if p // a != b or p % a != 0
+        return 1
+    0
+
+zr:i64 = (t:i64)
     zok = 0
-    if h == T_add
-      if addov(a0, b0) == 1 or addov(a1, b1) == 1
+    if nk[t] == 0
+        if isnumn(t) == 1
+            if fits(t) == 0
+                return 0
+            zlo = tval[nop[t]]
+            zhi = zlo
+            zok = 1
+            return 0
+        zlo = mini
+        zhi = maxi
+        zok = 1
         return 0
-      zlo = a0 + b0
-      zhi = a1 + b1
-    if h == T_sub
-      if subov(a0, b1) == 1 or subov(a1, b0) == 1
+    h:i64 = nop[t]
+    if h == tadd or h == tsub or h == tmul
+        zr(kid(t, 0))
+        if zok == 0
+            return 0
+        azero:i64 = zlo
+        aone:i64 = zhi
+        zr(kid(t, 1))
+        if zok == 0
+            return 0
+        bzerox:i64 = zlo
+        bonex:i64 = zhi
+        zok = 0
+        if h == tadd
+            if addov(azero, bzerox) == 1 or addov(aone, bonex) == 1
+                return 0
+            zlo = azero + bzerox
+            zhi = aone + bonex
+        if h == tsub
+            if subov(azero, bonex) == 1 or subov(aone, bzerox) == 1
+                return 0
+            zlo = azero - bonex
+            zhi = aone - bzerox
+        if h == tmul
+            if mulov(azero, bzerox) == 1 or mulov(azero, bonex) == 1 or mulov(aone, bzerox) == 1 or mulov(aone, bonex) == 1
+                return 0
+            pone:i64 = azero * bzerox
+            ptwo:i64 = azero * bonex
+            pthree:i64 = aone * bzerox
+            pfour:i64 = aone * bonex
+            zlo = pone
+            zhi = pone
+            if ptwo < zlo
+                zlo = ptwo
+            if pthree < zlo
+                zlo = pthree
+            if pfour < zlo
+                zlo = pfour
+            if ptwo > zhi
+                zhi = ptwo
+            if pthree > zhi
+                zhi = pthree
+            if pfour > zhi
+                zhi = pfour
+        zok = 1
         return 0
-      zlo = a0 - b1
-      zhi = a1 - b0
-    if h == T_mul
-      if mulov(a0, b0) == 1 or mulov(a0, b1) == 1 or mulov(a1, b0) == 1 or mulov(a1, b1) == 1
+    if h == tneg
+        zr(kid(t, 0))
+        if zok == 0 or zlo == mini
+            zok = 0
+            return 0
+        x:i64 = zlo
+        zlo = 0 - zhi
+        zhi = 0 - x
         return 0
-      p1: i64 = a0 * b0
-      p2: i64 = a0 * b1
-      p3: i64 = a1 * b0
-      p4: i64 = a1 * b1
-      zlo = p1
-      zhi = p1
-      if p2 < zlo
-        zlo = p2
-      if p3 < zlo
-        zlo = p3
-      if p4 < zlo
-        zlo = p4
-      if p2 > zhi
-        zhi = p2
-      if p3 > zhi
-        zhi = p3
-      if p4 > zhi
-        zhi = p4
-    zok = 1
-    return 0
-  if h == T_neg
-    zr(kid(t, 0))
-    if zok == 0 or zlo == MINI
-      zok = 0
-      return 0
-    x: i64 = zlo
-    zlo = 0 - zhi
-    zhi = 0 - x
-    return 0
-  if h == T_not
-    zr(kid(t, 0))
-    if zok == 0
-      return 0
-    x2: i64 = zlo
-    zlo = 0 - zhi - 1
-    zhi = 0 - x2 - 1
-    return 0
-  if (h == T_mod or h == T_div or h == T_pymod or h == T_pydiv) and isnumn(kid(t, 1)) == 1 and fits(kid(t, 1)) == 1 and tval[nop[kid(t, 1)]] > 0
-    m: i64 = tval[nop[kid(t, 1)]]
-    if h == T_mod or h == T_pymod
-      zlo = 0
-      zhi = m - 1
-      zok = 1
-      return 0
-    zr(kid(t, 0))
-    if zok == 0
-      return 0
-    zlo = zlo // m
-    zhi = zhi // m
-    return 0
-  if (h == T_shr or h == T_pyshr) and isnumn(kid(t, 1)) == 1 and fits(kid(t, 1)) == 1 and tval[nop[kid(t, 1)]] >= 0 and tval[nop[kid(t, 1)]] < 64
-    s: i64 = tval[nop[kid(t, 1)]]
-    zr(kid(t, 0))
-    if zok == 0
-      return 0
-    zlo = zlo >> s
-    zhi = zhi >> s
-    return 0
-  if h == T_pylt or h == T_pyle or h == T_pygt or h == T_pyge or h == T_pyeq or h == T_pyne
-    zlo = 0
-    zhi = 1
-    zok = 1
-    return 0
-  if h == T_pyite
-    zr(kid(t, 1))
-    if zok == 0
-      return 0
-    i1: i64 = zlo
-    i2: i64 = zhi
-    zr(kid(t, 2))
-    if zok == 0
-      return 0
-    if i1 < zlo
-      zlo = i1
-    if i2 > zhi
-      zhi = i2
-    return 0
-  if h == T_and
-    if unsigned(kid(t, 1)) == 1 and fits(kid(t, 1)) == 0
-      return 0
-    if isnumn(kid(t, 1)) == 0 and unsigned(kid(t, 0)) == 1 and fits(kid(t, 0)) == 0
-      return 0
-    if isnumn(kid(t, 1)) == 1 and fits(kid(t, 1)) == 1 and tval[nop[kid(t, 1)]] >= 0
-      zlo = 0
-      zhi = tval[nop[kid(t, 1)]]
-      zok = 1
-      return 0
-    if isnumn(kid(t, 0)) == 1 and fits(kid(t, 0)) == 1 and tval[nop[kid(t, 0)]] >= 0
-      zlo = 0
-      zhi = tval[nop[kid(t, 0)]]
-      zok = 1
-      return 0
-    zr(kid(t, 0))
-    if zok == 0 or zlo < 0
-      zok = 0
-      return 0
-    c1: i64 = zhi
-    zr(kid(t, 1))
-    if zok == 0 or zlo < 0
-      zok = 0
-      return 0
-    if c1 < zhi
-      zhi = c1
-    zlo = 0
-    return 0
-  if h == T_or or h == T_xor
-    zr(kid(t, 0))
-    if zok == 0 or zlo < 0
-      zok = 0
-      return 0
-    c2: i64 = zhi
-    zr(kid(t, 1))
-    if zok == 0 or zlo < 0
-      zok = 0
-      return 0
-    if c2 > zhi
-      zhi = c2
-    zhi = (1 << bitlen(zhi)) - 1
-    zlo = 0
-    return 0
-  0
+    if h == tnot
+        zr(kid(t, 0))
+        if zok == 0
+            return 0
+        xtwo:i64 = zlo
+        zlo = 0 - zhi - 1
+        zhi = 0 - xtwo - 1
+        return 0
+    if (h == tmod or h == tdiv or h == tpymod or h == tpydiv) and isnumn(kid(t, 1)) == 1 and fits(kid(t, 1)) == 1 and tval[nop[kid(t, 1)]] > 0
+        m:i64 = tval[nop[kid(t, 1)]]
+        if h == tmod or h == tpymod
+            zlo = 0
+            zhi = m - 1
+            zok = 1
+            return 0
+        zr(kid(t, 0))
+        if zok == 0
+            return 0
+        zlo = zlo // m
+        zhi = zhi // m
+        return 0
+    if (h == tshr or h == tpyshr) and isnumn(kid(t, 1)) == 1 and fits(kid(t, 1)) == 1 and tval[nop[kid(t, 1)]] >= 0 and tval[nop[kid(t, 1)]] < 64
+        s:i64 = tval[nop[kid(t, 1)]]
+        zr(kid(t, 0))
+        if zok == 0
+            return 0
+        zlo = zlo >> s
+        zhi = zhi >> s
+        return 0
+    if h == tpylt or h == tpyle or h == tpygt or h == tpyge or h == tpyeq or h == tpyne
+        zlo = 0
+        zhi = 1
+        zok = 1
+        return 0
+    if h == tpyite
+        zr(kid(t, 1))
+        if zok == 0
+            return 0
+        ione:i64 = zlo
+        itwo:i64 = zhi
+        zr(kid(t, 2))
+        if zok == 0
+            return 0
+        if ione < zlo
+            zlo = ione
+        if itwo > zhi
+            zhi = itwo
+        return 0
+    if h == tand
+        if unsigned(kid(t, 1)) == 1 and fits(kid(t, 1)) == 0
+            return 0
+        if isnumn(kid(t, 1)) == 0 and unsigned(kid(t, 0)) == 1 and fits(kid(t, 0)) == 0
+            return 0
+        if isnumn(kid(t, 1)) == 1 and fits(kid(t, 1)) == 1 and tval[nop[kid(t, 1)]] >= 0
+            zlo = 0
+            zhi = tval[nop[kid(t, 1)]]
+            zok = 1
+            return 0
+        if isnumn(kid(t, 0)) == 1 and fits(kid(t, 0)) == 1 and tval[nop[kid(t, 0)]] >= 0
+            zlo = 0
+            zhi = tval[nop[kid(t, 0)]]
+            zok = 1
+            return 0
+        zr(kid(t, 0))
+        if zok == 0 or zlo < 0
+            zok = 0
+            return 0
+        cone:i64 = zhi
+        zr(kid(t, 1))
+        if zok == 0 or zlo < 0
+            zok = 0
+            return 0
+        if cone < zhi
+            zhi = cone
+        zlo = 0
+        return 0
+    if h == tor or h == txor
+        zr(kid(t, 0))
+        if zok == 0 or zlo < 0
+            zok = 0
+            return 0
+        ctwo:i64 = zhi
+        zr(kid(t, 1))
+        if zok == 0 or zlo < 0
+            zok = 0
+            return 0
+        if ctwo > zhi
+            zhi = ctwo
+        zhi = (1 << bitlen(zhi)) - 1
+        zlo = 0
+        return 0
+    0
 
-callish: i64 = (h: i64)
-  if h == T_idx or h == T_call
-    return 1
-  0
+callish:i64 = (h:i64)
+    if h == tidxx or h == tcall
+        return 1
+    0
 
-inrange: i64 = (t: i64)
-  zr(t)
-  if zok == 0
-    return 0
-  if nk[t] == 0 or callish(nop[t]) == 1
-    return 1
-  i: i64 = 0
-  while i < nk[t]
-    if inrange(kid(t, i)) == 0
-      return 0
-    i = i + 1
-  1
+inrange:i64 = (t:i64)
+    zr(t)
+    if zok == 0
+        return 0
+    if nk[t] == 0 or callish(nop[t]) == 1
+        return 1
+    i:i64 = 0
+    while i < nk[t]
+        if inrange(kid(t, i)) == 0
+            return 0
+        i = i + 1
+    1
 
 # ------------------------------------------------------------ x mod m over the integers
 # (a + b) mod m for a and b already in [0, m), m > 0. The sum can pass
 # 2^63 - 1 and wrap; it is below 2^64 - 2, so subtracting m once, in the
 # same wrapping arithmetic, lands on the true remainder in [0, m).
-addmod: i64 = (a: i64, b: i64, m: i64)
-  r: i64 = a + b
-  if r >= m or r < 0
-    r = r - m
-  r
+addmod:i64 = (a:i64, b:i64, m:i64)
+    r:i64 = a + b
+    if r >= m or r < 0
+        r = r - m
+    r
 
 # (a * b) mod m for any a and b, m > 0: both are reduced into [0, m) first,
 # then multiplied directly when the product fits, else by doubling with addmod
-mulmod: i64 = (a: i64, b: i64, m: i64)
-  x: i64 = a % m
-  y: i64 = b % m
-  if x < 3037000499 and y < 3037000499
-    return (x * y) % m
-  r: i64 = 0
-  while y > 0
-    if (y & 1) == 1
-      r = addmod(r, x, m)
-    x = addmod(x, x, m)
-    y = y >> 1
-  r
+mulmod:i64 = (a:i64, b:i64, m:i64)
+    x:i64 = a % m
+    y:i64 = b % m
+    if x < 3037000499 and y < 3037000499
+        return (x * y) % m
+    r:i64 = 0
+    while y > 0
+        if (y & 1) == 1
+            r = addmod(r, x, m)
+        x = addmod(x, x, m)
+        y = y >> 1
+    r
 
 # integer polynomials with coefficients mod m: (13, mono, c, ...)
-zpadd: i64 = (a: i64, b: i64, k: i64, m: i64)
-  base: i64 = wp
-  wpush(13)
-  i: i64 = 0
-  j: i64 = 0
-  na: i64 = npairs(a)
-  nb2: i64 = npairs(b)
-  while i < na or j < nb2
-    c: i64 = 0
-    mo: i64 = 0
-    if j >= nb2 or (i < na and pa(a, i) < pa(b, j))
-      mo = pa(a, i)
-      c = pb(a, i)
-      i = i + 1
-    else
-      if i >= na or pa(b, j) < pa(a, i)
-        mo = pa(b, j)
-        c = mulmod(k, pb(b, j), m)
-        j = j + 1
-      else
-        mo = pa(a, i)
-        c = addmod(pb(a, i), mulmod(k, pb(b, j), m), m)
+zpadd:i64 = (a:i64, b:i64, k:i64, m:i64)
+    base:i64 = wp
+    wpush(13)
+    i:i64 = 0
+    j:i64 = 0
+    na:i64 = npairs(a)
+    nbtwo:i64 = npairs(b)
+    while i < na or j < nbtwo
+        c:i64 = 0
+        mo:i64 = 0
+        if j >= nbtwo or (i < na and pa(a, i) < pa(b, j))
+            mo = pa(a, i)
+            c = pb(a, i)
+            i = i + 1
+        else
+            if i >= na or pa(b, j) < pa(a, i)
+                mo = pa(b, j)
+                c = mulmod(k, pb(b, j), m)
+                j = j + 1
+            else
+                mo = pa(a, i)
+                c = addmod(pb(a, i), mulmod(k, pb(b, j), m), m)
+                i = i + 1
+                j = j + 1
+        if c != 0
+            wpush(mo)
+            wpush(c)
+    r:i64 = tmk(base, wp - base)
+    wp = base
+    r
+
+zpmul:i64 = (a:i64, b:i64, m:i64)
+    epoch = epoch + 1
+    base:i64 = wp
+    n:i64 = 0
+    i:i64 = 0
+    while i < npairs(a)
+        j:i64 = 0
+        while j < npairs(b)
+            mo:i64 = monomul(pa(a, i), pa(b, j))
+            if acce[mo] != epoch
+                acce[mo] = epoch
+                accv[mo] = 0
+                ws[base + n] = mo
+                n = n + 1
+                wp = base + n
+            accv[mo] = addmod(accv[mo], mulmod(pb(a, i), pb(b, j), m), m)
+            j = j + 1
         i = i + 1
-        j = j + 1
-    if c != 0
-      wpush(mo)
-      wpush(c)
-  r: i64 = tmk(base, wp - base)
-  wp = base
-  r
+    if n > limit
+        toobig = 1
+    hsort(base, n)
+    out:i64 = base + n
+    wp = out
+    wpush(13)
+    i = 0
+    while i < n
+        if accv[ws[base + i]] != 0
+            wpush(ws[base + i])
+            wpush(accv[ws[base + i]])
+        i = i + 1
+    r:i64 = tmk(out, wp - out)
+    wp = base
+    r
 
-zpmul: i64 = (a: i64, b: i64, m: i64)
-  epoch = epoch + 1
-  base: i64 = wp
-  n: i64 = 0
-  i: i64 = 0
-  while i < npairs(a)
-    j: i64 = 0
-    while j < npairs(b)
-      mo: i64 = monomul(pa(a, i), pa(b, j))
-      if acce[mo] != epoch
-        acce[mo] = epoch
-        accv[mo] = 0
-        ws[base + n] = mo
-        n = n + 1
-        wp = base + n
-      accv[mo] = addmod(accv[mo], mulmod(pb(a, i), pb(b, j), m), m)
-      j = j + 1
-    i = i + 1
-  if n > LIMIT
-    toobig = 1
-  hsort(base, n)
-  out: i64 = base + n
-  wp = out
-  wpush(13)
-  i = 0
-  while i < n
-    if accv[ws[base + i]] != 0
-      wpush(ws[base + i])
-      wpush(accv[ws[base + i]])
-    i = i + 1
-  r: i64 = tmk(out, wp - out)
-  wp = base
-  r
+zconst:i64 = (v:i64, m:i64)
+    c:i64 = v % m
+    if c == 0
+        return tupone(13)
+    tupthree(13, unit, c)
 
-zconst: i64 = (v: i64, m: i64)
-  c: i64 = v % m
-  if c == 0
-    return tup1(13)
-  tup3(13, UNIT, c)
-
-ipoly: i64 = (t: i64, m: i64)
-  if m == 1
-    return tup1(13)
-  if nk[t] == 0
-    if isnumn(t) == 1
-      return zconst(tval[nop[t]], m)
-    return tup3(13, tup3(10, tup2(1, nop[t]), 1), 1 % m)
-  h: i64 = nop[t]
-  if h == T_add
-    return zpadd(ipoly(kid(t, 0), m), ipoly(kid(t, 1), m), 1, m)
-  if h == T_sub
-    return zpadd(ipoly(kid(t, 0), m), ipoly(kid(t, 1), m), m - 1, m)
-  if h == T_neg
-    return zpadd(tup1(13), ipoly(kid(t, 0), m), m - 1, m)
-  if h == T_mul
-    return zpmul(ipoly(kid(t, 0), m), ipoly(kid(t, 1), m), m)
-  tup3(13, tup3(10, tup2(6, keyof(poly(t))), 1), 1 % m)
+ipoly:i64 = (t:i64, m:i64)
+    if m == 1
+        return tupone(13)
+    if nk[t] == 0
+        if isnumn(t) == 1
+            return zconst(tval[nop[t]], m)
+        return tupthree(13, tupthree(10, tuptwo(1, nop[t]), 1), 1 % m)
+    h:i64 = nop[t]
+    if h == tadd
+        return zpadd(ipoly(kid(t, 0), m), ipoly(kid(t, 1), m), 1, m)
+    if h == tsub
+        return zpadd(ipoly(kid(t, 0), m), ipoly(kid(t, 1), m), m - 1, m)
+    if h == tneg
+        return zpadd(tupone(13), ipoly(kid(t, 0), m), m - 1, m)
+    if h == tmul
+        return zpmul(ipoly(kid(t, 0), m), ipoly(kid(t, 1), m), m)
+    tupthree(13, tupthree(10, tuptwo(6, keyof(poly(t))), 1), 1 % m)
 
 # ------------------------------------------------------------ the 64-bit form
 pmemo = {}
 pmep = {}
-memoep: i64 = 1
-MINUS1: i64 = 0
+memoep:i64 = 1
+minusone:i64 = 0
 
-poly: i64 = (t: i64)
-  if pmep[t] == memoep
-    return pmemo[t]
-  r: i64 = poly2(t)
-  pmep[t] = memoep
-  pmemo[t] = r
-  r
+poly:i64 = (t:i64)
+    if pmep[t] == memoep
+        return pmemo[t]
+    r:i64 = polytwo(t)
+    pmep[t] = memoep
+    pmemo[t] = r
+    r
 
-shiftconst: i64 = (n: i64)
-  if nk[n] != 0 or isnumn(n) == 0
-    return 0 - 1
-  tval[nop[n]] & 63
+shiftconst:i64 = (n:i64)
+    if nk[n] != 0 or isnumn(n) == 0
+        return 0 - 1
+    tval[nop[n]] & 63
 
 # ------------------------------------------------------------ Python terms
 # (py t) is the 64-bit observer of a Python expression: computed over the
@@ -1204,620 +1204,620 @@ shiftconst: i64 = (n: i64)
 # Coefficients are big integers (tag 20: sign, then base-2^30 limbs, low
 # first, no high zero limb); atoms: 8 an integer variable, 9 a Python
 # operator keyed by its arguments' integer forms.
-T_py: i64 = 0
-T_pyshl: i64 = 0
-T_pymod: i64 = 0
-T_pydiv: i64 = 0
-T_pyshr: i64 = 0
-T_pyshlv: i64 = 0
-T_pyite: i64 = 0
-T_pycall: i64 = 0
-T_pyidx: i64 = 0
-T_pylt: i64 = 0
-T_pyle: i64 = 0
-T_pygt: i64 = 0
-T_pyge: i64 = 0
-T_pyeq: i64 = 0
-T_pyne: i64 = 0
-BM: i64 = 1073741823
-BZERO: i64 = 0
-BONE: i64 = 0
-ZZERO: i64 = 0
+tpy:i64 = 0
+tpyshl:i64 = 0
+tpymod:i64 = 0
+tpydiv:i64 = 0
+tpyshr:i64 = 0
+tpyshlv:i64 = 0
+tpyite:i64 = 0
+tpycall:i64 = 0
+tpyidx:i64 = 0
+tpylt:i64 = 0
+tpyle:i64 = 0
+tpygt:i64 = 0
+tpyge:i64 = 0
+tpyeq:i64 = 0
+tpyne:i64 = 0
+bm:i64 = 1073741823
+bzero:i64 = 0
+bone:i64 = 0
+zzero:i64 = 0
 
-pyatomop: i64 = (h: i64)
-  if h == T_pymod or h == T_pydiv or h == T_pyshr or h == T_pyshlv or h == T_pyite
-    return 1
-  if h == T_pycall or h == T_pyidx
-    return 1
-  if h == T_pylt or h == T_pyle or h == T_pygt or h == T_pyge or h == T_pyeq or h == T_pyne
-    return 1
-  0
+pyatomop:i64 = (h:i64)
+    if h == tpymod or h == tpydiv or h == tpyshr or h == tpyshlv or h == tpyite
+        return 1
+    if h == tpycall or h == tpyidx
+        return 1
+    if h == tpylt or h == tpyle or h == tpygt or h == tpyge or h == tpyeq or h == tpyne
+        return 1
+    0
 
 # ---- big integers
 bx = {}
 by = {}
 bz = {}
-bzn: i64 = 0
+bzn:i64 = 0
 
-blen: i64 = (t: i64)
-  tln[t] - 2
+blen:i64 = (t:i64)
+    tln[t] - 2
 
-bsign: i64 = (t: i64)
-  tfield(t, 1)
+bsign:i64 = (t:i64)
+    tfield(t, 1)
 
-blimb: i64 = (t: i64, i: i64)
-  tf[tst[t] + 2 + i]
+blimb:i64 = (t:i64, i:i64)
+    tf[tst[t] + 2 + i]
 
 # the big integer sign * bz[0 .. bzn - 1]
-bout: i64 = (sign: i64)
-  while bzn > 0 and bz[bzn - 1] == 0
-    bzn = bzn - 1
-  if bzn == 0
-    return BZERO
-  base: i64 = wp
-  wpush(20)
-  wpush(sign)
-  i: i64 = 0
-  while i < bzn
-    wpush(bz[i])
-    i = i + 1
-  r: i64 = tmk(base, wp - base)
-  wp = base
-  r
+bout:i64 = (sign:i64)
+    while bzn > 0 and bz[bzn - 1] == 0
+        bzn = bzn - 1
+    if bzn == 0
+        return bzero
+    base:i64 = wp
+    wpush(20)
+    wpush(sign)
+    i:i64 = 0
+    while i < bzn
+        wpush(bz[i])
+        i = i + 1
+    r:i64 = tmk(base, wp - base)
+    wp = base
+    r
 
-bfrom: i64 = (v: i64)
-  if v == 0
-    return BZERO
-  s: i64 = 1
-  m: i64 = v
-  if v < 0
-    s = 0 - 1
-    m = 0 - v
-  bz[0] = m & BM
-  bz[1] = (m >> 30) & BM
-  bz[2] = (m >> 60) & 15
-  bzn = 3
-  bout(s)
+bfrom:i64 = (v:i64)
+    if v == 0
+        return bzero
+    s:i64 = 1
+    m:i64 = v
+    if v < 0
+        s = 0 - 1
+        m = 0 - v
+    bz[0] = m & bm
+    bz[1] = (m >> 30) & bm
+    bz[2] = (m >> 60) & 15
+    bzn = 3
+    bout(s)
 
-bneg: i64 = (a: i64)
-  if a == BZERO
-    return a
-  bzn = blen(a)
-  i: i64 = 0
-  while i < bzn
-    bz[i] = blimb(a, i)
-    i = i + 1
-  bout(0 - bsign(a))
+bneg:i64 = (a:i64)
+    if a == bzero
+        return a
+    bzn = blen(a)
+    i:i64 = 0
+    while i < bzn
+        bz[i] = blimb(a, i)
+        i = i + 1
+    bout(0 - bsign(a))
 
 # compare magnitudes: -1, 0, 1
-bcmp: i64 = (a: i64, b: i64)
-  if blen(a) != blen(b)
-    if blen(a) < blen(b)
-      return 0 - 1
-    return 1
-  i: i64 = blen(a) - 1
-  while i >= 0
-    if blimb(a, i) != blimb(b, i)
-      if blimb(a, i) < blimb(b, i)
-        return 0 - 1
-      return 1
-    i = i - 1
-  0
+bcmp:i64 = (a:i64, b:i64)
+    if blen(a) != blen(b)
+        if blen(a) < blen(b)
+            return 0 - 1
+        return 1
+    i:i64 = blen(a) - 1
+    while i >= 0
+        if blimb(a, i) != blimb(b, i)
+            if blimb(a, i) < blimb(b, i)
+                return 0 - 1
+            return 1
+        i = i - 1
+    0
 
 # bz = |a| + |b|
-bmagadd: i64 = (a: i64, b: i64)
-  n: i64 = blen(a)
-  if blen(b) > n
-    n = blen(b)
-  c: i64 = 0
-  i: i64 = 0
-  while i < n
-    x: i64 = c
-    if i < blen(a)
-      x = x + blimb(a, i)
-    if i < blen(b)
-      x = x + blimb(b, i)
-    bz[i] = x & BM
-    c = x >> 30
-    i = i + 1
-  bz[n] = c
-  bzn = n + 1
-  0
+bmagadd:i64 = (a:i64, b:i64)
+    n:i64 = blen(a)
+    if blen(b) > n
+        n = blen(b)
+    c:i64 = 0
+    i:i64 = 0
+    while i < n
+        x:i64 = c
+        if i < blen(a)
+            x = x + blimb(a, i)
+        if i < blen(b)
+            x = x + blimb(b, i)
+        bz[i] = x & bm
+        c = x >> 30
+        i = i + 1
+    bz[n] = c
+    bzn = n + 1
+    0
 
 # bz = |a| - |b|, |a| >= |b|
-bmagsub: i64 = (a: i64, b: i64)
-  n: i64 = blen(a)
-  c: i64 = 0
-  i: i64 = 0
-  while i < n
-    x: i64 = blimb(a, i) - c
-    if i < blen(b)
-      x = x - blimb(b, i)
-    c = 0
-    if x < 0
-      x = x + BM + 1
-      c = 1
-    bz[i] = x
-    i = i + 1
-  bzn = n
-  0
+bmagsub:i64 = (a:i64, b:i64)
+    n:i64 = blen(a)
+    c:i64 = 0
+    i:i64 = 0
+    while i < n
+        x:i64 = blimb(a, i) - c
+        if i < blen(b)
+            x = x - blimb(b, i)
+        c = 0
+        if x < 0
+            x = x + bm + 1
+            c = 1
+        bz[i] = x
+        i = i + 1
+    bzn = n
+    0
 
-badd: i64 = (a: i64, b: i64)
-  if a == BZERO
-    return b
-  if b == BZERO
-    return a
-  if bsign(a) == bsign(b)
-    bmagadd(a, b)
-    return bout(bsign(a))
-  c: i64 = bcmp(a, b)
-  if c == 0
-    return BZERO
-  if c > 0
-    bmagsub(a, b)
-    return bout(bsign(a))
-  bmagsub(b, a)
-  bout(bsign(b))
+badd:i64 = (a:i64, b:i64)
+    if a == bzero
+        return b
+    if b == bzero
+        return a
+    if bsign(a) == bsign(b)
+        bmagadd(a, b)
+        return bout(bsign(a))
+    c:i64 = bcmp(a, b)
+    if c == 0
+        return bzero
+    if c > 0
+        bmagsub(a, b)
+        return bout(bsign(a))
+    bmagsub(b, a)
+    bout(bsign(b))
 
-bmul: i64 = (a: i64, b: i64)
-  if a == BZERO or b == BZERO
-    return BZERO
-  la: i64 = blen(a)
-  lb: i64 = blen(b)
-  i: i64 = 0
-  while i < la + lb + 1
-    bz[i] = 0
-    i = i + 1
-  i = 0
-  while i < la
-    ai: i64 = blimb(a, i)
-    c: i64 = 0
-    j: i64 = 0
-    while j < lb
-      cur: i64 = bz[i + j] + ai * blimb(b, j) + c
-      bz[i + j] = cur & BM
-      c = cur >> 30
-      j = j + 1
-    k: i64 = i + lb
-    while c != 0
-      cur2: i64 = bz[k] + c
-      bz[k] = cur2 & BM
-      c = cur2 >> 30
-      k = k + 1
-    i = i + 1
-  bzn = la + lb + 1
-  bout(bsign(a) * bsign(b))
+bmul:i64 = (a:i64, b:i64)
+    if a == bzero or b == bzero
+        return bzero
+    la:i64 = blen(a)
+    lb:i64 = blen(b)
+    i:i64 = 0
+    while i < la + lb + 1
+        bz[i] = 0
+        i = i + 1
+    i = 0
+    while i < la
+        ai:i64 = blimb(a, i)
+        c:i64 = 0
+        j:i64 = 0
+        while j < lb
+            cur:i64 = bz[i + j] + ai * blimb(b, j) + c
+            bz[i + j] = cur & bm
+            c = cur >> 30
+            j = j + 1
+        k:i64 = i + lb
+        while c != 0
+            curtwo:i64 = bz[k] + c
+            bz[k] = curtwo & bm
+            c = curtwo >> 30
+            k = k + 1
+        i = i + 1
+    bzn = la + lb + 1
+    bout(bsign(a) * bsign(b))
 
-bpow2: i64 = (k: i64)
-  q: i64 = k // 30
-  i: i64 = 0
-  while i < q
-    bz[i] = 0
-    i = i + 1
-  bz[q] = 1 << (k % 30)
-  bzn = q + 1
-  bout(1)
+bpowtwo:i64 = (k:i64)
+    q:i64 = k // 30
+    i:i64 = 0
+    while i < q
+        bz[i] = 0
+        i = i + 1
+    bz[q] = 1 << (k % 30)
+    bzn = q + 1
+    bout(1)
 
 # a decimal literal of any length
-bdec: i64 = (t: i64)
-  o: i64 = tofs[t]
-  l: i64 = tlen[t]
-  neg: i64 = 0
-  while l > 0 and src:byte(o) == 45
-    neg = 1 - neg
-    o = o + 1
-    l = l - 1
-  ten: i64 = bfrom(10)
-  r: i64 = BZERO
-  i: i64 = 0
-  while i < l
-    r = badd(bmul(r, ten), bfrom(src:byte(o + i) - 48))
-    i = i + 1
-  if neg == 1
-    return bneg(r)
-  r
+bdec:i64 = (t:i64)
+    o:i64 = tofs[t]
+    l:i64 = tlen[t]
+    neg:i64 = 0
+    while l > 0 and src:byte(o) == 45
+        neg = 1 - neg
+        o = o + 1
+        l = l - 1
+    ten:i64 = bfrom(10)
+    r:i64 = bzero
+    i:i64 = 0
+    while i < l
+        r = badd(bmul(r, ten), bfrom(src:byte(o + i) - 48))
+        i = i + 1
+    if neg == 1
+        return bneg(r)
+    r
 
 # ---- integer polynomials (14, mono, big coefficient, ...)
-zconstb: i64 = (b: i64)
-  if b == BZERO
-    return ZZERO
-  tup3(14, UNIT, b)
+zconstb:i64 = (b:i64)
+    if b == bzero
+        return zzero
+    tupthree(14, unit, b)
 
-zatom: i64 = (a: i64)
-  tup3(14, tup3(10, a, 1), BONE)
+zatom:i64 = (a:i64)
+    tupthree(14, tupthree(10, a, 1), bone)
 
-zadd: i64 = (a: i64, b: i64, k: i64)
-  base: i64 = wp
-  wpush(14)
-  i: i64 = 0
-  j: i64 = 0
-  na: i64 = npairs(a)
-  nb2: i64 = npairs(b)
-  while i < na or j < nb2
-    if j >= nb2 or (i < na and pa(a, i) < pa(b, j))
-      wpush(pa(a, i))
-      wpush(pb(a, i))
-      i = i + 1
-    else
-      cb: i64 = pb(b, j)
-      if k < 0
-        cb = bneg(cb)
-      if i >= na or pa(b, j) < pa(a, i)
-        wpush(pa(b, j))
-        wpush(cb)
-        j = j + 1
-      else
-        c2: i64 = badd(pb(a, i), cb)
-        if c2 != BZERO
-          wpush(pa(a, i))
-          wpush(c2)
+zadd:i64 = (a:i64, b:i64, k:i64)
+    base:i64 = wp
+    wpush(14)
+    i:i64 = 0
+    j:i64 = 0
+    na:i64 = npairs(a)
+    nbtwo:i64 = npairs(b)
+    while i < na or j < nbtwo
+        if j >= nbtwo or (i < na and pa(a, i) < pa(b, j))
+            wpush(pa(a, i))
+            wpush(pb(a, i))
+            i = i + 1
+        else
+            cb:i64 = pb(b, j)
+            if k < 0
+                cb = bneg(cb)
+            if i >= na or pa(b, j) < pa(a, i)
+                wpush(pa(b, j))
+                wpush(cb)
+                j = j + 1
+            else
+                ctwo:i64 = badd(pb(a, i), cb)
+                if ctwo != bzero
+                    wpush(pa(a, i))
+                    wpush(ctwo)
+                i = i + 1
+                j = j + 1
+    r:i64 = tmk(base, wp - base)
+    wp = base
+    r
+
+zmul:i64 = (a:i64, b:i64)
+    epoch = epoch + 1
+    base:i64 = wp
+    n:i64 = 0
+    na:i64 = npairs(a)
+    nbtwo:i64 = npairs(b)
+    i:i64 = 0
+    while i < na
+        j:i64 = 0
+        while j < nbtwo
+            m:i64 = monomul(pa(a, i), pa(b, j))
+            if acce[m] != epoch
+                acce[m] = epoch
+                accv[m] = bzero
+                ws[base + n] = m
+                n = n + 1
+                wp = base + n
+            accv[m] = badd(accv[m], bmul(pb(a, i), pb(b, j)))
+            j = j + 1
         i = i + 1
-        j = j + 1
-  r: i64 = tmk(base, wp - base)
-  wp = base
-  r
-
-zmul: i64 = (a: i64, b: i64)
-  epoch = epoch + 1
-  base: i64 = wp
-  n: i64 = 0
-  na: i64 = npairs(a)
-  nb2: i64 = npairs(b)
-  i: i64 = 0
-  while i < na
-    j: i64 = 0
-    while j < nb2
-      m: i64 = monomul(pa(a, i), pa(b, j))
-      if acce[m] != epoch
-        acce[m] = epoch
-        accv[m] = BZERO
-        ws[base + n] = m
-        n = n + 1
-        wp = base + n
-      accv[m] = badd(accv[m], bmul(pb(a, i), pb(b, j)))
-      j = j + 1
-    i = i + 1
-  if n > LIMIT
-    toobig = 1
-  hsort(base, n)
-  out: i64 = base + n
-  wp = out
-  wpush(14)
-  i = 0
-  while i < n
-    if accv[ws[base + i]] != BZERO
-      wpush(ws[base + i])
-      wpush(accv[ws[base + i]])
-    i = i + 1
-  r: i64 = tmk(out, wp - out)
-  wp = base
-  r
+    if n > limit
+        toobig = 1
+    hsort(base, n)
+    out:i64 = base + n
+    wp = out
+    wpush(14)
+    i = 0
+    while i < n
+        if accv[ws[base + i]] != bzero
+            wpush(ws[base + i])
+            wpush(accv[ws[base + i]])
+        i = i + 1
+    r:i64 = tmk(out, wp - out)
+    wp = base
+    r
 
 # the atom a Python operator node stands for, keyed by its arguments'
 # integer forms; -1 for a conditional whose two branches have one form
-pyatom: i64 = (t: i64)
-  h: i64 = nop[t]
-  if h == T_pyite and zpoly(kid(t, 1)) == zpoly(kid(t, 2))
-    return 0 - 1
-  base: i64 = wp
-  wpush(9)
-  wpush(h)
-  i: i64 = 0
-  if h == T_pycall or h == T_pyidx
-    wpush(nop[kid(t, 0)])
-    i = 1
-  else
-    wpush(0)
-  ka: i64 = base + 3
-  n: i64 = nk[t] - i
-  wp = ka + n
-  j: i64 = 0
-  while j < n
-    ws[ka + j] = zpoly(kid(t, i + j))
-    j = j + 1
-  r: i64 = tmk(base, 3 + n)
-  wp = base
-  r
+pyatom:i64 = (t:i64)
+    h:i64 = nop[t]
+    if h == tpyite and zpoly(kid(t, 1)) == zpoly(kid(t, 2))
+        return 0 - 1
+    base:i64 = wp
+    wpush(9)
+    wpush(h)
+    i:i64 = 0
+    if h == tpycall or h == tpyidx
+        wpush(nop[kid(t, 0)])
+        i = 1
+    else
+        wpush(0)
+    ka:i64 = base + 3
+    n:i64 = nk[t] - i
+    wp = ka + n
+    j:i64 = 0
+    while j < n
+        ws[ka + j] = zpoly(kid(t, i + j))
+        j = j + 1
+    r:i64 = tmk(base, 3 + n)
+    wp = base
+    r
 
 zmemo = {}
 zmep = {}
 
-zpoly: i64 = (t: i64)
-  if zmep[t] == memoep
-    return zmemo[t]
-  r: i64 = zpoly2(t)
-  zmep[t] = memoep
-  zmemo[t] = r
-  r
+zpoly:i64 = (t:i64)
+    if zmep[t] == memoep
+        return zmemo[t]
+    r:i64 = zpolytwo(t)
+    zmep[t] = memoep
+    zmemo[t] = r
+    r
 
-zpoly2: i64 = (t: i64)
-  if nk[t] == 0
-    if isnumn(t) == 1
-      if fits(t) == 1
-        return zconstb(bfrom(tval[nop[t]]))
-      return zconstb(bdec(nop[t]))
-    return zatom(tup2(8, nop[t]))
-  h: i64 = nop[t]
-  if h == T_add
-    return zadd(zpoly(kid(t, 0)), zpoly(kid(t, 1)), 1)
-  if h == T_sub
-    return zadd(zpoly(kid(t, 0)), zpoly(kid(t, 1)), 0 - 1)
-  if h == T_neg
-    return zadd(ZZERO, zpoly(kid(t, 0)), 0 - 1)
-  if h == T_not
-    return zadd(zadd(ZZERO, zpoly(kid(t, 0)), 0 - 1), zconstb(bfrom(0 - 1)), 1)
-  if h == T_mul
-    return zmul(zpoly(kid(t, 0)), zpoly(kid(t, 1)))
-  if h == T_pyshl and isnumn(kid(t, 1)) == 1 and fits(kid(t, 1)) == 1 and tval[nop[kid(t, 1)]] >= 0 and tval[nop[kid(t, 1)]] < 100000
-    return zmul(zpoly(kid(t, 0)), zconstb(bpow2(tval[nop[kid(t, 1)]])))
-  if pyatomop(h) == 1
-    a: i64 = pyatom(t)
-    if a < 0
-      return zpoly(kid(t, 1))
-    return zatom(a)
-  if h == T_and or h == T_or or h == T_xor
-    ka2: i64 = zpoly(kid(t, 0))
-    kb2: i64 = zpoly(kid(t, 1))
-    if kb2 < ka2
-      x: i64 = ka2
-      ka2 = kb2
-      kb2 = x
-    base: i64 = wp
-    wpush(9)
-    wpush(h)
-    wpush(0)
-    wpush(ka2)
-    wpush(kb2)
-    r: i64 = tmk(base, 5)
-    wp = base
-    return zatom(r)
-  # not a Python operator: no integer form here
-  toobig = 1
-  ZZERO
+zpolytwo:i64 = (t:i64)
+    if nk[t] == 0
+        if isnumn(t) == 1
+            if fits(t) == 1
+                return zconstb(bfrom(tval[nop[t]]))
+            return zconstb(bdec(nop[t]))
+        return zatom(tuptwo(8, nop[t]))
+    h:i64 = nop[t]
+    if h == tadd
+        return zadd(zpoly(kid(t, 0)), zpoly(kid(t, 1)), 1)
+    if h == tsub
+        return zadd(zpoly(kid(t, 0)), zpoly(kid(t, 1)), 0 - 1)
+    if h == tneg
+        return zadd(zzero, zpoly(kid(t, 0)), 0 - 1)
+    if h == tnot
+        return zadd(zadd(zzero, zpoly(kid(t, 0)), 0 - 1), zconstb(bfrom(0 - 1)), 1)
+    if h == tmul
+        return zmul(zpoly(kid(t, 0)), zpoly(kid(t, 1)))
+    if h == tpyshl and isnumn(kid(t, 1)) == 1 and fits(kid(t, 1)) == 1 and tval[nop[kid(t, 1)]] >= 0 and tval[nop[kid(t, 1)]] < 100000
+        return zmul(zpoly(kid(t, 0)), zconstb(bpowtwo(tval[nop[kid(t, 1)]])))
+    if pyatomop(h) == 1
+        a:i64 = pyatom(t)
+        if a < 0
+            return zpoly(kid(t, 1))
+        return zatom(a)
+    if h == tand or h == tor or h == txor
+        katwo:i64 = zpoly(kid(t, 0))
+        kbtwo:i64 = zpoly(kid(t, 1))
+        if kbtwo < katwo
+            x:i64 = katwo
+            katwo = kbtwo
+            kbtwo = x
+        base:i64 = wp
+        wpush(9)
+        wpush(h)
+        wpush(0)
+        wpush(katwo)
+        wpush(kbtwo)
+        r:i64 = tmk(base, 5)
+        wp = base
+        return zatom(r)
+    # not a Python operator: no integer form here
+    toobig = 1
+    zzero
 
 # the 64-bit form of a Python node, or -1 when it is not one
-pypoly: i64 = (t: i64)
-  h: i64 = nop[t]
-  if h == T_py
-    return poly(kid(t, 0))
-  # a negative count: Python raises, so there is no value (exact/nf.py
-  # leaves it undecided too)
-  if h == T_pyshl and isnumn(kid(t, 1)) == 1 and (fits(kid(t, 1)) == 0 or tval[nop[kid(t, 1)]] < 0)
-    toobig = 1
-    return ZERO
-  if h == T_pyshl and isnumn(kid(t, 1)) == 1 and fits(kid(t, 1)) == 1 and tval[nop[kid(t, 1)]] >= 0
-    k: i64 = tval[nop[kid(t, 1)]]
-    c: i64 = 0
-    if k < 64
-      c = 1 << k
-    return pmul(poly(kid(t, 0)), const(c))
-  # a right shift maps only below 64: Idol's >> takes the amount mod 64,
-  # Python's x >> 64 is the sign
-  if (h == T_pymod or h == T_pydiv or (h == T_pyshr and tval[nop[kid(t, 1)]] < 64)) and isnumn(kid(t, 1)) == 1 and fits(kid(t, 1)) == 1 and tval[nop[kid(t, 1)]] > 0 and inrange(kid(t, 0)) == 1
-    op: i64 = T_mod
-    if h == T_pydiv
-      op = T_div
-    if h == T_pyshr
-      op = T_shr
-    b: i64 = sp
-    push(kid(t, 0))
-    push(kid(t, 1))
-    n: i64 = mk(op, b, 2)
-    sp = b
-    return poly(n)
-  if pyatomop(h) == 1
-    a: i64 = pyatom(t)
-    if a < 0
-      return poly(kid(t, 1))
-    return atomp(a)
-  0 - 1
+pypoly:i64 = (t:i64)
+    h:i64 = nop[t]
+    if h == tpy
+        return poly(kid(t, 0))
+    # a negative count: Python raises, so there is no value (exact/nf.py
+    # leaves it undecided too)
+    if h == tpyshl and isnumn(kid(t, 1)) == 1 and (fits(kid(t, 1)) == 0 or tval[nop[kid(t, 1)]] < 0)
+        toobig = 1
+        return zero
+    if h == tpyshl and isnumn(kid(t, 1)) == 1 and fits(kid(t, 1)) == 1 and tval[nop[kid(t, 1)]] >= 0
+        k:i64 = tval[nop[kid(t, 1)]]
+        c:i64 = 0
+        if k < 64
+            c = 1 << k
+        return pmul(poly(kid(t, 0)), const(c))
+    # a right shift maps only below 64: Idol's >> takes the amount mod 64,
+    # Python's x >> 64 is the sign
+    if (h == tpymod or h == tpydiv or (h == tpyshr and tval[nop[kid(t, 1)]] < 64)) and isnumn(kid(t, 1)) == 1 and fits(kid(t, 1)) == 1 and tval[nop[kid(t, 1)]] > 0 and inrange(kid(t, 0)) == 1
+        op:i64 = tmod
+        if h == tpydiv
+            op = tdiv
+        if h == tpyshr
+            op = tshr
+        b:i64 = sp
+        push(kid(t, 0))
+        push(kid(t, 1))
+        n:i64 = mk(op, b, 2)
+        sp = b
+        return poly(n)
+    if pyatomop(h) == 1
+        a:i64 = pyatom(t)
+        if a < 0
+            return poly(kid(t, 1))
+        return atomp(a)
+    0 - 1
 
-poly2: i64 = (t: i64)
-  if nk[t] == 0
-    if isnumn(t) == 1
-      return const(tval[nop[t]])
-    return atomp(tup2(1, nop[t]))
-  h: i64 = nop[t]
-  pp: i64 = pypoly(t)
-  if pp >= 0
-    return pp
-  if h == T_add
-    return padd(poly(kid(t, 0)), poly(kid(t, 1)), 1)
-  if h == T_sub
-    return padd(poly(kid(t, 0)), poly(kid(t, 1)), 0 - 1)
-  if h == T_neg
-    return padd(ZERO, poly(kid(t, 0)), 0 - 1)
-  if h == T_mul
-    return pmul(poly(kid(t, 0)), poly(kid(t, 1)))
-  if h == T_shl and shiftconst(kid(t, 1)) >= 0
-    return pmul(poly(kid(t, 0)), const(1 << shiftconst(kid(t, 1))))
-  if h == T_not
-    return padd(padd(ZERO, poly(kid(t, 0)), 0 - 1), const(0 - 1), 1)
-  if h == T_or or h == T_xor
-    a: i64 = poly(kid(t, 0))
-    b: i64 = poly(kid(t, 1))
-    bb: i64 = sp
-    push(kid(t, 0))
-    push(kid(t, 1))
-    andn: i64 = mk(T_and, bb, 2)
-    sp = bb
-    conj: i64 = poly(andn)
-    k: i64 = 0 - 1
-    if h == T_xor
-      k = 0 - 2
-    return padd(padd(a, b, 1), conj, k)
-  if h == T_mod and pow2n(kid(t, 1)) >= 0
-    return low(poly(kid(t, 0)), pow2n(kid(t, 1)))
-  if h == T_mod and isnumn(kid(t, 1)) == 1 and fits(kid(t, 1)) == 1 and tval[nop[kid(t, 1)]] > 0 and inrange(kid(t, 0)) == 1
-    m: i64 = tval[nop[kid(t, 1)]]
-    return atomp(tup3(7, m, ipoly(kid(t, 0), m)))
-  if h == T_div and pow2n(kid(t, 1)) >= 0
-    return shr(poly(kid(t, 0)), pow2n(kid(t, 1)))
-  if h == T_shr and isnumn(kid(t, 1)) == 1
-    return shr(poly(kid(t, 0)), tval[nop[kid(t, 1)]] & 63)
-  if h == T_and
-    # the mask is the literal's 64-bit value, as exact/nf.py reads it
-    if isnumn(kid(t, 1)) == 1 and tval[nop[kid(t, 1)]] >= 0
-      k1: i64 = maskbits(tval[nop[kid(t, 1)]])
-      if k1 >= 0
-        return low(poly(kid(t, 0)), k1)
-    if isnumn(kid(t, 0)) == 1 and tval[nop[kid(t, 0)]] >= 0
-      k0: i64 = maskbits(tval[nop[kid(t, 0)]])
-      if k0 >= 0
-        return low(poly(kid(t, 1)), k0)
-    a2: i64 = poly(kid(t, 0))
-    b2: i64 = poly(kid(t, 1))
-    w: i64 = uwidth(kid(t, 0))
-    w2: i64 = uwidth(kid(t, 1))
-    if w2 < w
-      w = w2
-    if w < 64
-      a2 = low(a2, w)
-      b2 = low(b2, w)
-    ka: i64 = keyof(a2)
-    kb: i64 = keyof(b2)
-    if ka == kb
-      return a2
-    if a2 == ZERO or b2 == ZERO
-      return ZERO
-    if a2 == MINUS1
-      return b2
-    if b2 == MINUS1
-      return a2
-    if ka < kb
-      return atomp(tup3(4, ka, kb))
-    return atomp(tup3(4, kb, ka))
-  base: i64 = wp
-  wpush(5)
-  wpush(h)
-  i: i64 = 0
-  if callish(h) == 1
-    wpush(kid(t, 0))
-    i = 1
-  else
-    wpush(0)
-  # argument keys are computed first: they use the work stack themselves
-  ka2: i64 = base + 3
-  n: i64 = nk[t] - i
-  wp = ka2 + n
-  j: i64 = 0
-  while j < n
-    ws[ka2 + j] = keyof(poly(kid(t, i + j)))
-    j = j + 1
-  r: i64 = tmk(base, 3 + n)
-  wp = base
-  atomp(r)
+polytwo:i64 = (t:i64)
+    if nk[t] == 0
+        if isnumn(t) == 1
+            return const(tval[nop[t]])
+        return atomp(tuptwo(1, nop[t]))
+    h:i64 = nop[t]
+    pp:i64 = pypoly(t)
+    if pp >= 0
+        return pp
+    if h == tadd
+        return padd(poly(kid(t, 0)), poly(kid(t, 1)), 1)
+    if h == tsub
+        return padd(poly(kid(t, 0)), poly(kid(t, 1)), 0 - 1)
+    if h == tneg
+        return padd(zero, poly(kid(t, 0)), 0 - 1)
+    if h == tmul
+        return pmul(poly(kid(t, 0)), poly(kid(t, 1)))
+    if h == tshl and shiftconst(kid(t, 1)) >= 0
+        return pmul(poly(kid(t, 0)), const(1 << shiftconst(kid(t, 1))))
+    if h == tnot
+        return padd(padd(zero, poly(kid(t, 0)), 0 - 1), const(0 - 1), 1)
+    if h == tor or h == txor
+        a:i64 = poly(kid(t, 0))
+        b:i64 = poly(kid(t, 1))
+        bb:i64 = sp
+        push(kid(t, 0))
+        push(kid(t, 1))
+        andn:i64 = mk(tand, bb, 2)
+        sp = bb
+        conj:i64 = poly(andn)
+        k:i64 = 0 - 1
+        if h == txor
+            k = 0 - 2
+        return padd(padd(a, b, 1), conj, k)
+    if h == tmod and powtwon(kid(t, 1)) >= 0
+        return low(poly(kid(t, 0)), powtwon(kid(t, 1)))
+    if h == tmod and isnumn(kid(t, 1)) == 1 and fits(kid(t, 1)) == 1 and tval[nop[kid(t, 1)]] > 0 and inrange(kid(t, 0)) == 1
+        m:i64 = tval[nop[kid(t, 1)]]
+        return atomp(tupthree(7, m, ipoly(kid(t, 0), m)))
+    if h == tdiv and powtwon(kid(t, 1)) >= 0
+        return shr(poly(kid(t, 0)), powtwon(kid(t, 1)))
+    if h == tshr and isnumn(kid(t, 1)) == 1
+        return shr(poly(kid(t, 0)), tval[nop[kid(t, 1)]] & 63)
+    if h == tand
+        # the mask is the literal's 64-bit value, as exact/nf.py reads it
+        if isnumn(kid(t, 1)) == 1 and tval[nop[kid(t, 1)]] >= 0
+            kone:i64 = maskbits(tval[nop[kid(t, 1)]])
+            if kone >= 0
+                return low(poly(kid(t, 0)), kone)
+        if isnumn(kid(t, 0)) == 1 and tval[nop[kid(t, 0)]] >= 0
+            kzero:i64 = maskbits(tval[nop[kid(t, 0)]])
+            if kzero >= 0
+                return low(poly(kid(t, 1)), kzero)
+        atwo:i64 = poly(kid(t, 0))
+        btwo:i64 = poly(kid(t, 1))
+        w:i64 = uwidth(kid(t, 0))
+        wtwo:i64 = uwidth(kid(t, 1))
+        if wtwo < w
+            w = wtwo
+        if w < 64
+            atwo = low(atwo, w)
+            btwo = low(btwo, w)
+        ka:i64 = keyof(atwo)
+        kb:i64 = keyof(btwo)
+        if ka == kb
+            return atwo
+        if atwo == zero or btwo == zero
+            return zero
+        if atwo == minusone
+            return btwo
+        if btwo == minusone
+            return atwo
+        if ka < kb
+            return atomp(tupthree(4, ka, kb))
+        return atomp(tupthree(4, kb, ka))
+    base:i64 = wp
+    wpush(5)
+    wpush(h)
+    i:i64 = 0
+    if callish(h) == 1
+        wpush(kid(t, 0))
+        i = 1
+    else
+        wpush(0)
+    # argument keys are computed first: they use the work stack themselves
+    katwo:i64 = base + 3
+    n:i64 = nk[t] - i
+    wp = katwo + n
+    j:i64 = 0
+    while j < n
+        ws[katwo + j] = keyof(poly(kid(t, i + j)))
+        j = j + 1
+    r:i64 = tmk(base, 3 + n)
+    wp = base
+    atomp(r)
 
 # k when the mask is 2^k - 1 with 0 < k < 63, else -1 (a nonnegative mask)
-maskbits: i64 = (c: i64)
-  v: i64 = c + 1
-  if v > 1 and (v & (v - 1)) == 0
-    k: i64 = 0
-    while (1 << k) != v
-      k = k + 1
-    if k < 63
-      return k
-  0 - 1
+maskbits:i64 = (c:i64)
+    v:i64 = c + 1
+    if v > 1 and (v & (v - 1)) == 0
+        k:i64 = 0
+        while (1 << k) != v
+            k = k + 1
+        if k < 63
+            return k
+    0 - 1
 
 # the key of a term: 0 when the form outgrows the limit
-key: i64 = (t: i64)
-  toobig = 0
-  k: i64 = keyof(poly(t))
-  if toobig == 1
-    memoep = memoep + 1
-    return 0
-  k
+key:i64 = (t:i64)
+    toobig = 0
+    k:i64 = keyof(poly(t))
+    if toobig == 1
+        memoep = memoep + 1
+        return 0
+    k
 
 # ------------------------------------------------------------ main
 src = stdin:read()
 srclen = src:len()
-T_add = fresh("+")
-T_sub = fresh("-")
-T_neg = fresh("neg")
-T_mul = fresh("*")
-T_shl = fresh("<<")
-T_shr = fresh(">>")
-T_not = fresh("~")
-T_or = fresh("|")
-T_xor = fresh("^")
-T_and = fresh("&")
-T_mod = fresh("%")
-T_div = fresh("//")
-T_idx = fresh("idx")
-T_call = fresh("call")
-T_ite = fresh("ite")
-T_lt = fresh("lt")
-T_le = fresh("le")
-T_eq = fresh("eq")
-T_ne = fresh("ne")
-T_ult = fresh("ult")
-T_py = fresh("py")
-T_pyshl = fresh("py<<")
-T_pymod = fresh("py%")
-T_pydiv = fresh("py//")
-T_pyshr = fresh("py>>")
-T_pyshlv = fresh("py<<v")
-T_pyite = fresh("pyite")
-T_pycall = fresh("pycall")
-T_pyidx = fresh("pyidx")
-T_pylt = fresh("pycmp<")
-T_pyle = fresh("pycmp<=")
-T_pygt = fresh("pycmp>")
-T_pyge = fresh("pycmp>=")
-T_pyeq = fresh("pycmp==")
-T_pyne = fresh("pycmp!=")
-MINI = 1 << 63
-MAXI = MINI - 1
-UNIT = tup1(10)
-ZERO = tup1(11)
-MINUS1 = const(0 - 1)
-BZERO = tup2(20, 0)
-BONE = bfrom(1)
-ZZERO = tup1(14)
+tadd = fresh("+")
+tsub = fresh("-")
+tneg = fresh("neg")
+tmul = fresh("*")
+tshl = fresh("<<")
+tshr = fresh(">>")
+tnot = fresh("~")
+tor = fresh("|")
+txor = fresh("^")
+tand = fresh("&")
+tmod = fresh("%")
+tdiv = fresh("//")
+tidxx = fresh("idx")
+tcall = fresh("call")
+tite = fresh("ite")
+tltx = fresh("lt")
+tle = fresh("le")
+teq = fresh("eq")
+tne = fresh("ne")
+tult = fresh("ult")
+tpy = fresh("py")
+tpyshl = fresh("py<<")
+tpymod = fresh("py%")
+tpydiv = fresh("py//")
+tpyshr = fresh("py>>")
+tpyshlv = fresh("py<<v")
+tpyite = fresh("pyite")
+tpycall = fresh("pycall")
+tpyidx = fresh("pyidx")
+tpylt = fresh("pycmp<")
+tpyle = fresh("pycmp<=")
+tpygt = fresh("pycmp>")
+tpyge = fresh("pycmp>=")
+tpyeq = fresh("pycmp==")
+tpyne = fresh("pycmp!=")
+mini = 1 << 63
+maxi = mini - 1
+unit = tupone(10)
+zero = tupone(11)
+minusone = const(0 - 1)
+bzero = tuptwo(20, 0)
+bone = bfrom(1)
+zzero = tupone(14)
 
 pos = 1
-m_s: i64 = jval()
-m_n: i64 = 0
-m_r: i64 = jfirst[jget(m_s, "rewrites")]
+ms:i64 = jval()
+mnx:i64 = 0
+mr:i64 = jfirst[jget(ms, "rewrites")]
 fa = {}
 ta = {}
-while m_r != 0
-  m_st: i64 = jfirst[jget(m_r, "steps")]
-  while m_st != 0
-    m_f: i64 = jget(m_st, "from")
-    m_t: i64 = jget(m_st, "to")
-    fa[m_n] = sexpr(jo[m_f], jl[m_f])
-    ta[m_n] = sexpr(jo[m_t], jl[m_t])
-    m_n = m_n + 1
-    m_st = jnext[m_st]
-  m_r = jnext[m_r]
+while mr != 0
+    mst:i64 = jfirst[jget(mr, "steps")]
+    while mst != 0
+        mf:i64 = jget(mst, "from")
+        mt:i64 = jget(mst, "to")
+        fa[mnx] = sexpr(jo[mf], jl[mf])
+        ta[mnx] = sexpr(jo[mt], jl[mt])
+        mnx = mnx + 1
+        mst = jnext[mst]
+    mr = jnext[mr]
 
 # verdicts: E equal forms, D different forms, U a form outgrew the limit;
 # pairs 0 .. n-1 are the recorded steps, n .. 2n-1 pair step i's source
 # with step i+1's target
-m_e: i64 = 0
-m_d: i64 = 0
-m_u: i64 = 0
-m_i: i64 = 0
-while m_i < 2 * m_n
-  m_a: i64 = fa[m_i % m_n]
-  m_b: i64 = ta[m_i % m_n]
-  if m_i >= m_n
-    m_b = ta[(m_i + 1) % m_n]
-  m_ka: i64 = key(m_a)
-  m_kb: i64 = key(m_b)
-  if m_ka == 0 or m_kb == 0
-    m_u = m_u + 1
-    stdout:write("U")
-  else
-    if m_ka == m_kb
-      m_e = m_e + 1
-      stdout:write("E")
+me:i64 = 0
+md:i64 = 0
+mu:i64 = 0
+mixx:i64 = 0
+while mixx < 2 * mnx
+    ma:i64 = fa[mixx % mnx]
+    mb:i64 = ta[mixx % mnx]
+    if mixx >= mnx
+        mb = ta[(mixx + 1) % mnx]
+    mka:i64 = key(ma)
+    mkb:i64 = key(mb)
+    if mka == 0 or mkb == 0
+        mu = mu + 1
+        stdout:write("U")
     else
-      m_d = m_d + 1
-      stdout:write("D")
-  m_i = m_i + 1
+        if mka == mkb
+            me = me + 1
+            stdout:write("E")
+        else
+            md = md + 1
+            stdout:write("D")
+    mixx = mixx + 1
 stdout:write("\n")
-m_pairs: i64 = 2 * m_n
-print("pairs {m_pairs} equal {m_e} different {m_d} undecided {m_u} tuples {ntu} terms {nn}")
+mpairs:i64 = 2 * mnx
+print("pairs {mpairs} equal {me} different {md} undecided {mu} tuples {ntu} terms {nn}")
 0

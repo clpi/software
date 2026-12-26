@@ -30,188 +30,188 @@
 # ------------------------------------------------------------ run
 src = stdin:read()
 srclen = src:len()
-T_neg = fresh("neg")
-T_not = fresh("~")
-T_add = fresh("+")
-T_mul = fresh("*")
-T_and = fresh("&")
-T_or = fresh("|")
-T_xor = fresh("^")
-T_sub = fresh("-")
-T_shl = fresh("<<")
-T_shr = fresh(">>")
-T_div = fresh("//")
-T_mod = fresh("%")
-T_idx = fresh("idx")
-T_call = fresh("call")
-T_pycall = fresh("pycall")
-T_pyidx = fresh("pyidx")
-T_lit = fresh("#lit")
-T_orient = fresh("orient")
-T_term = fresh("term")
-T_pow2 = fresh("pow2")
-T_pos = fresh("pos")
-T_shift = fresh("shift")
-T_eqp = fresh("eqp")
-T_andzero = fresh("andzero")
-T_lowmask = fresh("lowmask")
-T_range = fresh("range")
-T_id = fresh("id")
-T_dec = fresh("dec")
-T_log2 = fresh("log2")
-T_pow2of = fresh("pow2of")
-T_inc = fresh("inc")
-T_tneg = T_neg
-T_tnot = fresh("not")
-T_w64 = fresh("w64")
-T_w32 = fresh("w32")
-T_tlow = T_lowmask
-T_litc = fresh("lit")
-T_pymod = fresh("py%")
-T_pydiv = fresh("py//")
-T_pyshr = fresh("py>>")
-T_pyite = fresh("pyite")
-T_cmp1 = fresh("pycmp<")
-T_cmp2 = fresh("pycmp<=")
-T_cmp3 = fresh("pycmp>")
-T_cmp4 = fresh("pycmp>=")
-T_cmp5 = fresh("pycmp==")
-T_cmp6 = fresh("pycmp!=")
+tneg = fresh("neg")
+tnot = fresh("~")
+tadd = fresh("+")
+tmul = fresh("*")
+tand = fresh("&")
+tor = fresh("|")
+txor = fresh("^")
+tsub = fresh("-")
+tshl = fresh("<<")
+tshr = fresh(">>")
+tdiv = fresh("//")
+tmod = fresh("%")
+tidxx = fresh("idx")
+tcall = fresh("call")
+tpycall = fresh("pycall")
+tpyidx = fresh("pyidx")
+tlit = fresh("#lit")
+torient = fresh("orient")
+tterm = fresh("term")
+tpowtwo = fresh("pow2")
+tpos = fresh("pos")
+tshift = fresh("shift")
+teqp = fresh("eqp")
+tandzero = fresh("andzero")
+tlowmask = fresh("lowmask")
+trange = fresh("range")
+tidx = fresh("id")
+tdec = fresh("dec")
+tlogtwo = fresh("log2")
+tpowtwoof = fresh("pow2of")
+tinc = fresh("inc")
+ttneg = tneg
+ttnot = fresh("not")
+twsixtyfour = fresh("w64")
+twthirtytwo = fresh("w32")
+ttlow = tlowmask
+tlitc = fresh("lit")
+tpymod = fresh("py%")
+tpydiv = fresh("py//")
+tpyshr = fresh("py>>")
+tpyite = fresh("pyite")
+tcmpone = fresh("pycmp<")
+tcmptwo = fresh("pycmp<=")
+tcmpthree = fresh("pycmp>")
+tcmpfour = fresh("pycmp>=")
+tcmpfive = fresh("pycmp==")
+tcmpsix = fresh("pycmp!=")
 
 pos = 1
-g_store: i64 = jval()
-g_comps: i64 = jval()
-g_ords: i64 = jval()
+gstore:i64 = jval()
+gcomps:i64 = jval()
+gords:i64 = jval()
 
-g_e: i64 = jfirst[jget(g_store, "entries")]
-while g_e != 0
-  if jtext(jget(g_e, "family")) == T_term
-    addrule(g_e)
-  g_e = jnext[g_e]
+gex:i64 = jfirst[jget(gstore, "entries")]
+while gex != 0
+    if jtext(jget(gex, "family")) == tterm
+        addrule(gex)
+    gex = jnext[gex]
 
-g_o: i64 = 0
-g_oj: i64 = jfirst[jget(g_ords, "orders")]
-while g_oj != 0
-  g_x: i64 = jfirst[g_oj]
-  while g_x != 0
-    addorder(g_o, ruleof[jtext(g_x)])
-    g_x = jnext[g_x]
-  g_o = g_o + 1
-  g_oj = jnext[g_oj]
+gox:i64 = 0
+goj:i64 = jfirst[jget(gords, "orders")]
+while goj != 0
+    gx:i64 = jfirst[goj]
+    while gx != 0
+        addorder(gox, ruleof[jtext(gx)])
+        gx = jnext[gx]
+    gox = gox + 1
+    goj = jnext[goj]
 
-g_idx: i64 = 0
-g_sc0: i64 = 0
-g_sbest: i64 = 0
-g_ssplit: i64 = 0
-g_lc0: i64 = 0
-g_lbest: i64 = 0
-g_lsplit: i64 = 0
-g_sdec: i64 = 0
-g_steps: i64 = 0
-g_orients: i64 = 0
-g_mismatch: i64 = 0
-g_c: i64 = jfirst[jget(g_comps, "components")]
-while g_c != 0
-  cepoch = cepoch + 1
-  g_dj: i64 = jget(g_c, "doms")
-  setdoms(g_dj, 1)
-  g_tj: i64 = jget(g_c, "term")
-  g_t: i64 = sexpr(jo[g_tj], jl[g_tj])
-  g_c0: i64 = costof(g_t)
-  nlg = 0
-  nlgp = 0
-  ddep = 0
-  g_x2: i64 = derive2(g_t)
-  g_bu: i64 = normbu(g_t, 0, 0)
-  g_same: i64 = 1
-  if g_bu != g_x2
-    g_same = 0
-    g_mismatch = g_mismatch + 1
-  g_line: str = "C {g_idx} {g_c0} "
-  g_cx: i64 = costof(g_x2)
-  g_line = g_line .. "{g_cx}"
-  g_cb: i64 = costof(g_bu)
-  g_line = g_line .. " {g_cb}"
-  g_min: i64 = g_cb
-  g_max: i64 = g_cb
-  g_k: i64 = 0
-  while g_k < 4
-    g_cf: i64 = costof(normbu(g_t, g_k, 1))
-    g_ct: i64 = costof(normtd(g_t, g_k))
-    g_line = g_line .. " {g_cf} {g_ct}"
-    if g_cf < g_min
-      g_min = g_cf
-    if g_ct < g_min
-      g_min = g_ct
-    if g_cf > g_max
-      g_max = g_cf
-    if g_ct > g_max
-      g_max = g_ct
-    g_k = g_k + 1
-  print(g_line .. " {g_same}")
-  g_best: i64 = g_cb
-  if g_c0 < g_best
-    g_best = g_c0
-  g_split: i64 = 0
-  if g_min != g_max
-    g_split = 1
-  if tval[jtext(jget(g_c, "sealed"))] == 1
-    g_sc0 = g_sc0 + g_c0
-    g_sbest = g_sbest + g_best
-    g_ssplit = g_ssplit + g_split
-    if g_cx < g_c0
-      g_sdec = g_sdec + 1
-      g_q: i64 = 0
-      while g_q < nlg
-        if lgr[g_q] == 0
-          g_orients = g_orients + 1
-        else
-          g_steps = g_steps + 1
-        g_q = g_q + 1
-  else
-    g_lc0 = g_lc0 + g_c0
-    g_lbest = g_lbest + g_best
-    g_lsplit = g_lsplit + g_split
-  g_dl: str = "D {g_idx} {nlg}"
-  g_q2: i64 = 0
-  while g_q2 < nlg
-    g_ps: str = ""
-    g_pi: i64 = 0
-    while g_pi < lgl[g_q2]
-      g_pv: i64 = lgp[lgo[g_q2] + g_pi]
-      if g_pi > 0
-        g_ps = g_ps .. ","
-      g_ps = g_ps .. "{g_pv}"
-      g_pi = g_pi + 1
-    g_sv: i64 = lgs[g_q2]
-    g_dl = g_dl .. " " .. g_ps .. ":" .. ruletext(lgr[g_q2]) .. ":{g_sv}"
-    g_q2 = g_q2 + 1
-  print(g_dl)
-  print("F {g_idx} " .. show(g_x2))
-  setdoms(g_dj, 0)
-  g_idx = g_idx + 1
-  g_c = jnext[g_c]
+gidx:i64 = 0
+gsczero:i64 = 0
+gsbest:i64 = 0
+gssplit:i64 = 0
+glczero:i64 = 0
+glbest:i64 = 0
+glsplit:i64 = 0
+gsdec:i64 = 0
+gsteps:i64 = 0
+gorients:i64 = 0
+gmismatch:i64 = 0
+gc:i64 = jfirst[jget(gcomps, "components")]
+while gc != 0
+    cepoch = cepoch + 1
+    gdj:i64 = jget(gc, "doms")
+    setdoms(gdj, 1)
+    gtj:i64 = jget(gc, "term")
+    gt:i64 = sexpr(jo[gtj], jl[gtj])
+    gczero:i64 = costof(gt)
+    nlg = 0
+    nlgp = 0
+    ddep = 0
+    gxtwo:i64 = derivetwo(gt)
+    gbu:i64 = normbu(gt, 0, 0)
+    gsame:i64 = 1
+    if gbu != gxtwo
+        gsame = 0
+        gmismatch = gmismatch + 1
+    gline:str = "C {gidx} {gczero} "
+    gcx:i64 = costof(gxtwo)
+    gline = gline .. "{gcx}"
+    gcb:i64 = costof(gbu)
+    gline = gline .. " {gcb}"
+    gmin:i64 = gcb
+    gmax:i64 = gcb
+    gkx:i64 = 0
+    while gkx < 4
+        gcf:i64 = costof(normbu(gt, gkx, 1))
+        gct:i64 = costof(normtd(gt, gkx))
+        gline = gline .. " {gcf} {gct}"
+        if gcf < gmin
+            gmin = gcf
+        if gct < gmin
+            gmin = gct
+        if gcf > gmax
+            gmax = gcf
+        if gct > gmax
+            gmax = gct
+        gkx = gkx + 1
+    print(gline .. " {gsame}")
+    gbest:i64 = gcb
+    if gczero < gbest
+        gbest = gczero
+    gsplit:i64 = 0
+    if gmin != gmax
+        gsplit = 1
+    if tval[jtext(jget(gc, "sealed"))] == 1
+        gsczero = gsczero + gczero
+        gsbest = gsbest + gbest
+        gssplit = gssplit + gsplit
+        if gcx < gczero
+            gsdec = gsdec + 1
+            gq:i64 = 0
+            while gq < nlg
+                if lgr[gq] == 0
+                    gorients = gorients + 1
+                else
+                    gsteps = gsteps + 1
+                gq = gq + 1
+    else
+        glczero = glczero + gczero
+        glbest = glbest + gbest
+        glsplit = glsplit + gsplit
+    gdl:str = "D {gidx} {nlg}"
+    gqtwo:i64 = 0
+    while gqtwo < nlg
+        gps:str = ""
+        gpi:i64 = 0
+        while gpi < lgl[gqtwo]
+            gpv:i64 = lgp[lgo[gqtwo] + gpi]
+            if gpi > 0
+                gps = gps .. ","
+            gps = gps .. "{gpv}"
+            gpi = gpi + 1
+        gsv:i64 = lgs[gqtwo]
+        gdl = gdl .. " " .. gps .. ":" .. ruletext(lgr[gqtwo]) .. ":{gsv}"
+        gqtwo = gqtwo + 1
+    print(gdl)
+    print("F {gidx} " .. show(gxtwo))
+    setdoms(gdj, 0)
+    gidx = gidx + 1
+    gc = jnext[gc]
 
 # range probes: {"ranges": [{"term": ..., "doms": {...}}, ...]} in the
 # third input, each printed as R index lo hi, or R index none
-g_rj: i64 = jget(g_ords, "ranges")
-g_ri: i64 = 0
-if g_rj != 0
-  g_rc: i64 = jfirst[g_rj]
-  while g_rc != 0
-    g_rdj: i64 = jget(g_rc, "doms")
-    setdoms(g_rdj, 1)
-    g_rtj: i64 = jget(g_rc, "term")
-    zr2(sexpr(jo[g_rtj], jl[g_rtj]))
-    if zk == 0 or bfits(zl) == 0 or bfits(zh) == 0
-      print("R {g_ri} none")
-    else
-      g_rlo: i64 = btoi(zl)
-      g_rhi: i64 = btoi(zh)
-      print("R {g_ri} {g_rlo} {g_rhi}")
-    setdoms(g_rdj, 0)
-    g_ri = g_ri + 1
-    g_rc = jnext[g_rc]
+grj:i64 = jget(gords, "ranges")
+gri:i64 = 0
+if grj != 0
+    grc:i64 = jfirst[grj]
+    while grc != 0
+        grdj:i64 = jget(grc, "doms")
+        setdoms(grdj, 1)
+        grtj:i64 = jget(grc, "term")
+        zrtwo(sexpr(jo[grtj], jl[grtj]))
+        if zk == 0 or bfits(zl) == 0 or bfits(zh) == 0
+            print("R {gri} none")
+        else
+            grlo:i64 = btoi(zl)
+            grhi:i64 = btoi(zh)
+            print("R {gri} {grlo} {grhi}")
+        setdoms(grdj, 0)
+        gri = gri + 1
+        grc = jnext[grc]
 
-print("T components {g_idx} sealed_cycles_before {g_sc0} sealed_cycles_bu_best {g_sbest} sealed_order_dependent {g_ssplit} sealed_rewritten {g_sdec} sealed_steps {g_steps} sealed_orient_steps {g_orients} learning_cycles_before {g_lc0} learning_cycles_bu_best {g_lbest} learning_order_dependent {g_lsplit} derive_vs_bu_mismatch {g_mismatch} range_premises_checked {rangeused} rules {nr} nodes {nn}")
+print("T components {gidx} sealed_cycles_before {gsczero} sealed_cycles_bu_best {gsbest} sealed_order_dependent {gssplit} sealed_rewritten {gsdec} sealed_steps {gsteps} sealed_orient_steps {gorients} learning_cycles_before {glczero} learning_cycles_bu_best {glbest} learning_order_dependent {glsplit} derive_vs_bu_mismatch {gmismatch} range_premises_checked {rangeused} rules {nr} nodes {nn}")
 0
