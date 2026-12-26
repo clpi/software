@@ -64,7 +64,9 @@ INT64_MAX is unsigned, the usual conversions spread it, comparisons,
 division and right shifts follow it), so `#if -1 < 1U` is false as in
 gcc. The C fuzz now writes `#if` and `#elif` conditions over these;
 against the merged evaluator only 134 of 200 files came out identical,
-now all 200 do on each seed, and the corpus is unchanged.
+now all 200 do on each seed (seed 20261225: 65,377 tokens, 866
+functions, 788 components; seed 7: 70,307, 879 and 890; seed 99: 72,835,
+912 and 889), and the corpus is unchanged.
 
 `clear/pyfront_main.id` meets the SPEC census as a new file must (zero
 indent, tab, name, gap and `@`); like the other 13 CLEAR files it still

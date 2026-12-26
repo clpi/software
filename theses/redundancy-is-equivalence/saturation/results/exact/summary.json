@@ -1618,7 +1618,7 @@
   {
    "gate": "CLEAR: Idol's exact normal form never disagrees with exact/nf.py where both decide, and says equal where only it decides only on pairs proved another way",
    "pass": true,
-   "detail": "23932 pairs, 23835 same verdict, 0 conflicts; Idol alone decides 97 (14 equal), Python alone 0; 0.27 s against 0.35 s"
+   "detail": "23932 pairs, 23835 same verdict, 0 conflicts; Idol alone decides 97 (14 equal), Python alone 0; 0.29 s against 0.39 s"
   },
   {
    "gate": "CLEAR: Idol's normal form agrees with exact/nf.py on random pairs near the 64-bit edge (moduli up to 2^63 - 1)",
@@ -1628,7 +1628,7 @@
   {
    "gate": "CLEAR: Idol proves every store rule with its own normal form and CDCL solver, no z3",
    "pass": true,
-   "detail": "460/460 rules in 7.07 s (rules 460 skipped 0 proved 460 nf_symbolic 9 sat_symbolic 84 cases 97304 sat_cases 58334 refuted 0 capped 6 sat_calls 58418 gates 693 terms 379654 tuples 1028484)"
+   "detail": "460/460 rules in 7.8 s (rules 460 skipped 0 proved 460 nf_symbolic 9 sat_symbolic 84 cases 97304 sat_cases 58334 refuted 0 capped 6 sat_calls 58418 gates 693 terms 379654 tuples 1028484)"
   },
   {
    "gate": "CLEAR: Idol's rule prover proves no mutant z3 refutes, and refutes none z3 proves",
@@ -1638,7 +1638,7 @@
   {
    "gate": "CLEAR: Idol rewrites every component as exact/store.py does, derivation for derivation, under all nine strategies, and reproduces the recorded sealed rewrites and totals",
    "pass": true,
-   "detail": "1795 components (796 sealed): 0 differing; sealed cycles 6529 -> 4471, 73 rewrites, 1357 steps; 11905 range probes, 0 differing; 4.3 s against 433.76 s"
+   "detail": "1795 components (796 sealed): 0 differing; sealed cycles 6529 -> 4471, 73 rewrites, 1357 steps; 11905 range probes, 0 differing; 5.0 s against 537.05 s"
   },
   {
    "gate": "CLEAR: Idol's learner makes learn()'s tries one for one, and learns every round-0 rule the store recorded",
@@ -1648,27 +1648,32 @@
   {
    "gate": "CLEAR: Idol's completion finds the recorded overlaps, probes, diverging probes and steps exactly, learns every rule completion recorded, and leaves the recorded divergence with the completed store",
    "pass": true,
-   "detail": "2979 overlaps, 1603 probes, 1226 diverging, 1335 steps (recorded 2979/1603/1226/1335); 324/324 recorded rules learned, 1 more; diverging after 746 (recorded 746); 83.9 s against 777.9 s"
+   "detail": "2979 overlaps, 1603 probes, 1226 diverging, 1335 steps (recorded 2979/1603/1226/1335); 324/324 recorded rules learned, 1 more; diverging after 746 (recorded 746); 105.0 s against 777.9 s"
   },
   {
    "gate": "CLEAR: Idol's residual search finds exact/synth.py's candidate (or none) for every subterm and every candidate synth.json recorded; Idol's prover proves none exact() refutes and refutes none it proves; Idol's rewriting gives every recorded rewrite",
    "pass": true,
-   "detail": "2952 subterms, 0 differing; 998 libraries, 1765 candidates (all 1765 recorded ones equal) in 347.1 s over 11 passes; Idol proves 1721 (137 on every value), refutes 9, leaves 35 (20000 conflicts a call) in 295.7 s; 602/602 recorded rewrites identical; whole components: 589 proved by Idol's prover, all 606 certificates replay, 606 kept (synth.py kept 602), cycles 23517 -> 17457"
+   "detail": "2952 subterms, 0 differing; 998 libraries, 1765 candidates (all 1765 recorded ones equal) in 386.1 s over 11 passes; Idol proves 1721 (137 on every value), refutes 9, leaves 35 (20000 conflicts a call) in 323.4 s; 602/602 recorded rewrites identical; whole components: 589 proved by Idol's prover, all 606 certificates replay, 606 kept (synth.py kept 602), cycles 23517 -> 17457"
   },
   {
    "gate": "CLEAR: Idol's front end reads every Idol definition as exact/units.py does, and every fuzzed one",
    "pass": true,
-   "detail": "384 files, 1134/1134 definitions identical (Idol 0.22 s); fuzz seed 20261225: 1187/1187 identical"
+   "detail": "384 files, 1134/1134 definitions identical (Idol 0.25 s); fuzz seed 20261225: 1187/1187 identical"
   },
   {
    "gate": "CLEAR: Idol's front end runs every Idol definition as exact/units.py does (inlining, loops, unrolling, schedules, qualified calls, the table pass, read inputs), and every fuzzed file; the Idol half of comps.json is its output",
    "pass": true,
-   "detail": "1228/1228 components identical, tables 8 generators 2 reads 5, 1175/1175 comps.json rows (Idol 0.75 s, Python 1.14 s); fuzz seed 20261225: 6014/6014 identical over 300 files, tables 139 generators 128 reads 268"
+   "detail": "1228/1228 components identical, tables 8 generators 2 reads 5, 1175/1175 comps.json rows (Idol 0.85 s, Python 1.25 s); fuzz seed 20261225: 6014/6014 identical over 300 files, tables 139 generators 128 reads 268"
   },
   {
    "gate": "CLEAR: Idol's C front end preprocesses, parses, lowers and runs every C file as exact/units.py does (gcc -E's tokens, pycparser's trees, CF's statements, every component with its domains, the C constant tables), and every fuzzed file; all of comps.json is Idol's output from source",
    "pass": true,
-   "detail": "184 files: 192956 tokens, 4547 top-level trees, 1028/1028 functions lowered identically, 1853/1853 components (625 C) identical; 1795/1795 comps.json rows (620 C); fuzz seed 20261225: 702/702 components over 200 files, 72919 tokens, 719 functions"
+   "detail": "184 files: 192956 tokens, 4547 top-level trees, 1028/1028 functions lowered identically, 1853/1853 components (625 C) identical; 1795/1795 comps.json rows (620 C); fuzz seed 20261225: 788/788 components over 200 files, 65377 tokens, 866 functions"
+  },
+  {
+   "gate": "CLEAR: Idol's Python front end tokenizes and parses every Python file as CPython does (ast.dump character for character) and runs it as exact/units.py's collect_python does (pyir, helpers, loops, unrolling, qualified calls, integer folding), and every fuzzed file",
+   "pass": true,
+   "detail": "290 files: 230606 tokens, 290 trees, 1031/1031 functions, 182/182 components; fuzz 200 files: 121193 tokens, 200 trees, 767 functions, 870/870 components"
   },
   {
    "gate": "rewrites: every cheaper form comes from a proven class",
