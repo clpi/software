@@ -44,6 +44,12 @@ ufilex:i64 = 0
 ulang:i64 = 1
 ulangname:str = "idol"
 uhinl:i64 = 1
+# a helper's loop ids start with uinlname (Python's helpers are py); the
+# comparisons from upyclo to upychi (Python's, when it runs) are ones
+# mk_ite turns an xor select into a mask for, as it does ne, eq, lt, le
+uinlname:str = "inl"
+upyclo:i64 = 0
+upychi:i64 = 0
 
 unittexts:i64 = ()
     ximp = vfresh("<impure>")
@@ -386,9 +392,12 @@ uhascall:i64 = (n:i64)
     hcc[n] = r + 1
     r
 
+# ------------------------------------------------------------ fold
 # a term with no free names is the number it evaluates to; a call stays
 # a call even with constant arguments (ev's value for it is one
-# interpretation of an uninterpreted function, not the function's value)
+# interpretation of an uninterpreted function, not the function's value).
+# clear/pyfront_main.id cuts this block for its own fold, which for a
+# Python unit evaluates as sem.evz does, over the integers
 ufold:i64 = (t:i64)
     if nk[t] == 0 or uhasnames(t) == 1 or uhascall(t) == 1
         return t
@@ -396,6 +405,7 @@ ufold:i64 = (t:i64)
     if evb == 1
         return t
     unum(v)
+# ------------------------------------------------------------ end fold
 
 # ------------------------------------------------------------ name sets
 # names(t): the texts gathered, each once, into nmb[0..nmn)
@@ -714,7 +724,7 @@ umkite:i64 = (c:i64, a:i64, b:i64)
         return a
     if nk[c] > 0
         op:i64 = nop[c]
-        if op == tne or op == teq or op == tltx or op == tle or op == xult
+        if op == tne or op == teq or op == tltx or op == tle or op == xult or (op >= upyclo and op <= upychi)
             if nk[a] == 2 and nop[a] == txor and (kid(a, 0) == b or kid(a, 1) == b)
                 k:i64 = kid(a, 0)
                 if kid(a, 0) == b
@@ -962,7 +972,7 @@ umerge:i64 = (env:i64, v:i64, eone:i64, etwo:i64, cc:i64, citwo:i64)
 uuid:i64 = (lang:i64, n:i64)
     ln:str = ulangname
     if lang == 2
-        ln = "inl"
+        ln = uinlname
     vfresh(ln .. "{uloopid}_{n}")
 
 usitetwo:i64 = (site:i64, suffix:str)

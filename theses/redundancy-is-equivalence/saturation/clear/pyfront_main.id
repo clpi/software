@@ -1,0 +1,3562 @@
+# ---------------------------------------------------------------- pyfront
+# The Python front end in Idol: CPython 3.13's tokenizer and parser for the
+# source exact/units.py's collect_python reads (ast.parse), ast.dump of a
+# function (the crc32 that names a qualified call), units.pyir, and
+# collect_python on idolunits_main.id's executor. Joined after
+# clear/replay.id's library, idolfront_main.id's parser and
+# idolunits_main.id's executor (each cut at its driver).
+#
+# A Python node is a hash-consed term: its class name, then one kid per
+# field in ast's field order (a few classes keep an extra kid the dump
+# leaves out). A field that is None is the atom None, an empty list the
+# atom [], a list a <list> node, an identifier the atom of its text, an
+# int field the atom of its digits, a Constant's value the atom of its
+# repr, and ctx and operators atoms such as Load() and Add().
+
+# ------------------------------------------------------------ tokens
+# kinds: 1 name, 2 number, 3 string, 4 operator, 5 newline, 6 indent,
+# 7 dedent, 8 end; per token its kind, its span [pyo, pyo + pyl) of src,
+# and the text of a name, number or operator
+pyk = {}
+pyo = {}
+pyl = {}
+pyt = {}
+npy:i64 = 0
+# the indentation stack and the bracket depth
+pind = {}
+npind:i64 = 0
+pdepth:i64 = 0
+# what the tokenizer met that it does not model (must stay 0)
+pyerr:i64 = 0
+# the end of the span being tokenized
+pye:i64 = 0
+
+pytok:i64 = (k:i64, o:i64, l:i64)
+    pyk[npy] = k
+    pyo[npy] = o
+    pyl[npy] = l
+    pyt[npy] = 0
+    if k == 1 or k == 2 or k == 4
+        pyt[npy] = text(o, l)
+    npy = npy + 1
+    0
+
+pyidstart:i64 = (c:i64)
+    if (c >= 97 and c <= 122) or (c >= 65 and c <= 90) or c == 95 or c >= 128
+        return 1
+    0
+
+pyidchar:i64 = (c:i64)
+    if pyidstart(c) == 1 or (c >= 48 and c <= 57)
+        return 1
+    0
+
+pydigit:i64 = (c:i64)
+    if c >= 48 and c <= 57
+        return 1
+    0
+
+pyquote:i64 = (c:i64)
+    if c == 34 or c == 39
+        return 1
+    0
+
+# the byte at i, 0 past the span
+pyb:i64 = (i:i64)
+    if i >= pye
+        return 0
+    tbyte(i)
+
+# a string prefix of n letters at i (r, b, u, f in any case, at most two)
+pyprefix:i64 = (i:i64, n:i64)
+    if n > 2
+        return 0
+    k:i64 = 0
+    while k < n
+        c:i64 = pyb(i + k)
+        if c != 114 and c != 82 and c != 98 and c != 66 and c != 117 and c != 85 and c != 102 and c != 70
+            return 0
+        k = k + 1
+    1
+
+# the end of the string literal whose prefix starts at i
+pyscanstr:i64 = (i:i64)
+    p:i64 = i
+    isf:i64 = 0
+    while pyquote(pyb(p)) == 0
+        if pyb(p) == 102 or pyb(p) == 70
+            isf = 1
+        p = p + 1
+    q:i64 = pyb(p)
+    tri:i64 = 0
+    if pyb(p + 1) == q and pyb(p + 2) == q
+        tri = 1
+        p = p + 3
+    else
+        p = p + 1
+    while p < pye
+        c:i64 = pyb(p)
+        if c == 92
+            p = p + 2
+        else
+            if c == q and (tri == 0 or (pyb(p + 1) == q and pyb(p + 2) == q))
+                if tri == 1
+                    return p + 3
+                return p + 1
+            if isf == 1 and c == 123
+                if pyb(p + 1) == 123
+                    p = p + 2
+                else
+                    p = pyscanfield(p + 1)
+            else
+                p = p + 1
+    pyerr = pyerr + 1
+    p
+
+# an f-string replacement field from just after its {: returns just
+# after its }
+pyscanfield:i64 = (i:i64)
+    p:i64 = i
+    d:i64 = 0
+    while p < pye
+        c:i64 = pyb(p)
+        if pyquote(c) == 1
+            p = pyscanstr(p)
+        else
+            if pyidstart(c) == 1
+                s:i64 = p
+                while pyidchar(pyb(p)) == 1
+                    p = p + 1
+                if pyquote(pyb(p)) == 1 and pyprefix(s, p - s) == 1
+                    p = pyscanstr(s)
+            else
+                if c == 40 or c == 91 or c == 123
+                    d = d + 1
+                    p = p + 1
+                else
+                    if c == 41 or c == 93 or (c == 125 and d > 0)
+                        d = d - 1
+                        p = p + 1
+                    else
+                        if c == 125
+                            return p + 1
+                        if c == 58 and d == 0 and pyb(p + 1) != 61
+                            return pyscanspec(p + 1)
+                        if c == 33 and d == 0 and pyb(p + 1) != 61
+                            p = p + 2
+                        else
+                            p = p + 1
+    pyerr = pyerr + 1
+    p
+
+# a format spec: literal text and nested fields, until the field's }
+pyscanspec:i64 = (i:i64)
+    p:i64 = i
+    while p < pye
+        c:i64 = pyb(p)
+        if c == 123
+            p = pyscanfield(p + 1)
+        else
+            if c == 125
+                return p + 1
+            p = p + 1
+    pyerr = pyerr + 1
+    p
+
+# the end of the number at i
+pyscannum:i64 = (i:i64)
+    p:i64 = i
+    c:i64 = pyb(p)
+    n:i64 = pyb(p + 1)
+    if c == 48 and (n == 120 or n == 88 or n == 111 or n == 79 or n == 98 or n == 66)
+        p = p + 2
+        while pyidchar(pyb(p)) == 1
+            p = p + 1
+        return p
+    while pydigit(pyb(p)) == 1 or pyb(p) == 95
+        p = p + 1
+    if pyb(p) == 46
+        p = p + 1
+        while pydigit(pyb(p)) == 1 or pyb(p) == 95
+            p = p + 1
+    c = pyb(p)
+    if c == 101 or c == 69
+        n = pyb(p + 1)
+        if pydigit(n) == 1 or ((n == 43 or n == 45) and pydigit(pyb(p + 2)) == 1)
+            p = p + 2
+            while pydigit(pyb(p)) == 1 or pyb(p) == 95
+                p = p + 1
+    if pyb(p) == 106 or pyb(p) == 74
+        p = p + 1
+    p
+
+# the operator at i: its length (0 when none)
+pyop:i64 = (i:i64)
+    a:i64 = pyb(i)
+    b:i64 = pyb(i + 1)
+    c:i64 = pyb(i + 2)
+    if c == 61 and ((a == 42 and b == 42) or (a == 47 and b == 47) or (a == 62 and b == 62) or (a == 60 and b == 60))
+        return 3
+    if a == 46 and b == 46 and c == 46
+        return 3
+    if b == 61 and (a == 43 or a == 45 or a == 42 or a == 47 or a == 37 or a == 38 or a == 124 or a == 94 or a == 60 or a == 62 or a == 61 or a == 33 or a == 64 or a == 58)
+        return 2
+    if (a == 42 and b == 42) or (a == 47 and b == 47) or (a == 62 and b == 62) or (a == 60 and b == 60) or (a == 45 and b == 62)
+        return 2
+    if a == 40 or a == 41 or a == 91 or a == 93 or a == 123 or a == 125 or a == 44 or a == 58 or a == 59 or a == 46 or a == 64 or a == 61
+        return 1
+    if a == 43 or a == 45 or a == 42 or a == 47 or a == 37 or a == 38 or a == 124 or a == 94 or a == 126 or a == 60 or a == 62 or a == 33
+        return 1
+    0
+
+# the tokens of src[s, e); inexpr 1 for an expression inside an f-string
+# (newlines ignored, no indentation)
+pytokenize:i64 = (s:i64, e:i64, inexpr:i64)
+    pye = e
+    npind = 1
+    pind[0] = 0
+    pdepth = inexpr
+    atbol:i64 = 1 - inexpr
+    i:i64 = s
+    going:i64 = 1
+    while i < e and going == 1
+        if atbol == 1 and pdepth == 0
+            col:i64 = 0
+            j:i64 = i
+            while j < e and (pyb(j) == 32 or pyb(j) == 9 or pyb(j) == 12)
+                if pyb(j) == 32
+                    col = col + 1
+                if pyb(j) == 9
+                    col = (col // 8 + 1) * 8
+                if pyb(j) == 12
+                    col = 0
+                j = j + 1
+            if j >= e
+                i = j
+                going = 0
+            else
+                c:i64 = pyb(j)
+                if c == 35
+                    while j < e and pyb(j) != 10
+                        j = j + 1
+                    i = j + 1
+                else
+                    if c == 10
+                        i = j + 1
+                    else
+                        if c == 92 and pyb(j + 1) == 10
+                            i = j + 2
+                        else
+                            if col > pind[npind - 1]
+                                pind[npind] = col
+                                npind = npind + 1
+                                pytok(6, i, j - i)
+                            while col < pind[npind - 1]
+                                npind = npind - 1
+                                pytok(7, j, 0)
+                            if col != pind[npind - 1]
+                                pyerr = pyerr + 1
+                            atbol = 0
+                            i = j
+        else
+            ctwo:i64 = pyb(i)
+            if ctwo == 32 or ctwo == 9 or ctwo == 12
+                i = i + 1
+            else
+                if ctwo == 35
+                    while i < e and pyb(i) != 10
+                        i = i + 1
+                else
+                    if ctwo == 92 and pyb(i + 1) == 10
+                        i = i + 2
+                    else
+                        if ctwo == 10
+                            if pdepth == 0
+                                pytok(5, i, 1)
+                                atbol = 1
+                            i = i + 1
+                        else
+                            i = pytokone(i)
+    if inexpr == 0
+        if npy > 0 and pyk[npy - 1] != 5 and pyk[npy - 1] != 7 and pyk[npy - 1] != 6
+            pytok(5, e, 0)
+        while npind > 1
+            npind = npind - 1
+            pytok(7, e, 0)
+    pytok(8, e, 0)
+    0
+
+# one name, number, string or operator token at i: returns its end
+pytokone:i64 = (i:i64)
+    c:i64 = pyb(i)
+    if pyidstart(c) == 1
+        p:i64 = i
+        while pyidchar(pyb(p)) == 1
+            p = p + 1
+        if pyquote(pyb(p)) == 1 and pyprefix(i, p - i) == 1
+            q:i64 = pyscanstr(i)
+            pytok(3, i, q - i)
+            return q
+        pytok(1, i, p - i)
+        return p
+    if pydigit(c) == 1 or (c == 46 and pydigit(pyb(i + 1)) == 1)
+        qtwo:i64 = pyscannum(i)
+        pytok(2, i, qtwo - i)
+        return qtwo
+    if pyquote(c) == 1
+        qthree:i64 = pyscanstr(i)
+        pytok(3, i, qthree - i)
+        return qthree
+    l:i64 = pyop(i)
+    if l == 0
+        pyerr = pyerr + 1
+        return i + 1
+    if c == 40 or c == 91 or c == 123
+        pdepth = pdepth + 1
+    if c == 41 or c == 93 or c == 125
+        pdepth = pdepth - 1
+    pytok(4, i, l)
+    i + l
+
+# ------------------------------------------------------------ nodes
+# non-printable code points at or past 128 (str.isprintable, Unicode
+# 15.1, Python 3.13), as start,length-1 pairs in hex: generated with
+# Python's unicodedata, read once into pnpa/pnpb
+pnptable:str = "80,20;ad,0;378,1;380,3;38b,0;38d,0;3a2,0;530,0;557,1;58b,1;590,0;5c8,7;5eb,3;5f5,10;61c,0;6dd,0;70e,1;74b,1;7b2,d;7fb,1;82e,1;83f,0;85c,1;85f,0;86b,4;88f,8;8e2,0;984,0;98d,1;991,1;9a9,0;9b1,0;9b3,2;9ba,1;9c5,1;9c9,1;9cf,7;9d8,3;9de,0;9e4,1;9ff,1;a04,0;a0b,3;a11,1;a29,0;a31,0;a34,0;a37,0;a3a,1;a3d,0;a43,3;a49,1;a4e,2;a52,6;a5d,0;a5f,6;a77,9;a84,0;a8e,0;a92,0;aa9,0;ab1,0;ab4,0;aba,1;ac6,0;aca,0;ace,1;ad1,e;ae4,1;af2,6;b00,0;b04,0;b0d,1;b11,1;b29,0;b31,0;b34,0;b3a,1;b45,1;b49,1;b4e,6;b58,3;b5e,0;b64,1;b78,9;b84,0;b8b,2;b91,0;b96,2;b9b,0;b9d,0;ba0,2;ba5,2;bab,2;bba,3;bc3,2;bc9,0;bce,1;bd1,5;bd8,d;bfb,4;c0d,0;c11,0;c29,0;c3a,1;c45,0;c49,0;c4e,6;c57,0;c5b,1;c5e,1;c64,1;c70,6;c8d,0;c91,0;ca9,0;cb4,0;cba,1;cc5,0;cc9,0;cce,6;cd7,5;cdf,0;ce4,1;cf0,0;cf4,b;d0d,0;d11,0;d45,0;d49,0;d50,3;d64,1;d80,0;d84,0;d97,2;db2,0;dbc,0;dbe,1;dc7,2;dcb,3;dd5,0;dd7,0;de0,5;df0,1;df5,b;e3b,3;e5c,24;e83,0;e85,0;e8b,0;ea4,0;ea6,0;ebe,1;ec5,0;ec7,0;ecf,0;eda,1;ee0,1f;f48,0;f6d,3;f98,0;fbd,0;fcd,0;fdb,24;10c6,0;10c8,4;10ce,1;1249,0;124e,1;1257,0;1259,0;125e,1;1289,0;128e,1;12b1,0;12b6,1;12bf,0;12c1,0;12c6,1;12d7,0;1311,0;1316,1;135b,1;137d,2;139a,5;13f6,1;13fe,1;1680,0;169d,2;16f9,6;1716,8;1737,8;1754,b;176d,0;1771,0;1774,b;17de,1;17ea,5;17fa,5;180e,0;181a,5;1879,6;18ab,4;18f6,9;191f,0;192c,3;193c,3;1941,2;196e,1;1975,a;19ac,3;19ca,5;19db,2;1a1c,1;1a5f,0;1a7d,1;1a8a,5;1a9a,5;1aae,1;1acf,30;1b4d,2;1b7f,0;1bf4,7;1c38,2;1c4a,2;1c89,6;1cbb,1;1cc8,7;1cfb,4;1f16,1;1f1e,1;1f46,1;1f4e,1;1f58,0;1f5a,0;1f5c,0;1f5e,0;1f7e,1;1fb5,0;1fc5,0;1fd4,1;1fdc,0;1ff0,1;1ff5,0;1fff,10;2028,7;205f,10;2072,1;208f,0;209d,2;20c1,e;20f1,e;218c,3;2427,18;244b,14;2b74,1;2b96,0;2cf4,4;2d26,0;2d28,4;2d2e,1;2d68,6;2d71,d;2d97,8;2da7,0;2daf,0;2db7,0;2dbf,0;2dc7,0;2dcf,0;2dd7,0;2ddf,0;2e5e,21;2e9a,0;2ef4,b;2fd6,19;3000,0;3040,0;3097,1;3100,4;3130,0;318f,0;31e4,a;321f,0;a48d,2;a4c7,8;a62c,13;a6f8,7;a7cb,4;a7d2,0;a7d4,0;a7da,17;a82d,2;a83a,5;a878,7;a8c6,7;a8da,5;a954,a;a97d,2;a9ce,0;a9da,3;a9ff,0;aa37,8;aa4e,1;aa5a,1;aac3,17;aaf7,9;ab07,1;ab0f,1;ab17,8;ab27,0;ab2f,0;ab6c,3;abee,1;abfa,5;d7a4,b;d7c7,3;d7fc,2103;fa6e,1;fada,25;fb07,b;fb18,4;fb37,0;fb3d,0;fb3f,0;fb42,0;fb45,0;fbc3,f;fd90,1;fdc8,6;fdd0,1f;fe1a,5;fe53,0;fe67,0;fe6c,3;fe75,0;fefd,3;ffbf,2;ffc8,1;ffd0,1;ffd8,1;ffdd,2;ffe7,0;ffef,c;fffe,1;1000c,0;10027,0;1003b,0;1003e,0;1004e,1;1005e,21;100fb,4;10103,3;10134,2;1018f,0;1019d,2;101a1,2e;101fe,81;1029d,2;102d1,e;102fc,3;10324,8;1034b,4;1037b,4;1039e,0;103c4,3;103d6,29;1049e,1;104aa,5;104d4,3;104fc,3;10528,7;10564,a;1057b,0;1058b,0;10593,0;10596,0;105a2,0;105b2,0;105ba,0;105bd,42;10737,8;10756,9;10768,17;10786,0;107b1,0;107bb,44;10806,1;10809,0;10836,0;10839,2;1083d,1;10856,0;1089f,7;108b0,2f;108f3,0;108f6,4;1091c,2;1093a,4;10940,3f;109b8,3;109d0,1;10a04,0;10a07,4;10a14,0;10a18,0;10a36,1;10a3b,3;10a49,6;10a59,6;10aa0,1f;10ae7,3;10af7,8;10b36,2;10b56,1;10b73,4;10b92,6;10b9d,b;10bb0,4f;10c49,36;10cb3,c;10cf3,6;10d28,7;10d3a,125;10e7f,0;10eaa,0;10eae,1;10eb2,4a;10f28,7;10f5a,15;10f8a,25;10fcc,13;10ff7,8;1104e,3;11076,8;110bd,0;110c3,c;110e9,6;110fa,5;11135,0;11148,7;11177,8;111e0,0;111f5,a;11212,0;11242,3d;11287,0;11289,0;1128e,0;1129e,0;112aa,5;112eb,4;112fa,5;11304,0;1130d,1;11311,1;11329,0;11331,0;11334,0;1133a,0;11345,1;11349,1;1134e,1;11351,5;11358,4;11364,1;1136d,2;11375,8a;1145c,0;11462,1d;114c8,7;114da,a5;115b6,1;115de,21;11645,a;1165a,5;1166d,12;116ba,5;116ca,35;1171b,1;1172c,3;11747,b8;1183c,63;118f3,b;11907,1;1190a,1;11914,0;11917,0;11936,0;11939,1;11947,8;1195a,45;119a8,1;119d8,1;119e5,1a;11a48,7;11aa3,c;11af9,6;11b0a,f5;11c09,0;11c37,0;11c46,9;11c6d,2;11c90,1;11ca8,0;11cb7,48;11d07,0;11d0a,0;11d37,2;11d3b,0;11d3e,0;11d48,7;11d5a,5;11d66,0;11d69,0;11d8f,0;11d92,0;11d99,6;11daa,135;11ef9,6;11f11,0;11f3b,2;11f5a,55;11fb1,e;11ff2,c;1239a,65;1246f,0;12475,a;12544,a4b;12ff3,c;13430,f;13456,fa9;14647,21b8;16a39,6;16a5f,0;16a6a,3;16abf,0;16aca,5;16aee,1;16af6,9;16b46,9;16b5a,0;16b62,0;16b78,4;16b90,2af;16e9b,64;16f4b,3;16f88,6;16fa0,3f;16fe5,a;16ff2,d;187f8,7;18cd6,29;18d09,22e6;1aff4,0;1affc,0;1afff,0;1b123,e;1b133,1c;1b153,1;1b156,d;1b168,7;1b2fc,903;1bc6b,4;1bc7d,2;1bc89,6;1bc9a,1;1bca0,125f;1cf2e,1;1cf47,8;1cfc4,3b;1d0f6,9;1d127,1;1d173,7;1d1eb,14;1d246,79;1d2d4,b;1d2f4,b;1d357,8;1d379,86;1d455,0;1d49d,0;1d4a0,1;1d4a3,1;1d4a7,1;1d4ad,0;1d4ba,0;1d4bc,0;1d4c4,0;1d506,0;1d50b,1;1d515,0;1d51d,0;1d53a,0;1d53f,0;1d545,0;1d547,2;1d551,0;1d6a6,1;1d7cc,1;1da8c,e;1daa0,0;1dab0,44f;1df1f,5;1df2b,d4;1e007,0;1e019,1;1e022,0;1e025,0;1e02b,4;1e06e,20;1e090,6f;1e12d,2;1e13e,1;1e14a,3;1e150,13f;1e2af,10;1e2fa,4;1e300,1cf;1e4fa,2e5;1e7e7,0;1e7ec,0;1e7ef,0;1e7ff,0;1e8c5,1;1e8d7,28;1e94c,3;1e95a,3;1e960,310;1ecb5,4b;1ed3e,c1;1ee04,0;1ee20,0;1ee23,0;1ee25,1;1ee28,0;1ee33,0;1ee38,0;1ee3a,0;1ee3c,5;1ee43,3;1ee48,0;1ee4a,0;1ee4c,0;1ee50,0;1ee53,0;1ee55,1;1ee58,0;1ee5a,0;1ee5c,0;1ee5e,0;1ee60,0;1ee63,0;1ee65,1;1ee6b,0;1ee73,0;1ee78,0;1ee7d,0;1ee7f,0;1ee8a,0;1ee9c,4;1eea4,0;1eeaa,0;1eebc,33;1eef2,10d;1f02c,3;1f094,b;1f0af,1;1f0c0,0;1f0d0,0;1f0f6,9;1f1ae,37;1f203,c;1f23c,3;1f249,6;1f252,d;1f266,99;1f6d8,3;1f6ed,2;1f6fd,2;1f777,3;1f7da,5;1f7ec,3;1f7f1,e;1f80c,3;1f848,7;1f85a,5;1f888,7;1f8ae,1;1f8b2,4d;1fa54,b;1fa6e,1;1fa7d,2;1fa89,6;1fabe,0;1fac6,7;1fadc,3;1fae9,6;1faf9,6;1fb93,0;1fbcb,24;1fbfa,405;2a6e0,1f;2b73a,5;2b81e,1;2cea2,d;2ebe1,e;2ee5e,9a1;2fa1e,5e1;3134b,4;323b0,add4f;e01f0,2fe0f;"
+pnpa = {}
+pnpb = {}
+npnp:i64 = 0
+
+pnpread:i64 = ()
+    i:i64 = 1
+    n:i64 = pnptable:len()
+    a:i64 = 0
+    v:i64 = 0
+    while i <= n
+        c:i64 = pnptable:byte(i)
+        if c == 44
+            a = v
+            v = 0
+        else
+            if c == 59
+                pnpa[npnp] = a
+                pnpb[npnp] = a + v
+                npnp = npnp + 1
+                v = 0
+            else
+                d:i64 = c - 48
+                if c >= 97
+                    d = c - 87
+                v = v * 16 + d
+        i = i + 1
+    0
+
+# whether code point c is printable (str.isprintable)
+pprintable:i64 = (c:i64)
+    if c < 32 or c == 127
+        return 0
+    if c < 128
+        return 1
+    lw:i64 = 0
+    hi:i64 = npnp - 1
+    while lw <= hi
+        mid:i64 = (lw + hi) // 2
+        if c < pnpa[mid]
+            hi = mid - 1
+        else
+            if c > pnpb[mid]
+                lw = mid + 1
+            else
+                return 0
+    1
+
+# texts and atoms the parser builds with
+pnone:i64 = 0
+pempty:i64 = 0
+plistop:i64 = 0
+pload:i64 = 0
+pstore:i64 = 0
+pdel:i64 = 0
+# class field specs: per class, its field count pfc, and from pfb its
+# field names pfn and kinds pfk (110 n node, 108 l list, 115 s string,
+# 76 L strings, 105 i int, 99 c always shown)
+pfc = {}
+pfb = {}
+pfn = {}
+pfk = {}
+npf:i64 = 0
+
+pdef:i64 = (cls:str, spec:str)
+    c:i64 = vfresh(cls)
+    pfb[c] = npf
+    i:i64 = 1
+    n:i64 = spec:len()
+    st:i64 = 1
+    while i <= n + 1
+        if i == n + 1 or spec:byte(i) == 44
+            pfn[npf] = vfresh(spec:sub(st, i - 3))
+            pfk[npf] = spec:byte(i - 1)
+            npf = npf + 1
+            st = i + 1
+        i = i + 1
+    pfc[c] = npf - pfb[c]
+    0
+
+pytexts:i64 = ()
+    pnpread()
+    pnone = atom(vfresh("None"))
+    pempty = atom(vfresh("[]"))
+    plistop = vfresh("<list>")
+    pload = atom(vfresh("Load()"))
+    pstore = atom(vfresh("Store()"))
+    pdel = atom(vfresh("Del()"))
+    pdef("Module", "body:l,type_ignores:l")
+    pdef("FunctionDef", "name:s,args:n,body:l,decorator_list:l,returns:n,type_comment:s,type_params:l")
+    pdef("AsyncFunctionDef", "name:s,args:n,body:l,decorator_list:l,returns:n,type_comment:s,type_params:l")
+    pdef("ClassDef", "name:s,bases:l,keywords:l,body:l,decorator_list:l,type_params:l")
+    pdef("Return", "value:n")
+    pdef("Delete", "targets:l")
+    pdef("Assign", "targets:l,value:n,type_comment:s")
+    pdef("AugAssign", "target:n,op:n,value:n")
+    pdef("AnnAssign", "target:n,annotation:n,value:n,simple:i")
+    pdef("For", "target:n,iter:n,body:l,orelse:l,type_comment:s")
+    pdef("AsyncFor", "target:n,iter:n,body:l,orelse:l,type_comment:s")
+    pdef("While", "test:n,body:l,orelse:l")
+    pdef("If", "test:n,body:l,orelse:l")
+    pdef("With", "items:l,body:l,type_comment:s")
+    pdef("AsyncWith", "items:l,body:l,type_comment:s")
+    pdef("Raise", "exc:n,cause:n")
+    pdef("Try", "body:l,handlers:l,orelse:l,finalbody:l")
+    pdef("TryStar", "body:l,handlers:l,orelse:l,finalbody:l")
+    pdef("Assert", "test:n,msg:n")
+    pdef("Import", "names:l")
+    pdef("ImportFrom", "module:s,names:l,level:i")
+    pdef("Global", "names:L")
+    pdef("Nonlocal", "names:L")
+    pdef("Expr", "value:n")
+    pdef("BoolOp", "op:n,values:l")
+    pdef("NamedExpr", "target:n,value:n")
+    pdef("BinOp", "left:n,op:n,right:n")
+    pdef("UnaryOp", "op:n,operand:n")
+    pdef("Lambda", "args:n,body:n")
+    pdef("IfExp", "test:n,body:n,orelse:n")
+    pdef("Dict", "keys:l,values:l")
+    pdef("Set", "elts:l")
+    pdef("ListComp", "elt:n,generators:l")
+    pdef("SetComp", "elt:n,generators:l")
+    pdef("DictComp", "key:n,value:n,generators:l")
+    pdef("GeneratorExp", "elt:n,generators:l")
+    pdef("Await", "value:n")
+    pdef("Yield", "value:n")
+    pdef("YieldFrom", "value:n")
+    pdef("Compare", "left:n,ops:l,comparators:l")
+    pdef("Call", "func:n,args:l,keywords:l")
+    pdef("FormattedValue", "value:n,conversion:i,format_spec:n")
+    pdef("JoinedStr", "values:l")
+    pdef("Constant", "value:c,kind:s")
+    pdef("Attribute", "value:n,attr:s,ctx:n")
+    pdef("Subscript", "value:n,slice:n,ctx:n")
+    pdef("Starred", "value:n,ctx:n")
+    pdef("Name", "id:s,ctx:n")
+    pdef("List", "elts:l,ctx:n")
+    pdef("Tuple", "elts:l,ctx:n")
+    pdef("Slice", "lower:n,upper:n,step:n")
+    pdef("comprehension", "target:n,iter:n,ifs:l,is_async:i")
+    pdef("ExceptHandler", "type:n,name:s,body:l")
+    pdef("arguments", "posonlyargs:l,args:l,vararg:n,kwonlyargs:l,kw_defaults:l,kwarg:n,defaults:l")
+    pdef("arg", "arg:s,annotation:n,type_comment:s")
+    pdef("keyword", "arg:s,value:n")
+    pdef("alias", "name:s,asname:s")
+    pdef("withitem", "context_expr:n,optional_vars:n")
+    0
+
+# a node of class cls from the stack at b (the stack is cut back)
+pn:i64 = (cls:str, b:i64)
+    r:i64 = mk(vfresh(cls), b, sp - b)
+    sp = b
+    r
+
+# a list from the stack at b
+plist:i64 = (b:i64)
+    if sp == b
+        return pempty
+    r:i64 = mk(plistop, b, sp - b)
+    sp = b
+    r
+
+pat:i64 = (s:str)
+    atom(vfresh(s))
+
+# ------------------------------------------------------------ dump
+# ast.dump, written to stdout (pdmode 0) or into pdb (pdmode 2)
+pdmode:i64 = 0
+pdb = {}
+npdb:i64 = 0
+
+pdw:i64 = (s:str)
+    if pdmode == 2
+        i:i64 = 1
+        while i <= s:len()
+            pdb[npdb] = s:byte(i)
+            npdb = npdb + 1
+            i = i + 1
+    else
+        stdout:write(s)
+    0
+
+pdwt:i64 = (t:i64)
+    if pdmode == 2
+        i:i64 = 0
+        while i < tlen[t]
+            pdb[npdb] = tbyte(tofs[t] + i)
+            npdb = npdb + 1
+            i = i + 1
+    else
+        stdout:write(tstr(t))
+    0
+
+pdump:i64 = (n:i64)
+    if nk[n] == 0
+        pdwt(nop[n])
+        return 0
+    if nop[n] == plistop
+        pdw("[")
+        j:i64 = 0
+        while j < nk[n]
+            if j > 0
+                pdw(", ")
+            pdump(kid(n, j))
+            j = j + 1
+        pdw("]")
+        return 0
+    c:i64 = nop[n]
+    pdwt(c)
+    pdw("(")
+    first:i64 = 1
+    f:i64 = 0
+    while f < pfc[c]
+        x:i64 = kid(n, f)
+        k:i64 = pfk[pfb[c] + f]
+        shown:i64 = 1
+        if (k == 110 or k == 115) and x == pnone
+            shown = 0
+        if (k == 108 or k == 76) and x == pempty
+            shown = 0
+        if shown == 1
+            if first == 0
+                pdw(", ")
+            first = 0
+            pdwt(pfn[pfb[c] + f])
+            pdw("=")
+            if k == 115
+                pdw("'")
+                pdwt(nop[x])
+                pdw("'")
+            else
+                if k == 76
+                    pdw("[")
+                    jtwo:i64 = 0
+                    while jtwo < nk[x]
+                        if jtwo > 0
+                            pdw(", ")
+                        pdw("'")
+                        pdwt(nop[kid(x, jtwo)])
+                        pdw("'")
+                        jtwo = jtwo + 1
+                    pdw("]")
+                else
+                    pdump(x)
+        f = f + 1
+    pdw(")")
+    0
+
+# ------------------------------------------------------------ numbers
+# the decimal text of a big integer (non-negative)
+pbigdec:str = (b:i64)
+    if bsg[b] == 0
+        return "0"
+    out:str = ""
+    x:i64 = b
+    bil:i64 = bz(1000000000)
+    while bsg[x] != 0
+        q:i64 = bfdiv(x, bil)
+        r:i64 = bsub(x, bmul(q, bil))
+        rv:i64 = blimb(r, 0) + blimb(r, 1) * 1073741824
+        x = q
+        if bsg[x] != 0
+            d:str = "{rv}"
+            while d:len() < 9
+                d = "0" .. d
+            out = d .. out
+        else
+            out = "{rv}" .. out
+    out
+
+# a big integer as an i64 (small ones only)
+pbigsmall:i64 = (b:i64)
+    v:i64 = blimb(b, 0) + blimb(b, 1) * 1073741824 + blimb(b, 2) * 1152921504606846976
+    if bsg[b] < 0
+        return 0 - v
+    v
+
+# the integer literal span [o, o + l): its value as a big integer
+pintlit:i64 = (o:i64, l:i64)
+    base:i64 = 10
+    i:i64 = o
+    if l > 1 and tbyte(o) == 48
+        c:i64 = tbyte(o + 1)
+        if c == 120 or c == 88
+            base = 16
+            i = o + 2
+        if c == 111 or c == 79
+            base = 8
+            i = o + 2
+        if c == 98 or c == 66
+            base = 2
+            i = o + 2
+    r:i64 = bz(0)
+    bb:i64 = bz(base)
+    while i < o + l
+        d:i64 = tbyte(i)
+        if d != 95
+            x:i64 = d - 48
+            if d >= 97
+                x = d - 87
+            else
+                if d >= 65
+                    x = d - 55
+            r = badd(bmul(r, bb), bz(x))
+        i = i + 1
+    r
+
+# floats: a decimal value num/den rounded to a double m * 2^e2 (m in
+# [2^52, 2^53), or below 2^52 at 2^-1074 for a subnormal), into pfm (big)
+# and pfe
+pfm:i64 = 0
+pfe:i64 = 0
+
+pfround:i64 = (num:i64, den:i64)
+    etwo:i64 = bbits(num) - bbits(den) - 53
+    going:i64 = 1
+    q:i64 = 0
+    r:i64 = 0
+    dv:i64 = 0
+    lw:i64 = bpowtwo(52)
+    hi:i64 = bpowtwo(53)
+    while going == 1
+        nntwo:i64 = num
+        dd:i64 = den
+        if etwo >= 0
+            dd = bmul(den, bpowtwo(etwo))
+        else
+            nntwo = bmul(num, bpowtwo(0 - etwo))
+        q = bfdiv(nntwo, dd)
+        r = bsub(nntwo, bmul(q, dd))
+        dv = dd
+        if bcmp(q, lw) < 0
+            etwo = etwo - 1
+        else
+            if bcmp(q, hi) >= 0
+                etwo = etwo + 1
+            else
+                going = 0
+    # below the least normal exponent: a subnormal, q < 2^52 at 2^-1074
+    if etwo < -1074
+        etwo = -1074
+        nnthree:i64 = bmul(num, bpowtwo(1074))
+        q = bfdiv(nnthree, den)
+        r = bsub(nnthree, bmul(q, den))
+        dv = den
+    two:i64 = bmul(r, bz(2))
+    c:i64 = bcmp(two, dv)
+    if c > 0 or (c == 0 and (blimb(q, 0) & 1) == 1)
+        q = badd(q, bz(1))
+        if bcmp(q, hi) >= 0
+            q = lw
+            etwo = etwo + 1
+    pfm = q
+    pfe = etwo
+    # past the largest double: inf (pfe 2000)
+    if etwo > 971
+        pfe = 2000
+    0
+
+# 10^k
+pten:i64 = (k:i64)
+    r:i64 = bz(1)
+    t:i64 = bz(10)
+    i:i64 = 0
+    while i < k
+        r = bmul(r, t)
+        i = i + 1
+    r
+
+# digits d times 10^x as a double, into pfm/pfe
+pfdec:i64 = (d:i64, x:i64)
+    if x >= 0
+        return pfround(bmul(d, pten(x)), bz(1))
+    pfround(d, pten(0 - x))
+
+# whether num / den >= 10^k
+ptenge:i64 = (num:i64, den:i64, k:i64)
+    if k >= 0
+        if bcmp(num, bmul(den, pten(k))) >= 0
+            return 1
+        return 0
+    if bcmp(bmul(num, pten(0 - k)), den) >= 0
+        return 1
+    0
+
+# repr of the double m * 2^e2 (Python's shortest round trip)
+pfrepr:str = (m:i64, etwo:i64)
+    if etwo == 2000
+        return "inf"
+    if bsg[m] == 0
+        return "0.0"
+    num:i64 = m
+    den:i64 = bz(1)
+    if etwo >= 0
+        num = bmul(m, bpowtwo(etwo))
+    else
+        den = bpowtwo(0 - etwo)
+    # k: the decimal exponent of the leading digit
+    k:i64 = 0
+    while ptenge(num, den, k + 1) == 1
+        k = k + 1
+    while ptenge(num, den, k) == 0
+        k = k - 1
+    p:i64 = 1
+    ds:str = ""
+    found:i64 = 0
+    while p <= 17 and found == 0
+        s:i64 = p - 1 - k
+        nnthree:i64 = num
+        dd:i64 = den
+        if s >= 0
+            nnthree = bmul(num, pten(s))
+        else
+            dd = bmul(den, pten(0 - s))
+        q:i64 = bfdiv(nnthree, dd)
+        r:i64 = bsub(nnthree, bmul(q, dd))
+        two:i64 = bmul(r, bz(2))
+        c:i64 = bcmp(two, dd)
+        if c > 0 or (c == 0 and (blimb(q, 0) & 1) == 1)
+            q = badd(q, bz(1))
+        kk:i64 = k
+        if bcmp(q, pten(p)) >= 0
+            q = bfdiv(q, bz(10))
+            kk = k + 1
+        pfdec(q, kk - p + 1)
+        if bcmp(pfm, m) == 0 and pfe == etwo
+            found = 1
+            ds = pbigdec(q)
+            k = kk
+        p = p + 1
+    while ds:len() > 1 and ds:byte(ds:len()) == 48
+        ds = ds:sub(1, ds:len() - 1)
+    n:i64 = ds:len()
+    if k >= -4 and k < 16
+        if k >= n - 1
+            z:str = ds
+            i:i64 = n - 1
+            while i < k
+                z = z .. "0"
+                i = i + 1
+            return z .. ".0"
+        if k >= 0
+            return ds:sub(1, k + 1) .. "." .. ds:sub(k + 2, n)
+        ztwo:str = "0."
+        j:i64 = -1
+        while j > k
+            ztwo = ztwo .. "0"
+            j = j - 1
+        return ztwo .. ds
+    rtwo:str = ds:sub(1, 1)
+    if n > 1
+        rtwo = rtwo .. "." .. ds:sub(2, n)
+    if k < 0
+        ex:i64 = 0 - k
+        if ex < 10
+            return rtwo .. "e-0{ex}"
+        return rtwo .. "e-{ex}"
+    if k < 10
+        return rtwo .. "e+0{k}"
+    rtwo .. "e+{k}"
+
+# the number token t: its Constant value's repr into pnv, its type into
+# pnty (1 int, 2 float, 3 complex) and an int's value as a big in pnbig
+pnv:str = ""
+pnty:i64 = 0
+pnbig:i64 = 0
+
+pnumber:i64 = (o:i64, l:i64)
+    last:i64 = tbyte(o + l - 1)
+    isj:i64 = 0
+    lj:i64 = l
+    if last == 106 or last == 74
+        isj = 1
+        lj = l - 1
+    isfl:i64 = 0
+    hexa:i64 = 0
+    if lj > 1 and tbyte(o) == 48
+        c:i64 = tbyte(o + 1)
+        if c == 120 or c == 88 or c == 111 or c == 79 or c == 98 or c == 66
+            hexa = 1
+    i:i64 = o
+    while i < o + lj
+        ctwo:i64 = tbyte(i)
+        if hexa == 0 and (ctwo == 46 or ctwo == 101 or ctwo == 69)
+            isfl = 1
+        i = i + 1
+    if isfl == 0 and isj == 0
+        pnty = 1
+        pnbig = pintlit(o, lj)
+        pnv = pbigdec(pnbig)
+        return 0
+    # mantissa digits and decimal exponent
+    d:i64 = bz(0)
+    ten:i64 = bz(10)
+    x:i64 = 0
+    frac:i64 = 0
+    j:i64 = o
+    while j < o + lj and tbyte(j) != 101 and tbyte(j) != 69
+        cthree:i64 = tbyte(j)
+        if cthree == 46
+            frac = 1
+        else
+            if cthree != 95
+                d = badd(bmul(d, ten), bz(cthree - 48))
+                if frac == 1
+                    x = x - 1
+        j = j + 1
+    if j < o + lj
+        j = j + 1
+        sg:i64 = 1
+        if tbyte(j) == 45
+            sg = -1
+            j = j + 1
+        else
+            if tbyte(j) == 43
+                j = j + 1
+        ev:i64 = 0
+        while j < o + lj
+            if tbyte(j) != 95
+                ev = ev * 10 + tbyte(j) - 48
+            j = j + 1
+        x = x + sg * ev
+    s:str = "0.0"
+    if bsg[d] != 0
+        pfdec(d, x)
+        s = pfrepr(pfm, pfe)
+    if isj == 0
+        pnty = 2
+        pnv = s
+        return 0
+    pnty = 3
+    if s:len() > 2 and s:sub(s:len() - 1, s:len()) == ".0"
+        s = s:sub(1, s:len() - 2)
+    pnv = s .. "j"
+    0
+
+# ------------------------------------------------------------ strings
+# the value being built, as code points (or bytes), and its repr
+psv = {}
+npsv:i64 = 0
+pvst:i64 = 0
+
+pvbegin:i64 = ()
+    pvst = vlen
+    0
+
+pvbyte:i64 = (b:i64)
+    vbytes[vlen] = b
+    vlen = vlen + 1
+    0
+
+pvstr:i64 = (s:str)
+    i:i64 = 1
+    while i <= s:len()
+        pvbyte(s:byte(i))
+        i = i + 1
+    0
+
+pvutf:i64 = (c:i64)
+    if c < 128
+        return pvbyte(c)
+    if c < 2048
+        pvbyte(192 + (c >> 6))
+        return pvbyte(128 + (c & 63))
+    if c < 65536
+        pvbyte(224 + (c >> 12))
+        pvbyte(128 + ((c >> 6) & 63))
+        return pvbyte(128 + (c & 63))
+    pvbyte(240 + (c >> 18))
+    pvbyte(128 + ((c >> 12) & 63))
+    pvbyte(128 + ((c >> 6) & 63))
+    pvbyte(128 + (c & 63))
+
+phexdig:i64 = (v:i64)
+    if v < 10
+        return 48 + v
+    87 + v
+
+pvhex:i64 = (c:i64, n:i64)
+    k:i64 = n - 1
+    while k >= 0
+        pvbyte(phexdig((c >> (4 * k)) & 15))
+        k = k - 1
+    0
+
+# the text the bytes since pvbegin make (dropped again if already known)
+pvend:i64 = ()
+    t:i64 = text(vbase + pvst, vlen - pvst)
+    if tofs[t] != vbase + pvst
+        vlen = pvst
+    t
+
+# repr of psv[b, npsv) as str (isbytes 0) or bytes
+psrepr:i64 = (b:i64, isbytes:i64)
+    sq:i64 = 0
+    dq:i64 = 0
+    i:i64 = b
+    while i < npsv
+        if psv[i] == 39
+            sq = 1
+        if psv[i] == 34
+            dq = 1
+        i = i + 1
+    q:i64 = 39
+    if sq == 1 and dq == 0
+        q = 34
+    pvbegin()
+    if isbytes == 1
+        pvbyte(98)
+    pvbyte(q)
+    i = b
+    while i < npsv
+        c:i64 = psv[i]
+        if c == q or c == 92
+            pvbyte(92)
+            pvbyte(c)
+        else
+            if c == 9
+                pvstr("\\t")
+            else
+                if c == 10
+                    pvstr("\\n")
+                else
+                    if c == 13
+                        pvstr("\\r")
+                    else
+                        if c < 32 or c == 127 or (isbytes == 1 and c > 127)
+                            pvstr("\\x")
+                            pvhex(c, 2)
+                        else
+                            if c < 128 or pprintable(c) == 1
+                                pvutf(c)
+                            else
+                                if c < 256
+                                    pvstr("\\x")
+                                    pvhex(c, 2)
+                                else
+                                    if c < 65536
+                                        pvstr("\\u")
+                                        pvhex(c, 4)
+                                    else
+                                        pvstr("\\U")
+                                        pvhex(c, 8)
+        i = i + 1
+    pvbyte(q)
+    pvend()
+
+# the code point at source offset i, its length in pcl
+pcl:i64 = 1
+
+pcode:i64 = (i:i64)
+    c:i64 = tbyte(i)
+    if c < 128
+        pcl = 1
+        return c
+    if c < 224
+        pcl = 2
+        return ((c & 31) << 6) | (tbyte(i + 1) & 63)
+    if c < 240
+        pcl = 3
+        return ((c & 15) << 12) | ((tbyte(i + 1) & 63) << 6) | (tbyte(i + 2) & 63)
+    pcl = 4
+    ((c & 7) << 18) | ((tbyte(i + 1) & 63) << 12) | ((tbyte(i + 2) & 63) << 6) | (tbyte(i + 3) & 63)
+
+phexval:i64 = (c:i64)
+    if c >= 48 and c <= 57
+        return c - 48
+    if c >= 97 and c <= 102
+        return c - 87
+    if c >= 65 and c <= 70
+        return c - 55
+    -1
+
+# literal text src[i, e) decoded into psv: raw or with escapes; in an
+# f-string ({{ and }} are one brace) the text stops at a lone {
+psdecode:i64 = (i:i64, e:i64, raw:i64, isbytes:i64, isf:i64)
+    p:i64 = i
+    while p < e
+        c:i64 = tbyte(p)
+        if isf == 1 and (c == 123 or c == 125)
+            if p + 1 < e and tbyte(p + 1) == c
+                psv[npsv] = c
+                npsv = npsv + 1
+                p = p + 2
+            else
+                return p
+        else
+            if c == 92 and raw == 0 and p + 1 < e
+                n:i64 = tbyte(p + 1)
+                p = p + 2
+                esc:i64 = -1
+                if n == 10
+                    esc = -2
+                if n == 92 or n == 39 or n == 34
+                    esc = n
+                if n == 97
+                    esc = 7
+                if n == 98
+                    esc = 8
+                if n == 102
+                    esc = 12
+                if n == 110
+                    esc = 10
+                if n == 114
+                    esc = 13
+                if n == 116
+                    esc = 9
+                if n == 118
+                    esc = 11
+                if n >= 48 and n <= 55
+                    v:i64 = n - 48
+                    k:i64 = 0
+                    while k < 2 and p < e and tbyte(p) >= 48 and tbyte(p) <= 55
+                        v = v * 8 + tbyte(p) - 48
+                        p = p + 1
+                        k = k + 1
+                    esc = v
+                if n == 120 or ((n == 117 or n == 85) and isbytes == 0)
+                    w:i64 = 2
+                    if n == 117
+                        w = 4
+                    if n == 85
+                        w = 8
+                    vtwo:i64 = 0
+                    ktwo:i64 = 0
+                    while ktwo < w
+                        vtwo = vtwo * 16 + phexval(tbyte(p))
+                        p = p + 1
+                        ktwo = ktwo + 1
+                    esc = vtwo
+                if n == 78 and isbytes == 0
+                    pyerr = pyerr + 1
+                if esc >= 0
+                    psv[npsv] = esc
+                    npsv = npsv + 1
+                if esc == -1
+                    psv[npsv] = 92
+                    npsv = npsv + 1
+                    p = p - 1
+            else
+                if isbytes == 1
+                    psv[npsv] = c
+                    npsv = npsv + 1
+                    p = p + 1
+                else
+                    cp:i64 = pcode(p)
+                    psv[npsv] = cp
+                    npsv = npsv + 1
+                    p = p + pcl
+    p
+
+# ------------------------------------------------------------ parser
+# a recursive descent over the tokens from pp, building ast's nodes
+pp:i64 = 0
+
+ptk:i64 = (s:str)
+    if (pyk[pp] == 1 or pyk[pp] == 4) and pyt[pp] == vfresh(s)
+        return 1
+    0
+
+ptkat:i64 = (k:i64, s:str)
+    if (pyk[k] == 1 or pyk[k] == 4) and pyt[k] == vfresh(s)
+        return 1
+    0
+
+# the one-byte operator token c at pp (braces cannot be spelled as text)
+ptkb:i64 = (c:i64)
+    ptkbat(pp, c)
+
+ptkbat:i64 = (k:i64, c:i64)
+    if pyk[k] == 4 and pyl[k] == 1 and tbyte(pyo[k]) == c
+        return 1
+    0
+
+pexpectb:i64 = (c:i64)
+    if ptkb(c) == 0
+        pyerr = pyerr + 1
+    pp = pp + 1
+    0
+
+pnext:i64 = ()
+    pp = pp + 1
+    0
+
+pexpect:i64 = (s:str)
+    if ptk(s) == 1
+        pp = pp + 1
+    else
+        pyerr = pyerr + 1
+        pp = pp + 1
+    0
+
+# a reserved word (never a name)
+pkeyword:i64 = (t:i64)
+    s:str = tstr(t)
+    if s == "if" or s == "else" or s == "elif" or s == "while" or s == "for" or s == "in" or s == "not" or s == "and" or s == "or" or s == "is" or s == "lambda" or s == "def" or s == "class" or s == "return" or s == "yield" or s == "from" or s == "import" or s == "as" or s == "pass" or s == "break" or s == "continue" or s == "raise" or s == "global" or s == "nonlocal" or s == "del" or s == "assert" or s == "try" or s == "except" or s == "finally" or s == "with" or s == "async" or s == "await" or s == "None" or s == "True" or s == "False"
+        return 1
+    0
+
+pname:i64 = (t:i64, ctx:i64)
+    b:i64 = sp
+    push(atom(t))
+    push(ctx)
+    pn("Name", b)
+
+pconst:i64 = (v:i64, kind:i64, ty:str)
+    b:i64 = sp
+    push(atom(v))
+    push(kind)
+    push(pat(ty))
+    pn("Constant", b)
+
+# ctx set on a target (Store or Del), through tuples, lists and stars
+psetctx:i64 = (n:i64, ctx:i64)
+    if nk[n] == 0
+        return n
+    c:str = tstr(nop[n])
+    b:i64 = sp
+    if c == "Name"
+        push(kid(n, 0))
+        push(ctx)
+        return pn("Name", b)
+    if c == "Attribute"
+        push(kid(n, 0))
+        push(kid(n, 1))
+        push(ctx)
+        return pn("Attribute", b)
+    if c == "Subscript"
+        push(kid(n, 0))
+        push(kid(n, 1))
+        push(ctx)
+        return pn("Subscript", b)
+    if c == "Starred"
+        push(psetctx(kid(n, 0), ctx))
+        push(ctx)
+        return pn("Starred", b)
+    if c == "Tuple" or c == "List"
+        l:i64 = kid(n, 0)
+        lb:i64 = sp
+        if l != pempty
+            j:i64 = 0
+            while j < nk[l]
+                push(psetctx(kid(l, j), ctx))
+                j = j + 1
+        lst:i64 = plist(lb)
+        push(lst)
+        push(ctx)
+        return pn(c, b)
+    n
+
+# a second stack for call arguments and the like (keywords beside args)
+pq = {}
+npq:i64 = 0
+
+pqlist:i64 = (b:i64)
+    sb:i64 = sp
+    i:i64 = b
+    while i < npq
+        push(pq[i])
+        i = i + 1
+    npq = b
+    plist(sb)
+
+# ---- expressions
+pbinop:i64 = (l:i64, op:str, r:i64)
+    b:i64 = sp
+    push(l)
+    push(pat(op))
+    push(r)
+    pn("BinOp", b)
+
+ptest:i64 = ()
+    if ptk("lambda") == 1
+        return plambda()
+    x:i64 = por()
+    if ptk("if") == 1
+        pnext()
+        c:i64 = por()
+        pexpect("else")
+        e:i64 = ptest()
+        b:i64 = sp
+        push(c)
+        push(x)
+        push(e)
+        return pn("IfExp", b)
+    x
+
+# a test, or name := test
+pnamed:i64 = ()
+    if pyk[pp] == 1 and ptkat(pp + 1, ":=") == 1
+        t:i64 = pname(pyt[pp], pstore)
+        pp = pp + 2
+        v:i64 = ptest()
+        b:i64 = sp
+        push(t)
+        push(v)
+        return pn("NamedExpr", b)
+    ptest()
+
+por:i64 = ()
+    x:i64 = pand()
+    if ptk("or") == 0
+        return x
+    b:i64 = sp
+    push(pat("Or()"))
+    lb:i64 = sp
+    push(x)
+    while ptk("or") == 1
+        pnext()
+        push(pand())
+    l:i64 = plist(lb)
+    push(l)
+    pn("BoolOp", b)
+
+pand:i64 = ()
+    x:i64 = pnot()
+    if ptk("and") == 0
+        return x
+    b:i64 = sp
+    push(pat("And()"))
+    lb:i64 = sp
+    push(x)
+    while ptk("and") == 1
+        pnext()
+        push(pnot())
+    l:i64 = plist(lb)
+    push(l)
+    pn("BoolOp", b)
+
+pnot:i64 = ()
+    if ptk("not") == 1
+        pnext()
+        x:i64 = pnot()
+        b:i64 = sp
+        push(pat("Not()"))
+        push(x)
+        return pn("UnaryOp", b)
+    pcompare()
+
+# the comparison operator at pp (its atom), advancing; 0 when none
+pcmpop:i64 = ()
+    if ptk("<") == 1
+        pnext()
+        return pat("Lt()")
+    if ptk(">") == 1
+        pnext()
+        return pat("Gt()")
+    if ptk("==") == 1
+        pnext()
+        return pat("Eq()")
+    if ptk(">=") == 1
+        pnext()
+        return pat("GtE()")
+    if ptk("<=") == 1
+        pnext()
+        return pat("LtE()")
+    if ptk("!=") == 1
+        pnext()
+        return pat("NotEq()")
+    if ptk("in") == 1
+        pnext()
+        return pat("In()")
+    if ptk("not") == 1 and ptkat(pp + 1, "in") == 1
+        pp = pp + 2
+        return pat("NotIn()")
+    if ptk("is") == 1
+        if ptkat(pp + 1, "not") == 1
+            pp = pp + 2
+            return pat("IsNot()")
+        pnext()
+        return pat("Is()")
+    0
+
+pcompare:i64 = ()
+    x:i64 = pbitor()
+    op:i64 = pcmpop()
+    if op == 0
+        return x
+    b:i64 = sp
+    push(x)
+    ob:i64 = npq
+    cb:i64 = sp
+    while op != 0
+        pq[npq] = op
+        npq = npq + 1
+        push(pbitor())
+        op = pcmpop()
+    cl:i64 = plist(cb)
+    ol:i64 = pqlist(ob)
+    push(ol)
+    push(cl)
+    pn("Compare", b)
+
+pbitor:i64 = ()
+    x:i64 = pbitxor()
+    while ptk("|") == 1
+        pnext()
+        x = pbinop(x, "BitOr()", pbitxor())
+    x
+
+pbitxor:i64 = ()
+    x:i64 = pbitand()
+    while ptk("^") == 1
+        pnext()
+        x = pbinop(x, "BitXor()", pbitand())
+    x
+
+pbitand:i64 = ()
+    x:i64 = pshift()
+    while ptk("&") == 1
+        pnext()
+        x = pbinop(x, "BitAnd()", pshift())
+    x
+
+pshift:i64 = ()
+    x:i64 = parith()
+    going:i64 = 1
+    while going == 1
+        if ptk("<<") == 1
+            pnext()
+            x = pbinop(x, "LShift()", parith())
+        else
+            if ptk(">>") == 1
+                pnext()
+                x = pbinop(x, "RShift()", parith())
+            else
+                going = 0
+    x
+
+parith:i64 = ()
+    x:i64 = pterm()
+    going:i64 = 1
+    while going == 1
+        if ptk("+") == 1
+            pnext()
+            x = pbinop(x, "Add()", pterm())
+        else
+            if ptk("-") == 1
+                pnext()
+                x = pbinop(x, "Sub()", pterm())
+            else
+                going = 0
+    x
+
+pterm:i64 = ()
+    x:i64 = pfactor()
+    going:i64 = 1
+    while going == 1
+        op:str = ""
+        if ptk("*") == 1
+            op = "Mult()"
+        if ptk("/") == 1
+            op = "Div()"
+        if ptk("//") == 1
+            op = "FloorDiv()"
+        if ptk("%") == 1
+            op = "Mod()"
+        if ptk("@") == 1
+            op = "MatMult()"
+        if op == ""
+            going = 0
+        else
+            pnext()
+            x = pbinop(x, op, pfactor())
+    x
+
+pfactor:i64 = ()
+    op:str = ""
+    if ptk("+") == 1
+        op = "UAdd()"
+    if ptk("-") == 1
+        op = "USub()"
+    if ptk("~") == 1
+        op = "Invert()"
+    if op != ""
+        pnext()
+        x:i64 = pfactor()
+        b:i64 = sp
+        push(pat(op))
+        push(x)
+        return pn("UnaryOp", b)
+    ppower()
+
+ppower:i64 = ()
+    x:i64 = 0
+    if ptk("await") == 1
+        pnext()
+        v:i64 = pprimary()
+        b:i64 = sp
+        push(v)
+        x = pn("Await", b)
+    else
+        x = pprimary()
+    if ptk("**") == 1
+        pnext()
+        return pbinop(x, "Pow()", pfactor())
+    x
+
+pprimary:i64 = ()
+    x:i64 = patom()
+    going:i64 = 1
+    while going == 1
+        if ptk(".") == 1
+            pnext()
+            b:i64 = sp
+            push(x)
+            push(atom(pyt[pp]))
+            pnext()
+            push(pload)
+            x = pn("Attribute", b)
+        else
+            if ptk("(") == 1
+                x = pcall(x)
+            else
+                if ptk("[") == 1
+                    pnext()
+                    s:i64 = pslices()
+                    pexpect("]")
+                    btwo:i64 = sp
+                    push(x)
+                    push(s)
+                    push(pload)
+                    x = pn("Subscript", btwo)
+                else
+                    going = 0
+    x
+
+# f(args): positional and starred into args, name=value and **x into
+# keywords; a lone generator expression is the one argument
+pcall:i64 = (f:i64)
+    pnext()
+    ab:i64 = sp
+    kb:i64 = npq
+    while ptk(")") == 0 and pyk[pp] != 8
+        if ptk("*") == 1
+            pnext()
+            v:i64 = ptest()
+            b:i64 = sp
+            push(v)
+            push(pload)
+            st:i64 = pn("Starred", b)
+            push(st)
+        else
+            if ptk("**") == 1
+                pnext()
+                vtwo:i64 = ptest()
+                btwo:i64 = sp
+                push(pnone)
+                push(vtwo)
+                pq[npq] = pn("keyword", btwo)
+                npq = npq + 1
+            else
+                if pyk[pp] == 1 and ptkat(pp + 1, "=") == 1
+                    nm:i64 = pyt[pp]
+                    pp = pp + 2
+                    vthree:i64 = ptest()
+                    bthree:i64 = sp
+                    push(atom(nm))
+                    push(vthree)
+                    pq[npq] = pn("keyword", bthree)
+                    npq = npq + 1
+                else
+                    x:i64 = pnamed()
+                    if ptk("for") == 1 or (ptk("async") == 1 and ptkat(pp + 1, "for") == 1)
+                        x = pcomp("GeneratorExp", x, 0)
+                    push(x)
+        if ptk(",") == 1
+            pnext()
+    pexpect(")")
+    al:i64 = plist(ab)
+    kl:i64 = pqlist(kb)
+    bfour:i64 = sp
+    push(f)
+    push(al)
+    push(kl)
+    pn("Call", bfour)
+
+# one slice item: a Slice, or an expression
+pslice:i64 = ()
+    lw:i64 = pnone
+    if ptk(":") == 0
+        if ptk("*") == 1
+            pnext()
+            v:i64 = pbitor()
+            bzero:i64 = sp
+            push(v)
+            push(pload)
+            return pn("Starred", bzero)
+        lw = pnamed()
+        if ptk(":") == 0
+            return lw
+    pnext()
+    hi:i64 = pnone
+    st:i64 = pnone
+    if ptk(":") == 0 and ptk("]") == 0 and ptk(",") == 0
+        hi = ptest()
+    if ptk(":") == 1
+        pnext()
+        if ptk("]") == 0 and ptk(",") == 0
+            st = ptest()
+    b:i64 = sp
+    push(lw)
+    push(hi)
+    push(st)
+    pn("Slice", b)
+
+pslices:i64 = ()
+    x:i64 = pslice()
+    if ptk(",") == 0 and pcls(x) != vfresh("Starred")
+        return x
+    b:i64 = sp
+    lb:i64 = sp
+    push(x)
+    while ptk(",") == 1
+        pnext()
+        if ptk("]") == 0
+            push(pslice())
+    l:i64 = plist(lb)
+    push(l)
+    push(pload)
+    pn("Tuple", b)
+
+# comprehension generators after elt (and the value of a dict one)
+pcomp:i64 = (cls:str, elt:i64, val:i64)
+    b:i64 = sp
+    push(elt)
+    if val != 0
+        push(val)
+    gb:i64 = npq
+    while ptk("for") == 1 or (ptk("async") == 1 and ptkat(pp + 1, "for") == 1)
+        asy:str = "0"
+        if ptk("async") == 1
+            asy = "1"
+            pnext()
+        pnext()
+        t:i64 = psetctx(ptargets(), pstore)
+        pexpect("in")
+        it:i64 = por()
+        ib:i64 = sp
+        while ptk("if") == 1
+            pnext()
+            push(por())
+        ifs:i64 = plist(ib)
+        cb:i64 = sp
+        push(t)
+        push(it)
+        push(ifs)
+        push(pat(asy))
+        pq[npq] = pn("comprehension", cb)
+        npq = npq + 1
+    gl:i64 = pqlist(gb)
+    push(gl)
+    pn(cls, b)
+
+# star targets (for, comprehensions): bitor items, a tuple if commas
+ptargets:i64 = ()
+    x:i64 = ptargetone()
+    if ptk(",") == 0
+        return x
+    b:i64 = sp
+    lb:i64 = sp
+    push(x)
+    while ptk(",") == 1
+        pnext()
+        if ptk("in") == 0 and ptk("=") == 0
+            push(ptargetone())
+    l:i64 = plist(lb)
+    push(l)
+    push(pload)
+    pn("Tuple", b)
+
+ptargetone:i64 = ()
+    if ptk("*") == 1
+        pnext()
+        v:i64 = pbitor()
+        b:i64 = sp
+        push(v)
+        push(pload)
+        return pn("Starred", b)
+    pbitor()
+
+# a star expression item (in lists, tuples, sets, statements)
+pstaritem:i64 = ()
+    if ptk("*") == 1
+        pnext()
+        v:i64 = pbitor()
+        b:i64 = sp
+        push(v)
+        push(pload)
+        return pn("Starred", b)
+    pnamed()
+
+# star expressions: items, a tuple if a comma
+pstarexprs:i64 = ()
+    x:i64 = pstaritem()
+    if ptk(",") == 0
+        return x
+    b:i64 = sp
+    lb:i64 = sp
+    push(x)
+    while ptk(",") == 1
+        pnext()
+        if pendexpr() == 0
+            push(pstaritem())
+    l:i64 = plist(lb)
+    push(l)
+    push(pload)
+    pn("Tuple", b)
+
+# whether the token ends an expression list
+pendexpr:i64 = ()
+    k:i64 = pyk[pp]
+    if k == 5 or k == 8 or k == 7 or k == 6
+        return 1
+    if ptk(")") == 1 or ptk("]") == 1 or ptkb(125) == 1 or ptk("=") == 1 or ptk(":") == 1 or ptk(";") == 1
+        return 1
+    s:str = tstr(pyt[pp])
+    if k == 4 and s:len() >= 2 and s:sub(s:len(), s:len()) == "=" and s != "==" and s != "<=" and s != ">=" and s != "!="
+        return 1
+    0
+
+pyieldexpr:i64 = ()
+    pnext()
+    b:i64 = sp
+    if ptk("from") == 1
+        pnext()
+        push(ptest())
+        return pn("YieldFrom", b)
+    if pendexpr() == 1
+        push(pnone)
+    else
+        push(pstarexprs())
+    pn("Yield", b)
+
+patom:i64 = ()
+    k:i64 = pyk[pp]
+    t:i64 = pyt[pp]
+    if k == 1
+        s:str = tstr(t)
+        if s == "True" or s == "False"
+            pnext()
+            return pconst(t, pnone, "bool")
+        if s == "None"
+            pnext()
+            return pconst(t, pnone, "None")
+        if pkeyword(t) == 1
+            pyerr = pyerr + 1
+        pnext()
+        return pname(t, pload)
+    if k == 2
+        pnumber(pyo[pp], pyl[pp])
+        pnext()
+        ty:str = "int"
+        if pnty == 2
+            ty = "float"
+        if pnty == 3
+            ty = "complex"
+        return pconst(vfresh(pnv), pnone, ty)
+    if k == 3
+        return pstrings()
+    if ptk("...") == 1
+        pnext()
+        return pconst(vfresh("Ellipsis"), pnone, "Ellipsis")
+    if ptk("(") == 1
+        pnext()
+        if ptk(")") == 1
+            pnext()
+            b:i64 = sp
+            push(pempty)
+            push(pload)
+            return pn("Tuple", b)
+        if ptk("yield") == 1
+            y:i64 = pyieldexpr()
+            pexpect(")")
+            return y
+        x:i64 = pstaritem()
+        if ptk("for") == 1 or (ptk("async") == 1 and ptkat(pp + 1, "for") == 1)
+            g:i64 = pcomp("GeneratorExp", x, 0)
+            pexpect(")")
+            return g
+        if ptk(",") == 0
+            pexpect(")")
+            return x
+        btwo:i64 = sp
+        lb:i64 = sp
+        push(x)
+        while ptk(",") == 1
+            pnext()
+            if ptk(")") == 0
+                push(pstaritem())
+        l:i64 = plist(lb)
+        pexpect(")")
+        push(l)
+        push(pload)
+        return pn("Tuple", btwo)
+    if ptk("[") == 1
+        pnext()
+        bthree:i64 = sp
+        if ptk("]") == 1
+            pnext()
+            push(pempty)
+            push(pload)
+            return pn("List", bthree)
+        xtwo:i64 = pstaritem()
+        if ptk("for") == 1 or (ptk("async") == 1 and ptkat(pp + 1, "for") == 1)
+            lc:i64 = pcomp("ListComp", xtwo, 0)
+            pexpect("]")
+            return lc
+        lbtwo:i64 = sp
+        push(xtwo)
+        while ptk(",") == 1
+            pnext()
+            if ptk("]") == 0
+                push(pstaritem())
+        ltwo:i64 = plist(lbtwo)
+        pexpect("]")
+        push(ltwo)
+        push(pload)
+        return pn("List", bthree)
+    if ptkb(123) == 1
+        return pbrace()
+    pyerr = pyerr + 1
+    pnext()
+    pnone
+
+# {}: a dict, a set, or their comprehensions
+pbrace:i64 = ()
+    pnext()
+    b:i64 = sp
+    if ptkb(125) == 1
+        pnext()
+        push(pempty)
+        push(pempty)
+        return pn("Dict", b)
+    isdict:i64 = 0
+    k:i64 = 0
+    v:i64 = 0
+    if ptk("**") == 1
+        pnext()
+        isdict = 1
+        k = pnone
+        v = pbitor()
+    else
+        k = pstaritem()
+        if ptk(":") == 1
+            pnext()
+            isdict = 1
+            v = ptest()
+    if isdict == 1
+        if ptk("for") == 1 or (ptk("async") == 1 and ptkat(pp + 1, "for") == 1)
+            dc:i64 = pcomp("DictComp", k, v)
+            pexpectb(125)
+            return dc
+        kb:i64 = sp
+        vb:i64 = npq
+        push(k)
+        pq[npq] = v
+        npq = npq + 1
+        while ptk(",") == 1
+            pnext()
+            if ptkb(125) == 0
+                if ptk("**") == 1
+                    pnext()
+                    push(pnone)
+                    pq[npq] = pbitor()
+                    npq = npq + 1
+                else
+                    push(ptest())
+                    pexpect(":")
+                    pq[npq] = ptest()
+                    npq = npq + 1
+        kl:i64 = plist(kb)
+        vl:i64 = pqlist(vb)
+        pexpectb(125)
+        push(kl)
+        push(vl)
+        return pn("Dict", b)
+    if ptk("for") == 1 or (ptk("async") == 1 and ptkat(pp + 1, "for") == 1)
+        sc:i64 = pcomp("SetComp", k, 0)
+        pexpectb(125)
+        return sc
+    lb:i64 = sp
+    push(k)
+    while ptk(",") == 1
+        pnext()
+        if ptkb(125) == 0
+            push(pstaritem())
+    l:i64 = plist(lb)
+    pexpectb(125)
+    push(l)
+    pn("Set", b)
+
+plambda:i64 = ()
+    pnext()
+    a:i64 = pparams(":", 0)
+    pexpect(":")
+    bd:i64 = ptest()
+    b:i64 = sp
+    push(a)
+    push(bd)
+    pn("Lambda", b)
+
+# kw-only parameters and their defaults, while a list is parsed
+pkwa = {}
+pkwd = {}
+npkw:i64 = 0
+
+# parameters up to the token close: arguments(...)
+pparams:i64 = (close:str, ann:i64)
+    pob:i64 = npq
+    kzero:i64 = npkw
+    defb:i64 = sp
+    npos:i64 = 0
+    nposonly:i64 = -1
+    vararg:i64 = pnone
+    kwarg:i64 = pnone
+    kwb:i64 = 0
+    kdb:i64 = 0
+    inkw:i64 = 0
+    while ptk(close) == 0 and pyk[pp] != 8
+        if ptk("/") == 1
+            pnext()
+            nposonly = npos
+        else
+            if ptk("**") == 1
+                pnext()
+                kwarg = parg(ann)
+            else
+                if ptk("*") == 1
+                    pnext()
+                    inkw = 1
+                    if ptk(",") == 0 and ptk(close) == 0
+                        vararg = parg(ann)
+                else
+                    a:i64 = parg(ann)
+                    dv:i64 = pnone
+                    if ptk("=") == 1
+                        pnext()
+                        dv = ptest()
+                    if inkw == 1
+                        pkwa[npkw] = a
+                        pkwd[npkw] = dv
+                        npkw = npkw + 1
+                    else
+                        pq[npq] = a
+                        npq = npq + 1
+                        npos = npos + 1
+                        if dv != pnone
+                            push(dv)
+        if ptk(",") == 1
+            pnext()
+    defaults:i64 = plist(defb)
+    b:i64 = sp
+    # posonly args, then args
+    pb:i64 = sp
+    nposonlyx:i64 = nposonly
+    if nposonlyx < 0
+        nposonlyx = 0
+    i:i64 = 0
+    while i < nposonlyx
+        push(pq[pob + i])
+        i = i + 1
+    pol:i64 = plist(pb)
+    ab:i64 = sp
+    while i < npos
+        push(pq[pob + i])
+        i = i + 1
+    al:i64 = plist(ab)
+    npq = pob
+    # kwonly, from the kw pool this call filled
+    kbtwo:i64 = sp
+    j:i64 = kzero
+    while j < npkw
+        push(pkwa[j])
+        j = j + 1
+    kl:i64 = plist(kbtwo)
+    db:i64 = sp
+    j = kzero
+    while j < npkw
+        push(pkwd[j])
+        j = j + 1
+    dl:i64 = plist(db)
+    npkw = kzero
+    push(pol)
+    push(al)
+    push(vararg)
+    push(kl)
+    push(dl)
+    push(kwarg)
+    push(defaults)
+    pn("arguments", b)
+
+parg:i64 = (ann:i64)
+    nm:i64 = pyt[pp]
+    pnext()
+    an:i64 = pnone
+    if ann == 1 and ptk(":") == 1
+        pnext()
+        an = ptest()
+    b:i64 = sp
+    push(atom(nm))
+    push(an)
+    push(pnone)
+    pn("arg", b)
+
+# ---- string literals
+# a string token's parts: prefix flags, quote width and body span
+psraw:i64 = 0
+psbytes:i64 = 0
+psf:i64 = 0
+psu:i64 = 0
+psbs:i64 = 0
+psbe:i64 = 0
+
+pstrtok:i64 = (k:i64)
+    o:i64 = pyo[k]
+    e:i64 = o + pyl[k]
+    psraw = 0
+    psbytes = 0
+    psf = 0
+    psu = 0
+    p:i64 = o
+    while tbyte(p) != 34 and tbyte(p) != 39
+        c:i64 = tbyte(p)
+        if c == 114 or c == 82
+            psraw = 1
+        if c == 98 or c == 66
+            psbytes = 1
+        if c == 102 or c == 70
+            psf = 1
+        if c == 117 or c == 85
+            psu = 1
+        p = p + 1
+    q:i64 = tbyte(p)
+    w:i64 = 1
+    if e - p >= 6 and tbyte(p + 1) == q and tbyte(p + 2) == q
+        w = 3
+    psbs = p + w
+    psbe = e - w
+    0
+
+# the literal run psv[lb, npsv) as a Constant pushed onto the stack
+pflush:i64 = (lb:i64)
+    if npsv > lb
+        r:i64 = psrepr(lb, 0)
+        npsv = lb
+        push(pconst(r, pnone, "str"))
+    0
+
+# where the expression of the field starting at i (just after its {)
+# ends: at a top-level =, !, : or }
+pfieldend:i64 = (i:i64)
+    p:i64 = i
+    d:i64 = 0
+    while p < pye
+        c:i64 = pyb(p)
+        n:i64 = pyb(p + 1)
+        if pyquote(c) == 1
+            p = pyscanstr(p)
+        else
+            if pyidstart(c) == 1
+                st:i64 = p
+                while pyidchar(pyb(p)) == 1
+                    p = p + 1
+                if pyquote(pyb(p)) == 1 and pyprefix(st, p - st) == 1
+                    p = pyscanstr(st)
+            else
+                if c == 40 or c == 91 or c == 123
+                    d = d + 1
+                    p = p + 1
+                else
+                    if c == 41 or c == 93 or (c == 125 and d > 0)
+                        d = d - 1
+                        p = p + 1
+                    else
+                        if d == 0 and (c == 125 or (c == 58 and n != 61))
+                            return p
+                        if (c == 61 or c == 33 or c == 60 or c == 62) and n == 61
+                            p = p + 2
+                        else
+                            if d == 0 and (c == 61 or c == 33)
+                                return p
+                            p = p + 1
+    pyerr = pyerr + 1
+    p
+
+# the f-string body src[i, e): literals into psv from lb, fields as
+# FormattedValue nodes pushed; returns where it stopped (e, or a lone })
+pfbody:i64 = (i:i64, e:i64, lb:i64, raw:i64)
+    p:i64 = i
+    while p < e
+        p = psdecode(p, e, raw, 0, 1)
+        if p < e
+            if tbyte(p) == 125
+                return p
+            p = pfield(p + 1, e, lb, raw)
+    p
+
+# one replacement field from just after its {: returns just after its }
+pfield:i64 = (i:i64, e:i64, lb:i64, raw:i64)
+    pye = e
+    x:i64 = pfieldend(i)
+    # the expression, tokenized past the file's tokens
+    savepp:i64 = pp
+    st:i64 = npy
+    pytokenize(i, x, 1)
+    pye = e
+    pp = st
+    v:i64 = 0
+    if ptk("yield") == 1
+        v = pyieldexpr()
+    else
+        v = pstarexprs()
+    if pyk[pp] != 8
+        pyerr = pyerr + 1
+    pp = savepp
+    p:i64 = x
+    conv:i64 = -1
+    spec:i64 = pnone
+    if tbyte(p) == 61
+        p = p + 1
+        while tbyte(p) == 32
+            p = p + 1
+        j:i64 = i
+        while j < p
+            psv[npsv] = tbyte(j)
+            npsv = npsv + 1
+            j = j + 1
+        if tbyte(p) != 58 and tbyte(p) != 33
+            conv = 114
+    pflush(lb)
+    if tbyte(p) == 33
+        conv = tbyte(p + 1)
+        p = p + 2
+    if tbyte(p) == 58
+        sb:i64 = sp
+        sl:i64 = npsv
+        p = pfbody(p + 1, e, sl, raw)
+        pflush(sl)
+        l:i64 = plist(sb)
+        b:i64 = sp
+        push(l)
+        spec = pn("JoinedStr", b)
+    if tbyte(p) != 125
+        pyerr = pyerr + 1
+    btwo:i64 = sp
+    push(v)
+    push(atom(vfresh("{conv}")))
+    push(spec)
+    push(pn("FormattedValue", btwo))
+    p + 1
+
+# adjacent string tokens: a Constant, or a JoinedStr if any is an f-string
+pstrings:i64 = ()
+    st:i64 = pp
+    anyf:i64 = 0
+    while pyk[pp] == 3
+        pstrtok(pp)
+        if psf == 1
+            anyf = 1
+        pp = pp + 1
+    en:i64 = pp
+    pstrtok(st)
+    isb:i64 = psbytes
+    kind:i64 = pnone
+    if psu == 1
+        kind = pat("u")
+    lb:i64 = npsv
+    if anyf == 0
+        k:i64 = st
+        while k < en
+            pstrtok(k)
+            psdecode(psbs, psbe, psraw, isb, 0)
+            k = k + 1
+        r:i64 = psrepr(lb, isb)
+        npsv = lb
+        ty:str = "str"
+        if isb == 1
+            ty = "bytes"
+        return pconst(r, kind, ty)
+    sb:i64 = sp
+    ktwo:i64 = st
+    while ktwo < en
+        pstrtok(ktwo)
+        if psf == 1
+            q:i64 = pfbody(psbs, psbe, lb, psraw)
+            if q < psbe
+                pyerr = pyerr + 1
+        else
+            psdecode(psbs, psbe, psraw, 0, 0)
+        ktwo = ktwo + 1
+    pflush(lb)
+    l:i64 = plist(sb)
+    b:i64 = sp
+    push(l)
+    pn("JoinedStr", b)
+
+# ---- statements
+# a dotted name at pp, as one text
+pdotted:i64 = ()
+    s:str = tstr(pyt[pp])
+    pnext()
+    while ptk(".") == 1
+        pnext()
+        s = s .. "." .. tstr(pyt[pp])
+        pnext()
+    vfresh(s)
+
+# the augmented assignment operator at pp ("" when none)
+paugop:str = ()
+    if pyk[pp] != 4
+        return ""
+    s:str = tstr(pyt[pp])
+    if s == "+="
+        return "Add()"
+    if s == "-="
+        return "Sub()"
+    if s == "*="
+        return "Mult()"
+    if s == "/="
+        return "Div()"
+    if s == "//="
+        return "FloorDiv()"
+    if s == "%="
+        return "Mod()"
+    if s == "**="
+        return "Pow()"
+    if s == "<<="
+        return "LShift()"
+    if s == ">>="
+        return "RShift()"
+    if s == "&="
+        return "BitAnd()"
+    if s == "|="
+        return "BitOr()"
+    if s == "^="
+        return "BitXor()"
+    if s == "@="
+        return "MatMult()"
+    ""
+
+# the right side of an assignment: a yield or star expressions
+prhs:i64 = ()
+    if ptk("yield") == 1
+        return pyieldexpr()
+    pstarexprs()
+
+# one simple statement, pushed
+psimple:i64 = ()
+    if ptk("pass") == 1
+        pnext()
+        return push(pat("Pass()"))
+    if ptk("break") == 1
+        pnext()
+        return push(pat("Break()"))
+    if ptk("continue") == 1
+        pnext()
+        return push(pat("Continue()"))
+    b:i64 = sp
+    if ptk("return") == 1
+        pnext()
+        if pendexpr() == 1
+            push(pnone)
+        else
+            push(pstarexprs())
+        return push(pn("Return", b))
+    if ptk("raise") == 1
+        pnext()
+        if pendexpr() == 1
+            push(pnone)
+            push(pnone)
+        else
+            push(ptest())
+            if ptk("from") == 1
+                pnext()
+                push(ptest())
+            else
+                push(pnone)
+        return push(pn("Raise", b))
+    if ptk("global") == 1 or ptk("nonlocal") == 1
+        cls:str = "Global"
+        if ptk("nonlocal") == 1
+            cls = "Nonlocal"
+        pnext()
+        lb:i64 = sp
+        push(atom(pyt[pp]))
+        pnext()
+        while ptk(",") == 1
+            pnext()
+            push(atom(pyt[pp]))
+            pnext()
+        l:i64 = plist(lb)
+        push(l)
+        return push(pn(cls, b))
+    if ptk("del") == 1
+        pnext()
+        lbtwo:i64 = sp
+        push(psetctx(pbitor(), pdel))
+        while ptk(",") == 1
+            pnext()
+            if pendexpr() == 0
+                push(psetctx(pbitor(), pdel))
+        ltwo:i64 = plist(lbtwo)
+        push(ltwo)
+        return push(pn("Delete", b))
+    if ptk("assert") == 1
+        pnext()
+        push(ptest())
+        if ptk(",") == 1
+            pnext()
+            push(ptest())
+        else
+            push(pnone)
+        return push(pn("Assert", b))
+    if ptk("import") == 1
+        pnext()
+        lbthree:i64 = sp
+        going:i64 = 1
+        while going == 1
+            ab:i64 = sp
+            push(atom(pdotted()))
+            if ptk("as") == 1
+                pnext()
+                push(atom(pyt[pp]))
+                pnext()
+            else
+                push(pnone)
+            push(pn("alias", ab))
+            if ptk(",") == 1
+                pnext()
+            else
+                going = 0
+        lthree:i64 = plist(lbthree)
+        push(lthree)
+        return push(pn("Import", b))
+    if ptk("from") == 1
+        pnext()
+        lev:i64 = 0
+        while ptk(".") == 1 or ptk("...") == 1
+            if ptk(".") == 1
+                lev = lev + 1
+            else
+                lev = lev + 3
+            pnext()
+        md:i64 = pnone
+        if ptk("import") == 0
+            md = atom(pdotted())
+        pexpect("import")
+        par:i64 = 0
+        if ptk("(") == 1
+            par = 1
+            pnext()
+        lbfour:i64 = sp
+        if ptk("*") == 1
+            pnext()
+            abtwo:i64 = sp
+            push(pat("*"))
+            push(pnone)
+            push(pn("alias", abtwo))
+        else
+            goingtwo:i64 = 1
+            while goingtwo == 1
+                abthree:i64 = sp
+                push(atom(pyt[pp]))
+                pnext()
+                if ptk("as") == 1
+                    pnext()
+                    push(atom(pyt[pp]))
+                    pnext()
+                else
+                    push(pnone)
+                push(pn("alias", abthree))
+                if ptk(",") == 1
+                    pnext()
+                    if ptk(")") == 1 or pyk[pp] == 5
+                        goingtwo = 0
+                else
+                    goingtwo = 0
+        if par == 1
+            pexpect(")")
+        lfour:i64 = plist(lbfour)
+        push(md)
+        push(lfour)
+        push(atom(vfresh("{lev}")))
+        return push(pn("ImportFrom", b))
+    # expression statements
+    paren:i64 = ptk("(")
+    x:i64 = prhs()
+    if ptk("=") == 1
+        tb:i64 = sp
+        push(psetctx(x, pstore))
+        v:i64 = 0
+        goingthree:i64 = 1
+        while goingthree == 1
+            pnext()
+            v = prhs()
+            if ptk("=") == 1
+                push(psetctx(v, pstore))
+            else
+                goingthree = 0
+        tl:i64 = plist(tb)
+        push(tl)
+        push(v)
+        push(pnone)
+        return push(pn("Assign", b))
+    op:str = paugop()
+    if op != ""
+        pnext()
+        push(psetctx(x, pstore))
+        push(pat(op))
+        push(prhs())
+        return push(pn("AugAssign", b))
+    if ptk(":") == 1
+        pnext()
+        push(psetctx(x, pstore))
+        push(ptest())
+        if ptk("=") == 1
+            pnext()
+            push(prhs())
+        else
+            push(pnone)
+        smp:str = "0"
+        if paren == 0 and tstr(nop[x]) == "Name"
+            smp = "1"
+        push(pat(smp))
+        return push(pn("AnnAssign", b))
+    push(x)
+    push(pn("Expr", b))
+
+# simple statements on one line, to its newline
+psimples:i64 = ()
+    psimple()
+    while ptk(";") == 1
+        pnext()
+        if pyk[pp] != 5
+            psimple()
+    if pyk[pp] == 5
+        pnext()
+    else
+        pyerr = pyerr + 1
+    0
+
+# a block after its colon: an indented suite or simple statements
+pblock:i64 = ()
+    pexpect(":")
+    b:i64 = sp
+    if pyk[pp] == 5
+        pnext()
+        if pyk[pp] == 6
+            pnext()
+        else
+            pyerr = pyerr + 1
+        while pyk[pp] != 7 and pyk[pp] != 8
+            pstmt()
+        pnext()
+    else
+        psimples()
+    plist(b)
+
+pdefn:i64 = (dec:i64, asy:i64)
+    pnext()
+    b:i64 = sp
+    push(atom(pyt[pp]))
+    pnext()
+    if ptk("[") == 1
+        pyerr = pyerr + 1
+    pexpect("(")
+    a:i64 = pparams(")", 1)
+    pexpect(")")
+    ret:i64 = pnone
+    if ptk("->") == 1
+        pnext()
+        ret = ptest()
+    push(a)
+    push(pblock())
+    push(dec)
+    push(ret)
+    push(pnone)
+    push(pempty)
+    if asy == 1
+        return pn("AsyncFunctionDef", b)
+    pn("FunctionDef", b)
+
+pclassdef:i64 = (dec:i64)
+    pnext()
+    b:i64 = sp
+    push(atom(pyt[pp]))
+    pnext()
+    if ptk("[") == 1
+        pyerr = pyerr + 1
+    bs:i64 = pempty
+    kw:i64 = pempty
+    if ptk("(") == 1
+        c:i64 = pcall(pnone)
+        bs = kid(c, 1)
+        kw = kid(c, 2)
+    push(bs)
+    push(kw)
+    push(pblock())
+    push(dec)
+    push(pempty)
+    pn("ClassDef", b)
+
+# whether the ( at pp closes just before a colon (with's item list)
+pwithparen:i64 = ()
+    k:i64 = pp + 1
+    d:i64 = 1
+    while d > 0 and pyk[k] != 8
+        if ptkat(k, "(") == 1 or ptkat(k, "[") == 1 or ptkbat(k, 123) == 1
+            d = d + 1
+        if ptkat(k, ")") == 1 or ptkat(k, "]") == 1 or ptkbat(k, 125) == 1
+            d = d - 1
+        k = k + 1
+    ptkat(k, ":")
+
+pwithitem:i64 = ()
+    b:i64 = sp
+    push(ptest())
+    if ptk("as") == 1
+        pnext()
+        push(psetctx(ptargetone(), pstore))
+    else
+        push(pnone)
+    pn("withitem", b)
+
+pwith:i64 = (asy:i64)
+    pnext()
+    b:i64 = sp
+    lb:i64 = sp
+    if ptk("(") == 1 and pwithparen() == 1
+        pnext()
+        while ptk(")") == 0
+            push(pwithitem())
+            if ptk(",") == 1
+                pnext()
+        pnext()
+    else
+        push(pwithitem())
+        while ptk(",") == 1
+            pnext()
+            push(pwithitem())
+    l:i64 = plist(lb)
+    push(l)
+    push(pblock())
+    push(pnone)
+    if asy == 1
+        return pn("AsyncWith", b)
+    pn("With", b)
+
+pfor:i64 = (asy:i64)
+    pnext()
+    b:i64 = sp
+    push(psetctx(ptargets(), pstore))
+    pexpect("in")
+    push(pstarexprs())
+    push(pblock())
+    if ptk("else") == 1
+        pnext()
+        push(pblock())
+    else
+        push(pempty)
+    push(pnone)
+    if asy == 1
+        return pn("AsyncFor", b)
+    pn("For", b)
+
+# if and elif: the elif chain nests in orelse
+pif:i64 = ()
+    pnext()
+    b:i64 = sp
+    push(pnamed())
+    push(pblock())
+    if ptk("elif") == 1
+        ob:i64 = sp
+        push(pif())
+        push(plist(ob))
+    else
+        if ptk("else") == 1
+            pnext()
+            push(pblock())
+        else
+            push(pempty)
+    pn("If", b)
+
+ptry:i64 = ()
+    pnext()
+    b:i64 = sp
+    push(pblock())
+    hb:i64 = sp
+    star:i64 = 0
+    while ptk("except") == 1
+        pnext()
+        if ptk("*") == 1
+            star = 1
+            pnext()
+        eb:i64 = sp
+        if ptk(":") == 1
+            push(pnone)
+            push(pnone)
+        else
+            push(ptest())
+            if ptk("as") == 1
+                pnext()
+                push(atom(pyt[pp]))
+                pnext()
+            else
+                push(pnone)
+        push(pblock())
+        push(pn("ExceptHandler", eb))
+    hl:i64 = plist(hb)
+    push(hl)
+    if ptk("else") == 1
+        pnext()
+        push(pblock())
+    else
+        push(pempty)
+    if ptk("finally") == 1
+        pnext()
+        push(pblock())
+    else
+        push(pempty)
+    if star == 1
+        return pn("TryStar", b)
+    pn("Try", b)
+
+# one statement (or a line of simple ones), pushed
+pstmt:i64 = ()
+    if ptk("if") == 1
+        return push(pif())
+    if ptk("while") == 1
+        pnext()
+        b:i64 = sp
+        push(pnamed())
+        push(pblock())
+        if ptk("else") == 1
+            pnext()
+            push(pblock())
+        else
+            push(pempty)
+        return push(pn("While", b))
+    if ptk("for") == 1
+        return push(pfor(0))
+    if ptk("try") == 1
+        return push(ptry())
+    if ptk("with") == 1
+        return push(pwith(0))
+    if ptk("def") == 1
+        return push(pdefn(pempty, 0))
+    if ptk("class") == 1
+        return push(pclassdef(pempty))
+    if ptk("async") == 1
+        pnext()
+        if ptk("def") == 1
+            return push(pdefn(pempty, 1))
+        if ptk("for") == 1
+            return push(pfor(1))
+        return push(pwith(1))
+    if ptk("@") == 1
+        db:i64 = sp
+        while ptk("@") == 1
+            pnext()
+            push(pnamed())
+            if pyk[pp] == 5
+                pnext()
+        dl:i64 = plist(db)
+        if ptk("class") == 1
+            return push(pclassdef(dl))
+        asy:i64 = 0
+        if ptk("async") == 1
+            asy = 1
+            pnext()
+        return push(pdefn(dl, asy))
+    psimples()
+
+# the module: its statements from token st
+pmodule:i64 = (st:i64)
+    pp = st
+    b:i64 = sp
+    lb:i64 = sp
+    while pyk[pp] != 8
+        if pyk[pp] == 5
+            pnext()
+        else
+            pstmt()
+    l:i64 = plist(lb)
+    push(l)
+    push(pempty)
+    pn("Module", b)
+
+# ------------------------------------------------------------ pyir
+# units.pyir and pyfront.expr: the statement language from a function's
+# body. A Python term uses the executor's own operators for its calls,
+# reads and selects (call, idx, ite), so units.py's run, loops, inlining
+# and qualification apply as they are; it is written out with Python's
+# names (pycall, pyidx, pyite) and wrapped as (py t)
+kassign:i64 = 0
+kaugassign:i64 = 0
+kif:i64 = 0
+kwhile:i64 = 0
+kfor:i64 = 0
+kreturn:i64 = 0
+kexpr:i64 = 0
+kpass:i64 = 0
+kname:i64 = 0
+ksubscript:i64 = 0
+kcall:i64 = 0
+kattribute:i64 = 0
+kconstant:i64 = 0
+kbinop:i64 = 0
+kunaryop:i64 = 0
+kcompare:i64 = 0
+kifexp:i64 = 0
+kslice:i64 = 0
+kfunctiondef:i64 = 0
+kint:i64 = 0
+kbool:i64 = 0
+ktrue:i64 = 0
+xpyfdiv:i64 = 0
+xpymod:i64 = 0
+xpyshl:i64 = 0
+xpyshlv:i64 = 0
+xpyshr:i64 = 0
+xpylt:i64 = 0
+xpyle:i64 = 0
+xpygt:i64 = 0
+xpyge:i64 = 0
+xpyeq:i64 = 0
+xpyne:i64 = 0
+xlen:i64 = 0
+xrange:i64 = 0
+xquest:i64 = 0
+xpycall:i64 = 0
+xpyidx:i64 = 0
+xpyite:i64 = 0
+# pyfront.No: an expression outside the subset
+pyno:i64 = 0
+# the for-in counters (units._PYCOUNTERS), one run-wide count
+pycounter:i64 = 0
+
+pyirtexts:i64 = ()
+    kassign = vfresh("Assign")
+    kaugassign = vfresh("AugAssign")
+    kif = vfresh("If")
+    kwhile = vfresh("While")
+    kfor = vfresh("For")
+    kreturn = vfresh("Return")
+    kexpr = vfresh("Expr")
+    kpass = vfresh("Pass()")
+    kname = vfresh("Name")
+    ksubscript = vfresh("Subscript")
+    kcall = vfresh("Call")
+    kattribute = vfresh("Attribute")
+    kconstant = vfresh("Constant")
+    kbinop = vfresh("BinOp")
+    kunaryop = vfresh("UnaryOp")
+    kcompare = vfresh("Compare")
+    kifexp = vfresh("IfExp")
+    kslice = vfresh("Slice")
+    kfunctiondef = vfresh("FunctionDef")
+    kint = vfresh("int")
+    kbool = vfresh("bool")
+    ktrue = vfresh("True")
+    xpyfdiv = vfresh("py//")
+    xpymod = vfresh("py%")
+    xpyshl = vfresh("py<<")
+    xpyshlv = vfresh("py<<v")
+    xpyshr = vfresh("py>>")
+    # mk_ite's Python comparisons: six texts made one after another
+    xpylt = vfresh("pycmp<")
+    xpyle = vfresh("pycmp<=")
+    xpygt = vfresh("pycmp>")
+    xpyge = vfresh("pycmp>=")
+    xpyeq = vfresh("pycmp==")
+    xpyne = vfresh("pycmp!=")
+    if xpyne - xpylt != 5
+        pyerr = pyerr + 1
+    xlen = vfresh("len")
+    xrange = vfresh("range")
+    xquest = vfresh("?")
+    xpycall = vfresh("pycall")
+    xpyidx = vfresh("pyidx")
+    xpyite = vfresh("pyite")
+    0
+
+# the class of node n (an atom's text for Pass() and its kind)
+pcls:i64 = (n:i64)
+    nop[n]
+
+# a list field's elements: its count, and element j
+plen:i64 = (l:i64)
+    if l == pempty
+        return 0
+    nk[l]
+
+pel:i64 = (l:i64, j:i64)
+    kid(l, j)
+
+# the operator text an operator atom (Add() and so on) is for: 0 when the
+# subset has none
+pbinopx:i64 = (op:i64)
+    s:str = tstr(nop[op])
+    if s == "Add()"
+        return tadd
+    if s == "Sub()"
+        return tsub
+    if s == "Mult()"
+        return tmul
+    if s == "FloorDiv()"
+        return xpyfdiv
+    if s == "Mod()"
+        return xpymod
+    if s == "BitAnd()"
+        return tand
+    if s == "BitOr()"
+        return tor
+    if s == "BitXor()"
+        return txor
+    0
+
+pcmpx:i64 = (op:i64)
+    s:str = tstr(nop[op])
+    if s == "Lt()"
+        return xpylt
+    if s == "LtE()"
+        return xpyle
+    if s == "Gt()"
+        return xpygt
+    if s == "GtE()"
+        return xpyge
+    if s == "Eq()"
+        return xpyeq
+    if s == "NotEq()"
+        return xpyne
+    0
+
+# whether atom a's text is all digits and below 256
+psmalldigits:i64 = (a:i64)
+    if nk[a] > 0
+        return 0
+    t:i64 = nop[a]
+    if tlen[t] == 0 or tlen[t] > 3
+        return 0
+    v:i64 = 0
+    i:i64 = 0
+    while i < tlen[t]
+        c:i64 = tbyte(tofs[t] + i)
+        if c < 48 or c > 57
+            return 0
+        v = v * 10 + c - 48
+        i = i + 1
+    if v < 256
+        return 1
+    0
+
+# the binary term for operator atom op on a and b (pyfront.expr's BinOp)
+pbinterm:i64 = (op:i64, a:i64, b:i64)
+    s:str = tstr(nop[op])
+    if s == "LShift()"
+        if psmalldigits(b) == 1
+            return nodetwo(xpyshl, a, b)
+        return nodetwo(xpyshlv, a, b)
+    if s == "RShift()"
+        return nodetwo(xpyshr, a, b)
+    x:i64 = pbinopx(op)
+    if x == 0
+        pyno = 1
+        return 0
+    nodetwo(x, a, b)
+
+# pyfront.expr(e, {}): 0 and pyno set when outside the subset
+pexpr:i64 = (e:i64)
+    if pyno == 1
+        return 0
+    c:i64 = pcls(e)
+    if c == kconstant
+        ty:i64 = nop[kid(e, 2)]
+        if ty == kint
+            return kid(e, 0)
+        if ty == kbool
+            if nop[kid(e, 0)] == ktrue
+                return uone
+            return uzero
+        pyno = 1
+        return 0
+    if c == kname
+        return kid(e, 0)
+    if c == kbinop
+        a:i64 = pexpr(kid(e, 0))
+        b:i64 = pexpr(kid(e, 2))
+        if pyno == 1
+            return 0
+        return pbinterm(kid(e, 1), a, b)
+    if c == kunaryop
+        x:i64 = pexpr(kid(e, 1))
+        if pyno == 1
+            return 0
+        s:str = tstr(nop[kid(e, 0)])
+        if s == "USub()"
+            return nodeone(tneg, x)
+        if s == "Invert()"
+            return nodeone(tnot, x)
+        if s == "UAdd()"
+            return x
+        return nodetwo(xpyeq, x, uzero)
+    if c == kcompare
+        ops:i64 = kid(e, 1)
+        if plen(ops) == 1 and pcmpx(pel(ops, 0)) != 0
+            l:i64 = pexpr(kid(e, 0))
+            r:i64 = pexpr(pel(kid(e, 2), 0))
+            if pyno == 1
+                return 0
+            return nodetwo(pcmpx(pel(ops, 0)), l, r)
+    if c == kifexp
+        t:i64 = pexpr(kid(e, 0))
+        bd:i64 = pexpr(kid(e, 1))
+        el:i64 = pexpr(kid(e, 2))
+        if pyno == 1
+            return 0
+        return nodethree(tite, t, bd, el)
+    if c == ksubscript
+        if pcls(kid(e, 0)) == kname and pcls(kid(e, 1)) != kslice
+            i:i64 = pexpr(kid(e, 1))
+            if pyno == 1
+                return 0
+            return nodetwo(tidxx, kid(kid(e, 0), 0), i)
+    if c == kcall
+        f:i64 = kid(e, 0)
+        if pcls(f) == kname and kid(e, 2) == pempty
+            bzerox:i64 = sp
+            push(kid(f, 0))
+            ags:i64 = kid(e, 1)
+            j:i64 = 0
+            while j < plen(ags)
+                ax:i64 = pexpr(pel(ags, j))
+                if pyno == 1
+                    sp = bzerox
+                    return 0
+                push(ax)
+                j = j + 1
+            rc:i64 = mk(tcall, bzerox, sp - bzerox)
+            sp = bzerox
+            return rc
+    pyno = 1
+    0
+
+# the statement forms
+pstop:i64 = ()
+    atom(tstop)
+
+passignx:i64 = (v:i64, t:i64)
+    nodetwo(tassign, v, t)
+
+# whether text v is among the names assigned in list body
+pinassigned:i64 = (body:i64, v:i64)
+    abn = 0
+    uassigned(body)
+    i:i64 = 0
+    while i < abn
+        if abuf[i] == v
+            return 1
+        i = i + 1
+    0
+
+# whether some name of term t is assigned in body
+pnb = {}
+pnamesassigned:i64 = (t:i64, body:i64)
+    unamesbegin()
+    unames(t)
+    nmz:i64 = nmn
+    i:i64 = 0
+    while i < nmz
+        pnb[i] = nmb[i]
+        i = i + 1
+    i = 0
+    while i < nmz
+        if pinassigned(body, pnb[i]) == 1
+            return 1
+        i = i + 1
+    0
+
+# whether text v is among the stores of body (stores and effect arguments)
+pinstores:i64 = (body:i64, v:i64)
+    c:i64 = unewctx(0, xempty, 0, 0)
+    ustores(body, c, -1)
+    ustin(c, v)
+
+# one statement of pyir, pushed (or nothing for pass and bare expressions)
+pirone:i64 = (s:i64)
+    pyno = 0
+    c:i64 = pcls(s)
+    if c == kassign
+        tg:i64 = kid(s, 0)
+        if nk[tg] == 1
+            t:i64 = pel(tg, 0)
+            if pcls(t) == kname
+                v:i64 = pexpr(kid(s, 1))
+                if pyno == 1
+                    return push(pstop())
+                return push(passignx(kid(t, 0), v))
+            if pcls(t) == ksubscript and pcls(kid(t, 0)) == kname
+                return push(nodethree(tstore, kid(kid(t, 0), 0), uzero, uzero))
+            return push(pstop())
+    if c == kaugassign
+        tgtwo:i64 = kid(s, 0)
+        if pcls(tgtwo) == kname
+            rv:i64 = pexpr(kid(s, 2))
+            if pyno == 1
+                return push(pstop())
+            x:i64 = pbinterm(kid(s, 1), kid(tgtwo, 0), rv)
+            if pyno == 1
+                return push(pstop())
+            return push(passignx(kid(tgtwo, 0), x))
+        if pcls(tgtwo) == ksubscript and pcls(kid(tgtwo, 0)) == kname
+            return push(nodethree(tstore, kid(kid(tgtwo, 0), 0), uzero, uzero))
+    if c == kif
+        cd:i64 = pexpr(kid(s, 0))
+        if pyno == 1
+            return push(pstop())
+        tbr:i64 = pir(kid(s, 1))
+        el:i64 = pir(kid(s, 2))
+        return push(nodethree(tif, nodetwo(xpyne, cd, uzero), tbr, el))
+    if c == kwhile and kid(s, 2) == pempty
+        wc:i64 = pexpr(kid(s, 0))
+        if pyno == 1
+            return push(pstop())
+        wb:i64 = pir(kid(s, 1))
+        return push(nodetwo(tloop, nodetwo(xpyne, wc, uzero), wb))
+    if c == kfor and pcls(kid(s, 0)) == kname and kid(s, 3) == pempty
+        it:i64 = kid(s, 1)
+        if pcls(it) == kcall and pcls(kid(it, 0)) == kname and nop[kid(kid(it, 0), 0)] == xrange and plen(kid(it, 1)) >= 1 and plen(kid(it, 1)) <= 3 and kid(it, 2) == pempty
+            return pirrange(s, it)
+        if pcls(it) == kname
+            return pirforin(s, it)
+    if c == kreturn and kid(s, 0) != pnone
+        rx:i64 = pexpr(kid(s, 0))
+        if pyno == 1
+            return push(pstop())
+        return push(nodeone(treturn, rx))
+    if c == kexpr and pcls(kid(s, 0)) == kcall
+        cl:i64 = kid(s, 0)
+        fn:i64 = kid(cl, 0)
+        nm:i64 = xquest
+        if pcls(fn) == kname
+            nm = nop[kid(fn, 0)]
+        if pcls(fn) == kattribute
+            nm = nop[kid(fn, 1)]
+        bzerox:i64 = sp
+        push(atom(nm))
+        ags:i64 = kid(cl, 1)
+        j:i64 = 0
+        while j < plen(ags)
+            if pcls(pel(ags, j)) == kname
+                push(kid(pel(ags, j), 0))
+            j = j + 1
+        if pcls(fn) == kattribute and pcls(kid(fn, 0)) == kname
+            push(kid(kid(fn, 0), 0))
+        r:i64 = mk(xeffect, bzerox, sp - bzerox)
+        sp = bzerox
+        return push(r)
+    if c == kpass or c == kexpr
+        return 0
+    push(pstop())
+
+# for v in range(...): its bounds
+pra = {}
+
+pirrange:i64 = (s:i64, it:i64)
+    al:i64 = kid(it, 1)
+    na:i64 = plen(al)
+    j:i64 = 0
+    while j < na
+        pra[j] = pexpr(pel(al, j))
+        if pyno == 1
+            return push(pstop())
+        j = j + 1
+    lw:i64 = uzero
+    hi:i64 = pra[0]
+    step:i64 = uone
+    if na >= 2
+        lw = pra[0]
+        hi = pra[1]
+    if na == 3
+        step = pra[2]
+    if uisnum(step) == 0 or tbyte(tofs[nop[step]]) == 45 or step == uzero
+        return push(pstop())
+    v:i64 = kid(kid(s, 0), 0)
+    body:i64 = pir(kid(s, 2))
+    if pinassigned(body, nop[v]) == 1 or pnamesassigned(hi, body) == 1
+        return push(pstop())
+    push(passignx(v, lw))
+    bzerox:i64 = sp
+    j = 0
+    while j < nk[body]
+        push(kid(body, j))
+        j = j + 1
+    push(passignx(v, nodetwo(tadd, v, step)))
+    lb:i64 = mklist(bzerox)
+    push(nodetwo(tloop, nodetwo(xpylt, v, hi), lb))
+
+# for x in seq
+pirforin:i64 = (s:i64, it:i64)
+    seq:i64 = kid(it, 0)
+    k:i64 = atom(vfresh("#i{pycounter}_" .. tstr(nop[seq])))
+    pycounter = pycounter + 1
+    body:i64 = pir(kid(s, 2))
+    if pinassigned(body, nop[seq]) == 1 or pinstores(body, nop[seq]) == 1
+        return push(pstop())
+    push(passignx(k, uzero))
+    bzerox:i64 = sp
+    push(passignx(kid(kid(s, 0), 0), nodetwo(tidxx, seq, k)))
+    j:i64 = 0
+    while j < nk[body]
+        push(kid(body, j))
+        j = j + 1
+    push(passignx(k, nodetwo(tadd, k, uone)))
+    lb:i64 = mklist(bzerox)
+    push(nodetwo(tloop, nodetwo(xpylt, k, nodetwo(tcall, atom(xlen), seq)), lb))
+
+# pyir(stmts): a statement list
+pir:i64 = (l:i64)
+    bzerox:i64 = sp
+    j:i64 = 0
+    while j < plen(l)
+        pirone(pel(l, j))
+        j = j + 1
+    mklist(bzerox)
+
+# ------------------------------------------------------------ fold
+# units.fold: idolunits_main.id's, and for a Python unit (ulang 4)
+# sem.evz over the integers (big integers), where a division or remainder
+# by zero, or a shift by a negative or huge count, is one fixed value of
+# its operands, and an operator evz does not know leaves the term as is
+pyev:i64 = 0
+
+ufold:i64 = (t:i64)
+    if nk[t] == 0 or uhasnames(t) == 1 or uhascall(t) == 1
+        return t
+    if ulang == 4
+        pyev = 0
+        b:i64 = pevz(t)
+        if pyev == 1
+            return t
+        return atom(vfresh(pbigtext(b)))
+    v:i64 = uevi(t, 0, 0)
+    if evb == 1
+        return t
+    unum(v)
+
+# the decimal text of big integer b, with its sign
+pbigtext:str = (b:i64)
+    if bsg[b] < 0
+        return "-" .. pbigdec(bneg(b))
+    pbigdec(b)
+
+# the low 64 bits of b (b & M64) as an i64's bits
+plowsixtyfour:i64 = (b:i64)
+    v:i64 = blimb(b, 0) | (blimb(b, 1) << 30) | ((blimb(b, 2) & 15) << 60)
+    if bsg[b] < 0
+        return 0 - v
+    v
+
+# mix(x) & 0xFFFF as a big integer
+pmixed:i64 = (x:i64)
+    bz(umix(x) & 65535)
+
+# the crc32 of text s
+pcrcof:i64 = (s:str)
+    crcstart()
+    crcs(s)
+    crcend()
+
+# a bitwise operator (38 &, 124 |, 94 ^) on two big integers, in two's
+# complement wide enough for both
+plb = {}
+
+pbitwise:i64 = (op:i64, a:i64, b:i64)
+    w:i64 = bnl[a]
+    if bnl[b] > w
+        w = bnl[b]
+    w = w + 1
+    full:i64 = bpowtwo(30 * w)
+    x:i64 = a
+    if bsg[a] < 0
+        x = badd(a, full)
+    y:i64 = b
+    if bsg[b] < 0
+        y = badd(b, full)
+    i:i64 = 0
+    while i < w
+        p:i64 = blimb(x, i)
+        q:i64 = blimb(y, i)
+        r:i64 = p ~ q
+        if op == 38
+            r = p & q
+        if op == 124
+            r = p | q
+        plb[i] = r
+        i = i + 1
+    i = 0
+    while i < w
+        sxone[i] = plb[i]
+        i = i + 1
+    z:i64 = bmake(1, w)
+    if (blimb(z, w - 1) >> 29) == 1
+        z = bsub(z, full)
+    z
+
+# floor division and remainder (m not 0)
+pfloordiv:i64 = (a:i64, m:i64)
+    if bsg[m] < 0
+        return bfdiv(bneg(a), bneg(m))
+    bfdiv(a, m)
+
+# a right shift by k >= 0
+pshiftright:i64 = (a:i64, k:i64)
+    if bcmp(k, bz(bbits(a) + 1)) > 0
+        if bsg[a] < 0
+            return bz(-1)
+        return bz(0)
+    bfdiv(a, bpowtwo(pbigsmall(k)))
+
+# evz on term t, as a big integer (pyev set when evz raises)
+pevz:i64 = (t:i64)
+    if pyev == 1
+        return bz(0)
+    if nk[t] == 0
+        x:i64 = nop[t]
+        if tkind[x] == 1
+            return btext(x)
+        pyev = 1
+        return bz(0)
+    op:i64 = nop[t]
+    if op == tcall or op == tidxx
+        pyev = 1
+        return bz(0)
+    n:i64 = nk[t]
+    a:i64 = pevz(kid(t, 0))
+    b:i64 = bz(0)
+    c:i64 = bz(0)
+    if n >= 2
+        b = pevz(kid(t, 1))
+    if n >= 3
+        c = pevz(kid(t, 2))
+    if pyev == 1
+        return bz(0)
+    if op == tadd
+        return badd(a, b)
+    if op == tsub
+        return bsub(a, b)
+    if op == tmul
+        return bmul(a, b)
+    if op == tneg
+        return bneg(a)
+    if op == tnot
+        return bsub(bneg(a), bz(1))
+    if op == xpyshl
+        return bmul(a, bpowtwo(pbigsmall(b)))
+    if op == xpyshlv
+        if bsg[b] >= 0 and bcmp(b, bz(4096)) < 0
+            return bmul(a, bpowtwo(pbigsmall(b)))
+        return pmixed(plowsixtyfour(b))
+    if op == xpyshr
+        if bsg[b] >= 0
+            return pshiftright(a, b)
+        return pmixed(plowsixtyfour(b))
+    if op == xpyfdiv or op == xpymod
+        if bsg[b] == 0
+            return pmixed(pcrcof(tstr(op)) ~ plowsixtyfour(a))
+        q:i64 = pfloordiv(a, b)
+        if op == xpyfdiv
+            return q
+        return bsub(a, bmul(b, q))
+    if op == tand
+        return pbitwise(38, a, b)
+    if op == tor
+        return pbitwise(124, a, b)
+    if op == txor
+        return pbitwise(94, a, b)
+    if op >= xpylt and op <= xpyne
+        k:i64 = bcmp(a, b)
+        r:i64 = 0
+        if op == xpylt and k < 0
+            r = 1
+        if op == xpyle and k <= 0
+            r = 1
+        if op == xpygt and k > 0
+            r = 1
+        if op == xpyge and k >= 0
+            r = 1
+        if op == xpyeq and k == 0
+            r = 1
+        if op == xpyne and k != 0
+            r = 1
+        return bz(r)
+    if op == tite
+        if bsg[a] != 0
+            return b
+        return c
+    pyev = 1
+    bz(0)
+
+# ------------------------------------------------------------ collect
+# units.collect_python for one file: the module's top-level functions
+# that are pure (every path returns, no effect, no *args or **kwargs)
+# become helpers; every function in ast.walk's order is run as language
+# py; calls to the module's own functions that are not helpers are
+# qualified by the crc32 of repr(ast.dump(f))
+pbq = {}
+# whether the statements each function runs are printed (S lines)
+pprints:i64 = 0
+
+# the parameter list of function f: its positional names
+pparamsof:i64 = (f:i64)
+    al:i64 = kid(kid(f, 1), 1)
+    bzerox:i64 = sp
+    j:i64 = 0
+    while j < plen(al)
+        push(kid(pel(al, j), 0))
+        j = j + 1
+    mklist(bzerox)
+
+# defhash: crc32 of the repr of the dump of f (written into pdb)
+
+pdefhash:i64 = (f:i64)
+    npdb = 0
+    pdmode = 2
+    pdump(f)
+    pdmode = 0
+    q:i64 = 34
+    i:i64 = 0
+    while i < npdb
+        if pdb[i] == 34
+            q = 39
+        i = i + 1
+    crcstart()
+    crcb(q)
+    i = 0
+    while i < npdb
+        c:i64 = pdb[i]
+        if c == 92 or c == q
+            crcb(92)
+        crcb(c)
+        i = i + 1
+    crcb(q)
+    crcend()
+
+pcollect:i64 = (rel:str, m:i64)
+    ufilex = vfresh(rel)
+    body:i64 = kid(m, 0)
+    first:i64 = nunit
+    j:i64 = 0
+    while j < plen(body)
+        f:i64 = pel(body, j)
+        if pcls(f) == kfunctiondef
+            st:i64 = pir(kid(f, 2))
+            ar:i64 = kid(f, 1)
+            if unoeffects(st) == 1 and ureturns(st) == 1 and kid(ar, 2) == pnone and kid(ar, 5) == pnone
+                nm:i64 = nop[kid(f, 0)]
+                inlf[nm] = ufilex
+                inlst[nm] = st
+                inlps[nm] = pparamsof(f)
+        j = j + 1
+    # ast.walk: breadth first, a list's elements in place of the list
+    qh:i64 = 0
+    qt:i64 = 1
+    pbq[0] = m
+    while qh < qt
+        n:i64 = pbq[qh]
+        qh = qh + 1
+        if pcls(n) == kfunctiondef
+            eps:i64 = pparamsof(n)
+            est:i64 = pir(kid(n, 2))
+            esite:i64 = vfresh(rel .. ":" .. tstr(nop[kid(n, 0)]))
+            if pprints == 1
+                stdout:write("S\t" .. tstr(esite) .. "\t")
+                jp:i64 = 0
+                while jp < nk[eps]
+                    if jp > 0
+                        stdout:write(",")
+                    stdout:write(tstr(nop[kid(eps, jp)]))
+                    jp = jp + 1
+                stdout:write("\t")
+                pshowlist(est)
+                stdout:write("\n")
+            emitfn(esite, eps, est)
+        k:i64 = 0
+        while k < nk[n]
+            x:i64 = kid(n, k)
+            if nk[x] > 0
+                if nop[x] == plistop
+                    jj:i64 = 0
+                    while jj < nk[x]
+                        if nk[kid(x, jj)] > 0
+                            pbq[qt] = kid(x, jj)
+                            qt = qt + 1
+                        jj = jj + 1
+                else
+                    pbq[qt] = x
+                    qt = qt + 1
+            k = k + 1
+    j = 0
+    while j < plen(body)
+        ftwo:i64 = pel(body, j)
+        if pcls(ftwo) == kfunctiondef
+            nmtwo:i64 = nop[kid(ftwo, 0)]
+            if inlf[nmtwo] != ufilex
+                qualf[nmtwo] = ufilex
+                qualt[nmtwo] = vfresh(tstr(nmtwo) .. "@" .. hexw(pdefhash(ftwo), 8))
+        j = j + 1
+    u:i64 = first
+    while u < nunit
+        i:i64 = 0
+        while i < ucc[u]
+            cterm[ucb[u] + i] = uqual(cterm[ucb[u] + i])
+            i = i + 1
+        if uguard[u] != 0
+            uguard[u] = uqual(uguard[u])
+        u = u + 1
+    0
+
+# ------------------------------------------------------------ output
+# a Python term as units.sexpr writes it: call, idx and ite by their
+# Python names
+pyopname:str = (op:i64)
+    if op == tcall
+        return "pycall"
+    if op == tidxx
+        return "pyidx"
+    if op == tite
+        return "pyite"
+    tstr(op)
+
+pywrite:i64 = (t:i64)
+    if nk[t] == 0
+        stdout:write(tstr(nop[t]))
+        return 0
+    stdout:write("(" .. pyopname(nop[t]))
+    j:i64 = 0
+    while j < nk[t]
+        stdout:write(" ")
+        pywrite(kid(t, j))
+        j = j + 1
+    stdout:write(")")
+    0
+
+# sexpr(t) into the crc, with Python's names
+pycrcsx:i64 = (t:i64)
+    if nk[t] == 0
+        crct(nop[t])
+        return 0
+    crcs("(" .. pyopname(nop[t]))
+    j:i64 = 0
+    while j < nk[t]
+        crcs(" ")
+        pycrcsx(kid(t, j))
+        j = j + 1
+    crcs(")")
+    0
+
+# readvars: every read a[i] becomes the read input r:a:crc of its text
+prvd = {}
+prvv = {}
+
+pyreads:i64 = (t:i64)
+    if nk[t] == 0
+        return t
+    if prvd[t] == 1
+        return prvv[t]
+    op:i64 = nop[t]
+    r:i64 = 0
+    if op == tidxx
+        i:i64 = pyreads(kid(t, 1))
+        a:i64 = nop[kid(t, 0)]
+        crcstart()
+        crct(a)
+        crcs("[")
+        pycrcsx(i)
+        crcs("]")
+        h:i64 = crcend() & 16777215
+        r = atom(vfresh("r:" .. tstr(a) .. ":" .. hexw(h, 6)))
+    else
+        bzerox:i64 = sp
+        j:i64 = 0
+        if op == tcall
+            push(kid(t, 0))
+            j = 1
+        while j < nk[t]
+            push(pyreads(kid(t, j)))
+            j = j + 1
+        r = mk(op, bzerox, nk[t])
+        sp = bzerox
+    prvd[t] = 1
+    prvv[t] = r
+    r
+
+# a statement list as cfront_check.show writes it
+pshowlist:i64 = (l:i64)
+    stdout:write("(list")
+    i:i64 = 0
+    while i < nk[l]
+        stdout:write(" ")
+        pshow(kid(l, i))
+        i = i + 1
+    stdout:write(")")
+    0
+
+pshow:i64 = (s:i64)
+    if nk[s] == 0
+        stdout:write("stop")
+        return 0
+    op:i64 = nop[s]
+    if op == tif
+        stdout:write("(if ")
+        pywrite(kid(s, 0))
+        stdout:write(" ")
+        pshowlist(kid(s, 1))
+        stdout:write(" ")
+        pshowlist(kid(s, 2))
+        stdout:write(")")
+        return 0
+    if op == tloop
+        stdout:write("(loop ")
+        pywrite(kid(s, 0))
+        stdout:write(" ")
+        pshowlist(kid(s, 1))
+        stdout:write(")")
+        return 0
+    stdout:write("(" .. tstr(op))
+    i:i64 = 0
+    while i < nk[s]
+        stdout:write(" ")
+        pywrite(kid(s, i))
+        i = i + 1
+    stdout:write(")")
+    0
+
+# ------------------------------------------------------------ driver
+# stdin: a mode line, then frames (\1 path \n text) of every .py file of
+# the library. Mode tokens prints each file's tokens (kind and text),
+# dump its ast.dump, rows what collect_all(None, [], [root]) keeps: the
+# statements each function runs (S), every component (U) and the counts
+# (T).
+src = stdin:read()
+srclen = src:len()
+fronttexts()
+unittexts()
+crcinit()
+blosixtyfour = bz(umin)
+bhisixtyfour = bz(umin - 1)
+pytexts()
+pyirtexts()
+ulang = 4
+ulangname = "py"
+uinlname = "py"
+uhinl = 1
+upyclo = xpylt
+upychi = xpyne
+gkinds:str = "?NUSOLIDE"
+gp:i64 = 1
+while src:byte(gp) != 10
+    gp = gp + 1
+gmode:str = src:sub(1, gp - 1)
+gp = gp + 1
+if gmode == "rows"
+    pprints = 1
+gfiles:i64 = 0
+gtoks:i64 = 0
+while gp <= srclen
+    gq:i64 = gp + 1
+    while src:byte(gq) != 10
+        gq = gq + 1
+    grel:str = src:sub(gp + 1, gq - 1)
+    gs:i64 = gq + 1
+    ge:i64 = gs
+    while ge <= srclen and src:byte(ge) != 1
+        ge = ge + 1
+    gfiles = gfiles + 1
+    npy = 0
+    npsv = 0
+    sp = 0
+    pytokenize(gs, ge, 0)
+    if gmode == "tokens"
+        stdout:write("F " .. grel .. "\n")
+        gk:i64 = 0
+        while gk < npy
+            k:i64 = pyk[gk]
+            line:str = gkinds:sub(k + 1, k + 1) .. " "
+            if k <= 4
+                gi:i64 = pyo[gk]
+                while gi < pyo[gk] + pyl[gk]
+                    c:i64 = src:byte(gi)
+                    if c == 92
+                        line = line .. "\\\\"
+                    else
+                        if c == 10
+                            line = line .. "\\n"
+                        else
+                            line = line .. c:char()
+                    gi = gi + 1
+            stdout:write(line .. "\n")
+            gk = gk + 1
+        gtoks = gtoks + npy
+    else
+        gm:i64 = pmodule(0)
+        if gmode == "dump"
+            stdout:write("F " .. grel .. "\n")
+            pdump(gm)
+            stdout:write("\n")
+        else
+            pcollect(grel, gm)
+    gp = ge
+
+if gmode == "rows"
+    grows:i64 = 0
+    gfn:i64 = 0
+    gloop:i64 = 0
+    gu:i64 = 0
+    while gu < nunit
+        gkept:i64 = 0
+        gc:i64 = 0
+        while gc < ucc[gu]
+            gt:i64 = pyreads(cterm[ucb[gu] + gc])
+            dss = dss + 1
+            if udsize(gt) + 1 <= 400 and utsize(gt) + 1 <= utree
+                stdout:write("U\tpy " .. tstr(usite[gu]) .. ":" .. tstr(cname[ucb[gu] + gc]) .. "\t(py ")
+                pywrite(gt)
+                stdout:write(")\n")
+                grows = grows + 1
+                gkept = 1
+            gc = gc + 1
+        if gkept == 1
+            if ukind[gu] == 1
+                gfn = gfn + 1
+            else
+                gloop = gloop + 1
+        gu = gu + 1
+    print("T components {grows} py_files {gfiles} fn {gfn} loop {gloop} end {uloopid}")
+print("T mode " .. gmode .. " files {gfiles} tokens {gtoks} errors {pyerr}")

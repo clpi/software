@@ -24,8 +24,9 @@ pinned idol-lib and on fuzzed C files.
    shifts, unsigned compares, ternaries, short-circuit operators, arrays
    and pointer stores, pure and impure helpers, loops a constant decides
    and loops over data, compound assignments and increments, constant
-   tables with and without a generator, statements CF stops at, and a
-   type name only the retry loop declares) go through stages 1 to 4 in
+   tables with and without a generator, statements CF stops at, a type
+   name only the retry loop declares, and #if and #elif conditions over
+   signed, unsigned and character constants) go through stages 1 to 4 in
    both.
 
 usage: cfront_check.py IDOL CFRONT.id IDOL_LIB OUT.json [SEED]
@@ -498,6 +499,30 @@ class Gen:
                     out.append(f"{pad}{r.choice(sc['vars'])} = {self.expr(sc)};")
 
 
+PPCONST = ["0", "1", "2", "7", "255", "-1", "1u", "3U", "0xFFFFFFFF", "0xFFFFFFFFFFFFFFFF", "18446744073709551615",
+           "9223372036854775807", "4294967296ull", "10L", "1UL", "077", "'a'", "'\\0'", "'\\xff'", "'\\377'",
+           "'\\n'", "'ab'", "'\\''", "'0'", "' '", "'\\x41'", "'abcde'", "defined(MASK)", "defined NOPE", "NOPE"]
+
+
+def pp_expr(r, d=0):
+    """A #if condition: signed and unsigned constants, character
+    constants, defined, every operator #if takes (divisors never 0,
+    shift counts in 0..63)."""
+    if d > 2 or r.random() < 0.3:
+        return r.choice(PPCONST)
+    e = lambda: pp_expr(r, d + 1)  # noqa: E731
+    k = r.randint(0, 6)
+    if k == 0:
+        return f"({r.choice(['-', '~', '!', '+'])} {e()})"
+    if k == 1:
+        return f"({e()} {r.choice(['/', '%'])} {r.choice(['2', '3u', '7', '-3', '0xFFFFFFFFFFFFFFFF'])})"
+    if k == 2:
+        return f"({e()} {r.choice(['<<', '>>'])} {r.choice(['0', '1', '7', '31', '63'])})"
+    if k == 3:
+        return f"({e()} ? {e()} : {e()})"
+    return f"({e()} {r.choice(['+', '-', '*', '&', '|', '^', '<', '>', '<=', '>=', '==', '!=', '&&', '||'])} {e()})"
+
+
 def c_fuzz(seed, n):
     r = random.Random(seed)
     g = Gen(r)
@@ -523,6 +548,12 @@ def c_fuzz(seed, n):
             gl.append("TAB")
             if r.random() < 0.8:
                 lines.append(f"static uint32_t gen(uint32_t i) {{ return {gsrc}; }}")
+        # a #if a constant expression decides: which body the function
+        # gets says what the condition came to
+        for k in range(r.randint(0, 2)):
+            lines += [f"#if {pp_expr(r)}", f"uint32_t pp{k}(uint32_t x) {{ return x + 1; }}",
+                      f"#elif {pp_expr(r)}", f"uint32_t pp{k}(uint32_t x) {{ return x ^ 2; }}", "#else",
+                      f"uint32_t pp{k}(uint32_t x) {{ return x * 3; }}", "#endif"]
         helpers = []
         for h in range(r.randint(0, 2)):
             np = r.randint(1, 2)

@@ -135,8 +135,8 @@
    "cycles_after": 17460
   }
  ],
- "idol_search_seconds": 347.1,
- "idol_prove_seconds": 295.7,
+ "idol_search_seconds": 386.1,
+ "idol_prove_seconds": 323.4,
  "idol": {
   "new_candidates": 0,
   "components": 1795,
@@ -2832,7 +2832,7 @@
   "undecided_by_idol": 35,
   "unproved_left": 0
  },
- "idol_whole_seconds": 22.8,
+ "idol_whole_seconds": 27.1,
  "rewrites": {
   "recorded": 602,
   "idol_cheaper_components": 606,

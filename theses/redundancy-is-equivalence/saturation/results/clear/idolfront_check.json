@@ -6,8 +6,8 @@
   "same": 1134,
   "differing": [],
   "idol_exit": 0,
-  "python_seconds": 0.23,
-  "idol_seconds": 0.22
+  "python_seconds": 0.24,
+  "idol_seconds": 0.25
  },
  "fuzz": {
   "seed": 20261225,

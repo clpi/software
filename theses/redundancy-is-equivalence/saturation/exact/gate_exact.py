@@ -389,7 +389,7 @@ def main(d):
     cl = os.path.join(d, "clear")
     gate("CLEAR (Idol-native): results present", all(os.path.exists(os.path.join(cl, f)) for f in
          ("replay.txt", "controls.json", "routes_check.json", "nf_check.json", "nf_fuzz.json", "prove_check.json",
-          "store_check.json", "learn_check.json", "complete_check.json", "synth_check.json", "synth_ref.txt", "idolfront_check.json", "idolunits_check.json", "cfront_check.json", "comps.json",
+          "store_check.json", "learn_check.json", "complete_check.json", "synth_check.json", "synth_ref.txt", "idolfront_check.json", "idolunits_check.json", "cfront_check.json", "pyfront_check.json", "comps.json",
           "learn_steps.json", "compiler.txt")), "results/clear")
     if os.path.exists(os.path.join(cl, "replay.txt")) and os.path.exists(os.path.join(d, "store", "store_sealed.json")):
         line = open(os.path.join(cl, "replay.txt")).read().split()
@@ -519,6 +519,22 @@ def main(d):
              f"{Xf['rows']['components_identical']}/{Xf['rows']['components_python']} components over "
              f"{Xf['files']} files, {Xf['tokens']['items']} tokens, "
              f"{Xf['rows']['functions_lowered_identical']} functions")
+        P = json.load(open(os.path.join(cl, "pyfront_check.json")))
+        Pc, Pf = P["corpus"], P["fuzz"]
+        gate("CLEAR: Idol's Python front end tokenizes and parses every Python file as CPython does (ast.dump "
+             "character for character) and runs it as exact/units.py's collect_python does (pyir, helpers, "
+             "loops, unrolling, qualified calls, integer folding), and every fuzzed file",
+             P["ok"] and Pc["tokens"]["identical"] == Pc["tokens"]["files"] > 0
+             and Pc["trees"]["identical"] == Pc["trees"]["files"] > 0
+             and Pc["rows"]["functions_identical"] == Pc["rows"]["functions_python"] > 0
+             and Pc["rows"]["components_identical"] == Pc["rows"]["components_python"] == Pc["rows"]["components_idol"] > 0
+             and Pf["ok"] and Pf["rows"]["components_identical"] == Pf["rows"]["components_python"] > 0,
+             f"{Pc['tokens']['files']} files: {Pc['tokens']['items']} tokens, {Pc['trees']['identical']} trees, "
+             f"{Pc['rows']['functions_identical']}/{Pc['rows']['functions_python']} functions, "
+             f"{Pc['rows']['components_identical']}/{Pc['rows']['components_python']} components; fuzz "
+             f"{Pf['files']} files: {Pf['tokens']['items']} tokens, {Pf['trees']['identical']} trees, "
+             f"{Pf['rows']['functions_identical']} functions, {Pf['rows']['components_identical']}/"
+             f"{Pf['rows']['components_python']} components")
     rw = os.path.join(d, "rewrite.json")
     if os.path.exists(rw):
         R = json.load(open(rw))

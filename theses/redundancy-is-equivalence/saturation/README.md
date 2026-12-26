@@ -3,7 +3,83 @@
 Everything here is stated inside the finite resolved bound: a finite
 set of terms, a finite rule set, finite witness points, finite fuel.
 
-## This round: the C front end in Idol, and all of comps.json from source
+## This round: the Python front end in Idol, so every front end is Idol
+
+The last front end still in Python is now Idol too. Everything
+`exact/units.py` does from a `.py` file to its components is in
+`clear/pyfront_main.id` (about 3,500 lines, joined after
+`clear/replay.id`'s library, `clear/idolfront_main.id`'s parser and
+`clear/idolunits_main.id`'s executor), and `clear/pyfront_check.py`
+compares each stage with CPython 3.13 and units.py on all 290 Python files
+of idol-lib at 8e2a093:
+
+- **Tokens**: CPython's tokenizer (indentation, brackets, line joins,
+  numbers of every base with underscores, string prefixes, f-strings with
+  nested fields and specs as one token). 230,606 tokens, identical.
+- **Trees**: CPython's grammar by recursive descent, every statement and
+  expression form, written out exactly as `ast.dump` does: constant reprs
+  (string escapes with `str.isprintable`'s table for Unicode 15.1, bytes,
+  big integers in decimal, floats as the shortest string that rounds back,
+  subnormals and `inf` included, complex), f-strings as `JoinedStr` with
+  conversions, specs and `=` debugging, adjacent literals merged. All 290
+  modules identical character for character.
+- **Running** (units.py's `pyir` and `collect_python`): the statement
+  subset (`pyfront.expr` for terms, `range` loops, `for x in seq` with its
+  run-wide counters, while loops, stores, effects), the module's pure
+  top-level functions as helpers, every function in `ast.walk`'s order run
+  on `idolunits_main.id`'s executor as language `py`, calls to the
+  module's other functions named by the crc32 of `repr(ast.dump(f))`, and
+  constant folding by `sem.evz` over unbounded integers (big integers in
+  Idol: shifts, floor division and remainder, bitwise operators on
+  negative values, the fixed values Python's division by zero and negative
+  shifts get). All 1,031 functions run the same statements; all 182
+  components identical, with the same loop ids and unit counts.
+- **Fuzz**: 200 random modules per seed (every statement and expression
+  form, f-strings, escapes, numbers, and functions in pyir's subset with
+  constant loops that fold big values), all three stages. Seed 20261226:
+  767 functions, 870 components; seed 7: 788 and 699; seed 99: 745 and
+  718; every one identical.
+
+The executor needed three small hooks, none of which raises
+`idolunits_main.id`'s SPEC census: a helper's loop ids may start with
+`py`, mk_ite treats Python's six comparisons like `ne`/`eq`/`lt`/`le`
+(the pycmp texts are made consecutively, so one range test does it), and
+its fold sits in a marked block that the Python program replaces with one
+that also evaluates Python's integers. Python's `call`, `idx` and `ite`
+run as the executor's own and are written out with their Python names.
+
+One fix in units.py: `collect_all` now lifts CPython's recursion limit.
+Under the default 1,000 frames, unrolling `cron/verify.py`'s `day` (24
+hours of 60 minutes) raised RecursionError part way, at a depth that
+depended on how deep the caller's stack already was, so the same sources
+gave different units from different callers. No current result reads
+Python units, and the Idol and C results are unchanged by it (see the
+rerun below).
+
+Two review findings on the C front end's `#if` (from PR 25) are fixed:
+character constants are evaluated (`'a'`, escapes, `'\xff'` as -1,
+multi-character constants as gcc packs them) instead of counting as 0,
+and values carry gcc's signedness (a `u` suffix or a constant past
+INT64_MAX is unsigned, the usual conversions spread it, comparisons,
+division and right shifts follow it), so `#if -1 < 1U` is false as in
+gcc. The C fuzz now writes `#if` and `#elif` conditions over these;
+against the merged evaluator only 134 of 200 files came out identical,
+now all 200 do on each seed, and the corpus is unchanged.
+
+`clear/pyfront_main.id` meets the SPEC census as a new file must (zero
+indent, tab, name, gap and `@`); like the other 13 CLEAR files it still
+uses control words, brackets and call parentheses, which the census
+leaves open until the native compiler admits SPEC's forms.
+
+Every CLEAR check is rerun (`clear/run.sh`, idol `6c5e9fbf`, 27 min):
+every result unchanged but for timings, comps.json byte for byte the
+same, and `exact/gate_exact.py` is ALL PASS with 91 gates (one new: the
+Python front end).
+
+Not in Idol: the compiler baseline and z3's runs, which stay outside
+oracles the checks compare against.
+
+## Earlier: the C front end in Idol, and all of comps.json from source
 
 The components CLEAR reads now come from Idol for C code too. Every step
 `exact/units.py` takes from a `.c` file to its components with their
@@ -77,10 +153,8 @@ Every CLEAR check is rerun (`clear/run.sh`, idol `6c5e9fbf`): all
 unchanged but for timings, and `exact/gate_exact.py` is ALL PASS with
 90 gates (one new: the C front end).
 
-Not in Idol yet: the Python front end (CPython's own parser; no result
-reads its units today: comps.json and every other caller of
-`collect_all` pass no Python files), the compiler baseline, and z3's runs
-that the checks compare against.
+Not in Idol yet then: the Python front end (done in the round above),
+the compiler baseline, and z3's runs that the checks compare against.
 
 ## This round: the Idol-language front end entirely in Idol
 

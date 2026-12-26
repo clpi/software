@@ -523,16 +523,22 @@ cinvoke:i64 = (m:i64, t:i64, base:i64)
 
 # ------------------------------------------------------------ #if
 # a constant expression over ek/et[ip, ie) after defined and expansion;
-# a name left is 0, as in gcc
+# a name left is 0, as in gcc. Values are intmax_t or uintmax_t (eu says
+# which, for the one just computed): a u suffix, or a constant past
+# INT64_MAX, is unsigned, and the usual conversions make a result
+# unsigned when either operand is (a shift takes its left operand's)
 ek = {}
 et = {}
 ip:i64 = 0
 ie:i64 = 0
+eu:i64 = 0
 
-cnumval:i64 = (t:i64)
-    o:i64 = tofs[t]
-    e:i64 = o + tlen[t]
+cnumval:i64 = (o:i64, el:i64)
+    e:i64 = el
+    eu = 0
     while e > o and (tbyte(e - 1) == 117 or tbyte(e - 1) == 85 or tbyte(e - 1) == 108 or tbyte(e - 1) == 76)
+        if tbyte(e - 1) == 117 or tbyte(e - 1) == 85
+            eu = 1
         e = e - 1
     v:i64 = 0
     base:i64 = 10
@@ -551,124 +557,155 @@ cnumval:i64 = (t:i64)
         else
             if d >= 65
                 x = d - 55
+        if v > (umin - 1 - x) // base
+            eu = 1
         v = v * base + x
         i = i + 1
     v
 
-eis:i64 = (s:str)
-    if ip < ie and et[ip] == vfresh(s)
-        return 1
-    0
+# the character constant src[oc, el): its value as gcc's #if takes it: each char a byte,
+# one char sign-extended from a (signed) char, several from an int
+cchar:i64 = (oc:i64, el:i64)
+    e:i64 = el - 1
+    o:i64 = oc
+    while tbyte(o) != 39
+        o = o + 1
+    i:i64 = o + 1
+    v:i64 = 0
+    n:i64 = 0
+    while i < e
+        c:i64 = tbyte(i)
+        i = i + 1
+        if c == 92
+            c = tbyte(i)
+            i = i + 1
+            x:i64 = cescape(c)
+            if c >= 48 and c <= 55
+                x = c - 48
+                k:i64 = 1
+                while k < 3 and tbyte(i) >= 48 and tbyte(i) <= 55
+                    x = x * 8 + tbyte(i) - 48
+                    i = i + 1
+                    k = k + 1
+            if c == 120
+                x = 0
+                while i < e and chexd(tbyte(i)) >= 0
+                    x = x * 16 + chexd(tbyte(i))
+                    i = i + 1
+            c = x
+        v = (v << 8) | (c & 255)
+        n = n + 1
+    if n == 1
+        return v - ((v & 128) << 1)
+    v = v & 4294967295
+    v - ((v & 2147483648) << 1)
+
+# a simple escape's character (the character itself when none)
+cescape:i64 = (c:i64)
+    if c == 110
+        return 10
+    if c == 116
+        return 9
+    if c == 114
+        return 13
+    if c == 97
+        return 7
+    if c == 98
+        return 8
+    if c == 102
+        return 12
+    if c == 118
+        return 11
+    c
+
+chexd:i64 = (c:i64)
+    if c >= 48 and c <= 57
+        return c - 48
+    if c >= 97 and c <= 102
+        return c - 87
+    if c >= 65 and c <= 70
+        return c - 55
+    -1
+
+# the token at ip ("" past the end)
+etok:str = ()
+    if ip < ie
+        return tstr(et[ip])
+    ""
 
 eprim:i64 = ()
     if ip >= ie
         cperr = cperr + 1
         return 0
-    if eis("(") == 1
-        ip = ip + 1
+    k:i64 = ek[ip]
+    t:i64 = et[ip]
+    s:str = etok()
+    ip = ip + 1
+    if s == "("
         v:i64 = econd()
         ip = ip + 1
         return v
-    if eis("!") == 1
-        ip = ip + 1
+    if s == "!"
+        r:i64 = 0
         if eprim() == 0
-            return 1
-        return 0
-    if eis("-") == 1
-        ip = ip + 1
+            r = 1
+        eu = 0
+        return r
+    if s == "-"
         return 0 - eprim()
-    if eis("~") == 1
-        ip = ip + 1
+    if s == "~"
         return eprim() ~ -1
-    if eis("+") == 1
-        ip = ip + 1
+    if s == "+"
         return eprim()
-    ip = ip + 1
-    if ek[ip - 1] == 2
-        return cnumval(et[ip - 1])
+    eu = 0
+    o:i64 = tofs[t]
+    e:i64 = o + tlen[t]
+    if k == 2
+        return cnumval(o, e)
+    if k == 4
+        return cchar(o, e)
     0
+
+# the binary operator at ip of precedence level lvl (0 for || up to 9
+# for * / %): its number in eops (1 for || up to 18 for %), or 0
+eops:str = "|| && | ^ & == != < > <= >= << >> + - * / % "
+elevels:str = "0123455666677889999"
 
 ebinop:i64 = (lvl:i64)
-    if lvl == 0 and eis("||") == 1
-        return 1
-    if lvl == 1 and eis("&&") == 1
-        return 2
-    if lvl == 2 and eis("|") == 1
-        return 3
-    if lvl == 3 and eis("^") == 1
-        return 4
-    if lvl == 4 and eis("&") == 1
-        return 5
-    if lvl == 5 and eis("==") == 1
-        return 6
-    if lvl == 5 and eis("!=") == 1
-        return 7
-    if lvl == 6 and eis("<") == 1
-        return 8
-    if lvl == 6 and eis(">") == 1
-        return 9
-    if lvl == 6 and eis("<=") == 1
-        return 10
-    if lvl == 6 and eis(">=") == 1
-        return 11
-    if lvl == 7 and eis("<<") == 1
-        return 12
-    if lvl == 7 and eis(">>") == 1
-        return 13
-    if lvl == 8 and eis("+") == 1
-        return 14
-    if lvl == 8 and eis("-") == 1
-        return 15
-    if lvl == 9 and eis("*") == 1
-        return 16
-    if lvl == 9 and eis("/") == 1
-        return 17
-    if lvl == 9 and eis("%") == 1
-        return 18
+    s:str = etok()
+    k:i64 = 1
+    st:i64 = 1
+    i:i64 = 1
+    while i <= eops:len()
+        if eops:byte(i) == 32
+            if eops:sub(st, i - 1) == s and elevels:byte(k) - 48 == lvl
+                return k
+            k = k + 1
+            st = i + 1
+        i = i + 1
     0
 
-eapply:i64 = (op:i64, a:i64, b:i64)
-    if op == 1
-        if a != 0 or b != 0
-            return 1
-        return 0
-    if op == 2
-        if a != 0 and b != 0
-            return 1
-        return 0
+# op on a and b, unsigned when u is 1 (a comparison of two unsigned
+# values compares them with the sign bit flipped)
+eapply:i64 = (op:i64, a:i64, b:i64, u:i64)
+    if op <= 2 or (op >= 6 and op <= 11)
+        x:i64 = a ~ (u * umin)
+        y:i64 = b ~ (u * umin)
+        r:i64 = 0
+        if (op == 1 and (a != 0 or b != 0)) or (op == 2 and a != 0 and b != 0) or (op == 6 and x == y) or (op == 7 and x != y) or (op == 8 and x < y) or (op == 9 and x > y) or (op == 10 and x <= y) or (op == 11 and x >= y)
+            r = 1
+        return r
     if op == 3
         return a | b
     if op == 4
         return a ~ b
     if op == 5
         return a & b
-    if op == 6
-        if a == b
-            return 1
-        return 0
-    if op == 7
-        if a != b
-            return 1
-        return 0
-    if op == 8
-        if a < b
-            return 1
-        return 0
-    if op == 9
-        if a > b
-            return 1
-        return 0
-    if op == 10
-        if a <= b
-            return 1
-        return 0
-    if op == 11
-        if a >= b
-            return 1
-        return 0
     if op == 12
         return a << (b & 63)
     if op == 13
+        if u == 1
+            return lsr(a, b & 63)
         return a >> (b & 63)
     if op == 14
         return a + b
@@ -679,18 +716,35 @@ eapply:i64 = (op:i64, a:i64, b:i64)
     if b == 0
         cperr = cperr + 1
         return 0
-    # C division truncates toward zero
-    qv:i64 = a // b
-    if qv < 0 and qv * b != a
-        qv = qv + 1
+    qv:i64 = 0
+    if u == 1
+        qv = eudiv(a, b)
+    else
+        # C division truncates toward zero
+        qv = a // b
+        if qv < 0 and qv * b != a
+            qv = qv + 1
     if op == 17
         return qv
     a - qv * b
+
+# a / b as unsigned 64-bit values (b not 0)
+eudiv:i64 = (a:i64, b:i64)
+    if b < 0
+        if (a ~ umin) >= (b ~ umin)
+            return 1
+        return 0
+    q:i64 = (lsr(a, 1) // b) << 1
+    r:i64 = a - q * b
+    if (r ~ umin) >= (b ~ umin)
+        q = q + 1
+    q
 
 ebin:i64 = (lvl:i64)
     if lvl == 10
         return eprim()
     a:i64 = ebin(lvl + 1)
+    ua:i64 = eu
     going:i64 = 1
     while going == 1 and ip < ie
         op:i64 = ebinop(lvl)
@@ -699,16 +753,25 @@ ebin:i64 = (lvl:i64)
         else
             ip = ip + 1
             b:i64 = ebin(lvl + 1)
-            a = eapply(op, a, b)
+            u:i64 = ua | eu
+            if op >= 12 and op <= 13
+                u = ua
+            a = eapply(op, a, b, u)
+            ua = u
+            if op <= 2 or (op >= 6 and op <= 11)
+                ua = 0
+    eu = ua
     a
 
 econd:i64 = ()
     c:i64 = ebin(0)
-    if eis("?") == 1
+    if etok() == "?"
         ip = ip + 1
         a:i64 = econd()
+        ua:i64 = eu
         ip = ip + 1
         b:i64 = econd()
+        eu = ua | eu
         if c != 0
             return a
         return b

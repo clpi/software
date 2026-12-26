@@ -86,5 +86,15 @@ sed '/^# --* driver$/,$d' clear/idolfront_main.id >> "$CFRONT_ID"
 sed '/^# --* driver$/,$d' clear/idolunits_main.id >> "$CFRONT_ID"
 cat clear/cfront_main.id >> "$CFRONT_ID"
 python3 clear/cfront_check.py "$IDOL_BIN" "$CFRONT_ID" "$IDOL_LIB" results/clear/cfront_check.json > /dev/null
-rm -f "$PROVE_ID" "$STORE_ID" "$LEARN_ID" "$COMPLETE_ID" "$SYNTH_ID" "$FRONT_ID" "$UNITS_ID" "$CFRONT_ID"
+# the Python front end: tokenizer, parser (ast.dump exactly), units.pyir,
+# collect_python on the executor (pyfront_main.id after the units program
+# cut at its driver and at its fold, which pyfront_main.id replaces with
+# one that also evaluates Python's integers), checked stage by stage
+PYFRONT_ID="$(mktemp --suffix=.id)"
+sed '/^# --* main$/,$d' clear/replay.id > "$PYFRONT_ID"
+sed '/^# --* driver$/,$d' clear/idolfront_main.id >> "$PYFRONT_ID"
+sed '/^# --* driver$/,$d' clear/idolunits_main.id | sed '/^# --* fold$/,/^# --* end fold$/d' >> "$PYFRONT_ID"
+cat clear/pyfront_main.id >> "$PYFRONT_ID"
+python3 clear/pyfront_check.py "$IDOL_BIN" "$PYFRONT_ID" "$IDOL_LIB" results/clear/pyfront_check.json > /dev/null
+rm -f "$PROVE_ID" "$STORE_ID" "$LEARN_ID" "$COMPLETE_ID" "$SYNTH_ID" "$FRONT_ID" "$UNITS_ID" "$CFRONT_ID" "$PYFRONT_ID"
 tail -1 results/clear/replay.txt

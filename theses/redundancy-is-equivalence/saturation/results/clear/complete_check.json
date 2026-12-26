@@ -35,11 +35,11 @@
  ],
  "same_order_on_recorded_rules": true,
  "seconds": {
-  "probes_and_steps": 6.0,
-  "tries": 0.3,
-  "prove": 70.6,
-  "pick": 0.3,
-  "measure_after": 6.7
+  "probes_and_steps": 7.2,
+  "tries": 0.4,
+  "prove": 88.8,
+  "pick": 0.4,
+  "measure_after": 8.2
  },
  "counts_match": true,
  "ok": true

@@ -33,6 +33,7 @@ import ast
 import os
 import re
 import subprocess
+import sys
 import zlib
 
 M32 = str((1 << 32) - 1)
@@ -1586,6 +1587,13 @@ def readvars(u):
 
 
 def collect_all(idol_root, c_roots, py_roots):
+    # A unit's run recurses as deep as its terms (a loop unrolled into a
+    # long sum is a deep term): under CPython's default limit of 1000
+    # frames a RecursionError would end the run part way, at a depth set by
+    # how deep the caller's own stack already is, so the same sources could
+    # give different units from different callers. The Idol executor
+    # (clear/*_main.id) has no such limit; neither does this one.
+    sys.setrecursionlimit(max(sys.getrecursionlimit(), 100000))
     out = []
     stats = {"idol_files": collect_idol(idol_root, out) if idol_root else 0}
     stats["c_files"], stats["c_parsed"] = collect_c(c_roots, out) if c_roots else (0, 0)
